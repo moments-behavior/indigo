@@ -1,0 +1,1 @@
+g++ -std=c++14 -o jog jog_controller.cpp -I/home/user/Build/ur_rtde/install/include -L/home/user/Build/ur_rtde/install/lib/ -lrtde -lncurses
