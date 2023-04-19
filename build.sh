@@ -1,1 +1,19 @@
-g++ -std=c++14 -o jog jog_controller.cpp -I/home/user/Build/ur_rtde/install/include -L/home/user/Build/ur_rtde/install/lib/ -lrtde -lncurses
+mkdir -p targets;
+rm -f targets/cbot;
+DIR_IMGUI="third_party/imgui"
+
+g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui.o ./third_party/imgui/imgui.cpp
+g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui_demo.o ./third_party/imgui/imgui_demo.cpp
+g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui_draw.o ./third_party/imgui/imgui_draw.cpp
+g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui_tables.o ./third_party/imgui/imgui_tables.cpp
+g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui_widgets.o ./third_party/imgui/imgui_widgets.cpp
+g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui_impl_glfw.o ./third_party/imgui/backends/imgui_impl_glfw.cpp
+g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui_impl_opengl3.o ./third_party/imgui/backends/imgui_impl_opengl3.cpp
+
+g++ -Ofast -ffast-math -std=c++17 \
+    -o targets/*.o \
+    -o targets/cbot -I./src/ src/main.cpp \
+    -lrtde \
+    -I/usr/local/include/ -I./third_party/imgui -I./third_party/imgui/backends -lGLEW -lGLU -lGL `pkg-config --static --libs glfw3`
+
+./targets/cbot
