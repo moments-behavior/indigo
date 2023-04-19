@@ -1,1 +1,1 @@
-g++ -std=c++14 -o targets/move_path_async move_path_async.cpp -lrtde -lncurses
+g++ -std=c++14 -o targets/move_path_async prototype/move_path_async.cpp -lrtde -lncurses
