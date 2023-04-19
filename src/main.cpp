@@ -91,7 +91,7 @@ int main(int, char **)
 #endif
 
     // Create window with graphics context
-    GLFWwindow *window = glfwCreateWindow(1280, 720, "Simpleshelter", NULL, NULL);
+    GLFWwindow *window = glfwCreateWindow(1280, 720, "cbot", NULL, NULL);
     if (window == NULL)
         return 1;
     glfwMakeContextCurrent(window);
@@ -184,7 +184,7 @@ int main(int, char **)
         ImGui::NewFrame();
 
         {
-            ImGui::Begin("cbot");
+            ImGui::Begin("Grimlock");
 
             if (ImGui::Button("Go home"))
             {
