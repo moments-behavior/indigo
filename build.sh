@@ -14,6 +14,7 @@ g++ -Ofast -ffast-math -std=c++17 \
     -o targets/*.o \
     -o targets/cbot -I./src/ src/main.cpp \
     -lrtde \
+    -I./third_party/IconFontCppHeaders \
     -I/usr/local/include/ -I./third_party/imgui -I./third_party/imgui/backends -lGLEW -lGLU -lGL `pkg-config --static --libs glfw3`
 
 ./targets/cbot
