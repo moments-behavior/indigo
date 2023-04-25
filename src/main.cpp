@@ -202,7 +202,7 @@ int main(int, char **)
                 robot_queue.push(DropBall);
             }
 
-            if (ImGui::Button(control_state.stop ? "Start" : "Stop"))
+            if (ImGui::Button(control_state.stop ? "Start Robot" : "Stop Robot"))
             {
                 control_state.stop = !control_state.stop;
                 for (int row = 0; row < robot_queue.size(); row++) {
