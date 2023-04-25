@@ -106,10 +106,10 @@ int main(int, char **)
     ControlState control_state;
     control_state.exit = false;
     control_state.ball_idx = 0;
+    control_state.stop = false;
     control_state.simple_task = true;
     std::vector<std::thread> robot_threads;
     TSQueue<int> robot_queue; 
-    ActionPrimitives selected_action;
 
     // Main loop
 #ifdef __EMSCRIPTEN__
@@ -136,50 +136,49 @@ int main(int, char **)
         ImGui::NewFrame();
        
         {
-            ImGui::Begin("Unitary Move");
+            ImGui::Begin("Prototype Move");
             
             if (ImGui::Button("Go Home"))
             {
-                selected_action = GoHome;
-                robot_queue.push(selected_action);
+                robot_queue.push(GoHome);
             }
 
             if (ImGui::Button("GoWorksurface"))
             {
-                selected_action = GoWorksurface;
-                robot_queue.push(selected_action);
+                robot_queue.push(GoWorksurface);
             }
 
 
             if (ImGui::Button("OpenGripper"))
             {
-                selected_action = OpenGripper;
-                robot_queue.push(selected_action);
+                robot_queue.push(OpenGripper);
 
             }
 
             if (ImGui::Button("CloseGripper"))
             {
-                selected_action = CloseGripper;
-                robot_queue.push(selected_action);
+                robot_queue.push(CloseGripper);
             }
 
            if (ImGui::Button("StopJ"))
             {
-                selected_action = StopJ;
-                robot_queue.push(selected_action);
+                robot_queue.push(StopJ);
             }
 
             if (ImGui::Button("StopL"))
             {
-                selected_action = StopL;
-                robot_queue.push(selected_action);
+                robot_queue.push(StopL);
             }
             ImGui::End();
         }
 
         {
             ImGui::Begin("Grimlock Experiment Control");
+
+            if (ImGui::Button("Activate Grimlock"))
+            {
+                robot_threads.push_back(std::thread(&robot_process, grimlock_ip, &control_state, &robot_queue));
+            }
 
             ImGui::InputInt("Ball id", &control_state.ball_idx);
 
@@ -188,132 +187,28 @@ int main(int, char **)
                 control_state.simple_task = !control_state.simple_task;
             }
 
-            if (ImGui::Button("Activate Grimlock"))
-            {
-                robot_threads.push_back(std::thread(&robot_process, grimlock_ip, &control_state, &robot_queue));
-            }
-
-            
             if (ImGui::Button("Grab ball"))
             {
-                selected_action = GrabBall;
-                robot_queue.push(selected_action);
+                robot_queue.push(GrabBall);
             }
 
+            if (ImGui::Button("Place ball ramp"))
+            {
+                robot_queue.push(PlaceBallRamp);
+            }
 
-        //     if (ImGui::Button("Place ball ramp"))
-        //     {
-        //         std::vector<double> drop_ball_t; 
-        //         // make the path, functionalize it 
-        //         if (simple_task) {
-        //             drop_ball_t = {-0.5148749125401396, -0.5874186224841548, 0.3507017711584146, -1.201906495998176, 2.729668816002247, -0.4719344430225414};
-        //         } else {
-        //             drop_ball_t = {-0.6039449461091941, -0.500736383332437, 0.3826673078527866, -1.2019741590191333, 2.729674424396362, -0.4719312874370168};
-        //         }
-                
-        //         std::vector<double> above_ramp_t = drop_ball_t;
-        //         above_ramp_t[2] = drop_ball_t[2] + 0.15;
+            if (ImGui::Button("Drop ball"))
+            {
+                robot_queue.push(DropBall);
+            }
 
-        //         ur_rtde::Path path;
-        //         double velocity = 1.3;
-        //         double acceleration = 1.3;
-
-        //         std::vector<double> drop_ball_t_path;
-        //         std::vector<double> above_ramp_t_path;
-
-        //         for (int i = 0; i < above_ramp_t.size(); i++)
-        //             above_ramp_t_path.push_back(above_ramp_t[i]);
-        //         above_ramp_t_path.push_back(velocity);
-        //         above_ramp_t_path.push_back(acceleration);
-        //         above_ramp_t_path.push_back(0);
-
-        //         for (int i = 0; i < drop_ball_t.size(); i++)
-        //             drop_ball_t_path.push_back(drop_ball_t[i]);
-        //         drop_ball_t_path.push_back(0.5);
-        //         drop_ball_t_path.push_back(0.5);
-        //         drop_ball_t_path.push_back(0);
-                
-        //         path.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, above_ramp_t_path});
-        //         path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, drop_ball_t_path});
-
-        //         // execute path, functionalize it 
-        //         grimlock_control.movePath(path, true);
-
-        //         // Wait for start of asynchronous operation
-        //         while (grimlock_control.getAsyncOperationProgress() <= 0)
-        //         {
-        //             std::this_thread::sleep_for(std::chrono::milliseconds(10));
-        //         }
-        //         std::cout << "Async path started.. " << std::endl;
-        //         // Wait for end of asynchronous operation
-        //         int waypoint = -1;
-        //         std::cout << "at beginning: " << grimlock_control.getAsyncOperationProgress() << std::endl;
-        //         while (grimlock_control.getAsyncOperationProgress() >= 1)
-        //         {
-        //             std::this_thread::sleep_for(std::chrono::milliseconds(20));
-        //             int new_waypoint = grimlock_control.getAsyncOperationProgress();
-        //             if (new_waypoint != waypoint)
-        //             {
-        //                 waypoint = new_waypoint;
-        //                 std::cout << "Moving to path waypoint " << waypoint << std::endl;
-        //             }
-        //         }
-        //         std::cout << "Async path finished...\n\n"
-        //                 << std::endl;
-        //     }
-
-
-        //     if (ImGui::Button("Drop ball"))
-        //     {
-        //         // open gripper 
-        //         gripper.move(70);
-        //         int status = gripper.waitForMotionComplete();
-        //         printStatus(status);
-
-        //         std::vector<double> above_ramp_t = grimlock_receive.getActualTCPPose();
-        //         above_ramp_t[2] = above_ramp_t[2] + 0.15;
-
-        //         ur_rtde::Path path;
-        //         double velocity = 1.3;
-        //         double acceleration = 1.3;
-
-        //         std::vector<double> above_ramp_t_path;
-
-        //         for (int i = 0; i < above_ramp_t.size(); i++)
-        //             above_ramp_t_path.push_back(above_ramp_t[i]);
-        //         above_ramp_t_path.push_back(0.5);
-        //         above_ramp_t_path.push_back(0.5);
-        //         above_ramp_t_path.push_back(0);
-                                
-        //         path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, above_ramp_t_path});
-        //         path.addEntry({PathEntry::MoveJ,
-        //                        PathEntry::PositionJoints,
-        //                        {0.24034643173217773, -1.8223873577513636, 1.5712783972369593, -2.9112163982787074, -1.8073275724994105, -1.475520435963766, velocity, acceleration, 0}});
-
-        //         grimlock_control.movePath(path, true);
-
-        //         // Wait for start of asynchronous operation
-        //         while (grimlock_control.getAsyncOperationProgress() <= 0)
-        //         {
-        //             std::this_thread::sleep_for(std::chrono::milliseconds(10));
-        //         }
-        //         std::cout << "Async path started.. " << std::endl;
-        //         // Wait for end of asynchronous operation
-        //         int waypoint = -1;
-        //         std::cout << "at beginning: " << grimlock_control.getAsyncOperationProgress() << std::endl;
-        //         while (grimlock_control.getAsyncOperationProgress() >= 1)
-        //         {
-        //             std::this_thread::sleep_for(std::chrono::milliseconds(20));
-        //             int new_waypoint = grimlock_control.getAsyncOperationProgress();
-        //             if (new_waypoint != waypoint)
-        //             {
-        //                 waypoint = new_waypoint;
-        //                 std::cout << "Moving to path waypoint " << waypoint << std::endl;
-        //             }
-        //         }
-        //         std::cout << "Async path finished...\n\n"
-        //                 << std::endl;
-        //     }
+            if (ImGui::Button(control_state.stop ? "Start" : "Stop"))
+            {
+                control_state.stop = !control_state.stop;
+                for (int row = 0; row < robot_queue.size(); row++) {
+                    robot_queue.pop();
+                }
+            }
 
             if (ImGui::BeginTable("table1", 1))
             {
@@ -328,7 +223,7 @@ int main(int, char **)
                     {
                         ImGui::TableSetColumnIndex(column);
                         char buf[32];
-                        sprintf(buf, "%d", robot_queue.front());
+                        sprintf(buf, "%s", ActionPrimitivesStr[robot_queue.front()]);
                         ImGui::TextUnformatted(buf);
                     }
                 }
