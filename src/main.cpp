@@ -108,6 +108,7 @@ int main(int, char **)
     control_state.ball_idx = 0;
     control_state.stop = false;
     control_state.simple_task = true;
+    control_state.jogging = false;
     std::vector<std::thread> robot_threads;
     TSQueue<int> robot_queue; 
 
@@ -135,6 +136,29 @@ int main(int, char **)
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
        
+        {
+            ImGui::Begin("Jogging Control");
+
+            if (ImGui::Button(control_state.jogging ? ICON_FK_YOUTUBE_PLAY: ICON_FK_STOP))
+            {
+                control_state.jogging = !control_state.jogging;
+                if (control_state.jogging) {
+                    robot_queue.push(InitiateJogging);
+                } else {
+                    robot_queue.push(StopJogging);
+                }
+            }
+
+            if (ImGui::Button(ICON_FK_ARROW_UP))
+            {
+                robot_queue.push(JogUp);
+            }
+
+
+            ImGui::End();
+        }
+
+
         {
             ImGui::Begin("Prototype Move");
             

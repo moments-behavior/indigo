@@ -9,12 +9,14 @@
 #include <string>
 
 using namespace ur_rtde;
+using namespace std::chrono;
 
 struct ControlState {
     bool exit;
     int ball_idx;
     bool simple_task;
     bool stop;
+    bool jogging;
 };
 
 void printStatus(int Status) {
@@ -37,10 +39,10 @@ void printStatus(int Status) {
 }
 
 enum ActionPrimitives {   
-    GoHome, GoWorksurface, OpenGripper, CloseGripper, StopJ, StopL, GrabBall, PlaceBallRamp, DropBall
+    GoHome, GoWorksurface, OpenGripper, CloseGripper, StopJ, StopL, GrabBall, PlaceBallRamp, DropBall, InitiateJogging, JogUp, StopJogging
 };
 
-static const char *ActionPrimitivesStr[] = {"GoHome", "GoWorksurface", "OpenGripper", "CloseGripper", "StopJ", "StopL", "GrabBall", "PlaceBallRamp", "DropBall"};
+static const char *ActionPrimitivesStr[] = {"GoHome", "GoWorksurface", "OpenGripper", "CloseGripper", "StopJ", "StopL", "GrabBall", "PlaceBallRamp", "DropBall", "InitiateJogging", "JogUp", "StopJogging"};
 
 void move_path_async(RTDEControlInterface* grimlock_control, ControlState* control_state, ur_rtde::Path& path)
 {
@@ -139,6 +141,18 @@ void robot_process(const char* ip, ControlState* control_state, TSQueue<int>* qu
                 gripper.move(70);
             } else if (action == CloseGripper) {
                 gripper.close();
+            } else if (action == InitiateJogging) {
+                double speed_magnitude = 0.15;
+                std::vector<double> speed_vector = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+                grimlock_control.jogStart(speed_vector, RTDEControlInterface::FEATURE_TOOL);
+            } else if (action == StopJogging) {
+                grimlock_control.jogStop();
+            } else if (action == JogUp) {
+                steady_clock::time_point t_start = grimlock_control.initPeriod();
+                double speed_magnitude = 0.15;
+                std::vector<double> speed_vector = {0.0, 0.0, -speed_magnitude, 0.0, 0.0, 0.0};
+                grimlock_control.jogStart(speed_vector, RTDEControlInterface::FEATURE_TOOL);
+                grimlock_control.waitPeriod(t_start);
             } else if (action == StopJ) {
                 grimlock_control.stopJ(1.0);
             } else if (action == StopL) {
@@ -146,19 +160,14 @@ void robot_process(const char* ip, ControlState* control_state, TSQueue<int>* qu
             } else if (action == GrabBall) {
                 ur_rtde::Path path;
                 ur_rtde::Path path_reverse;
-
                 double velocity = 2;
                 double acceleration = 1.3;
-
                 std::vector<double> first_ball_t = {-0.33578495717368995, 0.269444664482073, 0.9820136025051056, 3.141554034724478, -0.009170211620387286, 6.435904060177224e-05};
-                
                 int ball_row = control_state->ball_idx / 4;
                 int ball_col =  control_state->ball_idx % 4; 
-
                 std::vector<double> grab_ball_t = first_ball_t;
                 grab_ball_t[0] += 0.066 * float(ball_row);
                 grab_ball_t[1] += 0.066 * float(ball_col);
-                
                 std::vector<double> ball_z_up = grab_ball_t;
                 ball_z_up[2] += 0.05;
                 std::vector<double> ball_prepare_t;
@@ -276,6 +285,7 @@ void robot_process(const char* ip, ControlState* control_state, TSQueue<int>* qu
         }
     }
     
+    grimlock_control.stopScript();
     printf("Robot thread exit\n");
 }
 
