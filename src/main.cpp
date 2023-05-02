@@ -111,6 +111,7 @@ int main(int, char **)
     control_state.jogging = false;
     std::vector<std::thread> robot_threads;
     TSQueue<int> robot_queue; 
+    bool robot_activate = false;
 
     // Main loop
 #ifdef __EMSCRIPTEN__
@@ -199,8 +200,9 @@ int main(int, char **)
         {
             ImGui::Begin("Grimlock Experiment Control");
 
-            if (ImGui::Button("Activate Grimlock"))
+            if (ImGui::Button(robot_activate ? "Robot on": "Activate Grimlock"))
             {
+                robot_activate = !robot_activate;
                 robot_threads.push_back(std::thread(&robot_process, grimlock_ip, &control_state, &robot_queue));
             }
 
