@@ -104,14 +104,8 @@ int main(int, char **)
 
     char grimlock_ip[] = "192.168.20.32";
     ControlState control_state;
-    control_state.exit = false;
-    control_state.ball_idx = 0;
-    control_state.stop = false;
-    control_state.simple_task = true;
-    control_state.jogging = false;
     std::vector<std::thread> robot_threads;
     TSQueue<int> robot_queue; 
-    bool robot_activate = false;
 
     // Main loop
 #ifdef __EMSCRIPTEN__
@@ -200,10 +194,21 @@ int main(int, char **)
         {
             ImGui::Begin("Grimlock Experiment Control");
 
-            if (ImGui::Button(robot_activate ? "Robot on": "Activate Grimlock"))
+            if (ImGui::Button(control_state.activate ? "Deactivate Robot": "Activate Grimlock"))
             {
-                robot_activate = !robot_activate;
-                robot_threads.push_back(std::thread(&robot_process, grimlock_ip, &control_state, &robot_queue));
+                control_state.activate = !control_state.activate;
+                if (control_state.activate) {
+                    robot_threads.push_back(std::thread(&robot_process, grimlock_ip, &control_state, &robot_queue));
+                }
+                else {
+                    for (auto &t : robot_threads)
+                        t.join();
+                    
+                    for (int i = 0; i < robot_threads.size(); i++)
+                    {
+                        robot_threads.pop_back();
+                    }
+                }
             }
 
             ImGui::InputInt("Ball id", &control_state.ball_idx);
@@ -274,7 +279,7 @@ int main(int, char **)
     EMSCRIPTEN_MAINLOOP_END;
 #endif
 
-    control_state.exit = true;
+    control_state.activate = false;
     for (auto &t : robot_threads)
         t.join();
                     

@@ -12,11 +12,11 @@ using namespace ur_rtde;
 using namespace std::chrono;
 
 struct ControlState {
-    bool exit;
-    int ball_idx;
-    bool simple_task;
-    bool stop;
-    bool jogging;
+    bool activate = false;
+    int ball_idx = 0;
+    bool simple_task = true;
+    bool stop = false;
+    bool jogging = false;
 };
 
 void printStatus(int Status) {
@@ -126,7 +126,7 @@ void robot_process(const char* ip, ControlState* control_state, TSQueue<int>* qu
     gripper.setSpeed(0.5);
     gripper.move(70);
 
-    while (!control_state->exit) {
+    while (control_state->activate) {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
 
         while (!queue->empty()){
