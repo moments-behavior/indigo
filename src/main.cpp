@@ -103,9 +103,15 @@ int main(int, char **)
     ImVec4 clear_color = ImVec4(0.45f, 0.8f, 0.60f, 1.00f);
 
     char grimlock_ip[] = "192.168.20.32";
-    ControlState control_state;
-    std::vector<std::thread> robot_threads;
-    TSQueue<int> robot_queue; 
+    ControlState grimlock_state;
+    std::thread grimlock_thread;
+    TSQueue<int> grimlock_queue; 
+
+    char bumblebee_ip[] = "192.168.20.30";
+    ControlState bumblebee_state;
+    std::thread bumblebee_thread;
+    TSQueue<int> bumblebee_queue; 
+
 
     // Main loop
 #ifdef __EMSCRIPTEN__
@@ -117,7 +123,7 @@ int main(int, char **)
     while (!glfwWindowShouldClose(window))
 #endif
     {
-        if (control_state.ball_idx == 16) {control_state.ball_idx = 0;}
+        if (grimlock_state.ball_idx == 16) {grimlock_state.ball_idx = 0;}
 
         // Poll and handle events (inputs, window resize, etc.)
         // You can read the io.WantCaptureMouse, io.WantCaptureKeyboard flags to tell if dear imgui wants to use your inputs.
@@ -132,21 +138,46 @@ int main(int, char **)
         ImGui::NewFrame();
        
         {
+            ImGui::Begin("Bumblebee Calibration Control");
+
+            if (ImGui::Button(bumblebee_state.activate ? "Deactivate Robot": "Activate Bumblebee"))
+            {
+                bumblebee_state.activate = !bumblebee_state.activate;
+                if (bumblebee_state.activate) {
+                    bumblebee_thread = std::thread(&robot_process, bumblebee_ip, &bumblebee_state, &bumblebee_queue);
+                }
+                else {
+                    bumblebee_thread.join();
+                }
+            }
+
+            if (ImGui::Button("Get Pose"))
+            {
+                bumblebee_queue.push(GetPose);
+            }
+
+
+            ImGui::End();
+        }
+       
+       
+       
+        {
             ImGui::Begin("Jogging Control");
 
-            if (ImGui::Button(control_state.jogging ? ICON_FK_YOUTUBE_PLAY: ICON_FK_STOP))
+            if (ImGui::Button(grimlock_state.jogging ? ICON_FK_YOUTUBE_PLAY: ICON_FK_STOP))
             {
-                control_state.jogging = !control_state.jogging;
-                if (control_state.jogging) {
-                    robot_queue.push(InitiateJogging);
+                grimlock_state.jogging = !grimlock_state.jogging;
+                if (grimlock_state.jogging) {
+                    grimlock_queue.push(InitiateJogging);
                 } else {
-                    robot_queue.push(StopJogging);
+                    grimlock_queue.push(StopJogging);
                 }
             }
 
             if (ImGui::Button(ICON_FK_ARROW_UP))
             {
-                robot_queue.push(JogUp);
+                grimlock_queue.push(JogUp);
             }
 
 
@@ -159,34 +190,34 @@ int main(int, char **)
             
             if (ImGui::Button("Go Home"))
             {
-                robot_queue.push(GoHome);
+                grimlock_queue.push(GoHome);
             }
 
             if (ImGui::Button("GoWorksurface"))
             {
-                robot_queue.push(GoWorksurface);
+                grimlock_queue.push(GoWorksurface);
             }
 
 
             if (ImGui::Button("OpenGripper"))
             {
-                robot_queue.push(OpenGripper);
+                grimlock_queue.push(OpenGripper);
 
             }
 
             if (ImGui::Button("CloseGripper"))
             {
-                robot_queue.push(CloseGripper);
+                grimlock_queue.push(CloseGripper);
             }
 
            if (ImGui::Button("StopJ"))
             {
-                robot_queue.push(StopJ);
+                grimlock_queue.push(StopJ);
             }
 
             if (ImGui::Button("StopL"))
             {
-                robot_queue.push(StopL);
+                grimlock_queue.push(StopL);
             }
             ImGui::End();
         }
@@ -194,50 +225,44 @@ int main(int, char **)
         {
             ImGui::Begin("Grimlock Experiment Control");
 
-            if (ImGui::Button(control_state.activate ? "Deactivate Robot": "Activate Grimlock"))
+            if (ImGui::Button(grimlock_state.activate ? "Deactivate Robot": "Activate Grimlock"))
             {
-                control_state.activate = !control_state.activate;
-                if (control_state.activate) {
-                    robot_threads.push_back(std::thread(&robot_process, grimlock_ip, &control_state, &robot_queue));
+                grimlock_state.activate = !grimlock_state.activate;
+                if (grimlock_state.activate) {
+                    grimlock_thread = std::thread(&robot_process, grimlock_ip, &grimlock_state, &grimlock_queue);
                 }
                 else {
-                    for (auto &t : robot_threads)
-                        t.join();
-                    
-                    for (int i = 0; i < robot_threads.size(); i++)
-                    {
-                        robot_threads.pop_back();
-                    }
+                    grimlock_thread.join();
                 }
             }
 
-            ImGui::InputInt("Ball id", &control_state.ball_idx);
+            ImGui::InputInt("Ball id", &grimlock_state.ball_idx);
 
-            if (ImGui::Button(control_state.simple_task ? "Simple" : "Hard"))
+            if (ImGui::Button(grimlock_state.simple_task ? "Simple" : "Hard"))
             {
-                control_state.simple_task = !control_state.simple_task;
+                grimlock_state.simple_task = !grimlock_state.simple_task;
             }
 
             if (ImGui::Button("Grab ball"))
             {
-                robot_queue.push(GrabBall);
+                grimlock_queue.push(GrabBall);
             }
 
             if (ImGui::Button("Place ball ramp"))
             {
-                robot_queue.push(PlaceBallRamp);
+                grimlock_queue.push(PlaceBallRamp);
             }
 
             if (ImGui::Button("Drop ball"))
             {
-                robot_queue.push(DropBall);
+                grimlock_queue.push(DropBall);
             }
 
-            if (ImGui::Button(control_state.stop ? "Start Robot" : "Stop Robot"))
+            if (ImGui::Button(grimlock_state.stop ? "Start Robot" : "Stop Robot"))
             {
-                control_state.stop = !control_state.stop;
-                for (int row = 0; row < robot_queue.size(); row++) {
-                    robot_queue.pop();
+                grimlock_state.stop = !grimlock_state.stop;
+                for (int row = 0; row < grimlock_queue.size(); row++) {
+                    grimlock_queue.pop();
                 }
             }
 
@@ -247,14 +272,14 @@ int main(int, char **)
                 ImGui::TableSetupColumn("Action Queue");
                 ImGui::TableHeadersRow();
 
-                for (int row = 0; row < robot_queue.size(); row++)
+                for (int row = 0; row < grimlock_queue.size(); row++)
                 {
                     ImGui::TableNextRow();
                     for (int column = 0; column < 1; column++)
                     {
                         ImGui::TableSetColumnIndex(column);
                         char buf[32];
-                        sprintf(buf, "%s", ActionPrimitivesStr[robot_queue.front()]);
+                        sprintf(buf, "%s", ActionPrimitivesStr[grimlock_queue.front()]);
                         ImGui::TextUnformatted(buf);
                     }
                 }
@@ -279,10 +304,16 @@ int main(int, char **)
     EMSCRIPTEN_MAINLOOP_END;
 #endif
 
-    control_state.activate = false;
-    for (auto &t : robot_threads)
-        t.join();
-                    
+    if (grimlock_state.activate) {
+        grimlock_state.activate = false;
+        grimlock_thread.join();
+    }
+
+    if (bumblebee_state.activate) {
+        bumblebee_state.activate = false;
+        bumblebee_thread.join();
+    }
+
 
     // Cleanup
     ImGui_ImplOpenGL3_Shutdown();

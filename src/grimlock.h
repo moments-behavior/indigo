@@ -39,10 +39,10 @@ void printStatus(int Status) {
 }
 
 enum ActionPrimitives {   
-    GoHome, GoWorksurface, OpenGripper, CloseGripper, StopJ, StopL, GrabBall, PlaceBallRamp, DropBall, InitiateJogging, JogUp, StopJogging
+    GoHome, GoWorksurface, OpenGripper, CloseGripper, StopJ, StopL, GrabBall, PlaceBallRamp, DropBall, InitiateJogging, JogUp, StopJogging, GetPose
 };
 
-static const char *ActionPrimitivesStr[] = {"GoHome", "GoWorksurface", "OpenGripper", "CloseGripper", "StopJ", "StopL", "GrabBall", "PlaceBallRamp", "DropBall", "InitiateJogging", "JogUp", "StopJogging"};
+static const char *ActionPrimitivesStr[] = {"GoHome", "GoWorksurface", "OpenGripper", "CloseGripper", "StopJ", "StopL", "GrabBall", "PlaceBallRamp", "DropBall", "InitiateJogging", "JogUp", "StopJogging", "GetPose"};
 
 void move_path_async(RTDEControlInterface* grimlock_control, ControlState* control_state, ur_rtde::Path& path)
 {
@@ -102,6 +102,7 @@ void gripper_open_sync(RobotiqGripper* gripper, ControlState* control_state, int
 }
 
 void robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue) {
+    
     RTDEControlInterface grimlock_control(ip);
     RTDEReceiveInterface grimlock_receive(ip);
     RobotiqGripper gripper(ip, 63352, true);
@@ -157,6 +158,20 @@ void robot_process(const char* ip, ControlState* control_state, TSQueue<int>* qu
                 grimlock_control.stopJ(1.0);
             } else if (action == StopL) {
                 grimlock_control.stopL(1.0);
+            } else if (action == GetPose) {
+                std::vector<double> actual_tcp_pose = grimlock_receive.getActualTCPPose();
+                std::vector<double> actual_joint_q = grimlock_receive.getActualQ();
+                std::cout << "actual_tcp_pose: " << std::endl;
+                for(int i=0; i < actual_tcp_pose.size(); i++)
+                    std::cout << actual_tcp_pose.at(i) << ' ';
+                std::cout << std::endl;
+
+
+                std::cout << "actual_joint_q: " << std::endl;
+                for(int i=0; i < actual_joint_q.size(); i++)
+                    std::cout << actual_joint_q.at(i) << ' ';
+                std::cout << std::endl;
+                
             } else if (action == GrabBall) {
                 ur_rtde::Path path;
                 ur_rtde::Path path_reverse;
