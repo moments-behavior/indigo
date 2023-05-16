@@ -44,9 +44,95 @@ enum ActionPrimitives {
 
 static const char *ActionPrimitivesStr[] = {"GoHome", "GoWorksurface", "OpenGripper", "CloseGripper", "StopJ", "StopL", "GrabBall", "PlaceBallRamp", "DropBall", "InitiateJogging", "JogUp", "StopJogging", "GetPose"};
 
+void moveJ_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<double>& joint_psn, double speed, double acceleration)
+{
+
+    std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+    grimlock_control->moveJ(joint_psn, speed, acceleration, true);  
+
+
+    // Wait for start of asynchronous operation
+    while (grimlock_control->getAsyncOperationProgress() < 0)
+    {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    std::cout << "Async movej started.. " << std::endl;
+
+    while (grimlock_control->getAsyncOperationProgress() >= 0)
+    {
+        if (!control_state->stop) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));  
+        }
+        else {
+            grimlock_control->stopJ(1.0);
+            std::cout << "Async path interrupted" << std::endl;
+            return;
+        }
+    }
+    std::cout << "end: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+}
+
+void moveL_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<double>& tcp, double speed, double acceleration)
+{
+
+    std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+    grimlock_control->moveL(tcp, speed, acceleration, true);  
+
+
+    // Wait for start of asynchronous operation
+    while (grimlock_control->getAsyncOperationProgress() < 0)
+    {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    std::cout << "Async movej started.. " << std::endl;
+
+    while (grimlock_control->getAsyncOperationProgress() >= 0)
+    {
+        if (!control_state->stop) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));  
+        }
+        else {
+            grimlock_control->stopL(1.0);
+            std::cout << "Async path interrupted" << std::endl;
+            return;
+        }
+    }
+    std::cout << "end: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+}
+
+
+void moveJ_path_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<std::vector<double>>& path)
+{
+
+    std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+    grimlock_control->moveJ(path, true);  
+
+
+    // Wait for start of asynchronous operation
+    while (grimlock_control->getAsyncOperationProgress() < 0)
+    {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    std::cout << "Async movej started.. " << std::endl;
+
+    while (grimlock_control->getAsyncOperationProgress() >= 0)
+    {
+        if (!control_state->stop) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));  
+        }
+        else {
+            grimlock_control->stopJ(1.0);
+            std::cout << "Async path interrupted" << std::endl;
+            return;
+        }
+    }
+    std::cout << "end: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+}
+
 void move_path_async(RTDEControlInterface* grimlock_control, ControlState* control_state, ur_rtde::Path& path)
 {
     std::cout << "Move path asynchronously with progress feedback..." << std::endl;
+    std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
     grimlock_control->movePath(path, true);
 
     // Wait for start of asynchronous operation
@@ -58,7 +144,7 @@ void move_path_async(RTDEControlInterface* grimlock_control, ControlState* contr
     // Wait for end of asynchronous operation
     int waypoint = -1;
     std::cout << "at beginning: " << grimlock_control->getAsyncOperationProgress() << std::endl;
-    while (grimlock_control->getAsyncOperationProgress() >= 1)
+    while (grimlock_control->getAsyncOperationProgress() >= 0)
     {
         if (!control_state->stop) {
             std::this_thread::sleep_for(std::chrono::milliseconds(20));
@@ -133,7 +219,7 @@ void robot_process(const char* ip, ControlState* control_state, TSQueue<int>* qu
         while (!queue->empty()){
             int action = queue->pop();
             if (action == GoHome) {
-                std::vector<double> home_j = {0.24034643173217773, -1.8223873577513636, 1.5712783972369593, -2.9112163982787074, -1.8073275724994105, -1.475520435963766};
+                std::vector<double> home_j = {0.240322, -1.8224, 1.57128, -2.9112, -1.8073, -1.47553};
                 grimlock_control.moveJ(home_j, 0.8, 0.6, true);  
             } else if (action == GoWorksurface) {
                 std::vector<double> work_surface_j = {-1.0922616163836878, -1.812662740746969, 1.0695455710040491, -0.826763467197754, -1.5725553671466272, 0.48458147048950195};
@@ -166,69 +252,46 @@ void robot_process(const char* ip, ControlState* control_state, TSQueue<int>* qu
                     std::cout << actual_tcp_pose.at(i) << ' ';
                 std::cout << std::endl;
 
-
                 std::cout << "actual_joint_q: " << std::endl;
                 for(int i=0; i < actual_joint_q.size(); i++)
                     std::cout << actual_joint_q.at(i) << ' ';
                 std::cout << std::endl;
                 
             } else if (action == GrabBall) {
-                ur_rtde::Path path;
-                ur_rtde::Path path_reverse;
-                double velocity = 2;
-                double acceleration = 1.3;
-                std::vector<double> first_ball_t = {-0.33578495717368995, 0.269444664482073, 0.9820136025051056, 3.141554034724478, -0.009170211620387286, 6.435904060177224e-05};
-                int ball_row = control_state->ball_idx / 4;
-                int ball_col =  control_state->ball_idx % 4; 
-                std::vector<double> grab_ball_t = first_ball_t;
-                grab_ball_t[0] += 0.066 * float(ball_row);
-                grab_ball_t[1] += 0.066 * float(ball_col);
-                std::vector<double> ball_z_up = grab_ball_t;
-                ball_z_up[2] += 0.05;
-                std::vector<double> ball_prepare_t;
-                for (int i = 0; i < ball_z_up.size(); i++)
-                    ball_prepare_t.push_back(ball_z_up[i]);
-                ball_prepare_t.push_back(velocity);
-                ball_prepare_t.push_back(acceleration);
-                ball_prepare_t.push_back(0);
 
-                std::vector<double> ball_t = ball_prepare_t;
-                ball_t[2] -= 0.05;
-
-                path.addEntry({PathEntry::MoveJ,
-                               PathEntry::PositionJoints,
-                               {0.24034643173217773, -1.8223873577513636, 1.5712783972369593, -2.9112163982787074, -1.8073275724994105, -1.475520435963766, velocity, acceleration, 0}}); // move to initial position using movej with inverse kinematics
-                path.addEntry({PathEntry::MoveJ,
-                               PathEntry::PositionJoints,
-                               {-1.0922616163836878, -1.812662740746969, 1.0695455710040491, -0.826763467197754, -1.5725553671466272, 0.48458147048950195, velocity, acceleration, 0}});
-                path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, ball_prepare_t});
-                path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, ball_t});
-
-            
-                // get ball, reverse the trajectories  
-                path_reverse.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, ball_prepare_t});
-                path_reverse.addEntry({PathEntry::MoveJ,
-                            PathEntry::PositionJoints,
-                            {-1.0922616163836878, -1.812662740746969, 1.0695455710040491, -0.826763467197754, -1.5725553671466272, 0.48458147048950195, velocity, acceleration, 0}});
-                path_reverse.addEntry({PathEntry::MoveJ,
-                            PathEntry::PositionJoints,
-                            {0.24034643173217773, -1.8223873577513636, 1.5712783972369593, -2.9112163982787074, -1.8073275724994105, -1.475520435963766, velocity, acceleration, 0}}); 
-
+                std::vector<double> home_j = {0.240322, -1.8224, 1.57128, -2.9112, -1.8073, -1.47553};
+                std::vector<double> clear_shelf = {-1.0802, -1.96873, 1.16649, -0.916983, -1.15136, -0.928407};
+                std::vector<double> close_to_ball_dispensor = {-2.5463, -2.12161, 1.16651, -0.916947, -1.15138, -0.928419};
+                std::vector<double> grap_tcp = {0.00209015, 0.298193, 1.0572, -2.62833, -0.0229904, -7.00752e-05};
+                std::vector<double> close_to_ball_tcp = {0.00449163, 0.270184, 1.10409, -2.62838, -0.0229149, 4.93617e-05};
+                
+                // move to grab ball
                 if (!control_state->stop) {
-                    move_path_async(&grimlock_control, control_state, path);
-                }
+                    moveJ_async(&grimlock_control, control_state, home_j, 2.0, 1.5);}
+                if (!control_state->stop) {
+                    moveJ_async(&grimlock_control, control_state, clear_shelf, 2.0, 1.5);}
+                if (!control_state->stop) {
+                    moveJ_async(&grimlock_control, control_state, close_to_ball_dispensor, 1.5, 1.0);}
+                if (!control_state->stop) {
+                    moveL_async(&grimlock_control, control_state, grap_tcp, 0.5, 0.5);}
 
+                // grabbing 
                 if (!control_state->stop) {
                     gripper_close_async(&gripper, control_state);
                 }
-                
+
+                // move back home 
                 if (!control_state->stop) {
-                    move_path_async(&grimlock_control, control_state, path_reverse);
-                }
-                
+                    moveL_async(&grimlock_control, control_state, close_to_ball_tcp, 0.5, 0.5);}
+                if (!control_state->stop) {
+                    moveJ_async(&grimlock_control, control_state, clear_shelf, 1.5, 1.0);}
+                if (!control_state->stop) {
+                    moveJ_async(&grimlock_control, control_state, home_j, 2.0, 1.5);}
+
                 if (RobotiqGripper::STOPPED_INNER_OBJECT == gripper.objectDetectionStatus()) {
                     control_state->ball_idx = control_state->ball_idx + 1;
                 }
+
             } else if (action == PlaceBallRamp) {
                 std::vector<double> drop_ball_t; 
                 // make the path, functionalize it 

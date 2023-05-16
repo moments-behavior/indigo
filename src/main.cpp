@@ -219,6 +219,12 @@ int main(int, char **)
             {
                 grimlock_queue.push(StopL);
             }
+
+            if (ImGui::Button("Get Pose"))
+            {
+                grimlock_queue.push(GetPose);
+            }
+
             ImGui::End();
         }
 
