@@ -118,7 +118,7 @@ int main(int, char **)
     std::thread optimus_thread;
     TSQueue<int> optimus_queue; 
 
-    int cube_state = 0; 
+    int obstacle_state = 0; 
 
     // Main loop
 #ifdef __EMSCRIPTEN__
@@ -130,6 +130,10 @@ int main(int, char **)
     while (!glfwWindowShouldClose(window))
 #endif
     {
+        if (obstacle_state == 4) {
+            obstacle_state = 0;
+        }
+
         if (grimlock_state.ball_idx == 16) {grimlock_state.ball_idx = 0;}
 
         // Poll and handle events (inputs, window resize, etc.)
@@ -147,7 +151,7 @@ int main(int, char **)
         {
             ImGui::Begin("Bumblebee and Grimlock Control");
 
-            ImGui::InputInt("Cube state", &cube_state);
+            ImGui::InputInt("Obstacle state", &obstacle_state);
 
             if (ImGui::Button(bumblebee_state.activate ? "Deactivate Bumblebee": "Activate Bumblebee"))
             {
@@ -160,22 +164,50 @@ int main(int, char **)
                 }
             }
 
-            if (ImGui::Button(grimlock_state.activate ? "Deactivate Robot": "Activate Grimlock"))
+            if (ImGui::Button(grimlock_state.activate ? "Deactivate Grimlock": "Activate Grimlock"))
             {
                 grimlock_state.activate = !grimlock_state.activate;
                 if (grimlock_state.activate) {
-                    grimlock_thread = std::thread(&robot_process, grimlock_ip, &grimlock_state, &grimlock_queue);
+                    grimlock_thread = std::thread(&grimlock_robot_process, grimlock_ip, &grimlock_state, &grimlock_queue);
                 }
                 else {
                     grimlock_thread.join();
                 }
             }
 
-            if (ImGui::Button("Grab Cube"))
+
+            if (ImGui::Button("Move Obstacle"))
             {
-                if (cube_state == 0) {
+                if (obstacle_state == 0) {
                     bumblebee_queue.push(ObstacleMoveRight);
                 }
+
+                if (obstacle_state == 1) {
+                    grimlock_queue.push(ObstacleMoveRight);
+                }
+
+                if (obstacle_state == 2) {
+                    grimlock_queue.push(ObstacleMoveLeft);
+                }
+
+                if (obstacle_state == 3) {
+                    bumblebee_queue.push(ObstacleMoveLeft);
+                }
+                obstacle_state++;
+            }
+
+            if (ImGui::Button("Identify Initial Obstacle Location")) {
+
+                bumblebee_queue.push(InitialObstacleLocation);
+            }
+
+            if (ImGui::Button("End Of Identification")) {
+
+                bumblebee_queue.push(EndOfIdentification);
+            }
+
+            if (ImGui::Button("Go Home")) {
+                bumblebee_queue.push(GoHome);
             }
 
             ImGui::End();
