@@ -1,5 +1,5 @@
-#ifndef GRIMLOCK
-#define GRIMLOCK
+#ifndef ROBOTCONTROLLER
+#define ROBOTCONTROLLER
 #include "utility.h"
 #include <ur_rtde/robotiq_gripper.h>
 #include <ur_rtde/rtde_control_interface.h>
@@ -39,10 +39,10 @@ void printStatus(int Status) {
 }
 
 enum ActionPrimitives {   
-    GoHome, GoWorksurface, OpenGripper, CloseGripper, StopJ, StopL, GrabBall, PlaceBallRamp, DropBall, InitiateJogging, JogUp, StopJogging, GetPose
+    GoHome, GoWorksurface, OpenGripper, CloseGripper, StopJ, StopL, GrabBall, PlaceBallRamp, DropBall, InitiateJogging, JogUp, StopJogging, GetPose, PoseTrans, ObstacleMoveRight, ObstacleMoveLeft
 };
 
-static const char *ActionPrimitivesStr[] = {"GoHome", "GoWorksurface", "OpenGripper", "CloseGripper", "StopJ", "StopL", "GrabBall", "PlaceBallRamp", "DropBall", "InitiateJogging", "JogUp", "StopJogging", "GetPose"};
+static const char *ActionPrimitivesStr[] = {"GoHome", "GoWorksurface", "OpenGripper", "CloseGripper", "StopJ", "StopL", "GrabBall", "PlaceBallRamp", "DropBall", "InitiateJogging", "JogUp", "StopJogging", "GetPose", "PoseTrans", "ObstacleMoveRight", "ObstacleMoveLeft"};
 
 void moveJ_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<double>& joint_psn, double speed, double acceleration)
 {
@@ -134,9 +134,9 @@ void move_path_async(RTDEControlInterface* grimlock_control, ControlState* contr
     std::cout << "Move path asynchronously with progress feedback..." << std::endl;
     std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
     grimlock_control->movePath(path, true);
-
+    std::cout << "after start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
     // Wait for start of asynchronous operation
-    while (grimlock_control->getAsyncOperationProgress() <= 0)
+    while (grimlock_control->getAsyncOperationProgress() < 0)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
@@ -266,8 +266,12 @@ void robot_process(const char* ip, ControlState* control_state, TSQueue<int>* qu
                 std::vector<double> close_to_ball_tcp = {0.00449163, 0.270184, 1.10409, -2.62838, -0.0229149, 4.93617e-05};
                 
                 // move to grab ball
-                if (!control_state->stop) {
-                    moveJ_async(&grimlock_control, control_state, home_j, 2.0, 1.5);}
+                // TODO: check initial conditions before every move
+                // if (!control_state->stop) {   
+                //     moveJ_async(&grimlock_control, control_state, home_j, 2.0, 1.5);
+                // }
+                grimlock_control.moveJ(home_j, 2.0, 1.5, false);
+                
                 if (!control_state->stop) {
                     moveJ_async(&grimlock_control, control_state, clear_shelf, 2.0, 1.5);}
                 if (!control_state->stop) {
@@ -366,5 +370,232 @@ void robot_process(const char* ip, ControlState* control_state, TSQueue<int>* qu
     grimlock_control.stopScript();
     printf("Robot thread exit\n");
 }
+
+
+void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue) {
+    
+    RTDEControlInterface robot_control(ip);
+    RTDEReceiveInterface robot_receive(ip);
+    RobotiqGripper gripper(ip, 63352, true);
+    gripper.connect();
+    // Test emergency release functionality
+    if (!gripper.isActive())
+    {
+    gripper.emergencyRelease(RobotiqGripper::OPEN);
+    }
+    std::cout << "Fault status: 0x" << std::hex << gripper.faultStatus() << std::dec << std::endl;
+    std::cout << "activating gripper" << std::endl;
+    gripper.activate();
+    gripper.setUnit(RobotiqGripper::POSITION, RobotiqGripper::UNIT_MM);
+    gripper.setUnit(RobotiqGripper::SPEED, RobotiqGripper::UNIT_NORMALIZED);
+    gripper.setUnit(RobotiqGripper::FORCE, RobotiqGripper::UNIT_NORMALIZED);
+
+    gripper.setPositionRange_mm(140);
+    std::cout << "OpenPosition: " << gripper.getOpenPosition() << "  ClosedPosition: " << gripper.getClosedPosition()
+            << std::endl;
+    // We preset force and and speed so we don't need to pass it to the following move functions
+    gripper.setForce(0.05);
+    gripper.setSpeed(0.5);
+    gripper.move(70);
+
+    while (control_state->activate) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+
+        while (!queue->empty()){
+            int action = queue->pop();    
+            if (action == GrabBall) {
+                
+                // move to ball location 
+                std::vector<double> above_arena_j = {-1.576975170766012, -1.8444544277586878, -0.7966947555541992, -2.071050306359762, 1.5704565048217773, -0.02591878572572881};
+                std::vector<double> ball_tcp = {-0.05433835277152593, 0.2695593223234822, 1.0389925099673774, -2.4834972956206047, 0.05556845155545027, -0.26095440566681316};
+                std::vector<double> dispenser_tcp = {-0.05431924850549165, 0.25122034914187874, 1.0838384985764156, -2.4835604526826605, 0.05554527947355229, -0.2610460203241588};
+                std::vector<double> dispenser_j = {-2.2379944960223597, -2.22247376064443, 1.359448258076803, -1.3546689313701172, -1.360208813344137, -0.552307430897848};
+                std::vector<double> above_ramp = {-0.7313225905047815, -1.8756057224669398, -1.4548554420471191, -1.381964997654297, 1.5702767372131348, 1.9421894550323486};
+
+                if (!control_state->stop) {
+                    moveJ_async(&robot_control, control_state, above_arena_j, 1.2, 1.0);
+                }        
+
+                if (!control_state->stop) {
+                    moveJ_async(&robot_control, control_state, dispenser_j, 1.2, 1.0);
+                }
+
+                if (!control_state->stop) {
+                    moveL_async(&robot_control, control_state, ball_tcp, 0.2, 0.2);
+                }
+                
+                // grabbing 
+                if (!control_state->stop) {
+                    gripper_close_async(&gripper, control_state);
+                }
+
+                if (!control_state->stop) {
+                    moveL_async(&robot_control, control_state, dispenser_tcp, 0.2, 0.2);
+                }
+
+                if (!control_state->stop) {
+                    moveJ_async(&robot_control, control_state, above_arena_j, 1.2, 1.0);
+                }
+            }
+
+            if (action == PlaceBallRamp) {
+                std::vector<double> drop_ball_t; 
+                drop_ball_t = {0.5441259829897369, -0.7097772717183238, 0.4143820686976264, -1.4208465250891529, -2.801926674904071, 9.513386568106764e-06};
+
+                std::vector<double> above_ramp_t = drop_ball_t;
+                above_ramp_t[2] = drop_ball_t[2] + 0.15;
+
+                ur_rtde::Path path;
+                double velocity = 1.3;
+                double acceleration = 1.3;
+
+                std::vector<double> drop_ball_t_path;
+                std::vector<double> above_ramp_t_path;
+
+                for (int i = 0; i < above_ramp_t.size(); i++)
+                    above_ramp_t_path.push_back(above_ramp_t[i]);
+                above_ramp_t_path.push_back(velocity);
+                above_ramp_t_path.push_back(acceleration);
+                above_ramp_t_path.push_back(0);
+
+                for (int i = 0; i < drop_ball_t.size(); i++)
+                    drop_ball_t_path.push_back(drop_ball_t[i]);
+                drop_ball_t_path.push_back(0.5);
+                drop_ball_t_path.push_back(0.5);
+                drop_ball_t_path.push_back(0);
+                
+                path.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, above_ramp_t_path});
+                path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, drop_ball_t_path});
+
+                if (!control_state->stop) {
+                    move_path_async(&robot_control, control_state, path);
+                }
+            }
+
+            if (action == DropBall) {                
+                std::vector<double> above_ramp_t = robot_receive.getActualTCPPose();
+                above_ramp_t[2] = above_ramp_t[2] + 0.15;
+
+                ur_rtde::Path path;
+                double velocity = 1.3;
+                double acceleration = 1.3;
+
+                std::vector<double> above_ramp_t_path;
+
+                for (int i = 0; i < above_ramp_t.size(); i++)
+                    above_ramp_t_path.push_back(above_ramp_t[i]);
+                above_ramp_t_path.push_back(0.5);
+                above_ramp_t_path.push_back(0.5);
+                above_ramp_t_path.push_back(0);
+                                
+                path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, above_ramp_t_path});
+                path.addEntry({PathEntry::MoveJ,
+                               PathEntry::PositionJoints,
+                               {-1.576975170766012, -1.8444544277586878, -0.7966947555541992, -2.071050306359762, 1.5704565048217773, -0.02591878572572881, velocity, acceleration, 0}});
+                               
+                if (!control_state->stop) {
+                    gripper_open_sync(&gripper, control_state, 70);
+                }
+
+                if (!control_state->stop) {
+                    move_path_async(&robot_control, control_state, path);
+                }
+            }
+        }
+    }
+    
+    robot_control.stopScript();
+    printf("Robot thread exit\n");
+}
+
+
+
+void bumblebee_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue) {
+    
+    RTDEControlInterface robot_control(ip);
+    RTDEReceiveInterface robot_receive(ip);
+    RobotiqGripper gripper(ip, 63352, true);
+    gripper.connect();
+    // Test emergency release functionality
+    if (!gripper.isActive())
+    {
+    gripper.emergencyRelease(RobotiqGripper::OPEN);
+    }
+    std::cout << "Fault status: 0x" << std::hex << gripper.faultStatus() << std::dec << std::endl;
+    std::cout << "activating gripper" << std::endl;
+    gripper.activate();
+    gripper.setUnit(RobotiqGripper::POSITION, RobotiqGripper::UNIT_MM);
+    gripper.setUnit(RobotiqGripper::SPEED, RobotiqGripper::UNIT_NORMALIZED);
+    gripper.setUnit(RobotiqGripper::FORCE, RobotiqGripper::UNIT_NORMALIZED);
+
+    gripper.setPositionRange_mm(140);
+    std::cout << "OpenPosition: " << gripper.getOpenPosition() << "  ClosedPosition: " << gripper.getClosedPosition()
+            << std::endl;
+    // We preset force and and speed so we don't need to pass it to the following move functions
+    gripper.setForce(0.05);
+    gripper.setSpeed(0.5);
+    gripper.move(140);
+
+    while (control_state->activate) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+
+        while (!queue->empty()) {
+            int action = queue->pop();    
+            if (action == ObstacleMoveRight) {
+                
+                // move to ball location 
+                std::vector<double> above_arena_j = {-1.576975170766012, -1.8444544277586878, -0.7966947555541992, -2.071050306359762, 1.5704565048217773, -0.02591878572572881};
+
+                if (!control_state->stop) {
+                    moveJ_async(&robot_control, control_state, above_arena_j, 1.2, 1.0);
+                }
+
+                // move above the obstacle
+                std::vector<double> obstacle_state_0 = {-0.335651710530878, -0.9300521266429088, 0.3253945283673697, -0.9581045723043471, 2.991928097769146, -8.252610221622789e-05};
+                std::vector<double> above_obstacle = obstacle_state_0;
+                above_obstacle[2] = above_obstacle[2] + 0.15;
+
+                ur_rtde::Path path;
+                double velocity = 1.3;
+                double acceleration = 1.3;
+
+                std::vector<double> obstacle_state_0_path;
+                std::vector<double> above_obstacle_path;
+
+                for (int i = 0; i < obstacle_state_0.size(); i++)
+                    obstacle_state_0_path.push_back(obstacle_state_0[i]);
+                obstacle_state_0_path.push_back(velocity);
+                obstacle_state_0_path.push_back(acceleration);
+                obstacle_state_0_path.push_back(0);
+
+                for (int i = 0; i < above_obstacle.size(); i++)
+                    above_obstacle_path.push_back(above_obstacle[i]);
+                above_obstacle_path.push_back(0.5);
+                above_obstacle_path.push_back(0.5);
+                above_obstacle_path.push_back(0);
+
+                path.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, above_obstacle_path});
+                path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, obstacle_state_0_path});
+
+                if (!control_state->stop) {
+                    move_path_async(&robot_control, control_state, path);
+                }
+
+
+                // pick up the obstacle 
+
+
+                // position the obstacle to the right 
+
+
+            }
+
+        }
+    }
+    
+    robot_control.stopScript();
+    printf("Robot thread exit\n");
+}
+
 
 #endif

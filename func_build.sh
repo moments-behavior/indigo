@@ -1,1 +1,1 @@
-g++ -std=c++14 -o targets/realtime_controller prototype/realtime_controller.cpp -lrtde -lncurses
+g++ -std=c++14 -o targets/transpose prototype/transpose.cpp -lrtde -lncurses
