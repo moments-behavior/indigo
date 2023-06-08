@@ -407,7 +407,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
             if (action == GrabBall) {
                 
                 // move to ball location 
-                std::vector<double> above_arena_j = {-1.576975170766012, -1.8444544277586878, -0.7966947555541992, -2.071050306359762, 1.5704565048217773, -0.02591878572572881};
+                std::vector<double> above_arena_j = {-1.4784882704364222, -1.4564135831645508, -1.3549933433532715, -1.900963922540182, 1.5698461532592773, 0.07291722297668457};
                 std::vector<double> ball_tcp = {-0.05433835277152593, 0.2695593223234822, 1.0389925099673774, -2.4834972956206047, 0.05556845155545027, -0.26095440566681316};
                 std::vector<double> dispenser_tcp = {-0.05431924850549165, 0.25122034914187874, 1.0838384985764156, -2.4835604526826605, 0.05554527947355229, -0.2610460203241588};
                 std::vector<double> dispenser_j = {-2.2379944960223597, -2.22247376064443, 1.359448258076803, -1.3546689313701172, -1.360208813344137, -0.552307430897848};
@@ -492,7 +492,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, above_ramp_t_path});
                 path.addEntry({PathEntry::MoveJ,
                                PathEntry::PositionJoints,
-                               {-1.576975170766012, -1.8444544277586878, -0.7966947555541992, -2.071050306359762, 1.5704565048217773, -0.02591878572572881, velocity, acceleration, 0}});
+                               {-1.4784882704364222, -1.4564135831645508, -1.3549933433532715, -1.900963922540182, 1.5698461532592773, 0.07291722297668457, velocity, acceleration, 0}});
                                
                 if (!control_state->stop) {
                     gripper_open_sync(&gripper, control_state, 70);
@@ -557,7 +557,7 @@ void bumblebee_robot_process(const char* ip, ControlState* control_state, TSQueu
 
             if (action == InitialObstacleLocation) {
 
-                std::vector<double> above_arena_j = {-1.576975170766012, -1.8444544277586878, -0.7966947555541992, -2.071050306359762, 1.5704565048217773, -0.02591878572572881};
+                std::vector<double> above_arena_j = {-1.6720612684832972, -1.6549965343871058, -1.0952343940734863, -1.9624201260008753, 1.5720131397247314, -0.11925918260683233};
                 if (!control_state->stop) {
                     moveJ_async(&robot_control, control_state, above_arena_j, 1.2, 1.0);
                 }
@@ -609,7 +609,7 @@ void bumblebee_robot_process(const char* ip, ControlState* control_state, TSQueu
                 above_obstacle_path.push_back(0.5);
                 above_obstacle_path.push_back(0);
 
-                std::vector<double> above_arena_j = {-1.576975170766012, -1.8444544277586878, -0.7966947555541992, -2.071050306359762, 1.5704565048217773, -0.02591878572572881};
+                std::vector<double> above_arena_j = {-1.6720612684832972, -1.6549965343871058, -1.0952343940734863, -1.9624201260008753, 1.5720131397247314, -0.11925918260683233};
 
                 double velocity = 1.0;
                 double acceleration = 1.0;
@@ -637,7 +637,7 @@ void bumblebee_robot_process(const char* ip, ControlState* control_state, TSQueu
 
             if (action == ObstacleMoveRight) {
                 // move to ball location 
-                std::vector<double> above_arena_j = {-1.576975170766012, -1.8444544277586878, -0.7966947555541992, -2.071050306359762, 1.5704565048217773, -0.02591878572572881};
+                std::vector<double> above_arena_j = {-1.6720612684832972, -1.6549965343871058, -1.0952343940734863, -1.9624201260008753, 1.5720131397247314, -0.11925918260683233};
 
                 if (!control_state->stop) {
                     moveJ_async(&robot_control, control_state, above_arena_j, 1.2, 1.0);
@@ -749,7 +749,7 @@ void bumblebee_robot_process(const char* ip, ControlState* control_state, TSQueu
 
             if (action == ObstacleMoveLeft) {
                 // move to ball location 
-                std::vector<double> above_arena_j = {-1.576975170766012, -1.8444544277586878, -0.7966947555541992, -2.071050306359762, 1.5704565048217773, -0.02591878572572881};
+                std::vector<double> above_arena_j = {-1.6720612684832972, -1.6549965343871058, -1.0952343940734863, -1.9624201260008753, 1.5720131397247314, -0.11925918260683233};
 
                 if (!control_state->stop) {
                     moveJ_async(&robot_control, control_state, above_arena_j, 1.2, 1.0);
@@ -899,7 +899,7 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
             int action = queue->pop();    
             if (action == ObstacleMoveRight) {
                 // move to ball location 
-                std::vector<double> above_arena_j = {-1.576975170766012, -1.8444544277586878, -0.7966947555541992, -2.071050306359762, 1.5704565048217773, -0.02591878572572881};
+                std::vector<double> above_arena_j = {-1.0392091909991663, -1.4036839765361329, -1.4960312843322754, -1.8135763607420863, 1.5699734687805176, 0.5319104194641113};
 
                 if (!control_state->stop) {
                     moveJ_async(&robot_control, control_state, above_arena_j, 1.2, 1.0);
@@ -1001,7 +1001,7 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
                     move_path_async(&robot_control, control_state, path3);
                 }
 
-                std::vector<double> out_of_camera_j = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};
+                std::vector<double> out_of_camera_j = {0.39556360244750977, -1.7887522182860316, -0.16179800033569336, -1.654752870599264, -0.1336286703692835, -0.3313959280597132};
                 if (!control_state->stop) {
                     moveJ_async(&robot_control, control_state, out_of_camera_j, 1.2, 1.0);
                 }
@@ -1009,7 +1009,7 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
 
             if (action == ObstacleMoveLeft) {
                 // move to ball location 
-                std::vector<double> above_arena_j = {-1.576975170766012, -1.8444544277586878, -0.7966947555541992, -2.071050306359762, 1.5704565048217773, -0.02591878572572881};
+                std::vector<double> above_arena_j = {-1.0392091909991663, -1.4036839765361329, -1.4960312843322754, -1.8135763607420863, 1.5699734687805176, 0.5319104194641113};
 
                 if (!control_state->stop) {
                     moveJ_async(&robot_control, control_state, above_arena_j, 1.2, 1.0);
@@ -1111,7 +1111,7 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
                     move_path_async(&robot_control, control_state, path3);
                 }
 
-                std::vector<double> out_of_camera_j = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};
+                std::vector<double> out_of_camera_j = {0.39556360244750977, -1.7887522182860316, -0.16179800033569336, -1.654752870599264, -0.1336286703692835, -0.3313959280597132};
                 if (!control_state->stop) {
                     moveJ_async(&robot_control, control_state, out_of_camera_j, 1.2, 1.0);
                 }

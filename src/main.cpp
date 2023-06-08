@@ -119,6 +119,8 @@ int main(int, char **)
     TSQueue<int> optimus_queue; 
 
     int obstacle_state = 0; 
+    int move_obstacle = 0;
+    bool change_color = false;
 
     // Main loop
 #ifdef __EMSCRIPTEN__
@@ -175,6 +177,11 @@ int main(int, char **)
                 }
             }
 
+            if (move_obstacle >= 3) {
+                ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor::HSV(0.05f, 0.8f, 0.8f));
+                change_color = true;
+            }
+
 
             if (ImGui::Button("Move Obstacle"))
             {
@@ -194,7 +201,16 @@ int main(int, char **)
                     bumblebee_queue.push(ObstacleMoveLeft);
                 }
                 obstacle_state++;
+                move_obstacle = 0;
             }
+
+            if (change_color){
+                    ImGui::PopStyleColor();
+                    change_color = false;
+            }
+            
+           
+
 
             if (ImGui::Button("Identify Initial Obstacle Location")) {
 
@@ -204,10 +220,6 @@ int main(int, char **)
             if (ImGui::Button("End Of Identification")) {
 
                 bumblebee_queue.push(EndOfIdentification);
-            }
-
-            if (ImGui::Button("Go Home")) {
-                bumblebee_queue.push(GoHome);
             }
 
             ImGui::End();
@@ -242,6 +254,7 @@ int main(int, char **)
             if (ImGui::Button("Drop ball"))
             {
                 optimus_queue.push(DropBall);
+                move_obstacle++;
             }
 
             ImGui::End();
