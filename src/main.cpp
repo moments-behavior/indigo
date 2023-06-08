@@ -257,6 +257,27 @@ int main(int, char **)
                 move_obstacle++;
             }
 
+
+            if (ImGui::BeginTable("table1", 1))
+            {
+
+                ImGui::TableSetupColumn("Action Queue");
+                ImGui::TableHeadersRow();
+
+                for (int row = 0; row < optimus_queue.size(); row++)
+                {
+                    ImGui::TableNextRow();
+                    for (int column = 0; column < 1; column++)
+                    {
+                        ImGui::TableSetColumnIndex(column);
+                        char buf[32];
+                        sprintf(buf, "%s", ActionPrimitivesStr[optimus_queue.at(row)]);
+                        ImGui::TextUnformatted(buf);
+                    }
+                }
+                ImGui::EndTable();
+            }
+
             ImGui::End();
         }
        

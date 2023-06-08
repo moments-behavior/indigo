@@ -5,13 +5,13 @@
 #include <iostream>
 #include <mutex>
 #include <queue>
-  
+
 // Thread-safe queue
 template <typename T>
 class TSQueue {
 private:
     // Underlying queue
-    std::queue<T> m_queue;
+    std::vector<T> m_queue;
   
     // mutex for thread synchronization
     std::mutex m_mutex;
@@ -28,7 +28,7 @@ public:
         std::unique_lock<std::mutex> lock(m_mutex);
   
         // Add item
-        m_queue.push(item);
+        m_queue.push_back(item);
   
         // Notify one thread that
         // is waiting
@@ -48,8 +48,7 @@ public:
   
         // retrieve item
         T item = m_queue.front();
-        m_queue.pop();
-  
+        m_queue.erase(m_queue.begin());
         // return item
         return item;
     }
@@ -65,5 +64,10 @@ public:
     {
         return m_queue.front();
     }
+    T at(int idx) 
+    {
+        return m_queue[idx];
+    }
 };
+
 #endif
