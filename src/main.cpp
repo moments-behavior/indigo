@@ -190,11 +190,13 @@ int main(int, char **)
                 }
 
                 if (obstacle_state == 1) {
-                    grimlock_queue.push(ObstacleMoveRight);
+                    // grimlock_queue.push(ObstacleMoveRight);
+                    bumblebee_queue.push(ObstacleMoveForward);
                 }
 
                 if (obstacle_state == 2) {
-                    grimlock_queue.push(ObstacleMoveLeft);
+                    // grimlock_queue.push(ObstacleMoveLeft);
+                    bumblebee_queue.push(ObstacleMoveBack);
                 }
 
                 if (obstacle_state == 3) {
