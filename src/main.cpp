@@ -254,9 +254,14 @@ int main(int, char **)
                 optimus_queue.push(GrabBall);
             }
 
-            if (ImGui::Button("Place ball ramp"))
+            if (ImGui::Button("Place ball ramp left"))
             {
-                optimus_queue.push(PlaceBallRamp);
+                optimus_queue.push(PlaceBallRampLeft);
+            }
+
+            if (ImGui::Button("Place ball ramp right"))
+            {
+                optimus_queue.push(PlaceBallRampRight);
             }
 
             if (ImGui::Button("Drop ball"))

@@ -40,10 +40,10 @@ void printStatus(int Status) {
 }
 
 enum ActionPrimitives {   
-    GoHome, GoWorksurface, OpenGripper, CloseGripper, StopJ, StopL, GrabBall, PlaceBallRamp, DropBall, InitiateJogging, JogUp, StopJogging, GetPose, PoseTrans, ObstacleMoveRight, ObstacleMoveLeft, ObstacleMoveForward, ObstacleMoveBack, InitialObstacleLocation, EndOfIdentification, MoveRampLeft, MoveRampRight
+    GoHome, GoWorksurface, OpenGripper, CloseGripper, StopJ, StopL, GrabBall, PlaceBallRamp, DropBall, InitiateJogging, JogUp, StopJogging, GetPose, PoseTrans, ObstacleMoveRight, ObstacleMoveLeft, ObstacleMoveForward, ObstacleMoveBack, InitialObstacleLocation, EndOfIdentification, MoveRampLeft, MoveRampRight, PlaceBallRampRight, PlaceBallRampLeft
 };
 
-static const char *ActionPrimitivesStr[] = {"GoHome", "GoWorksurface", "OpenGripper", "CloseGripper", "StopJ", "StopL", "GrabBall", "PlaceBallRamp", "DropBall", "InitiateJogging", "JogUp", "StopJogging", "GetPose", "PoseTrans", "ObstacleMoveRight", "ObstacleMoveLeft", "ObstacleMoveForward", "ObstacleMoveBack", "InitialObstacleLocation", "EndOfIdentification", "MoveRampLeft", "MoveRampRight"};
+static const char *ActionPrimitivesStr[] = {"GoHome", "GoWorksurface", "OpenGripper", "CloseGripper", "StopJ", "StopL", "GrabBall", "PlaceBallRamp", "DropBall", "InitiateJogging", "JogUp", "StopJogging", "GetPose", "PoseTrans", "ObstacleMoveRight", "ObstacleMoveLeft", "ObstacleMoveForward", "ObstacleMoveBack", "InitialObstacleLocation", "EndOfIdentification", "MoveRampLeft", "MoveRampRight", "PlaceBallRampRight", "PlaceBallRampLeft"};
 
 void moveJ_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<double>& joint_psn, double speed, double acceleration)
 {
@@ -550,9 +550,42 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 }
             }
 
-            if (action == PlaceBallRamp) {
+            if (action == PlaceBallRampRight) {
                 std::vector<double> drop_ball_t; 
-                drop_ball_t = {0.5441259829897369, -0.7097772717183238, 0.4143820686976264, -1.4208465250891529, -2.801926674904071, 9.513386568106764e-06};
+                drop_ball_t = {0.5441168178563583, -0.6831037447872875, 0.4203820686976264, 1.4208619237049016, 2.801838819076234, -1.659467504756093e-05};
+                std::vector<double> above_ramp_t = drop_ball_t;
+                above_ramp_t[2] = drop_ball_t[2] + 0.15;
+
+                ur_rtde::Path path;
+                double velocity = 1.6;
+                double acceleration = 1.6;
+
+                std::vector<double> drop_ball_t_path;
+                std::vector<double> above_ramp_t_path;
+
+                for (int i = 0; i < above_ramp_t.size(); i++)
+                    above_ramp_t_path.push_back(above_ramp_t[i]);
+                above_ramp_t_path.push_back(velocity);
+                above_ramp_t_path.push_back(acceleration);
+                above_ramp_t_path.push_back(0);
+
+                for (int i = 0; i < drop_ball_t.size(); i++)
+                    drop_ball_t_path.push_back(drop_ball_t[i]);
+                drop_ball_t_path.push_back(0.5);
+                drop_ball_t_path.push_back(0.5);
+                drop_ball_t_path.push_back(0);
+                
+                path.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, above_ramp_t_path});
+                path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, drop_ball_t_path});
+
+                if (!control_state->stop) {
+                    move_path_async(&robot_control, control_state, path);
+                }
+            }
+
+            if (action == PlaceBallRampLeft) {
+                std::vector<double> drop_ball_t; 
+                drop_ball_t = {-0.6124250527604702, -0.5930818275370264, 0.4203820686976264, -1.1915070871291948, 2.9068254620867546, 0.00010283973105144961};;
 
                 std::vector<double> above_ramp_t = drop_ball_t;
                 above_ramp_t[2] = drop_ball_t[2] + 0.15;
