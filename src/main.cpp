@@ -150,82 +150,88 @@ int main(int, char **)
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
        
-        {
-            ImGui::Begin("Bumblebee and Grimlock Control");
+        // {
+        //     ImGui::Begin("Bumblebee and Grimlock Control");
 
-            ImGui::InputInt("Obstacle state", &obstacle_state);
+        //     ImGui::InputInt("Obstacle state", &obstacle_state);
 
-            if (ImGui::Button(bumblebee_state.activate ? "Deactivate Bumblebee": "Activate Bumblebee"))
-            {
-                bumblebee_state.activate = !bumblebee_state.activate;
-                if (bumblebee_state.activate) {
-                    bumblebee_thread = std::thread(&bumblebee_robot_process, bumblebee_ip, &bumblebee_state, &bumblebee_queue);
-                }
-                else {
-                    bumblebee_thread.join();
-                }
-            }
+        //     if (ImGui::Button(bumblebee_state.activate ? "Deactivate Bumblebee": "Activate Bumblebee"))
+        //     {
+        //         bumblebee_state.activate = !bumblebee_state.activate;
+        //         if (bumblebee_state.activate) {
+        //             bumblebee_thread = std::thread(&bumblebee_robot_process, bumblebee_ip, &bumblebee_state, &bumblebee_queue);
+        //         }
+        //         else {
+        //             bumblebee_thread.join();
+        //         }
+        //     }
 
-            if (ImGui::Button(grimlock_state.activate ? "Deactivate Grimlock": "Activate Grimlock"))
-            {
-                grimlock_state.activate = !grimlock_state.activate;
-                if (grimlock_state.activate) {
-                    grimlock_thread = std::thread(&grimlock_robot_process, grimlock_ip, &grimlock_state, &grimlock_queue);
-                }
-                else {
-                    grimlock_thread.join();
-                }
-            }
+        //     if (ImGui::Button(grimlock_state.activate ? "Deactivate Grimlock": "Activate Grimlock"))
+        //     {
+        //         grimlock_state.activate = !grimlock_state.activate;
+        //         if (grimlock_state.activate) {
+        //             grimlock_thread = std::thread(&grimlock_robot_process, grimlock_ip, &grimlock_state, &grimlock_queue);
+        //         }
+        //         else {
+        //             grimlock_thread.join();
+        //         }
+        //     }
 
-            if (move_obstacle >= 3) {
-                ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor::HSV(0.05f, 0.8f, 0.8f));
-                change_color = true;
-            }
+        //     if (move_obstacle >= 3) {
+        //         ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor::HSV(0.05f, 0.8f, 0.8f));
+        //         change_color = true;
+        //     }
 
 
-            if (ImGui::Button("Move Obstacle"))
-            {
-                if (obstacle_state == 0) {
-                    bumblebee_queue.push(ObstacleMoveRight);
-                }
+        //     if (ImGui::Button("Grimlock Move Obstacle"))
+        //     {
+        //         grimlock_queue.push(ObstacleMoveRight);
+        //     }
 
-                if (obstacle_state == 1) {
-                    // grimlock_queue.push(ObstacleMoveRight);
-                    bumblebee_queue.push(ObstacleMoveForward);
-                }
 
-                if (obstacle_state == 2) {
-                    // grimlock_queue.push(ObstacleMoveLeft);
-                    bumblebee_queue.push(ObstacleMoveBack);
-                }
+        //     if (ImGui::Button("Move Obstacle"))
+        //     {
+        //         if (obstacle_state == 0) {
+        //             bumblebee_queue.push(ObstacleMoveRight);
+        //         }
 
-                if (obstacle_state == 3) {
-                    bumblebee_queue.push(ObstacleMoveLeft);
-                }
-                obstacle_state++;
-                move_obstacle = 0;
-            }
+        //         if (obstacle_state == 1) {
+        //             // grimlock_queue.push(ObstacleMoveRight);
+        //             bumblebee_queue.push(ObstacleMoveForward);
+        //         }
 
-            if (change_color){
-                    ImGui::PopStyleColor();
-                    change_color = false;
-            }
+        //         if (obstacle_state == 2) {
+        //             // grimlock_queue.push(ObstacleMoveLeft);
+        //             bumblebee_queue.push(ObstacleMoveBack);
+        //         }
+
+        //         if (obstacle_state == 3) {
+        //             bumblebee_queue.push(ObstacleMoveLeft);
+        //         }
+        //         obstacle_state++;
+        //         move_obstacle = 0;
+        //     }
+
+        //     if (change_color){
+        //             ImGui::PopStyleColor();
+        //             change_color = false;
+        //     }
             
            
 
 
-            if (ImGui::Button("Identify Initial Obstacle Location")) {
+        //     if (ImGui::Button("Identify Initial Obstacle Location")) {
 
-                bumblebee_queue.push(InitialObstacleLocation);
-            }
+        //         bumblebee_queue.push(InitialObstacleLocation);
+        //     }
 
-            if (ImGui::Button("End Of Identification")) {
+        //     if (ImGui::Button("End Of Identification")) {
 
-                bumblebee_queue.push(EndOfIdentification);
-            }
+        //         bumblebee_queue.push(EndOfIdentification);
+        //     }
 
-            ImGui::End();
-        }
+        //     ImGui::End();
+        // }
        
 
 
@@ -259,6 +265,17 @@ int main(int, char **)
                 move_obstacle++;
             }
 
+            if (ImGui::Button("Move Ramp Left"))
+            {
+                optimus_queue.push(MoveRampLeft);
+                move_obstacle++;
+            }
+
+            if (ImGui::Button("Move Ramp Right"))
+            {
+                optimus_queue.push(MoveRampRight);
+                move_obstacle++;
+            }
 
             if (ImGui::BeginTable("table1", 1))
             {
