@@ -216,8 +216,8 @@ void move_arena_obstacle(RTDEControlInterface* robot_control, RobotiqGripper* gr
 
     for (int i = 0; i < above_obstacle.size(); i++)
         above_obstacle_path.push_back(above_obstacle[i]);
-    above_obstacle_path.push_back(0.5);
-    above_obstacle_path.push_back(0.5);
+    above_obstacle_path.push_back(0.8);
+    above_obstacle_path.push_back(0.8);
     above_obstacle_path.push_back(0);
 
     path.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, above_obstacle_path});
@@ -654,18 +654,25 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
 
             if (action == MoveRampLeft) {
                 gripper.move(140);
+                gripper.waitForMotionComplete();
                 std::vector<double> obstacle_state_0 = {0.5441168178563583, -0.6831037447872875, 0.33033822658734835, 1.4208619237049016, 2.801838819076234, -1.659467504756093e-05};
-                std::vector<double> obstacle_state_1 = {-0.6124250527604702, -0.5930818275370264, 0.3302098862905253, -1.1915070871291948, 2.9068254620867546, 0.00010283973105144961};
+                std::vector<double> obstacle_state_1 = {-0.6102562652192847, -0.5899235378479807, 0.3302098862905253, -1.2668802171023967, 2.855494475394307, 0.019677572191730903};
+
                 move_arena_obstacle(&robot_control, &gripper, control_state, above_arena_j, obstacle_state_0, obstacle_state_1, out_of_camera_j);
                 gripper.move(70);
+                gripper.waitForMotionComplete();
+
             }
 
             if (action == MoveRampRight) {
                 gripper.move(140);
+                gripper.waitForMotionComplete();
                 std::vector<double> obstacle_state_0 = {-0.6124250527604702, -0.5930818275370264, 0.3302098862905253, -1.1915070871291948, 2.9068254620867546, 0.00010283973105144961};
                 std::vector<double> obstacle_state_1 = {0.5441168178563583, -0.6831037447872875, 0.33033822658734835, 1.4208619237049016, 2.801838819076234, -1.659467504756093e-05};
                 move_arena_obstacle(&robot_control, &gripper, control_state, above_arena_j, obstacle_state_0, obstacle_state_1, out_of_camera_j);
                 gripper.move(70);
+                gripper.waitForMotionComplete();
+
             }
         }
     }

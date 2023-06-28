@@ -119,6 +119,7 @@ int main(int, char **)
     TSQueue<int> optimus_queue; 
 
     int obstacle_state = 0; 
+    int ramp_state = 0;
     int move_obstacle = 0;
     bool change_color = false;
 
@@ -134,6 +135,10 @@ int main(int, char **)
     {
         if (obstacle_state == 4) {
             obstacle_state = 0;
+        }
+
+        if (ramp_state == 2) {
+            ramp_state = 0;
         }
 
         if (grimlock_state.ball_idx == 16) {grimlock_state.ball_idx = 0;}
@@ -238,6 +243,8 @@ int main(int, char **)
         {
             ImGui::Begin("Optimus Control");
 
+            ImGui::InputInt("Ramp state", &ramp_state);
+
             if (ImGui::Button(optimus_state.activate ? "Deactivate Optimus": "Activate Optimus"))
             {
                 optimus_state.activate = !optimus_state.activate;
@@ -254,14 +261,14 @@ int main(int, char **)
                 optimus_queue.push(GrabBall);
             }
 
-            if (ImGui::Button("Place ball ramp left"))
+            if (ImGui::Button("Place ball ramp"))
             {
-                optimus_queue.push(PlaceBallRampLeft);
-            }
-
-            if (ImGui::Button("Place ball ramp right"))
-            {
-                optimus_queue.push(PlaceBallRampRight);
+                if (ramp_state == 1) {
+                    optimus_queue.push(PlaceBallRampLeft);
+                } 
+                else {
+                    optimus_queue.push(PlaceBallRampRight);
+                }
             }
 
             if (ImGui::Button("Drop ball"))
@@ -270,17 +277,28 @@ int main(int, char **)
                 move_obstacle++;
             }
 
-            if (ImGui::Button("Move Ramp Left"))
-            {
-                optimus_queue.push(MoveRampLeft);
-                move_obstacle++;
+            if (move_obstacle >= 3) {
+                ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor::HSV(0.05f, 0.8f, 0.8f));
+                change_color = true;
             }
 
-            if (ImGui::Button("Move Ramp Right"))
+            if (ImGui::Button("Move Ramp"))
             {
-                optimus_queue.push(MoveRampRight);
-                move_obstacle++;
+                if (ramp_state == 0) {
+                    optimus_queue.push(MoveRampLeft);
+                    ramp_state = 1;
+                } else {
+                    optimus_queue.push(MoveRampRight);
+                    ramp_state = 0;
+                }
+                move_obstacle = 0;
             }
+
+            if (change_color){
+                    ImGui::PopStyleColor();
+                    change_color = false;
+            }
+
 
             if (ImGui::BeginTable("table1", 1))
             {
