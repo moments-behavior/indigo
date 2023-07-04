@@ -222,9 +222,6 @@ int main(int, char **)
         //             change_color = false;
         //     }
             
-           
-
-
         //     if (ImGui::Button("Identify Initial Obstacle Location")) {
 
         //         bumblebee_queue.push(InitialObstacleLocation);
@@ -235,13 +232,64 @@ int main(int, char **)
         //         bumblebee_queue.push(EndOfIdentification);
         //     }
 
-        //     ImGui::End();
         // }
+       
+
+       {
+            ImGui::Begin("Grimlock Control");
+
+            ImGui::InputInt("Ball counter", &grimlock_state.ball_idx);
+
+            if (ImGui::Button(grimlock_state.activate ? "Deactivate Grimlock": "Activate Grimlock"))
+            {
+                grimlock_state.activate = !grimlock_state.activate;
+                if (grimlock_state.activate) {
+                    grimlock_thread = std::thread(&grimlock_robot_process, grimlock_ip, &grimlock_state, &grimlock_queue);
+                }
+                else {
+                    grimlock_thread.join();
+                }
+            }
+
+            if (ImGui::Button("Grimlock Go Home"))
+            {
+                grimlock_queue.push(GoHome);
+            }
+
+            if (ImGui::Button("Grimlock Go Home Left"))
+            {
+                grimlock_queue.push(GoHomeLeft);
+            }
+
+            if (ImGui::Button("Grimlock Go Above Arena"))
+            {
+                grimlock_queue.push(GoAboveArena);
+            }
+
+            if (ImGui::Button("Grimlock Grab Ball"))
+            {
+                grimlock_queue.push(GrabBall);
+            }
+
+            if (ImGui::Button("Place ball Arena"))
+            {
+                grimlock_queue.push(PlaceBallArena);
+            }
+
+            if (ImGui::Button("Drop ball"))
+            {
+                grimlock_queue.push(DropBall);
+                grimlock_state.ball_idx++;
+            }
+            ImGui::End();
+        }
        
 
 
         {
             ImGui::Begin("Optimus Control");
+
+            ImGui::InputInt("Ball counter", &optimus_state.ball_idx);
 
             ImGui::InputInt("Ramp state", &ramp_state);
 
@@ -274,6 +322,7 @@ int main(int, char **)
             if (ImGui::Button("Drop ball"))
             {
                 optimus_queue.push(DropBall);
+                optimus_state.ball_idx++;
                 move_obstacle++;
             }
 
