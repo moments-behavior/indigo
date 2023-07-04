@@ -236,11 +236,57 @@ int main(int, char **)
        
 
        {
+            ImGui::Begin("Bumblebee Control");
+
+            ImGui::InputInt("Ball counter", &bumblebee_state.ball_idx);
+
+            if (ImGui::Button(bumblebee_state.activate ? "Deactivate": "Activate"))
+            {
+                bumblebee_state.activate = !bumblebee_state.activate;
+                if (bumblebee_state.activate) {
+                    bumblebee_thread = std::thread(&bumblebee_robot_process, bumblebee_ip, &bumblebee_state, &bumblebee_queue);
+                }
+                else {
+                    bumblebee_thread.join();
+                }
+            }
+
+            if (ImGui::Button("Go Home"))
+            {
+                bumblebee_queue.push(GoHome);
+            }
+
+
+            if (ImGui::Button("Go Above Arena"))
+            {
+                bumblebee_queue.push(GoAboveArena);
+            }
+
+            if (ImGui::Button("Grab Ball"))
+            {
+                bumblebee_queue.push(GrabBall);
+            }
+
+            if (ImGui::Button("Place ball Arena"))
+            {
+                bumblebee_queue.push(PlaceBallArena);
+            }
+
+            if (ImGui::Button("Drop ball"))
+            {
+                bumblebee_queue.push(DropBall);
+                bumblebee_state.ball_idx++;
+            }
+            ImGui::End();
+        }
+       
+
+        {
             ImGui::Begin("Grimlock Control");
 
             ImGui::InputInt("Ball counter", &grimlock_state.ball_idx);
 
-            if (ImGui::Button(grimlock_state.activate ? "Deactivate Grimlock": "Activate Grimlock"))
+            if (ImGui::Button(grimlock_state.activate ? "Deactivate": "Activate"))
             {
                 grimlock_state.activate = !grimlock_state.activate;
                 if (grimlock_state.activate) {
@@ -251,22 +297,22 @@ int main(int, char **)
                 }
             }
 
-            if (ImGui::Button("Grimlock Go Home"))
+            if (ImGui::Button("Go Home"))
             {
                 grimlock_queue.push(GoHome);
             }
 
-            if (ImGui::Button("Grimlock Go Home Left"))
+            if (ImGui::Button("Go Home Left"))
             {
                 grimlock_queue.push(GoHomeLeft);
             }
 
-            if (ImGui::Button("Grimlock Go Above Arena"))
+            if (ImGui::Button("Go Above Arena"))
             {
                 grimlock_queue.push(GoAboveArena);
             }
 
-            if (ImGui::Button("Grimlock Grab Ball"))
+            if (ImGui::Button("Grab Ball"))
             {
                 grimlock_queue.push(GrabBall);
             }
@@ -283,7 +329,6 @@ int main(int, char **)
             }
             ImGui::End();
         }
-       
 
 
         {
