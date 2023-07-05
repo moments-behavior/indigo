@@ -267,9 +267,9 @@ int main(int, char **)
                 bumblebee_queue.push(GrabBall);
             }
 
-            if (ImGui::Button("Place ball Arena"))
+            if (ImGui::Button("GiveBall"))
             {
-                bumblebee_queue.push(PlaceBallArena);
+                bumblebee_queue.push(GiveBall);
             }
 
             if (ImGui::Button("Drop ball"))
@@ -317,9 +317,9 @@ int main(int, char **)
                 grimlock_queue.push(GrabBall);
             }
 
-            if (ImGui::Button("Place ball Arena"))
+            if (ImGui::Button("GiveBall"))
             {
-                grimlock_queue.push(PlaceBallArena);
+                grimlock_queue.push(GiveBall);
             }
 
             if (ImGui::Button("Drop ball"))
@@ -336,9 +336,7 @@ int main(int, char **)
 
             ImGui::InputInt("Ball counter", &optimus_state.ball_idx);
 
-            ImGui::InputInt("Ramp state", &ramp_state);
-
-            if (ImGui::Button(optimus_state.activate ? "Deactivate Optimus": "Activate Optimus"))
+            if (ImGui::Button(optimus_state.activate ? "Deactivate": "Activate"))
             {
                 optimus_state.activate = !optimus_state.activate;
                 if (optimus_state.activate) {
@@ -349,73 +347,121 @@ int main(int, char **)
                 }
             }
 
+            if (ImGui::Button("Go Home"))
+            {
+                optimus_queue.push(GoHome);
+            }
+
+            if (ImGui::Button("Go Above Arena"))
+            {
+                optimus_queue.push(GoAboveArena);
+            }
+
             if (ImGui::Button("Grab Ball"))
             {
                 optimus_queue.push(GrabBall);
             }
 
-            if (ImGui::Button("Place ball ramp"))
+            if (ImGui::Button("Give Ball"))
             {
-                if (ramp_state == 1) {
-                    optimus_queue.push(PlaceBallRampLeft);
-                } 
-                else {
-                    optimus_queue.push(PlaceBallRampRight);
-                }
+                optimus_queue.push(GiveBall);
             }
 
             if (ImGui::Button("Drop ball"))
             {
                 optimus_queue.push(DropBall);
                 optimus_state.ball_idx++;
-                move_obstacle++;
             }
-
-            if (move_obstacle >= 3) {
-                ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor::HSV(0.05f, 0.8f, 0.8f));
-                change_color = true;
-            }
-
-            if (ImGui::Button("Move Ramp"))
-            {
-                if (ramp_state == 0) {
-                    optimus_queue.push(MoveRampLeft);
-                    ramp_state = 1;
-                } else {
-                    optimus_queue.push(MoveRampRight);
-                    ramp_state = 0;
-                }
-                move_obstacle = 0;
-            }
-
-            if (change_color){
-                    ImGui::PopStyleColor();
-                    change_color = false;
-            }
-
-
-            if (ImGui::BeginTable("table1", 1))
-            {
-
-                ImGui::TableSetupColumn("Action Queue");
-                ImGui::TableHeadersRow();
-
-                for (int row = 0; row < optimus_queue.size(); row++)
-                {
-                    ImGui::TableNextRow();
-                    for (int column = 0; column < 1; column++)
-                    {
-                        ImGui::TableSetColumnIndex(column);
-                        char buf[32];
-                        sprintf(buf, "%s", ActionPrimitivesStr[optimus_queue.at(row)]);
-                        ImGui::TextUnformatted(buf);
-                    }
-                }
-                ImGui::EndTable();
-            }
-
             ImGui::End();
         }
+
+
+
+        // {
+        //     ImGui::Begin("Optimus Control");
+
+        //     ImGui::InputInt("Ball counter", &optimus_state.ball_idx);
+
+        //     ImGui::InputInt("Ramp state", &ramp_state);
+
+        //     if (ImGui::Button(optimus_state.activate ? "Deactivate Optimus": "Activate Optimus"))
+        //     {
+        //         optimus_state.activate = !optimus_state.activate;
+        //         if (optimus_state.activate) {
+        //             optimus_thread = std::thread(&optimus_robot_process, optimus_ip, &optimus_state, &optimus_queue);
+        //         }
+        //         else {
+        //             optimus_thread.join();
+        //         }
+        //     }
+
+        //     if (ImGui::Button("Grab Ball"))
+        //     {
+        //         optimus_queue.push(GrabBall);
+        //     }
+
+        //     if (ImGui::Button("Place ball ramp"))
+        //     {
+        //         if (ramp_state == 1) {
+        //             optimus_queue.push(PlaceBallRampLeft);
+        //         } 
+        //         else {
+        //             optimus_queue.push(PlaceBallRampRight);
+        //         }
+        //     }
+
+        //     if (ImGui::Button("Drop ball"))
+        //     {
+        //         optimus_queue.push(DropBall);
+        //         optimus_state.ball_idx++;
+        //         move_obstacle++;
+        //     }
+
+        //     if (move_obstacle >= 3) {
+        //         ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor::HSV(0.05f, 0.8f, 0.8f));
+        //         change_color = true;
+        //     }
+
+        //     if (ImGui::Button("Move Ramp"))
+        //     {
+        //         if (ramp_state == 0) {
+        //             optimus_queue.push(MoveRampLeft);
+        //             ramp_state = 1;
+        //         } else {
+        //             optimus_queue.push(MoveRampRight);
+        //             ramp_state = 0;
+        //         }
+        //         move_obstacle = 0;
+        //     }
+
+        //     if (change_color){
+        //             ImGui::PopStyleColor();
+        //             change_color = false;
+        //     }
+
+
+        //     if (ImGui::BeginTable("table1", 1))
+        //     {
+
+        //         ImGui::TableSetupColumn("Action Queue");
+        //         ImGui::TableHeadersRow();
+
+        //         for (int row = 0; row < optimus_queue.size(); row++)
+        //         {
+        //             ImGui::TableNextRow();
+        //             for (int column = 0; column < 1; column++)
+        //             {
+        //                 ImGui::TableSetColumnIndex(column);
+        //                 char buf[32];
+        //                 sprintf(buf, "%s", ActionPrimitivesStr[optimus_queue.at(row)]);
+        //                 ImGui::TextUnformatted(buf);
+        //             }
+        //         }
+        //         ImGui::EndTable();
+        //     }
+
+        //     ImGui::End();
+        // }
        
        
        
