@@ -123,6 +123,9 @@ int main(int, char **)
     int move_obstacle = 0;
     bool change_color = false;
 
+    bool checkbox;
+
+
     // Main loop
 #ifdef __EMSCRIPTEN__
     // For an Emscripten build we are disabling file-system access, so let's not attempt to do a fopen() of the imgui.ini file.
@@ -141,7 +144,6 @@ int main(int, char **)
             ramp_state = 0;
         }
 
-        if (grimlock_state.ball_idx == 16) {grimlock_state.ball_idx = 0;}
 
         // Poll and handle events (inputs, window resize, etc.)
         // You can read the io.WantCaptureMouse, io.WantCaptureKeyboard flags to tell if dear imgui wants to use your inputs.
@@ -256,25 +258,45 @@ int main(int, char **)
                 bumblebee_queue.push(GoHome);
             }
 
+            // if (ImGui::Button("Place Ball Arena"))
+            // {
+            //     bumblebee_queue.push(PlaceBallArena);
+            // }
 
-            if (ImGui::Button("Go Above Arena"))
-            {
-                bumblebee_queue.push(GoAboveArena);
+            if (bumblebee_state.robot_state == 0) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
             }
 
             if (ImGui::Button("Grab Ball"))
             {
                 bumblebee_queue.push(GrabBall);
+                bumblebee_state.robot_state=1;
             }
 
-            if (ImGui::Button("GiveBall"))
+
+
+            if (bumblebee_state.robot_state == 1) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
+            }
+
+            if (ImGui::Button("Give Ball"))
             {
                 bumblebee_queue.push(GiveBall);
+                bumblebee_state.robot_state=2;
+
+            }
+
+            if (bumblebee_state.robot_state == 2) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
             }
 
             if (ImGui::Button("Drop ball"))
             {
                 bumblebee_queue.push(DropBall);
+                bumblebee_state.robot_state=0;
                 bumblebee_state.ball_idx++;
             }
             ImGui::End();
@@ -299,33 +321,65 @@ int main(int, char **)
 
             if (ImGui::Button("Go Home"))
             {
-                grimlock_queue.push(GoHome);
-            }
-
-            if (ImGui::Button("Go Home Left"))
-            {
                 grimlock_queue.push(GoHomeLeft);
             }
 
-            if (ImGui::Button("Go Above Arena"))
-            {
-                grimlock_queue.push(GoAboveArena);
+
+            // if (ImGui::Button("Go Home Rright"))
+            // {
+            //     grimlock_queue.push(GoHome);
+            // }
+
+
+            // if (ImGui::Button("Place Ball Arena"))
+            // {
+            //     grimlock_queue.push(PlaceBallArena);
+            // }
+
+            if (grimlock_state.robot_state == 0) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
             }
 
             if (ImGui::Button("Grab Ball"))
             {
                 grimlock_queue.push(GrabBall);
+                grimlock_state.robot_state=1;
             }
 
-            if (ImGui::Button("GiveBall"))
+            if (grimlock_state.robot_state == 1) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
+            }
+
+            if (ImGui::Button("Give Ball"))
             {
                 grimlock_queue.push(GiveBall);
+                grimlock_state.robot_state=2;
+
+            }
+
+            // if (ImGui::Button("Grab Ramp Shelf"))
+            // {
+            //     grimlock_queue.push(GrabRampShelf);
+            // }
+
+            // if (ImGui::Button("Place Ramp Arena"))
+            // {
+            //     grimlock_queue.push(PlaceRampArena);
+            // }
+
+            if (grimlock_state.robot_state == 2) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
             }
 
             if (ImGui::Button("Drop ball"))
             {
                 grimlock_queue.push(DropBall);
                 grimlock_state.ball_idx++;
+                grimlock_state.robot_state=0;
+
             }
             ImGui::End();
         }
@@ -352,25 +406,43 @@ int main(int, char **)
                 optimus_queue.push(GoHome);
             }
 
-            if (ImGui::Button("Go Above Arena"))
-            {
-                optimus_queue.push(GoAboveArena);
+            // if (ImGui::Button("Place Ball Arena"))
+            // {
+            //     optimus_queue.push(PlaceBallArena);
+            // }
+
+            if (optimus_state.robot_state == 0) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
             }
 
             if (ImGui::Button("Grab Ball"))
             {
                 optimus_queue.push(GrabBall);
+                optimus_state.robot_state=1;
+            }
+
+            if (optimus_state.robot_state == 1) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
             }
 
             if (ImGui::Button("Give Ball"))
             {
                 optimus_queue.push(GiveBall);
+                optimus_state.robot_state=2;
+            }
+
+            if (optimus_state.robot_state == 2) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
             }
 
             if (ImGui::Button("Drop ball"))
             {
                 optimus_queue.push(DropBall);
                 optimus_state.ball_idx++;
+                optimus_state.robot_state=0;
             }
             ImGui::End();
         }
