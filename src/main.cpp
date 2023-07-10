@@ -20,6 +20,10 @@
 #include <GLES2/gl2.h>
 #endif
 #include <GLFW/glfw3.h> // Will drag system OpenGL headers
+#define ENET_IMPLEMENTATION
+#include "enet.h"
+#include "types.h"
+#include "fetch_generated.h"
 
 // [Win32] Our example includes a copy of glfw3.lib pre-compiled with VS2010 to maximize ease of testing and compatibility with old VS compilers.
 // To link with VS2010-era libraries, VS2015+ requires linking with legacy_stdio_definitions.lib, which we do using this pragma.
@@ -37,6 +41,14 @@ static void glfw_error_callback(int error, const char *description)
 {
     fprintf(stderr, "GLFW Error %d: %s\n", error, description);
 }
+
+// A nice way of printing out the system time
+std::string CurrentTimeStr()
+{
+    time_t now = time(NULL);
+    return std::string(ctime(&now));
+}
+#define CURRENT_TIME_STR CurrentTimeStr().c_str()
 
 
 // Main code
@@ -127,6 +139,58 @@ int main(int, char **)
     bool change_color = false;
 
     bool checkbox;
+    triple_f ball_xyz;
+    tuple_f grimlock_xy;
+    float grimlock_rz;
+
+    // networking
+    // initialization
+    if (enet_initialize() != 0)
+    {
+        printf("An error occurred while initializing ENet.\n");
+        return 1;
+    }
+    ENetAddress client_address;
+    enet_address_set_ip(&client_address, "127.0.0.3");
+
+    ENetHost *client = enet_host_create(&client_address, 1, 2, 0, 0, 1024);
+    if (client == NULL)
+    {
+        fprintf(stderr,
+                "An error occurred while trying to create an ENet client host.\n");
+        exit(EXIT_FAILURE);
+    }
+
+    ENetEvent event;
+    ENetPeer *peer;
+    ENetAddress host_address;
+    enet_address_set_ip(&host_address, "127.0.0.1");
+    host_address.port = 6005;
+
+    /* Initiate the connection, allocating the two channels 0 and 1. */
+    peer = enet_host_connect(client, &host_address, 2, 0);
+    if (peer == NULL)
+    {
+        fprintf(stderr,
+                "No available peers for initiating an ENet connection.\n");
+        exit(EXIT_FAILURE);
+    }
+    /* Wait up to 5 seconds for the connection attempt to succeed. */
+    if (enet_host_service(client, &event, 5000) > 0 &&
+        event.type == ENET_EVENT_TYPE_CONNECT)
+    {
+        puts("Connection succeeded.");
+    }
+    else
+    {
+        /* Either the 5 seconds are up or a disconnect event was */
+        /* received. Reset the peer in the event the 5 seconds   */
+        /* had run out without any significant event.            */
+        enet_peer_reset(peer);
+        puts("Connection failed.");
+    }
+    
+
 
 
     // Main loop
@@ -139,6 +203,42 @@ int main(int, char **)
     while (!glfwWindowShouldClose(window))
 #endif
     {
+        while (enet_host_service(client, &event, 0) > 0) {
+            switch (event.type) {
+                case ENET_EVENT_TYPE_CONNECT:
+                    printf("\nA new client connected from %x:%u. %s\n", event.peer->address.ipv4, event.peer->address.port, CURRENT_TIME_STR);
+                    /* Store any relevant client information here. */
+                    break;
+                case ENET_EVENT_TYPE_RECEIVE:
+                    {
+                        printf("\nA packet of length %lu containing %s was received from %s on channel %u. %s.\n",
+                            event.packet->dataLength,
+                            event.packet->data,
+                            event.peer->data,
+                            event.channelID,
+                            CURRENT_TIME_STR);
+                        // need to parse the data
+                        uint8_t* buffer_pointer = event.packet->data;
+                        auto scene = FetchGame::GetScene(buffer_pointer);
+                        auto ball = scene->ball();
+                        ball_xyz.x = ball->position()->x();
+                        ball_xyz.y = ball->position()->y();
+                        ball_xyz.z = ball->position()->z();
+                        std::cout << "Ball: " << ball_xyz.x << ", "  << ball_xyz.y << ", " << ball_xyz.z << "." << std::endl;  
+                        /* Clean up the packet now that we're done using it. */
+                        enet_packet_destroy(event.packet);
+                        break;
+                    }
+                case ENET_EVENT_TYPE_DISCONNECT:
+                    printf("\n%s disconnected. %s\n", event.peer->data, CURRENT_TIME_STR);
+                    /* Reset the peer's client information. */
+                    event.peer->data = NULL;
+                    break;
+                case ENET_EVENT_TYPE_NONE:
+                    break;                    
+            }
+        }
+
         if (obstacle_state == 4) {
             obstacle_state = 0;
         }
@@ -315,7 +415,7 @@ int main(int, char **)
             {
                 grimlock_state.activate = !grimlock_state.activate;
                 if (grimlock_state.activate) {
-                    grimlock_thread = std::thread(&grimlock_robot_process, grimlock_ip, &grimlock_state, &grimlock_queue);
+                    grimlock_thread = std::thread(&grimlock_robot_process, grimlock_ip, &grimlock_state, &grimlock_queue, &grimlock_xy, &grimlock_rz);
                 }
                 else {
                     grimlock_thread.join();
@@ -346,6 +446,8 @@ int main(int, char **)
 
             if (ImGui::Button("Pick Up Ball"))
             {
+                grimlock_xy.x = (ball_xyz.x + 2.90f) / 1000.0f;
+                grimlock_xy.y = (ball_xyz.y - 1166.323) / 1000.0f; 
                 grimlock_queue.push(PickUpBall);
             }
 

@@ -1,6 +1,6 @@
 #include "robot_control.h"
 
-void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue) {
+void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue, tuple_f* grimlock_xy, float* grimlock_rz) {
     
     RTDEControlInterface robot_control(ip);
     RTDEReceiveInterface robot_receive(ip);
@@ -313,7 +313,12 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
                 }
 
                 // need to check if it is a valid location before using object_tcp
-                std::vector<double> object_tcp = {0.14012911977911227, -0.5821583612758228, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
+                std::vector<double> object_tcp = {grimlock_xy->x, grimlock_xy->y, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
+                std::cout << "object tcp: " << std::endl;
+                for(int i=0; i < object_tcp.size(); i++)
+                    std::cout << object_tcp.at(i) << ' ';
+                std::cout << std::endl;
+
 
                 std::vector<double> above_object = object_tcp;
                 above_object[2] = above_object[2] + 0.10;
