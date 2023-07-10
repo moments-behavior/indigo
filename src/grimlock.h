@@ -236,6 +236,41 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
                 }
             }
 
+             if (action == PlaceBallRamp) {
+                std::vector<double> drop_ball_t; 
+                // make the path, functionalize it 
+                drop_ball_t = {0.14012438798689, -0.5821294100839814, 0.4103820686976264, 9.032759929326267e-05, -3.1415415898433214, -0.00019261688557431142};
+                
+                std::vector<double> above_ramp_t = drop_ball_t;
+                above_ramp_t[2] = drop_ball_t[2] + 0.15;
+
+                ur_rtde::Path path;
+                double velocity = 1.0;
+                double acceleration = 1.0;
+
+                std::vector<double> drop_ball_t_path;
+                std::vector<double> above_ramp_t_path;
+
+                for (int i = 0; i < above_ramp_t.size(); i++)
+                    above_ramp_t_path.push_back(above_ramp_t[i]);
+                above_ramp_t_path.push_back(velocity);
+                above_ramp_t_path.push_back(acceleration);
+                above_ramp_t_path.push_back(0);
+
+                for (int i = 0; i < drop_ball_t.size(); i++)
+                    drop_ball_t_path.push_back(drop_ball_t[i]);
+                drop_ball_t_path.push_back(0.5);
+                drop_ball_t_path.push_back(0.5);
+                drop_ball_t_path.push_back(0);
+                
+                path.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, above_ramp_t_path});
+                path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, drop_ball_t_path});
+
+                if (!control_state->stop) {
+                    move_path_async(&robot_control, control_state, path);
+                }
+            }
+
             if (action == GiveBall) {
                 std::vector<double> drop_ball_t; 
                 drop_ball_t = {0.14012911977911227, -0.5821583612758228, 0.39649682575856534, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
