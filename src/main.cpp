@@ -2,7 +2,10 @@
 // (GLFW is a cross-platform general purpose library for handling windows, inputs, OpenGL/Vulkan/Metal graphics context creation, etc.)
 // If you are new to Dear ImGui, read documentation from the docs/ folder + read the top of imgui.cpp.
 // Read online: https://github.com/ocornut/imgui/tree/master/docs
+#include "robot_control.h"
 #include "grimlock.h"
+#include "bumblebee.h"
+#include "optimus.h"
 #include <thread>
 #include <chrono>
 #include "IconsForkAwesome.h"
@@ -336,6 +339,11 @@ int main(int, char **)
             //     grimlock_queue.push(PlaceBallArena);
             // }
 
+            if (ImGui::Button("Pick Up Ball"))
+            {
+                grimlock_queue.push(PickUpBall);
+            }
+
             if (grimlock_state.robot_state == 0) {
                 ImGui::Checkbox("Next", &checkbox);
                 ImGui::SameLine();
@@ -359,15 +367,15 @@ int main(int, char **)
 
             }
 
-            // if (ImGui::Button("Grab Ramp Shelf"))
-            // {
-            //     grimlock_queue.push(GrabRampShelf);
-            // }
+            if (ImGui::Button("Grab Ramp Shelf"))
+            {
+                grimlock_queue.push(GrabRampShelf);
+            }
 
-            // if (ImGui::Button("Place Ramp Arena"))
-            // {
-            //     grimlock_queue.push(PlaceRampArena);
-            // }
+            if (ImGui::Button("Place Ramp Arena"))
+            {
+                grimlock_queue.push(PlaceRampArena);
+            }
 
             if (grimlock_state.robot_state == 2) {
                 ImGui::Checkbox("Next", &checkbox);
