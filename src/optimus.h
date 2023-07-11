@@ -1,6 +1,6 @@
 #include "robot_control.h"
 
-void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue)
+void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz)
 {
     RTDEControlInterface robot_control(ip);
     RTDEReceiveInterface robot_receive(ip);
@@ -166,6 +166,55 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
 
                 if (!control_state->stop) {
                     move_path_async(&robot_control, control_state, path);
+                }
+            }
+
+            if (action == PickUpBall) {
+                // it should take inputs from vision, right now just hard coded to test registration
+                // gripper go to 70, move to above arena, use the tcp of the ball to pick up the ball 
+                if (!control_state->stop) {
+                    gripper_open_sync(&gripper, control_state, 70);
+                }
+
+                // need to check if it is a valid location before using object_tcp
+                print_vec(*robot_tcp_pos);
+                std::vector<double> object_tcp = {robot_tcp_pos->x, robot_tcp_pos->y, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
+                std::vector<double> above_object = object_tcp;
+                above_object[2] = above_object[2] + 0.10;
+
+                ur_rtde::Path path;
+                std::vector<double> object_tcp_path(object_tcp.begin(), object_tcp.end());
+                object_tcp_path.push_back(0.8);
+                object_tcp_path.push_back(0.8);
+                object_tcp_path.push_back(0);
+                std::vector<double> above_object_path(above_object.begin(), above_object.end());
+                above_object_path.push_back(0.8);
+                above_object_path.push_back(0.8);
+                above_object_path.push_back(0);
+                std::vector<double> above_arena_j_path(above_arena_j.begin(), above_arena_j.end());
+                above_arena_j_path.push_back(0.8);
+                above_arena_j_path.push_back(0.8);
+                above_arena_j_path.push_back(0);
+
+                path.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, above_arena_j_path});
+                path.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, above_object_path});
+                path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, object_tcp_path});
+
+                if (!control_state->stop) {
+                    move_path_async(&robot_control, control_state, path);
+                }
+
+                // gripper close
+                if (!control_state->stop) {
+                    gripper_close_async(&gripper, control_state);
+                }
+
+                ur_rtde::Path path2;
+                path2.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, above_object_path});
+                path2.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, above_arena_j_path});
+
+                if (!control_state->stop) {
+                    move_path_async(&robot_control, control_state, path2);
                 }
             }
 

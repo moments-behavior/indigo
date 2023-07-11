@@ -22,8 +22,8 @@
 #include <GLFW/glfw3.h> // Will drag system OpenGL headers
 #define ENET_IMPLEMENTATION
 #include "enet.h"
-#include "types.h"
 #include "fetch_generated.h"
+#include "math.h"
 
 // [Win32] Our example includes a copy of glfw3.lib pre-compiled with VS2010 to maximize ease of testing and compatibility with old VS compilers.
 // To link with VS2010-era libraries, VS2015+ requires linking with legacy_stdio_definitions.lib, which we do using this pragma.
@@ -139,9 +139,23 @@ int main(int, char **)
     bool change_color = false;
 
     bool checkbox;
-    triple_f ball_xyz;
-    tuple_f grimlock_xy;
-    float grimlock_rz;
+    vec3 ball_xyz = {0.0, 0.0, 0.0};
+    
+    vec3 grimlock_tcp_pos;
+    float grimlock_tcp_rz;
+    mat3 rotation_matrix_grimlock = mat3_diagonal(1.0);
+    vec3 tvec_grimlock = {2.92761431, -1166.32374045, 279.28798844};
+
+    vec3 bumblebee_tcp_pos;
+    float bumblebee_tcp_rz;
+    mat3 rotation_matrix_bumblebee = {-1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 1.0};
+    vec3 tvec_bumblebee = {-1.40768614, -1176.17124577, 278.54366178};
+
+    vec3 optimus_tcp_pos;
+    float optimus_tcp_rz;
+    mat3 rotation_matrix_optimus = {0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
+    vec3 tvec_optimus = {0.368184691, -1166.59016, 275.512858};
+
 
     // networking
     // initialization
@@ -349,7 +363,7 @@ int main(int, char **)
             {
                 bumblebee_state.activate = !bumblebee_state.activate;
                 if (bumblebee_state.activate) {
-                    bumblebee_thread = std::thread(&bumblebee_robot_process, bumblebee_ip, &bumblebee_state, &bumblebee_queue);
+                    bumblebee_thread = std::thread(&bumblebee_robot_process, bumblebee_ip, &bumblebee_state, &bumblebee_queue, &bumblebee_tcp_pos, &bumblebee_tcp_rz);
                 }
                 else {
                     bumblebee_thread.join();
@@ -377,7 +391,12 @@ int main(int, char **)
                 bumblebee_state.robot_state=1;
             }
 
-
+            if (ImGui::Button("Pick Up Ball"))
+            {
+                bumblebee_tcp_pos = rotation_matrix_bumblebee * ball_xyz + tvec_bumblebee;
+                bumblebee_tcp_pos = bumblebee_tcp_pos / 1000.0f;
+                bumblebee_queue.push(PickUpBall);
+            }
 
             // if (bumblebee_state.robot_state == 1) {
             //     ImGui::Checkbox("Next", &checkbox);
@@ -415,7 +434,7 @@ int main(int, char **)
             {
                 grimlock_state.activate = !grimlock_state.activate;
                 if (grimlock_state.activate) {
-                    grimlock_thread = std::thread(&grimlock_robot_process, grimlock_ip, &grimlock_state, &grimlock_queue, &grimlock_xy, &grimlock_rz);
+                    grimlock_thread = std::thread(&grimlock_robot_process, grimlock_ip, &grimlock_state, &grimlock_queue, &grimlock_tcp_pos, &grimlock_tcp_rz);
                 }
                 else {
                     grimlock_thread.join();
@@ -446,8 +465,8 @@ int main(int, char **)
 
             if (ImGui::Button("Pick Up Ball"))
             {
-                grimlock_xy.x = (ball_xyz.x + 2.90f) / 1000.0f;
-                grimlock_xy.y = (ball_xyz.y - 1166.323) / 1000.0f; 
+                grimlock_tcp_pos = rotation_matrix_grimlock * ball_xyz + tvec_grimlock;
+                grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
                 grimlock_queue.push(PickUpBall);
             }
 
@@ -508,7 +527,7 @@ int main(int, char **)
             {
                 optimus_state.activate = !optimus_state.activate;
                 if (optimus_state.activate) {
-                    optimus_thread = std::thread(&optimus_robot_process, optimus_ip, &optimus_state, &optimus_queue);
+                    optimus_thread = std::thread(&optimus_robot_process, optimus_ip, &optimus_state, &optimus_queue, &optimus_tcp_pos, &optimus_tcp_rz);
                 }
                 else {
                     optimus_thread.join();
@@ -518,6 +537,14 @@ int main(int, char **)
             if (ImGui::Button("Go Home"))
             {
                 optimus_queue.push(GoHome);
+            }
+
+            if (ImGui::Button("Pick Up Ball"))
+            {
+                optimus_tcp_pos = rotation_matrix_optimus * ball_xyz + tvec_optimus;
+                print_vec(optimus_tcp_pos);
+                optimus_tcp_pos = optimus_tcp_pos / 1000.0f;
+                optimus_queue.push(PickUpBall);
             }
 
             // if (ImGui::Button("Place Ball Arena"))

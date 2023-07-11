@@ -7,7 +7,7 @@
 #include <ur_rtde/robotiq_gripper.h>
 #include <iostream>
 #include <string>
-#include "types.h"
+#include "math.h"
 
 using namespace ur_rtde;
 using namespace std::chrono;
