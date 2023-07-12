@@ -24,6 +24,8 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
     gripper.setForce(0.3);
     gripper.setSpeed(0.5);
     gripper.move(70);
+    // get rid off off joints position 
+    std::vector<double> above_arena_tcp = {0.14012438798689, -0.5821294100839814, 0.8057132633364492, 9.032759929326267e-05, -3.1415415898433214, -0.00019261688557431142};
     std::vector<double> above_arena_j = {-1.0392091909991663, -1.4036839765361329, -1.4960312843322754, -1.8135763607420863, 1.5699734687805176, 0.5319104194641113};
     std::vector<double> out_of_camera_j = {0.39556360244750977, -1.7887522182860316, -0.16179800033569336, -1.654752870599264, -0.1336286703692835, -0.3313959280597132};
     std::vector<double> out_of_camera_j_left = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};
@@ -163,15 +165,15 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
                 clear_off_shelf_path.push_back(0.6);
                 clear_off_shelf_path.push_back(0);
 
-                std::vector<double> above_arena_j_path(above_arena_j.begin(), above_arena_j.end());
-                above_arena_j_path.push_back(0.8);
-                above_arena_j_path.push_back(0.6);
-                above_arena_j_path.push_back(0);
+                std::vector<double> above_arena_tcp_path(above_arena_tcp.begin(), above_arena_tcp.end());
+                above_arena_tcp_path.push_back(0.8);
+                above_arena_tcp_path.push_back(0.6);
+                above_arena_tcp_path.push_back(0);
 
                 ur_rtde::Path path2;
                 path2.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, above_ramp_shelf_low_path});
                 path2.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, clear_off_shelf_path});
-                path2.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, above_arena_j_path});
+                path2.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, above_arena_tcp_path});
 
                 if (!control_state->stop) {
                     move_path_async(&robot_control, control_state, path2);
@@ -179,9 +181,10 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
             }
 
             if (action == PlaceRampArena) {
-                std::vector<double> drop_ball_t; 
-                drop_ball_t = {0.14012438798689, -0.5821294100839814, 0.32752755896232155, 9.032759929326267e-05, -3.1415415898433214, -0.00019261688557431142};
-
+                std::vector<double> drop_ball_t0 = {-0.6039449461091941, -0.500736383332437, 0.32752755896232155, 9.032759929326267e-05, -3.1415415898433214, -0.00019261688557431142};
+                std::vector<double> relative_p = {0.0, 0.0, 0.0, 0, 0, -0.698132};
+                std::vector<double> drop_ball_t = robot_control.poseTrans(drop_ball_t0, relative_p);
+                
                 std::vector<double> above_ramp_t = drop_ball_t;
                 above_ramp_t[2] = drop_ball_t[2] + 0.1;
 
@@ -237,9 +240,12 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
             }
 
              if (action == PlaceBallRamp) {
-                std::vector<double> drop_ball_t; 
-                // make the path, functionalize it 
-                drop_ball_t = {0.14012438798689, -0.5821294100839814, 0.4103820686976264, 9.032759929326267e-05, -3.1415415898433214, -0.00019261688557431142};
+
+                std::vector<double> drop_ball_t0 = {-0.6039449461091941, -0.500736383332437, 0.32752755896232155, 9.032759929326267e-05, -3.1415415898433214, -0.00019261688557431142};
+                std::vector<double> relative_p = {0.0, 0.0, 0.0, 0, 0, -0.698132};
+                std::vector<double> drop_ball_t = robot_control.poseTrans(drop_ball_t0, relative_p);
+
+                drop_ball_t[2] = 0.4103820686976264;
                 
                 std::vector<double> above_ramp_t = drop_ball_t;
                 above_ramp_t[2] = drop_ball_t[2] + 0.15;
