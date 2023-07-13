@@ -140,6 +140,8 @@ int main(int, char **)
 
     bool checkbox;
     vec3 ball_xyz = {0.0, 0.0, 0.0};
+    vec3 ramp_xyz = {0.0, 0.0, 0.0};
+    f32 ramp_angle = 0.0f;
     
     vec3 grimlock_tcp_pos;
     float grimlock_tcp_rz;
@@ -157,55 +159,53 @@ int main(int, char **)
     vec3 tvec_optimus = {0.368184691, -1166.59016, 275.512858};
 
 
-    // // networking
-    // // initialization
-    // if (enet_initialize() != 0)
-    // {
-    //     printf("An error occurred while initializing ENet.\n");
-    //     return 1;
-    // }
-    // ENetAddress client_address;
-    // enet_address_set_ip(&client_address, "127.0.0.3");
+    // networking
+    // initialization
+    if (enet_initialize() != 0)
+    {
+        printf("An error occurred while initializing ENet.\n");
+        return 1;
+    }
+    ENetAddress client_address;
+    enet_address_set_ip(&client_address, "127.0.0.3");
 
-    // ENetHost *client = enet_host_create(&client_address, 1, 2, 0, 0, 1024);
-    // if (client == NULL)
-    // {
-    //     fprintf(stderr,
-    //             "An error occurred while trying to create an ENet client host.\n");
-    //     exit(EXIT_FAILURE);
-    // }
+    ENetHost *client = enet_host_create(&client_address, 1, 2, 0, 0, 1024);
+    if (client == NULL)
+    {
+        fprintf(stderr,
+                "An error occurred while trying to create an ENet client host.\n");
+        exit(EXIT_FAILURE);
+    }
 
-    // ENetEvent event;
-    // ENetPeer *peer;
-    // ENetAddress host_address;
-    // enet_address_set_ip(&host_address, "127.0.0.1");
-    // host_address.port = 6005;
+    ENetEvent event;
+    ENetPeer *peer;
+    ENetAddress host_address;
+    enet_address_set_ip(&host_address, "127.0.0.1");
+    host_address.port = 6005;
 
-    // /* Initiate the connection, allocating the two channels 0 and 1. */
-    // peer = enet_host_connect(client, &host_address, 2, 0);
-    // if (peer == NULL)
-    // {
-    //     fprintf(stderr,
-    //             "No available peers for initiating an ENet connection.\n");
-    //     exit(EXIT_FAILURE);
-    // }
-    // /* Wait up to 5 seconds for the connection attempt to succeed. */
-    // if (enet_host_service(client, &event, 5000) > 0 &&
-    //     event.type == ENET_EVENT_TYPE_CONNECT)
-    // {
-    //     puts("Connection succeeded.");
-    // }
-    // else
-    // {
-    //     /* Either the 5 seconds are up or a disconnect event was */
-    //     /* received. Reset the peer in the event the 5 seconds   */
-    //     /* had run out without any significant event.            */
-    //     enet_peer_reset(peer);
-    //     puts("Connection failed.");
-    // }
+    /* Initiate the connection, allocating the two channels 0 and 1. */
+    peer = enet_host_connect(client, &host_address, 2, 0);
+    if (peer == NULL)
+    {
+        fprintf(stderr,
+                "No available peers for initiating an ENet connection.\n");
+        exit(EXIT_FAILURE);
+    }
+    /* Wait up to 5 seconds for the connection attempt to succeed. */
+    if (enet_host_service(client, &event, 5000) > 0 &&
+        event.type == ENET_EVENT_TYPE_CONNECT)
+    {
+        puts("Connection succeeded.");
+    }
+    else
+    {
+        /* Either the 5 seconds are up or a disconnect event was */
+        /* received. Reset the peer in the event the 5 seconds   */
+        /* had run out without any significant event.            */
+        enet_peer_reset(peer);
+        puts("Connection failed.");
+    }
     
-
-
 
     // Main loop
 #ifdef __EMSCRIPTEN__
@@ -217,41 +217,48 @@ int main(int, char **)
     while (!glfwWindowShouldClose(window))
 #endif
     {
-        // while (enet_host_service(client, &event, 0) > 0) {
-        //     switch (event.type) {
-        //         case ENET_EVENT_TYPE_CONNECT:
-        //             printf("\nA new client connected from %x:%u. %s\n", event.peer->address.ipv4, event.peer->address.port, CURRENT_TIME_STR);
-        //             /* Store any relevant client information here. */
-        //             break;
-        //         case ENET_EVENT_TYPE_RECEIVE:
-        //             {
-        //                 printf("\nA packet of length %lu containing %s was received from %s on channel %u. %s.\n",
-        //                     event.packet->dataLength,
-        //                     event.packet->data,
-        //                     event.peer->data,
-        //                     event.channelID,
-        //                     CURRENT_TIME_STR);
-        //                 // need to parse the data
-        //                 uint8_t* buffer_pointer = event.packet->data;
-        //                 auto scene = FetchGame::GetScene(buffer_pointer);
-        //                 auto ball = scene->ball();
-        //                 ball_xyz.x = ball->position()->x();
-        //                 ball_xyz.y = ball->position()->y();
-        //                 ball_xyz.z = ball->position()->z();
-        //                 std::cout << "Ball: " << ball_xyz.x << ", "  << ball_xyz.y << ", " << ball_xyz.z << "." << std::endl;  
-        //                 /* Clean up the packet now that we're done using it. */
-        //                 enet_packet_destroy(event.packet);
-        //                 break;
-        //             }
-        //         case ENET_EVENT_TYPE_DISCONNECT:
-        //             printf("\n%s disconnected. %s\n", event.peer->data, CURRENT_TIME_STR);
-        //             /* Reset the peer's client information. */
-        //             event.peer->data = NULL;
-        //             break;
-        //         case ENET_EVENT_TYPE_NONE:
-        //             break;                    
-        //     }
-        // }
+        while (enet_host_service(client, &event, 0) > 0) {
+            switch (event.type) {
+                case ENET_EVENT_TYPE_CONNECT:
+                    printf("\nA new client connected from %x:%u. %s\n", event.peer->address.ipv4, event.peer->address.port, CURRENT_TIME_STR);
+                    /* Store any relevant client information here. */
+                    break;
+                case ENET_EVENT_TYPE_RECEIVE:
+                    {
+                        printf("\nA packet of length %lu containing %s was received from %s on channel %u. %s.\n",
+                            event.packet->dataLength,
+                            event.packet->data,
+                            event.peer->data,
+                            event.channelID,
+                            CURRENT_TIME_STR);
+                        // need to parse the data
+                        uint8_t* buffer_pointer = event.packet->data;
+                        auto scene = FetchGame::GetScene(buffer_pointer);
+                        auto ball = scene->ball();
+                        ball_xyz.x = ball->position()->x();
+                        ball_xyz.y = ball->position()->y();
+                        ball_xyz.z = ball->position()->z();
+                        std::cout << "Ball: " << ball_xyz.x << ", "  << ball_xyz.y << ", " << ball_xyz.z << "." << std::endl;  
+                        auto ramp = scene->ramp();
+                        ramp_xyz.x = ramp->position()->x();
+                        ramp_xyz.y = ramp->position()->y();
+                        ramp_xyz.z = ramp->position()->z();
+                        ramp_angle = ramp->orientation();
+                        std::cout << "Ramp: " << ramp_xyz.x << ", "  << ramp_xyz.y << ", " << ramp_xyz.z << "," << "at angle:" << ramp_angle << std::endl;  
+
+                        /* Clean up the packet now that we're done using it. */
+                        enet_packet_destroy(event.packet);
+                        break;
+                    }
+                case ENET_EVENT_TYPE_DISCONNECT:
+                    printf("\n%s disconnected. %s\n", event.peer->data, CURRENT_TIME_STR);
+                    /* Reset the peer's client information. */
+                    event.peer->data = NULL;
+                    break;
+                case ENET_EVENT_TYPE_NONE:
+                    break;                    
+            }
+        }
 
         if (obstacle_state == 4) {
             obstacle_state = 0;
@@ -456,15 +463,15 @@ int main(int, char **)
                 grimlock_queue.push(PlaceRampArena);
             }
             
-            // if (ImGui::Button("Go Above Arena"))
-            // {
-            //     grimlock_queue.push(GoAboveArena);
-            // }
+            if (ImGui::Button("Go Above Arena"))
+            {
+                grimlock_queue.push(GoAboveArena);
+            }
 
-            // if (ImGui::Button("Go Home Rright"))
-            // {
-            //     grimlock_queue.push(GoHome);
-            // }
+            if (ImGui::Button("Go Home Rright"))
+            {
+                grimlock_queue.push(GoHome);
+            }
 
 
             // if (ImGui::Button("Place Ball Arena"))
@@ -483,12 +490,25 @@ int main(int, char **)
                 grimlock_queue.push(PlaceBallRamp);
             }
 
-            // if (ImGui::Button("Pick Up Ball"))
-            // {
-            //     grimlock_tcp_pos = rotation_matrix_grimlock * ball_xyz + tvec_grimlock;
-            //     grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
-            //     grimlock_queue.push(PickUpBall);
-            // }
+            if (ImGui::Button("Pick Up Ball"))
+            {
+                grimlock_tcp_pos = rotation_matrix_grimlock * ball_xyz + tvec_grimlock;
+                grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
+                grimlock_queue.push(PickUpBall);
+            }
+
+            if (ImGui::Button("Pick Up Ramp"))
+            {
+                vec3 z_axis = {0.0f, 0.0f, 1.0f};
+                mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
+                vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
+                print_mat(ramp_rotation_matrix);
+                printf("\n");
+                grimlock_tcp_pos = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
+                print_vec(grimlock_tcp_pos);
+                printf("\n");
+            }
+
 
             // if (grimlock_state.robot_state == 0) {
             //     ImGui::Checkbox("Next", &checkbox);

@@ -29,6 +29,8 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
     std::vector<double> above_arena_j = {-1.0392091909991663, -1.4036839765361329, -1.4960312843322754, -1.8135763607420863, 1.5699734687805176, 0.5319104194641113};
     std::vector<double> out_of_camera_j = {0.39556360244750977, -1.7887522182860316, -0.16179800033569336, -1.654752870599264, -0.1336286703692835, -0.3313959280597132};
     std::vector<double> out_of_camera_j_left = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};
+    std::vector<double> out_of_camera_tcp = {0.4659405959492545, -0.11822489548604821, 1.4235970963343239, 0.983483347595748, -1.6618163551764011, 1.9846161648157994};
+    std::vector<double> out_of_camera_tcp_left = {-0.38526563540433073, -0.17874544439624024, 1.410993848749974, -1.1560803223072715, -1.0641689998178403, 0.4691507235384074};
 
     while (control_state->activate) {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -239,7 +241,7 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
                 }
             }
 
-             if (action == PlaceBallRamp) {
+            if (action == PlaceBallRamp) {
 
                 std::vector<double> drop_ball_t0 = {-0.6039449461091941, -0.500736383332437, 0.32752755896232155, 9.032759929326267e-05, -3.1415415898433214, -0.00019261688557431142};
                 std::vector<double> relative_p = {0.0, 0.0, 0.0, 0, 0, -0.698132};
