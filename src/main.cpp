@@ -244,7 +244,8 @@ int main(int, char **)
                         ramp_xyz.y = ramp->position()->y();
                         ramp_xyz.z = ramp->position()->z();
                         ramp_angle = ramp->orientation();
-                        std::cout << "Ramp: " << ramp_xyz.x << ", "  << ramp_xyz.y << ", " << ramp_xyz.z << "," << "at angle:" << ramp_angle << std::endl;  
+                        f32 ramp_angle_degree = degrees(ramp_angle);
+                        std::cout << "Ramp: " << ramp_xyz.x << ", "  << ramp_xyz.y << ", " << ramp_xyz.z << "," << "at angle (degrees):" << ramp_angle_degree << std::endl;  
 
                         /* Clean up the packet now that we're done using it. */
                         enet_packet_destroy(event.packet);
@@ -448,11 +449,6 @@ int main(int, char **)
                 }
             }
 
-            if (ImGui::Button("Go Home"))
-            {
-                grimlock_queue.push(GoHomeLeft);
-            }
-
             if (ImGui::Button("Grab Ramp Shelf"))
             {
                 grimlock_queue.push(GrabRampShelf);
@@ -462,6 +458,51 @@ int main(int, char **)
             {
                 grimlock_queue.push(PlaceRampArena);
             }
+
+
+            if (ImGui::Button("Grab Ball"))
+            {
+                grimlock_queue.push(GrabBall);
+                grimlock_state.robot_state=1;
+            }
+
+            if (ImGui::Button("Place Ball Ramp"))
+            {
+                grimlock_queue.push(PlaceBallRamp);
+            }
+
+            if (ImGui::Button("Drop ball"))
+            {
+                grimlock_queue.push(DropBall);
+                grimlock_state.ball_idx++;
+                grimlock_state.robot_state=0;
+
+            }
+
+            if (ImGui::Button("Pick Up Ramp"))
+            {
+                vec3 z_axis = {0.0f, 0.0f, 1.0f};
+                mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
+                vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
+                vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
+                // change coordinates
+                grimlock_tcp_pos = rotation_matrix_grimlock * ramp_grab_xyz + tvec_grimlock;
+                grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
+                grimlock_tcp_rz = -ramp_angle - M_PI_2;
+                grimlock_queue.push(PickUpRamp);
+            }
+
+            if (ImGui::Button("Put Ramp Shelf"))
+            {
+                grimlock_queue.push(PutRampShelf);
+            }
+
+
+            if (ImGui::Button("Go Home"))
+            {
+                grimlock_queue.push(GoHomeLeft);
+            }
+
             
             if (ImGui::Button("Go Above Arena"))
             {
@@ -479,16 +520,7 @@ int main(int, char **)
             //     grimlock_queue.push(PlaceBallArena);
             // }
             
-            if (ImGui::Button("Grab Ball"))
-            {
-                grimlock_queue.push(GrabBall);
-                grimlock_state.robot_state=1;
-            }
 
-            if (ImGui::Button("Place Ball Ramp"))
-            {
-                grimlock_queue.push(PlaceBallRamp);
-            }
 
             if (ImGui::Button("Pick Up Ball"))
             {
@@ -497,17 +529,7 @@ int main(int, char **)
                 grimlock_queue.push(PickUpBall);
             }
 
-            if (ImGui::Button("Pick Up Ramp"))
-            {
-                vec3 z_axis = {0.0f, 0.0f, 1.0f};
-                mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-                vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
-                print_mat(ramp_rotation_matrix);
-                printf("\n");
-                grimlock_tcp_pos = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-                print_vec(grimlock_tcp_pos);
-                printf("\n");
-            }
+
 
 
             // if (grimlock_state.robot_state == 0) {
@@ -531,13 +553,7 @@ int main(int, char **)
             //     ImGui::SameLine();
             // }
 
-            if (ImGui::Button("Drop ball"))
-            {
-                grimlock_queue.push(DropBall);
-                grimlock_state.ball_idx++;
-                grimlock_state.robot_state=0;
 
-            }
             ImGui::End();
         }
 
