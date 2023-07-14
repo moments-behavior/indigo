@@ -119,13 +119,13 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
 
             if (action == GrabRampShelf) {
 
-                std::vector<double> out_of_camera_tcp_path = make_path_entry(out_of_camera_tcp, 0.8, 0.6, 0);
+                std::vector<double> out_of_camera_j_path = make_path_entry(out_of_camera_j, 0.8, 0.6, 0);
                 std::vector<double> above_ramp_shelf = ramp_shelf; 
                 above_ramp_shelf[2] = above_ramp_shelf[2] + 0.1;
                 std::vector<double> above_ramp_shelf_path = make_path_entry(above_ramp_shelf, 0.8, 0.6, 0);
                 std::vector<double> ramp_shelf_path = make_path_entry(ramp_shelf, 0.8, 0.6, 0);
                 ur_rtde::Path path;
-                path.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, out_of_camera_tcp_path});
+                path.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, out_of_camera_j_path});
                 path.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, above_ramp_shelf_path});
                 path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, ramp_shelf_path});
 
@@ -183,11 +183,11 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
                 std::vector<double> above_ramp_shelf = ramp_shelf; 
                 above_ramp_shelf[2] = above_ramp_shelf[2] + 0.1;
                 std::vector<double> above_ramp_shelf_path = make_path_entry(above_ramp_shelf, 0.8, 0.6, 0);
-                std::vector<double> out_of_camera_tcp_path = make_path_entry(out_of_camera_tcp, 0.8, 0.6, 0);
+                std::vector<double> out_of_camera_j_path = make_path_entry(out_of_camera_j, 0.8, 0.6, 0);
 
                 ur_rtde::Path path2;
                 path2.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, above_ramp_shelf_path});
-                path2.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, out_of_camera_tcp_path});
+                path2.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, out_of_camera_j_path});
 
                 if (!control_state->stop) {
                     move_path_async(&robot_control, control_state, path2);

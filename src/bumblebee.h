@@ -29,6 +29,7 @@ void bumblebee_robot_process(const char* ip, ControlState* control_state, TSQueu
 
     std::vector<double> out_of_camera_j = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};
     std::vector<double> above_arena_j = {-1.6720612684832972, -1.6549965343871058, -1.0952343940734863, -1.9624201260008753, 1.5720131397247314, -0.11925918260683233};
+    std::vector<double> above_arena_tcp = {-0.24419291457662437, -0.6780589605438939, 0.8930786127654282, -0.026994791988064894, 3.1414753599294585, -5.3915252546382076e-05};
 
     while (control_state->activate) {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -205,6 +206,50 @@ void bumblebee_robot_process(const char* ip, ControlState* control_state, TSQueu
 
             }
             
+            if (action == PickUpRamp) {
+                if (!control_state->stop) {
+                    gripper_open_sync(&gripper, control_state, 140);
+                }
+
+                // go to above arena location, then go to above ramp
+                std::vector<double> above_arena_j_path = make_path_entry(above_arena_j, 0.8, 0.6, 0);
+
+                std::vector<double> pick_tcp = above_arena_tcp;
+                pick_tcp[0] = robot_tcp_pos->x;
+                pick_tcp[1] = robot_tcp_pos->y;
+                pick_tcp[2] = 0.50148;
+                std::vector<double> relative_p = {0.0, 0.0, 0.0, 0.0, 0.0, *robot_tcp_rz};
+                pick_tcp = robot_control.poseTrans(pick_tcp, relative_p);
+                std::vector<double> pick_tcp_path = make_path_entry(pick_tcp, 0.8, 0.6, 0);
+                
+                // slowly move down 
+                std::vector<double> pick_tcp_low = pick_tcp;
+                pick_tcp_low[2] = 0.329047;
+                std::vector<double> pick_tcp_low_path = make_path_entry(pick_tcp_low, 0.8, 0.6, 0);
+
+                ur_rtde::Path path;
+                path.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, above_arena_j_path});
+                path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, pick_tcp_path});
+                path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, pick_tcp_low_path});
+
+                if (!control_state->stop) {
+                    move_path_async(&robot_control, control_state, path);
+                }
+                
+                // grabbing 
+                if (!control_state->stop) {
+                    gripper_close_async(&gripper, control_state);
+                }
+
+                ur_rtde::Path path2;
+                path2.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, pick_tcp_path});
+                path2.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, above_arena_j_path});
+                
+                if (!control_state->stop) {
+                    move_path_async(&robot_control, control_state, path2);
+                }
+            }
+
             if (action == PickUpBall) {
                 // it should take inputs from vision, right now just hard coded to test registration
                 // gripper go to 70, move to above arena, use the tcp of the ball to pick up the ball 
