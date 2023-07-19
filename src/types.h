@@ -1,10 +1,13 @@
-#ifndef ORANGE_TYPES
-#define ORANGE_TYPES
+#ifndef CBOT_TYPES
+#define CBOT_TYPES
 #include <stdint.h>
 
 typedef double f64;
 typedef float f32;
 typedef uint32_t u32;
+typedef int32_t b32;
+typedef uint64_t u64;
+typedef uint8_t u8;
 
 struct triple_f{
     f32 x; 
