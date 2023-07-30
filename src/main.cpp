@@ -24,6 +24,8 @@
 #include "enet.h"
 #include "fetch_generated.h"
 #include "math.h"
+#include "curriculum.h"
+
 
 // [Win32] Our example includes a copy of glfw3.lib pre-compiled with VS2010 to maximize ease of testing and compatibility with old VS compilers.
 // To link with VS2010-era libraries, VS2015+ requires linking with legacy_stdio_definitions.lib, which we do using this pragma.
@@ -158,17 +160,18 @@ int main(int, char **)
     vec3 tvec_optimus = {0.368184691, -1166.59016, 275.512858};
 
 
+    // load curriculum
+    std::string curriculum_file = "/home/user/src/fetch_analysis_examples/data/exp_rig_mm_radian.json";
     std::vector<vec3> curriculum_ramp_loc;
-    for (int i = 0; i < 3; i++) {
-        vec3 ramp_loc = {0, 597.0f, 327.52755896232155};
-        curriculum_ramp_loc.push_back(ramp_loc);
-    }
-    std::vector<f32> curriculum_ramp_rz_degree = {-60.0f, -90.0f, -120.0f};
     std::vector<f32> curriculum_ramp_rz;
-    for (int i = 0; i < 3; i++) {
-        curriculum_ramp_rz.push_back(radians(curriculum_ramp_rz_degree.at(i)));
+    load_exp_rig_mm_degree(curriculum_file, curriculum_ramp_loc, curriculum_ramp_rz);
+
+    for (int i = 0; i < curriculum_ramp_loc.size(); i++) {
+        printf("ramp at (mm): ");
+        print_vec(curriculum_ramp_loc[i]);
+        printf(", orientation: (radian): %f \n", curriculum_ramp_rz[i]);
     }
-    
+
     bool network_on = false;
     ENetHost *client;
     ENetPeer *peer;
