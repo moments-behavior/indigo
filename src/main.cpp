@@ -562,6 +562,25 @@ int main(int, char **)
                 grimlock_queue.push(PutRampShelf);
             }
 
+            if (ImGui::Button("Replace Ramp"))
+            {
+                ramp_xyz = curriculum_ramp_loc.at(grimlock_state.ramp_state);
+                ramp_angle = curriculum_ramp_rz.at(grimlock_state.ramp_state);
+
+                // coordinate change to grabing point
+                vec3 z_axis = {0.0f, 0.0f, 1.0f};
+                mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
+                vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
+
+                vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
+                // change coordinates
+                grimlock_tcp_pos = rotation_matrix_grimlock * ramp_grab_xyz + tvec_grimlock;
+                grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
+                grimlock_tcp_rz = -ramp_angle - M_PI_2;
+                grimlock_queue.push(ReplaceObject);
+                grimlock_state.ramp_state++;
+
+            }
 
             if (ImGui::Button("Go Home"))
             {
