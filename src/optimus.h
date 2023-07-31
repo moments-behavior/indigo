@@ -1,6 +1,6 @@
 #include "robot_control.h"
 
-void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz)
+void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz, vec3* robot_ball_tcp)
 {
     RTDEControlInterface robot_control(ip);
     RTDEReceiveInterface robot_receive(ip);
@@ -516,7 +516,11 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
             if (action == PlaceBallRamp) {
 
                 std::vector<double> drop_ball_t = current_ramp_tcp;
-                drop_ball_t[2] = 0.4103820686976264;
+                drop_ball_t[0] = robot_ball_tcp->x;
+                drop_ball_t[1] = robot_ball_tcp->y;
+                drop_ball_t[2] = 0.36;
+
+                // drop_ball_t[2] = 0.4103820686976264;
                 
                 std::vector<double> above_ramp_t = drop_ball_t;
                 above_ramp_t[2] = drop_ball_t[2] + 0.15;
