@@ -326,94 +326,97 @@ int main(int, char **)
         // }
        
 
-    //    {
-    //         ImGui::Begin("Bumblebee Control");
+       {
+            ImGui::Begin("Bumblebee Control");
 
-    //         ImGui::InputInt("Ball counter", &bumblebee_state.ball_idx);
+            ImGui::InputInt("Ball counter", &bumblebee_state.ball_idx);
 
-    //         if (ImGui::Button(bumblebee_state.activate ? "Deactivate": "Activate"))
-    //         {
-    //             bumblebee_state.activate = !bumblebee_state.activate;
-    //             if (bumblebee_state.activate) {
-    //                 bumblebee_thread = std::thread(&bumblebee_robot_process, bumblebee_ip, &bumblebee_state, &bumblebee_queue, &bumblebee_tcp_pos, &bumblebee_tcp_rz);
-    //             }
-    //             else {
-    //                 bumblebee_thread.join();
-    //             }
-    //         }
+            if (ImGui::Button(bumblebee_state.activate ? "Deactivate": "Activate"))
+            {
+                bumblebee_state.activate = !bumblebee_state.activate;
+                if (bumblebee_state.activate) {
+                    bumblebee_thread = std::thread(&bumblebee_robot_process, bumblebee_ip, &bumblebee_state, &bumblebee_queue, &bumblebee_tcp_pos, &bumblebee_tcp_rz);
+                }
+                else {
+                    bumblebee_thread.join();
+                }
+            }
 
-    //         if (ImGui::Button("Go Home"))
-    //         {
-    //             bumblebee_queue.push(GoHome);
-    //         }
+
+            // if (ImGui::Button("Place Ball Arena"))
+            // {
+            //     bumblebee_queue.push(PlaceBallArena);
+            // }
+
+            if (bumblebee_state.robot_state == 0) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
+            }
+
+            if (ImGui::Button("Grab Ball"))
+            {
+                bumblebee_queue.push(GrabBall);
+                bumblebee_state.robot_state=1;
+            }
+
+            // if (ImGui::Button("Pick Up Ball"))
+            // {
+            //     bumblebee_tcp_pos = rotation_matrix_bumblebee * ball_xyz + tvec_bumblebee;
+            //     bumblebee_tcp_pos = bumblebee_tcp_pos / 1000.0f;
+            //     bumblebee_queue.push(PickUpBall);
+            // }
+
+            // if (ImGui::Button("Pick Up Ramp"))
+            // {
+            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
+            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
+            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
+            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
+            //     // change coordinates
+            //     bumblebee_tcp_pos = rotation_matrix_bumblebee * ramp_grab_xyz + tvec_bumblebee;
+            //     bumblebee_tcp_pos = bumblebee_tcp_pos / 1000.0f;
+            //     bumblebee_tcp_rz = M_PI_2 -ramp_angle;
+            //     bumblebee_queue.push(PickUpRamp);
+            // }
+
+            if (bumblebee_state.robot_state == 1) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
+            }
+
+            if (ImGui::Button("Give Ball"))
+            {
+                bumblebee_queue.push(GiveBall);
+                bumblebee_state.robot_state=2;
+
+            }
+
+            if (bumblebee_state.robot_state == 2) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
+            }
+
+            if (ImGui::Button("Drop ball"))
+            {
+                bumblebee_queue.push(DropBall);
+                bumblebee_state.robot_state=0;
+                bumblebee_state.ball_idx++;
+            }
+
+
+            // if (ImGui::Button("Go Home"))
+            // {
+            //     bumblebee_queue.push(GoHome);
+            // }
 
                         
-    //         if (ImGui::Button("Go Above Arena"))
-    //         {
-    //             bumblebee_queue.push(GoAboveArena);
-    //         }
+            // if (ImGui::Button("Go Above Arena"))
+            // {
+            //     bumblebee_queue.push(GoAboveArena);
+            // }
 
-    //         // if (ImGui::Button("Place Ball Arena"))
-    //         // {
-    //         //     bumblebee_queue.push(PlaceBallArena);
-    //         // }
-
-    //         // if (bumblebee_state.robot_state == 0) {
-    //         //     ImGui::Checkbox("Next", &checkbox);
-    //         //     ImGui::SameLine();
-    //         // }
-
-    //         if (ImGui::Button("Grab Ball"))
-    //         {
-    //             bumblebee_queue.push(GrabBall);
-    //             bumblebee_state.robot_state=1;
-    //         }
-
-    //         if (ImGui::Button("Pick Up Ball"))
-    //         {
-    //             bumblebee_tcp_pos = rotation_matrix_bumblebee * ball_xyz + tvec_bumblebee;
-    //             bumblebee_tcp_pos = bumblebee_tcp_pos / 1000.0f;
-    //             bumblebee_queue.push(PickUpBall);
-    //         }
-
-    //         if (ImGui::Button("Pick Up Ramp"))
-    //         {
-    //             vec3 z_axis = {0.0f, 0.0f, 1.0f};
-    //             mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-    //             vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
-    //             vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-    //             // change coordinates
-    //             bumblebee_tcp_pos = rotation_matrix_bumblebee * ramp_grab_xyz + tvec_bumblebee;
-    //             bumblebee_tcp_pos = bumblebee_tcp_pos / 1000.0f;
-    //             bumblebee_tcp_rz = M_PI_2 -ramp_angle;
-    //             bumblebee_queue.push(PickUpRamp);
-    //         }
-
-    //         // if (bumblebee_state.robot_state == 1) {
-    //         //     ImGui::Checkbox("Next", &checkbox);
-    //         //     ImGui::SameLine();
-    //         // }
-
-    //         if (ImGui::Button("Give Ball"))
-    //         {
-    //             bumblebee_queue.push(GiveBall);
-    //             bumblebee_state.robot_state=2;
-
-    //         }
-
-    //         // if (bumblebee_state.robot_state == 2) {
-    //         //     ImGui::Checkbox("Next", &checkbox);
-    //         //     ImGui::SameLine();
-    //         // }
-
-    //         if (ImGui::Button("Drop ball"))
-    //         {
-    //             bumblebee_queue.push(DropBall);
-    //             bumblebee_state.robot_state=0;
-    //             bumblebee_state.ball_idx++;
-    //         }
-    //         ImGui::End();
-    //     }
+            ImGui::End();
+        }
        
         {
             ImGui::Begin("Application");
@@ -476,7 +479,7 @@ int main(int, char **)
             ImGui::Begin("Grimlock Control");
 
             ImGui::InputInt("Ball counter", &grimlock_state.ball_idx);
-            ImGui::InputInt("Ramp state", &grimlock_state.ramp_state);
+            // ImGui::InputInt("Ramp state", &grimlock_state.ramp_state);
 
 
             if (ImGui::Button(grimlock_state.activate ? "Deactivate": "Activate"))
@@ -490,36 +493,40 @@ int main(int, char **)
                 }
             }
 
-            if (ImGui::Button("Grab Ramp Shelf"))
-            {
-                grimlock_queue.push(GrabRampShelf);
-            }
+            // if (ImGui::Button("Grab Ramp Shelf"))
+            // {
+            //     grimlock_queue.push(GrabRampShelf);
+            // }
 
             // if (ImGui::Button("Place Ramp Arena"))
             // {
             //     grimlock_queue.push(PlaceRampArena);
             // }
 
-            if (ImGui::Button("Place Ramp At"))
-            {
+            // if (ImGui::Button("Place Ramp At"))
+            // {
 
-                ramp_xyz = curriculum_ramp_loc.at(grimlock_state.ramp_state);
-                ramp_angle = curriculum_ramp_rz.at(grimlock_state.ramp_state);
+            //     ramp_xyz = curriculum_ramp_loc.at(grimlock_state.ramp_state);
+            //     ramp_angle = curriculum_ramp_rz.at(grimlock_state.ramp_state);
 
-                // coordinate change to grabing point
-                vec3 z_axis = {0.0f, 0.0f, 1.0f};
-                mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-                vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
+            //     // coordinate change to grabing point
+            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
+            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
+            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
 
-                vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-                // change coordinates
-                grimlock_tcp_pos = rotation_matrix_grimlock * ramp_grab_xyz + tvec_grimlock;
-                grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
-                grimlock_tcp_rz = -ramp_angle - M_PI_2;
-                grimlock_queue.push(PlaceRampAt);
-                grimlock_state.ramp_state++;
+            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
+            //     // change coordinates
+            //     grimlock_tcp_pos = rotation_matrix_grimlock * ramp_grab_xyz + tvec_grimlock;
+            //     grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
+            //     grimlock_tcp_rz = -ramp_angle - M_PI_2;
+            //     grimlock_queue.push(PlaceRampAt);
+            //     grimlock_state.ramp_state++;
+            // }
+
+            if (grimlock_state.robot_state == 0) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
             }
-
 
             if (ImGui::Button("Grab Ball"))
             {
@@ -527,9 +534,20 @@ int main(int, char **)
                 grimlock_state.robot_state=1;
             }
 
-            if (ImGui::Button("Place Ball Ramp"))
+            if (grimlock_state.robot_state == 1) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
+            }
+
+            if (ImGui::Button("Give Ball"))
             {
-                grimlock_queue.push(PlaceBallRamp);
+                grimlock_queue.push(GiveBall);
+                grimlock_state.robot_state=2;
+            }
+
+            if (grimlock_state.robot_state == 2) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
             }
 
             if (ImGui::Button("Drop ball"))
@@ -539,6 +557,11 @@ int main(int, char **)
                 grimlock_state.robot_state=0;
 
             }
+
+            // if (ImGui::Button("Place Ball Ramp"))
+            // {
+            //     grimlock_queue.push(PlaceBallRamp);
+            // }
 
             // if (ImGui::Button("Pick Up Ramp"))
             // {
@@ -553,52 +576,52 @@ int main(int, char **)
             //     grimlock_queue.push(PickUpRamp);
             // }
 
-            if (ImGui::Button("Pick Up Ramp At"))
-            {
-                grimlock_queue.push(PickUpRampAt);
-            }
+            // if (ImGui::Button("Pick Up Ramp At"))
+            // {
+            //     grimlock_queue.push(PickUpRampAt);
+            // }
 
 
-            if (ImGui::Button("Put Ramp Shelf"))
-            {
-                grimlock_queue.push(PutRampShelf);
-            }
+            // if (ImGui::Button("Put Ramp Shelf"))
+            // {
+            //     grimlock_queue.push(PutRampShelf);
+            // }
 
-            if (ImGui::Button("Replace Ramp"))
-            {
-                ramp_xyz = curriculum_ramp_loc.at(grimlock_state.ramp_state);
-                ramp_angle = curriculum_ramp_rz.at(grimlock_state.ramp_state);
+            // if (ImGui::Button("Replace Ramp"))
+            // {
+            //     ramp_xyz = curriculum_ramp_loc.at(grimlock_state.ramp_state);
+            //     ramp_angle = curriculum_ramp_rz.at(grimlock_state.ramp_state);
 
-                // coordinate change to grabing point
-                vec3 z_axis = {0.0f, 0.0f, 1.0f};
-                mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-                vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
+            //     // coordinate change to grabing point
+            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
+            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
+            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
 
-                vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-                // change coordinates
-                grimlock_tcp_pos = rotation_matrix_grimlock * ramp_grab_xyz + tvec_grimlock;
-                grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
-                grimlock_tcp_rz = -ramp_angle - M_PI_2;
-                grimlock_queue.push(ReplaceObject);
-                grimlock_state.ramp_state++;
+            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
+            //     // change coordinates
+            //     grimlock_tcp_pos = rotation_matrix_grimlock * ramp_grab_xyz + tvec_grimlock;
+            //     grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
+            //     grimlock_tcp_rz = -ramp_angle - M_PI_2;
+            //     grimlock_queue.push(ReplaceObject);
+            //     grimlock_state.ramp_state++;
 
-            }
+            // }
 
-            if (ImGui::Button("Go Home"))
-            {
-                grimlock_queue.push(GoHomeLeft);
-            }
+            // if (ImGui::Button("Go Home"))
+            // {
+            //     grimlock_queue.push(GoHomeLeft);
+            // }
 
             
-            if (ImGui::Button("Go Above Arena"))
-            {
-                grimlock_queue.push(GoAboveArena);
-            }
+            // if (ImGui::Button("Go Above Arena"))
+            // {
+            //     grimlock_queue.push(GoAboveArena);
+            // }
 
-            if (ImGui::Button("Go Home Rright"))
-            {
-                grimlock_queue.push(GoHome);
-            }
+            // if (ImGui::Button("Go Home Rright"))
+            // {
+            //     grimlock_queue.push(GoHome);
+            // }
 
 
             // if (ImGui::Button("Place Ball Arena"))
@@ -613,26 +636,7 @@ int main(int, char **)
             //     grimlock_queue.push(PickUpBall);
             // }
 
-            // if (grimlock_state.robot_state == 0) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
 
-            // if (grimlock_state.robot_state == 1) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
-
-            // if (ImGui::Button("Give Ball"))
-            // {
-            //     grimlock_queue.push(GiveBall);
-            //     grimlock_state.robot_state=2;
-            // }
-
-            // if (grimlock_state.robot_state == 2) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
 
 
             ImGui::End();
@@ -704,14 +708,6 @@ int main(int, char **)
                 optimus_state.ball_idx++;
                 optimus_state.robot_state=0;
             }
-            if (ImGui::Button("Pick Up Ramp At"))
-            {
-                optimus_queue.push(PickUpRampAt);
-            }
-            if (ImGui::Button("Put Ramp Shelf"))
-            {
-                optimus_queue.push(PutRampShelf);
-            }
 
             if (ImGui::Button("Replace Ramp"))
             {
@@ -722,8 +718,11 @@ int main(int, char **)
                 vec3 z_axis = {0.0f, 0.0f, 1.0f};
                 mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
                 vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
-
                 vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
+
+                vec3 marker_to_drop = {50.0f, 0.0f, 0.0f}; 
+                vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
+
                 // change coordinates
                 optimus_tcp_pos = rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus;
                 optimus_tcp_pos = optimus_tcp_pos / 1000.0f;
@@ -731,20 +730,50 @@ int main(int, char **)
                 optimus_queue.push(ReplaceObject);
                 optimus_state.ramp_state++;
             }
-            if (ImGui::Button("Go Home"))
+
+            if (ImGui::Button("Pick Up Ramp At"))
             {
-                optimus_queue.push(GoHomeLeft);
+                optimus_queue.push(PickUpRampAt);
+            }
+            if (ImGui::Button("Put Ramp Shelf"))
+            {
+                optimus_queue.push(PutRampShelf);
             }
 
+            // if (ImGui::Button("Go Home"))
+            // {
+            //     optimus_queue.push(GoHomeLeft);
+            // }
 
-            if (ImGui::Button("Go Above Arena"))
-            {
-                optimus_queue.push(GoAboveArena);
-            }
+            // if (ImGui::Button("Go Above Arena"))
+            // {
+            //     optimus_queue.push(GoAboveArena);
+            // }
 
-            if (ImGui::Button("Go Home Rright"))
+            // if (ImGui::Button("Go Home Rright"))
+            // {
+            //     optimus_queue.push(GoHome);
+            // }
+
+
+            if (ImGui::BeginTable("table1", 1))
             {
-                optimus_queue.push(GoHome);
+
+                ImGui::TableSetupColumn("Action Queue");
+                ImGui::TableHeadersRow();
+
+                for (int row = 0; row < optimus_queue.size(); row++)
+                {
+                    ImGui::TableNextRow();
+                    for (int column = 0; column < 1; column++)
+                    {
+                        ImGui::TableSetColumnIndex(column);
+                        char buf[32];
+                        sprintf(buf, "%s", ActionPrimitivesStr[optimus_queue.at(row)]);
+                        ImGui::TextUnformatted(buf);
+                    }
+                }
+                ImGui::EndTable();
             }
 
             // if (ImGui::Button("Pick Up Ramp"))
