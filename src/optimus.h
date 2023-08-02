@@ -38,8 +38,8 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
     std::vector<double> clear_off_shelf_j = {0.1702866554260254, -1.6165830097594203, -0.871924877166748, -2.2221275768675746, 1.5681209564208984, -0.8813431898700159};
     std::vector<double> current_ramp_tcp;
 
-    f32 robot_speed = 0.8;
-    f32 robot_acc = 0.6;
+    f32 robot_speed = 1.1;
+    f32 robot_acc = 1.1;
 
     while (control_state->activate) {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -161,7 +161,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 std::vector<double> above_ramp_t = current_ramp_tcp;
                 above_ramp_t[0] = robot_ball_tcp->x;
                 above_ramp_t[1] = robot_ball_tcp->y;
-                above_ramp_t[2] = 0.55;
+                above_ramp_t[2] = 0.65;
                 std::vector<double> above_ramp_t_path = make_path_entry(above_ramp_t, robot_speed, robot_acc, 0);
 
                 ur_rtde::Path path2;
@@ -182,10 +182,10 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 std::vector<double> drop_ball_t = current_ramp_tcp;
                 drop_ball_t[0] = robot_ball_tcp->x;
                 drop_ball_t[1] = robot_ball_tcp->y;
-                drop_ball_t[2] = 0.36;
+                drop_ball_t[2] = 0.42;
 
                 std::vector<double> above_ramp_t = drop_ball_t;
-                above_ramp_t[2] = 0.55;
+                above_ramp_t[2] = 0.65;
 
                 ur_rtde::Path path;
                 std::vector<double> drop_ball_t_path = make_path_entry(drop_ball_t, 0.5, 0.5, 0);
@@ -406,12 +406,12 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 }
 
                 // get out of the way
-                std::vector<double> out_of_camera_j_path = make_path_entry(out_of_camera_j, robot_speed, robot_acc, 0);
+                std::vector<double> out_of_camera_j_left_path = make_path_entry(out_of_camera_j_left, robot_speed, robot_acc, 0);
                 // move up and then go home 
                 ur_rtde::Path path2;
                 path2.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, place_tcp_path});
                 path2.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, above_arena_j_path});
-                path2.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, out_of_camera_j_path});
+                path2.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, out_of_camera_j_left_path});
 
                 if (!control_state->stop) {
                     move_path_async(&robot_control, control_state, path2);

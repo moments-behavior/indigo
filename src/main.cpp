@@ -375,7 +375,7 @@ int main(int, char **)
                 vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f}; // height 13cm
                 vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
                 
-                vec3 marker_to_drop = {50.0f, 0.0f, 0.0f}; 
+                vec3 marker_to_drop = {-74.5f, 0.0f, 0.0f}; 
                 vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
                 // change coordinates
@@ -391,15 +391,15 @@ int main(int, char **)
                 optimus_queue.push(GetNewBall);
             }
 
-            // if (ImGui::Button("Button Ball Drop"))
-            // {
-            //     optimus_queue.push(ButtonBallDrop);
-            //     optimus_state.ball_idx++;
-            // }
-
-            if (optimus_state.robot_state == 1 && button_press != -1) {
+            if (ImGui::Button("Button Ball Drop"))
+            {
                 optimus_queue.push(ButtonBallDrop);
+                optimus_state.ball_idx++;
             }
+
+            // if (optimus_state.robot_state == 1 && button_press != -1) {
+            //     optimus_queue.push(ButtonBallDrop);
+            // }
 
             if (ImGui::Button("Replace Ramp"))
             {
@@ -412,7 +412,7 @@ int main(int, char **)
                 vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
                 vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
 
-                vec3 marker_to_drop = {50.0f, 0.0f, 0.0f}; 
+                vec3 marker_to_drop = {-74.5f, 0.0f, 0.0f}; 
                 vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
                 // change coordinates
