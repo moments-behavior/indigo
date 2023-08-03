@@ -391,15 +391,15 @@ int main(int, char **)
                 optimus_queue.push(GetNewBall);
             }
 
-            if (ImGui::Button("Button Ball Drop"))
-            {
-                optimus_queue.push(ButtonBallDrop);
-                optimus_state.ball_idx++;
-            }
-
-            // if (optimus_state.robot_state == 1 && button_press != -1) {
+            // if (ImGui::Button("Button Ball Drop"))
+            // {
             //     optimus_queue.push(ButtonBallDrop);
+            //     optimus_state.ball_idx++;
             // }
+
+            if (optimus_state.robot_state == 1 && button_press != -1) {
+                optimus_queue.push(ButtonBallDrop);
+            }
 
             if (ImGui::Button("Replace Ramp"))
             {
@@ -451,56 +451,6 @@ int main(int, char **)
                 }
                 ImGui::EndTable();
             }
-
-            // if (ImGui::Button("Pick Up Ramp"))
-            // {
-            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
-            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
-            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-            //     // change coordinates
-            //     optimus_tcp_pos = rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus;
-            //     optimus_tcp_pos = optimus_tcp_pos / 1000.0f;
-            //     optimus_tcp_rz = -ramp_angle;
-            //     optimus_queue.push(PickUpRamp);
-            // }
-
-            // if (ImGui::Button("Pick Up Ball"))
-            // {
-            //     optimus_tcp_pos = rotation_matrix_optimus * ball_xyz + tvec_optimus;
-            //     print_vec(optimus_tcp_pos);
-            //     optimus_tcp_pos = optimus_tcp_pos / 1000.0f;
-            //     optimus_queue.push(PickUpBall);
-            // }
-
-            // if (ImGui::Button("Place Ball Arena"))
-            // {
-            //     optimus_queue.push(PlaceBallArena);
-            // }
-
-            // if (optimus_state.robot_state == 0) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
-
-
-
-            // if (optimus_state.robot_state == 1) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
-
-            // if (ImGui::Button("Give Ball"))
-            // {
-            //     optimus_queue.push(GiveBall);
-            //     optimus_state.robot_state=2;
-            // }
-
-            // if (optimus_state.robot_state == 2) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
-
 
             ImGui::End();
         }
