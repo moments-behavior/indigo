@@ -22,9 +22,9 @@
 #include <GLFW/glfw3.h> // Will drag system OpenGL headers
 #define ENET_IMPLEMENTATION
 #include "enet.h"
-#include "fetch_generated.h"
+// #include "fetch_generated.h" // -- used for serialized enet comm with Unity -- supressing currently
 #include "math.h"
-#include "curriculum.h"
+// #include "curriculum.h"
 
 
 // [Win32] Our example includes a copy of glfw3.lib pre-compiled with VS2010 to maximize ease of testing and compatibility with old VS compilers.
@@ -119,12 +119,12 @@ int main(int, char **)
     // Our state
     ImVec4 clear_color = ImVec4(0.45f, 0.8f, 0.60f, 1.00f);
 
-    char grimlock_ip[] = "192.168.20.32";
+    char grimlock_ip[] = "192.168.10.50";
     ControlState grimlock_state;
     std::thread grimlock_thread;
     TSQueue<int> grimlock_queue; 
 
-    char bumblebee_ip[] = "192.168.20.30";
+    char bumblebee_ip[] = "192.168.10.20";
     ControlState bumblebee_state;
     std::thread bumblebee_thread;
     TSQueue<int> bumblebee_queue; 
@@ -161,17 +161,17 @@ int main(int, char **)
     vec3 tvec_optimus = {0.368184691, -1166.59016, 275.512858};
 
 
-    // load curriculum
-    std::string curriculum_file = "/home/user/src/fetch_analysis_examples/data/exp_rig_mm_radian.json";
-    std::vector<vec3> curriculum_ramp_loc;
-    std::vector<f32> curriculum_ramp_rz;
-    load_exp_rig_mm_degree(curriculum_file, curriculum_ramp_loc, curriculum_ramp_rz);
+    // // load curriculum
+    // std::string curriculum_file = "/home/user/src/fetch_analysis_examples/data/exp_rig_mm_radian.json";
+    // std::vector<vec3> curriculum_ramp_loc;
+    // std::vector<f32> curriculum_ramp_rz;
+    // load_exp_rig_mm_degree(curriculum_file, curriculum_ramp_loc, curriculum_ramp_rz);
 
-    for (int i = 0; i < curriculum_ramp_loc.size(); i++) {
-        printf("ramp at (mm): ");
-        print_vec(curriculum_ramp_loc[i]);
-        printf(", orientation: (radian): %f \n", curriculum_ramp_rz[i]);
-    }
+    // for (int i = 0; i < curriculum_ramp_loc.size(); i++) {
+    //     printf("ramp at (mm): ");
+    //     print_vec(curriculum_ramp_loc[i]);
+    //     printf(", orientation: (radian): %f \n", curriculum_ramp_rz[i]);
+    // }
 
     bool network_on = false;
     ENetHost *client;
@@ -203,21 +203,23 @@ int main(int, char **)
                                 event.peer->data,
                                 event.channelID,
                                 CURRENT_TIME_STR);
-                            // need to parse the data
-                            uint8_t* buffer_pointer = event.packet->data;
-                            auto scene = FetchGame::GetScene(buffer_pointer);
-                            auto ball = scene->ball();
-                            ball_xyz.x = ball->position()->x();
-                            ball_xyz.y = ball->position()->y();
-                            ball_xyz.z = ball->position()->z();
-                            std::cout << "Ball: " << ball_xyz.x << ", "  << ball_xyz.y << ", " << ball_xyz.z << "." << std::endl;  
-                            auto ramp = scene->ramp();
-                            ramp_xyz.x = ramp->position()->x();
-                            ramp_xyz.y = ramp->position()->y();
-                            ramp_xyz.z = ramp->position()->z();
-                            ramp_angle = ramp->orientation();
-                            f32 ramp_angle_degree = degrees(ramp_angle);
-                            std::cout << "Ramp: " << ramp_xyz.x << ", "  << ramp_xyz.y << ", " << ramp_xyz.z << "," << "at angle (degrees):" << ramp_angle_degree << std::endl;  
+
+                            // Not needed unless comm w/ Unity    
+                            // // need to parse the data
+                            // uint8_t* buffer_pointer = event.packet->data;
+                            // auto scene = FetchGame::GetScene(buffer_pointer);
+                            // auto ball = scene->ball();
+                            // ball_xyz.x = ball->position()->x();
+                            // ball_xyz.y = ball->position()->y();
+                            // ball_xyz.z = ball->position()->z();
+                            // std::cout << "Ball: " << ball_xyz.x << ", "  << ball_xyz.y << ", " << ball_xyz.z << "." << std::endl;  
+                            // auto ramp = scene->ramp();
+                            // ramp_xyz.x = ramp->position()->x();
+                            // ramp_xyz.y = ramp->position()->y();
+                            // ramp_xyz.z = ramp->position()->z();
+                            // ramp_angle = ramp->orientation();
+                            // f32 ramp_angle_degree = degrees(ramp_angle);
+                            // std::cout << "Ramp: " << ramp_xyz.x << ", "  << ramp_xyz.y << ", " << ramp_xyz.z << "," << "at angle (degrees):" << ramp_angle_degree << std::endl;  
 
                             /* Clean up the packet now that we're done using it. */
                             enet_packet_destroy(event.packet);
@@ -340,6 +342,16 @@ int main(int, char **)
                 else {
                     bumblebee_thread.join();
                 }
+            }
+
+            if (ImGui::Button("Open Gripper"))
+            {
+                bumblebee_queue.push(OpenGripper);                
+            }
+
+            if (ImGui::Button("Close Gripper"))
+            {
+                bumblebee_queue.push(CloseGripper);                
             }
 
 
@@ -668,28 +680,28 @@ int main(int, char **)
                 optimus_queue.push(GrabRampShelf);
             }
 
-            if (ImGui::Button("Place Ramp At"))
-            {
+            // if (ImGui::Button("Place Ramp At"))
+            // {
 
-                ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
-                ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
+            //     ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
+            //     ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
 
-                // coordinate change to grabing point
-                vec3 z_axis = {0.0f, 0.0f, 1.0f};
-                mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-                vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f}; // height 13cm
-                vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
+            //     // coordinate change to grabing point
+            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
+            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
+            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f}; // height 13cm
+            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
                 
-                vec3 marker_to_drop = {50.0f, 0.0f, 0.0f}; 
-                vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
+            //     vec3 marker_to_drop = {50.0f, 0.0f, 0.0f}; 
+            //     vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
-                // change coordinates
-                optimus_tcp_pos = (rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus) / 1000.0f;
-                optimus_balldrop_tcp = (rotation_matrix_optimus * ramp_drop_xyz + tvec_optimus) / 1000.0f;
-                optimus_tcp_rz = -ramp_angle;
-                optimus_queue.push(PlaceRampAt);
-                optimus_state.ramp_state++;
-            }
+            //     // change coordinates
+            //     optimus_tcp_pos = (rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus) / 1000.0f;
+            //     optimus_balldrop_tcp = (rotation_matrix_optimus * ramp_drop_xyz + tvec_optimus) / 1000.0f;
+            //     optimus_tcp_rz = -ramp_angle;
+            //     optimus_queue.push(PlaceRampAt);
+            //     optimus_state.ramp_state++;
+            // }
             
             if (optimus_state.robot_state == 0) {
                 ImGui::Checkbox("Next", &checkbox);
@@ -724,27 +736,27 @@ int main(int, char **)
                 optimus_state.robot_state=0;
             }
 
-            if (ImGui::Button("Replace Ramp"))
-            {
-                ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
-                ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
+            // if (ImGui::Button("Replace Ramp"))
+            // {
+            //     ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
+            //     ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
 
-                // coordinate change to grabing point
-                vec3 z_axis = {0.0f, 0.0f, 1.0f};
-                mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-                vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
-                vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
+            //     // coordinate change to grabing point
+            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
+            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
+            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
+            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
 
-                vec3 marker_to_drop = {50.0f, 0.0f, 0.0f}; 
-                vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
+            //     vec3 marker_to_drop = {50.0f, 0.0f, 0.0f}; 
+            //     vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
-                // change coordinates
-                optimus_tcp_pos = rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus;
-                optimus_tcp_pos = optimus_tcp_pos / 1000.0f;
-                optimus_tcp_rz = -ramp_angle;
-                optimus_queue.push(ReplaceObject);
-                optimus_state.ramp_state++;
-            }
+            //     // change coordinates
+            //     optimus_tcp_pos = rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus;
+            //     optimus_tcp_pos = optimus_tcp_pos / 1000.0f;
+            //     optimus_tcp_rz = -ramp_angle;
+            //     optimus_queue.push(ReplaceObject);
+            //     optimus_state.ramp_state++;
+            // }
 
             if (ImGui::Button("Pick Up Ramp At"))
             {

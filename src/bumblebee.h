@@ -42,6 +42,12 @@ void bumblebee_robot_process(const char* ip, ControlState* control_state, TSQueu
                     moveJ_async(&robot_control, control_state, out_of_camera_j, 1.2, 1.0);
                 }
             }
+            if (action == OpenGripper) {
+                gripper.move(70);
+            }
+            if (action == CloseGripper) {
+                gripper.close();
+            }
 
             if (action == InitialObstacleLocation) {
 
