@@ -6,6 +6,7 @@
 #include "grimlock.h"
 #include "bumblebee.h"
 #include "optimus.h"
+#include "shelter.h"
 #include <thread>
 #include <chrono>
 #include "IconsForkAwesome.h"
@@ -15,6 +16,12 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 #include <stdio.h>
+
+#include <iostream>
+#include <fcntl.h>
+#include <termios.h>
+#include <unistd.h>
+
 #define GL_SILENCE_DEPRECATION
 #if defined(IMGUI_IMPL_OPENGL_ES2)
 #include <GLES2/gl2.h>
@@ -130,10 +137,7 @@ int main(int, char **)
     TSQueue<int> bumblebee_queue; 
 
 
-    char optimus_ip[] = "192.168.20.31";
-    ControlState optimus_state;
-    std::thread optimus_thread;
-    TSQueue<int> optimus_queue; 
+    
 
     int obstacle_state = 0; 
     int move_obstacle = 0;
@@ -154,25 +158,7 @@ int main(int, char **)
     mat3 rotation_matrix_bumblebee = {-1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 1.0};
     vec3 tvec_bumblebee = {-1.40768614, -1176.17124577, 278.54366178};
 
-    vec3 optimus_tcp_pos;
-    vec3 optimus_balldrop_tcp;
-    f32 optimus_tcp_rz;
-    mat3 rotation_matrix_optimus = {0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
-    vec3 tvec_optimus = {0.368184691, -1166.59016, 275.512858};
-
-
-    // // load curriculum
-    // std::string curriculum_file = "/home/user/src/fetch_analysis_examples/data/exp_rig_mm_radian.json";
-    // std::vector<vec3> curriculum_ramp_loc;
-    // std::vector<f32> curriculum_ramp_rz;
-    // load_exp_rig_mm_degree(curriculum_file, curriculum_ramp_loc, curriculum_ramp_rz);
-
-    // for (int i = 0; i < curriculum_ramp_loc.size(); i++) {
-    //     printf("ramp at (mm): ");
-    //     print_vec(curriculum_ramp_loc[i]);
-    //     printf(", orientation: (radian): %f \n", curriculum_ramp_rz[i]);
-    // }
-
+    
     bool network_on = false;
     ENetHost *client;
     ENetPeer *peer;
@@ -204,24 +190,7 @@ int main(int, char **)
                                 event.channelID,
                                 CURRENT_TIME_STR);
 
-                            // Not needed unless comm w/ Unity    
-                            // // need to parse the data
-                            // uint8_t* buffer_pointer = event.packet->data;
-                            // auto scene = FetchGame::GetScene(buffer_pointer);
-                            // auto ball = scene->ball();
-                            // ball_xyz.x = ball->position()->x();
-                            // ball_xyz.y = ball->position()->y();
-                            // ball_xyz.z = ball->position()->z();
-                            // std::cout << "Ball: " << ball_xyz.x << ", "  << ball_xyz.y << ", " << ball_xyz.z << "." << std::endl;  
-                            // auto ramp = scene->ramp();
-                            // ramp_xyz.x = ramp->position()->x();
-                            // ramp_xyz.y = ramp->position()->y();
-                            // ramp_xyz.z = ramp->position()->z();
-                            // ramp_angle = ramp->orientation();
-                            // f32 ramp_angle_degree = degrees(ramp_angle);
-                            // std::cout << "Ramp: " << ramp_xyz.x << ", "  << ramp_xyz.y << ", " << ramp_xyz.z << "," << "at angle (degrees):" << ramp_angle_degree << std::endl;  
-
-                            /* Clean up the packet now that we're done using it. */
+                   
                             enet_packet_destroy(event.packet);
                             break;
                         }
@@ -246,89 +215,42 @@ int main(int, char **)
         // Start the Dear ImGui frame
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
-        ImGui::NewFrame();
-       
-        // {
-        //     ImGui::Begin("Bumblebee and Grimlock Control");
+        ImGui::NewFrame();       
+        {
+            ImGui::Begin("Shelter");
 
-        //     ImGui::InputInt("Obstacle state", &obstacle_state);
+            // Open the serial port for writing
+            int serialPort = open("/dev/ttyACM0", O_WRONLY);
+            if (serialPort < 0) {
+                std::cerr << "Error opening serial port\n";                                
+            }    
+            // Configure the serial port
+            struct termios serialParams;
+            tcgetattr(serialPort, &serialParams);
+            cfsetispeed(&serialParams, 115200); // Set input baud rate
+            cfsetospeed(&serialParams, 115200); // Set output baud rate
+            serialParams.c_cflag &= ~CSIZE;
+            serialParams.c_cflag |= CS8;
+            serialParams.c_cflag &= ~PARENB;
+            serialParams.c_cflag &= ~CSTOPB;
+            tcsetattr(serialPort, TCSANOW, &serialParams);
 
-        //     if (ImGui::Button(bumblebee_state.activate ? "Deactivate Bumblebee": "Activate Bumblebee"))
-        //     {
-        //         bumblebee_state.activate = !bumblebee_state.activate;
-        //         if (bumblebee_state.activate) {
-        //             bumblebee_thread = std::thread(&bumblebee_robot_process, bumblebee_ip, &bumblebee_state, &bumblebee_queue);
-        //         }
-        //         else {
-        //             bumblebee_thread.join();
-        //         }
-        //     }
-
-        //     if (ImGui::Button(grimlock_state.activate ? "Deactivate Grimlock": "Activate Grimlock"))
-        //     {
-        //         grimlock_state.activate = !grimlock_state.activate;
-        //         if (grimlock_state.activate) {
-        //             grimlock_thread = std::thread(&grimlock_robot_process, grimlock_ip, &grimlock_state, &grimlock_queue);
-        //         }
-        //         else {
-        //             grimlock_thread.join();
-        //         }
-        //     }
-
-        //     if (move_obstacle >= 3) {
-        //         ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor::HSV(0.05f, 0.8f, 0.8f));
-        //         change_color = true;
-        //     }
-
-
-        //     if (ImGui::Button("Grimlock Move Obstacle"))
-        //     {
-        //         grimlock_queue.push(ObstacleMoveRight);
-        //     }
-
-
-        //     if (ImGui::Button("Move Obstacle"))
-        //     {
-        //         if (obstacle_state == 0) {
-        //             bumblebee_queue.push(ObstacleMoveRight);
-        //         }
-
-        //         if (obstacle_state == 1) {
-        //             // grimlock_queue.push(ObstacleMoveRight);
-        //             bumblebee_queue.push(ObstacleMoveForward);
-        //         }
-
-        //         if (obstacle_state == 2) {
-        //             // grimlock_queue.push(ObstacleMoveLeft);
-        //             bumblebee_queue.push(ObstacleMoveBack);
-        //         }
-
-        //         if (obstacle_state == 3) {
-        //             bumblebee_queue.push(ObstacleMoveLeft);
-        //         }
-        //         obstacle_state++;
-        //         move_obstacle = 0;
-        //     }
-
-        //     if (change_color){
-        //             ImGui::PopStyleColor();
-        //             change_color = false;
-        //     }
             
-        //     if (ImGui::Button("Identify Initial Obstacle Location")) {
+            if (ImGui::Button("Open Door"))
+            {
+                std::string message = "open_door";
+                ssize_t bytesWritten = write(serialPort, message.c_str(), message.length());
+            }
 
-        //         bumblebee_queue.push(InitialObstacleLocation);
-        //     }
-
-        //     if (ImGui::Button("End Of Identification")) {
-
-        //         bumblebee_queue.push(EndOfIdentification);
-        //     }
-
-        // }
-       
-
-       {
+            if (ImGui::Button("Close Door"))
+            {
+                std::string message = "close_door";
+                ssize_t bytesWritten = write(serialPort, message.c_str(), message.length());
+            }
+            
+            ImGui::End();
+        }
+        {
             ImGui::Begin("Bumblebee Control");
 
             ImGui::InputInt("Ball counter", &bumblebee_state.ball_idx);
@@ -355,11 +277,7 @@ int main(int, char **)
             }
 
 
-            // if (ImGui::Button("Place Ball Arena"))
-            // {
-            //     bumblebee_queue.push(PlaceBallArena);
-            // }
-
+            
             if (bumblebee_state.robot_state == 0) {
                 ImGui::Checkbox("Next", &checkbox);
                 ImGui::SameLine();
@@ -371,25 +289,6 @@ int main(int, char **)
                 bumblebee_state.robot_state=1;
             }
 
-            // if (ImGui::Button("Pick Up Ball"))
-            // {
-            //     bumblebee_tcp_pos = rotation_matrix_bumblebee * ball_xyz + tvec_bumblebee;
-            //     bumblebee_tcp_pos = bumblebee_tcp_pos / 1000.0f;
-            //     bumblebee_queue.push(PickUpBall);
-            // }
-
-            // if (ImGui::Button("Pick Up Ramp"))
-            // {
-            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
-            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
-            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-            //     // change coordinates
-            //     bumblebee_tcp_pos = rotation_matrix_bumblebee * ramp_grab_xyz + tvec_bumblebee;
-            //     bumblebee_tcp_pos = bumblebee_tcp_pos / 1000.0f;
-            //     bumblebee_tcp_rz = M_PI_2 -ramp_angle;
-            //     bumblebee_queue.push(PickUpRamp);
-            // }
 
             if (bumblebee_state.robot_state == 1) {
                 ImGui::Checkbox("Next", &checkbox);
@@ -412,81 +311,12 @@ int main(int, char **)
             {
                 bumblebee_queue.push(DropBall);
                 bumblebee_state.robot_state=0;
-                bumblebee_state.ball_idx++;
             }
-
-
-            // if (ImGui::Button("Go Home"))
-            // {
-            //     bumblebee_queue.push(GoHome);
-            // }
-
-                        
-            // if (ImGui::Button("Go Above Arena"))
-            // {
-            //     bumblebee_queue.push(GoAboveArena);
-            // }
-
+           
             ImGui::End();
         }
        
-        {
-            ImGui::Begin("Application");
-            if (ImGui::Button(network_on ? "Turn off network": "Start network"))
-            {
-                // initialization
-                if (enet_initialize() != 0)
-                {
-                    printf("An error occurred while initializing ENet.\n");
-                    return 1;
-                }
-                ENetAddress client_address;
-                enet_address_set_ip(&client_address, "127.0.0.3");
-
-                client = enet_host_create(&client_address, 1, 2, 0, 0, 1024);
-                if (client == NULL)
-                {
-                    fprintf(stderr,
-                            "An error occurred while trying to create an ENet client host.\n");
-                    exit(EXIT_FAILURE);
-                }
-
-                ENetAddress host_address;
-                enet_address_set_ip(&host_address, "127.0.0.1");
-                host_address.port = 6005;
-
-                /* Initiate the connection, allocating the two channels 0 and 1. */
-                peer = enet_host_connect(client, &host_address, 2, 0);
-                if (peer == NULL)
-                {
-                    fprintf(stderr,
-                            "No available peers for initiating an ENet connection.\n");
-                    exit(EXIT_FAILURE);
-                }
-                /* Wait up to 5 seconds for the connection attempt to succeed. */
-                if (enet_host_service(client, &event, 5000) > 0 &&
-                    event.type == ENET_EVENT_TYPE_CONNECT)
-                {
-                    puts("Connection succeeded.");
-                    network_on = true;
-                }
-                else
-                {
-                    /* Either the 5 seconds are up or a disconnect event was */
-                    /* received. Reset the peer in the event the 5 seconds   */
-                    /* had run out without any significant event.            */
-                    enet_peer_reset(peer);
-                    puts("Connection failed.");
-                }
-            }
-            ImGui::End();
-        }
-
-
-        if (grimlock_state.ramp_state == 3) {
-            grimlock_state.ramp_state = 0;
-        }
-
+      
         {
             ImGui::Begin("Grimlock Control");
 
@@ -505,35 +335,7 @@ int main(int, char **)
                 }
             }
 
-            // if (ImGui::Button("Grab Ramp Shelf"))
-            // {
-            //     grimlock_queue.push(GrabRampShelf);
-            // }
-
-            // if (ImGui::Button("Place Ramp Arena"))
-            // {
-            //     grimlock_queue.push(PlaceRampArena);
-            // }
-
-            // if (ImGui::Button("Place Ramp At"))
-            // {
-
-            //     ramp_xyz = curriculum_ramp_loc.at(grimlock_state.ramp_state);
-            //     ramp_angle = curriculum_ramp_rz.at(grimlock_state.ramp_state);
-
-            //     // coordinate change to grabing point
-            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
-            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
-
-            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-            //     // change coordinates
-            //     grimlock_tcp_pos = rotation_matrix_grimlock * ramp_grab_xyz + tvec_grimlock;
-            //     grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
-            //     grimlock_tcp_rz = -ramp_angle - M_PI_2;
-            //     grimlock_queue.push(PlaceRampAt);
-            //     grimlock_state.ramp_state++;
-            // }
+          
 
             if (grimlock_state.robot_state == 0) {
                 ImGui::Checkbox("Next", &checkbox);
@@ -570,83 +372,7 @@ int main(int, char **)
 
             }
 
-            // if (ImGui::Button("Place Ball Ramp"))
-            // {
-            //     grimlock_queue.push(PlaceBallRamp);
-            // }
-
-            // if (ImGui::Button("Pick Up Ramp"))
-            // {
-            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
-            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
-            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-            //     // change coordinates
-            //     grimlock_tcp_pos = rotation_matrix_grimlock * ramp_grab_xyz + tvec_grimlock;
-            //     grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
-            //     grimlock_tcp_rz = -ramp_angle - M_PI_2;
-            //     grimlock_queue.push(PickUpRamp);
-            // }
-
-            // if (ImGui::Button("Pick Up Ramp At"))
-            // {
-            //     grimlock_queue.push(PickUpRampAt);
-            // }
-
-
-            // if (ImGui::Button("Put Ramp Shelf"))
-            // {
-            //     grimlock_queue.push(PutRampShelf);
-            // }
-
-            // if (ImGui::Button("Replace Ramp"))
-            // {
-            //     ramp_xyz = curriculum_ramp_loc.at(grimlock_state.ramp_state);
-            //     ramp_angle = curriculum_ramp_rz.at(grimlock_state.ramp_state);
-
-            //     // coordinate change to grabing point
-            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
-            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
-
-            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-            //     // change coordinates
-            //     grimlock_tcp_pos = rotation_matrix_grimlock * ramp_grab_xyz + tvec_grimlock;
-            //     grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
-            //     grimlock_tcp_rz = -ramp_angle - M_PI_2;
-            //     grimlock_queue.push(ReplaceObject);
-            //     grimlock_state.ramp_state++;
-
-            // }
-
-            // if (ImGui::Button("Go Home"))
-            // {
-            //     grimlock_queue.push(GoHomeLeft);
-            // }
-
-            
-            // if (ImGui::Button("Go Above Arena"))
-            // {
-            //     grimlock_queue.push(GoAboveArena);
-            // }
-
-            // if (ImGui::Button("Go Home Rright"))
-            // {
-            //     grimlock_queue.push(GoHome);
-            // }
-
-
-            // if (ImGui::Button("Place Ball Arena"))
-            // {
-            //     grimlock_queue.push(PlaceBallArena);
-            // }
-            
-            // if (ImGui::Button("Pick Up Ball"))
-            // {
-            //     grimlock_tcp_pos = rotation_matrix_grimlock * ball_xyz + tvec_grimlock;
-            //     grimlock_tcp_pos = grimlock_tcp_pos / 1000.0f;
-            //     grimlock_queue.push(PickUpBall);
-            // }
+          
 
 
 
@@ -654,434 +380,7 @@ int main(int, char **)
             ImGui::End();
         }
 
-        if (optimus_state.ramp_state == 3) {
-            optimus_state.ramp_state = 0;
-        }
 
-        {
-            ImGui::Begin("Optimus Control");
-
-            ImGui::InputInt("Ball counter", &optimus_state.ball_idx);
-            ImGui::InputInt("Ramp state", &optimus_state.ramp_state);
-
-            if (ImGui::Button(optimus_state.activate ? "Deactivate": "Activate"))
-            {
-                optimus_state.activate = !optimus_state.activate;
-                if (optimus_state.activate) {
-                    optimus_thread = std::thread(&optimus_robot_process, optimus_ip, &optimus_state, &optimus_queue, &optimus_tcp_pos, &optimus_tcp_rz, &optimus_balldrop_tcp);
-                }
-                else {
-                    optimus_thread.join();
-                }
-            }
-
-            if (ImGui::Button("Grab Ramp Shelf"))
-            {
-                optimus_queue.push(GrabRampShelf);
-            }
-
-            // if (ImGui::Button("Place Ramp At"))
-            // {
-
-            //     ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
-            //     ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
-
-            //     // coordinate change to grabing point
-            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
-            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f}; // height 13cm
-            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-                
-            //     vec3 marker_to_drop = {50.0f, 0.0f, 0.0f}; 
-            //     vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
-
-            //     // change coordinates
-            //     optimus_tcp_pos = (rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus) / 1000.0f;
-            //     optimus_balldrop_tcp = (rotation_matrix_optimus * ramp_drop_xyz + tvec_optimus) / 1000.0f;
-            //     optimus_tcp_rz = -ramp_angle;
-            //     optimus_queue.push(PlaceRampAt);
-            //     optimus_state.ramp_state++;
-            // }
-            
-            if (optimus_state.robot_state == 0) {
-                ImGui::Checkbox("Next", &checkbox);
-                ImGui::SameLine();
-            }
-
-            if (ImGui::Button("Grab Ball"))
-            {
-                optimus_queue.push(GrabBall);
-                optimus_state.robot_state=1;
-            }
-
-            if (optimus_state.robot_state == 1) {
-                ImGui::Checkbox("Next", &checkbox);
-                ImGui::SameLine();
-            }
-
-            if (ImGui::Button("Place Ball Ramp"))
-            {
-                optimus_queue.push(PlaceBallRamp);
-                optimus_state.robot_state=2;
-            }
-
-            if (optimus_state.robot_state == 2) {
-                ImGui::Checkbox("Next", &checkbox);
-                ImGui::SameLine();
-            }
-            if (ImGui::Button("Drop ball"))
-            {
-                optimus_queue.push(DropBall);
-                optimus_state.ball_idx++;
-                optimus_state.robot_state=0;
-            }
-
-            // if (ImGui::Button("Replace Ramp"))
-            // {
-            //     ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
-            //     ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
-
-            //     // coordinate change to grabing point
-            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
-            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
-            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-
-            //     vec3 marker_to_drop = {50.0f, 0.0f, 0.0f}; 
-            //     vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
-
-            //     // change coordinates
-            //     optimus_tcp_pos = rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus;
-            //     optimus_tcp_pos = optimus_tcp_pos / 1000.0f;
-            //     optimus_tcp_rz = -ramp_angle;
-            //     optimus_queue.push(ReplaceObject);
-            //     optimus_state.ramp_state++;
-            // }
-
-            if (ImGui::Button("Pick Up Ramp At"))
-            {
-                optimus_queue.push(PickUpRampAt);
-            }
-            if (ImGui::Button("Put Ramp Shelf"))
-            {
-                optimus_queue.push(PutRampShelf);
-            }
-
-            // if (ImGui::Button("Go Home"))
-            // {
-            //     optimus_queue.push(GoHomeLeft);
-            // }
-
-            // if (ImGui::Button("Go Above Arena"))
-            // {
-            //     optimus_queue.push(GoAboveArena);
-            // }
-
-            // if (ImGui::Button("Go Home Rright"))
-            // {
-            //     optimus_queue.push(GoHome);
-            // }
-
-
-            if (ImGui::BeginTable("table1", 1))
-            {
-
-                ImGui::TableSetupColumn("Action Queue");
-                ImGui::TableHeadersRow();
-
-                for (int row = 0; row < optimus_queue.size(); row++)
-                {
-                    ImGui::TableNextRow();
-                    for (int column = 0; column < 1; column++)
-                    {
-                        ImGui::TableSetColumnIndex(column);
-                        char buf[32];
-                        sprintf(buf, "%s", ActionPrimitivesStr[optimus_queue.at(row)]);
-                        ImGui::TextUnformatted(buf);
-                    }
-                }
-                ImGui::EndTable();
-            }
-
-            // if (ImGui::Button("Pick Up Ramp"))
-            // {
-            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
-            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
-            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-            //     // change coordinates
-            //     optimus_tcp_pos = rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus;
-            //     optimus_tcp_pos = optimus_tcp_pos / 1000.0f;
-            //     optimus_tcp_rz = -ramp_angle;
-            //     optimus_queue.push(PickUpRamp);
-            // }
-
-            // if (ImGui::Button("Pick Up Ball"))
-            // {
-            //     optimus_tcp_pos = rotation_matrix_optimus * ball_xyz + tvec_optimus;
-            //     print_vec(optimus_tcp_pos);
-            //     optimus_tcp_pos = optimus_tcp_pos / 1000.0f;
-            //     optimus_queue.push(PickUpBall);
-            // }
-
-            // if (ImGui::Button("Place Ball Arena"))
-            // {
-            //     optimus_queue.push(PlaceBallArena);
-            // }
-
-            // if (optimus_state.robot_state == 0) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
-
-
-
-            // if (optimus_state.robot_state == 1) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
-
-            // if (ImGui::Button("Give Ball"))
-            // {
-            //     optimus_queue.push(GiveBall);
-            //     optimus_state.robot_state=2;
-            // }
-
-            // if (optimus_state.robot_state == 2) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
-
-
-            ImGui::End();
-        }
-
-
-
-        // {
-        //     ImGui::Begin("Optimus Control");
-
-        //     ImGui::InputInt("Ball counter", &optimus_state.ball_idx);
-
-        //     ImGui::InputInt("Ramp state", &ramp_state);
-
-        //     if (ImGui::Button(optimus_state.activate ? "Deactivate Optimus": "Activate Optimus"))
-        //     {
-        //         optimus_state.activate = !optimus_state.activate;
-        //         if (optimus_state.activate) {
-        //             optimus_thread = std::thread(&optimus_robot_process, optimus_ip, &optimus_state, &optimus_queue);
-        //         }
-        //         else {
-        //             optimus_thread.join();
-        //         }
-        //     }
-
-        //     if (ImGui::Button("Grab Ball"))
-        //     {
-        //         optimus_queue.push(GrabBall);
-        //     }
-
-        //     if (ImGui::Button("Place ball ramp"))
-        //     {
-        //         if (ramp_state == 1) {
-        //             optimus_queue.push(PlaceBallRampLeft);
-        //         } 
-        //         else {
-        //             optimus_queue.push(PlaceBallRampRight);
-        //         }
-        //     }
-
-        //     if (ImGui::Button("Drop ball"))
-        //     {
-        //         optimus_queue.push(DropBall);
-        //         optimus_state.ball_idx++;
-        //         move_obstacle++;
-        //     }
-
-        //     if (move_obstacle >= 3) {
-        //         ImGui::PushStyleColor(ImGuiCol_Button, (ImVec4)ImColor::HSV(0.05f, 0.8f, 0.8f));
-        //         change_color = true;
-        //     }
-
-        //     if (ImGui::Button("Move Ramp"))
-        //     {
-        //         if (ramp_state == 0) {
-        //             optimus_queue.push(MoveRampLeft);
-        //             ramp_state = 1;
-        //         } else {
-        //             optimus_queue.push(MoveRampRight);
-        //             ramp_state = 0;
-        //         }
-        //         move_obstacle = 0;
-        //     }
-
-        //     if (change_color){
-        //             ImGui::PopStyleColor();
-        //             change_color = false;
-        //     }
-
-
-        //     if (ImGui::BeginTable("table1", 1))
-        //     {
-
-        //         ImGui::TableSetupColumn("Action Queue");
-        //         ImGui::TableHeadersRow();
-
-        //         for (int row = 0; row < optimus_queue.size(); row++)
-        //         {
-        //             ImGui::TableNextRow();
-        //             for (int column = 0; column < 1; column++)
-        //             {
-        //                 ImGui::TableSetColumnIndex(column);
-        //                 char buf[32];
-        //                 sprintf(buf, "%s", ActionPrimitivesStr[optimus_queue.at(row)]);
-        //                 ImGui::TextUnformatted(buf);
-        //             }
-        //         }
-        //         ImGui::EndTable();
-        //     }
-
-        //     ImGui::End();
-        // }
-       
-       
-       
-        // {
-        //     ImGui::Begin("Jogging Control");
-
-        //     if (ImGui::Button(grimlock_state.jogging ? ICON_FK_YOUTUBE_PLAY: ICON_FK_STOP))
-        //     {
-        //         grimlock_state.jogging = !grimlock_state.jogging;
-        //         if (grimlock_state.jogging) {
-        //             grimlock_queue.push(InitiateJogging);
-        //         } else {
-        //             grimlock_queue.push(StopJogging);
-        //         }
-        //     }
-
-        //     if (ImGui::Button(ICON_FK_ARROW_UP))
-        //     {
-        //         grimlock_queue.push(JogUp);
-        //     }
-
-
-        //     ImGui::End();
-        // }
-
-
-        // {
-        //     ImGui::Begin("Prototype Move");
-
-        //     if (ImGui::Button("Pose Trans")) {
-        //         grimlock_queue.push(PoseTrans);
-        //     }
-            
-        //     if (ImGui::Button("Go Home"))
-        //     {
-        //         grimlock_queue.push(GoHome);
-        //     }
-
-        //     if (ImGui::Button("GoWorksurface"))
-        //     {
-        //         grimlock_queue.push(GoWorksurface);
-        //     }
-
-
-        //     if (ImGui::Button("OpenGripper"))
-        //     {
-        //         grimlock_queue.push(OpenGripper);
-
-        //     }
-
-        //     if (ImGui::Button("CloseGripper"))
-        //     {
-        //         grimlock_queue.push(CloseGripper);
-        //     }
-
-        //    if (ImGui::Button("StopJ"))
-        //     {
-        //         grimlock_queue.push(StopJ);
-        //     }
-
-        //     if (ImGui::Button("StopL"))
-        //     {
-        //         grimlock_queue.push(StopL);
-        //     }
-
-        //     if (ImGui::Button("Get Pose"))
-        //     {
-        //         grimlock_queue.push(GetPose);
-        //     }
-
-        //     ImGui::End();
-        // }
-
-        // {
-        //     ImGui::Begin("Grimlock Experiment Control");
-
-        //     if (ImGui::Button(grimlock_state.activate ? "Deactivate Robot": "Activate Grimlock"))
-        //     {
-        //         grimlock_state.activate = !grimlock_state.activate;
-        //         if (grimlock_state.activate) {
-        //             grimlock_thread = std::thread(&robot_process, grimlock_ip, &grimlock_state, &grimlock_queue);
-        //         }
-        //         else {
-        //             grimlock_thread.join();
-        //         }
-        //     }
-
-        //     ImGui::InputInt("Ball id", &grimlock_state.ball_idx);
-
-        //     if (ImGui::Button(grimlock_state.simple_task ? "Simple" : "Hard"))
-        //     {
-        //         grimlock_state.simple_task = !grimlock_state.simple_task;
-        //     }
-
-        //     if (ImGui::Button("Grab ball"))
-        //     {
-        //         grimlock_queue.push(GrabBall);
-        //     }
-
-        //     if (ImGui::Button("Place ball ramp"))
-        //     {
-        //         grimlock_queue.push(PlaceBallRamp);
-        //     }
-
-        //     if (ImGui::Button("Drop ball"))
-        //     {
-        //         grimlock_queue.push(DropBall);
-        //     }
-
-        //     if (ImGui::Button(grimlock_state.stop ? "Start Robot" : "Stop Robot"))
-        //     {
-        //         grimlock_state.stop = !grimlock_state.stop;
-        //         for (int row = 0; row < grimlock_queue.size(); row++) {
-        //             grimlock_queue.pop();
-        //         }
-        //     }
-
-        //     if (ImGui::BeginTable("table1", 1))
-        //     {
-
-        //         ImGui::TableSetupColumn("Action Queue");
-        //         ImGui::TableHeadersRow();
-
-        //         for (int row = 0; row < grimlock_queue.size(); row++)
-        //         {
-        //             ImGui::TableNextRow();
-        //             for (int column = 0; column < 1; column++)
-        //             {
-        //                 ImGui::TableSetColumnIndex(column);
-        //                 char buf[32];
-        //                 sprintf(buf, "%s", ActionPrimitivesStr[grimlock_queue.front()]);
-        //                 ImGui::TextUnformatted(buf);
-        //             }
-        //         }
-        //         ImGui::EndTable();
-        //     }
-
-        //     ImGui::End();
-        // }
        
         // Rendering
         ImGui::Render();
@@ -1094,9 +393,10 @@ int main(int, char **)
 
         glfwSwapBuffers(window);
     }
-#ifdef __EMSCRIPTEN__
-    EMSCRIPTEN_MAINLOOP_END;
-#endif
+
+    #ifdef __EMSCRIPTEN__
+        EMSCRIPTEN_MAINLOOP_END;
+    #endif
 
     if (grimlock_state.activate) {
         grimlock_state.activate = false;
@@ -1108,12 +408,7 @@ int main(int, char **)
         bumblebee_thread.join();
     }
 
-    if (optimus_state.activate) {
-        optimus_state.activate = false;
-        optimus_thread.join();
-    }
-
-
+    
     // Cleanup
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
