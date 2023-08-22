@@ -20,10 +20,9 @@
 #define DOOR_CLOSE_PWM 5
 
 
-
-//Delays
 const int delay_ms_sound_to_reward = 500;
 const int delay_ms_valve_open = 125;
+const int delay_ms_flush_ports = 2000;
 
 //State variables
 int sensor_state = 0;
@@ -66,6 +65,9 @@ void loop() {
 
     if (hashCommand == hash("give_reward"))        
         deliver_reward();                
+
+    else if (hashCommand == hash("flush_ports"))        
+        flush_ports();                
     
     else if (hashCommand == hash("open_door"))        
         open_door();                        
@@ -102,16 +104,29 @@ void deliver_reward(){
     
 }
 
+// flush_ports
+void flush_ports(){
+
+  // make sound and delay a bit
+  digitalWrite(SPKR_PIN,HIGH);
+  digitalWrite(VALVE_PIN,HIGH);
+  delay(delay_ms_flush_ports);    
+  digitalWrite(VALVE_PIN,LOW);
+  digitalWrite(SPKR_PIN,LOW);
+  delay(100);
+    
+}
+
 // closes door and publishes 
 void close_door(){  
   door.write(DOOR_CLOSE_PWM);
-  delay(500);
+  delay(150);
 }
 
 // opens door and publishes 
 void open_door(){  
   door.write(DOOR_OPEN_PWM);  
-  delay(500);
+  delay(150);
 }
 
 

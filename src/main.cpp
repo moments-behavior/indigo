@@ -113,7 +113,6 @@ int main(int, char **)
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init(glsl_version);
 
-
     // Load a nice font
     io.Fonts->AddFontFromFileTTF("fonts/Roboto-Regular.ttf", 25.0f);
     // merge in icons from Font Awesome
@@ -136,17 +135,19 @@ int main(int, char **)
     std::thread bumblebee_thread;
     TSQueue<int> bumblebee_queue; 
 
+    char shelter_port[] = "/dev/ttyACM0";
+    int shelter_baud = 115200;
+    ShelterState shelter_state;
+    std::thread shelter_thread;
+    TSQueue<int> shelter_queue;
 
     
 
     int obstacle_state = 0; 
     int move_obstacle = 0;
     bool change_color = false;
-
     bool checkbox;
-    vec3 ball_xyz = {0.0, 0.0, 0.0};
-    vec3 ramp_xyz = {0.0, 0.0, 0.0};
-    f32 ramp_angle = 0.0f;
+   
     
     vec3 grimlock_tcp_pos;
     f32 grimlock_tcp_rz;
@@ -219,35 +220,52 @@ int main(int, char **)
         {
             ImGui::Begin("Shelter");
 
-            // Open the serial port for writing
-            int serialPort = open("/dev/ttyACM0", O_WRONLY);
-            if (serialPort < 0) {
-                std::cerr << "Error opening serial port\n";                                
-            }    
-            // Configure the serial port
-            struct termios serialParams;
-            tcgetattr(serialPort, &serialParams);
-            cfsetispeed(&serialParams, 115200); // Set input baud rate
-            cfsetospeed(&serialParams, 115200); // Set output baud rate
-            serialParams.c_cflag &= ~CSIZE;
-            serialParams.c_cflag |= CS8;
-            serialParams.c_cflag &= ~PARENB;
-            serialParams.c_cflag &= ~CSTOPB;
-            tcsetattr(serialPort, TCSANOW, &serialParams);
+            if (ImGui::Button(shelter_state.activate ? "Deactivate": "Activate"))
+            {
+                shelter_state.activate = !shelter_state.activate;
+                if (shelter_state.activate) 
+                {
+                    shelter_thread = std::thread(&shelter_process, &shelter_state , &shelter_queue);
+                }
+                else 
+                {
+                    shelter_thread.join();
+                }
+                
+            }
 
-            
+            if (ImGui::Button("Give Reward"))
+            {
+                shelter_queue.push(GiveReward);                
+            }
+
+            if (ImGui::Button("Toggle Door"))
+            {
+                shelter_queue.push(ToggleDoor);                
+            }
+
+            if (ImGui::Button("  "))
+            {
+                //shelter_queue.push(GiveReward);                
+            }
+
             if (ImGui::Button("Open Door"))
             {
-                std::string message = "open_door";
-                ssize_t bytesWritten = write(serialPort, message.c_str(), message.length());
+                shelter_queue.push(OpenDoor);                
             }
 
             if (ImGui::Button("Close Door"))
             {
-                std::string message = "close_door";
-                ssize_t bytesWritten = write(serialPort, message.c_str(), message.length());
+                shelter_queue.push(CloseDoor);                
             }
-            
+
+            if (ImGui::Button("Flush Ports"))
+            {
+                shelter_queue.push(FlushPorts);
+            }
+
+
+         
             ImGui::End();
         }
         {
@@ -406,6 +424,11 @@ int main(int, char **)
     if (bumblebee_state.activate) {
         bumblebee_state.activate = false;
         bumblebee_thread.join();
+    }
+
+    if (shelter_state.activate) {
+        shelter_state.activate = false;
+        shelter_thread.join();
     }
 
     
