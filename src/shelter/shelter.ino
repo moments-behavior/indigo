@@ -6,14 +6,6 @@
 #define SERVO_PIN   3 
 #define IRLED_PIN   15
 
-#define TRIAL_SETUP   0
-#define TRIAL_START   1
-#define TRIAL_SUCCESS 2
-#define TRIAL_FAIL    10
-#define CMD_DOOR_CLOSE 20
-#define CMD_DOOR_OPEN  21
-#define CMD_REWARD     22 
-#define WAIT      100
 
 #define BEAM_BROKEN  1
 #define DOOR_OPEN_PWM 80
@@ -26,7 +18,7 @@ const int delay_ms_flush_ports = 2000;
 
 //State variables
 int sensor_state = 0;
-int shelter_state = TRIAL_SETUP;
+
 
 Servo door;
 
@@ -46,9 +38,9 @@ void setup() {
   //  Initial Conditions
   digitalWrite(VALVE_PIN,LOW);  
   deliver_reward();
-  delay(1000);
+  delay(100);
   open_door();
-  delay(1000);
+  delay(100);
 
 
 
@@ -100,7 +92,7 @@ void deliver_reward(){
   digitalWrite(VALVE_PIN,HIGH);
   delay(delay_ms_valve_open);
   digitalWrite(VALVE_PIN,LOW);
-  delay(100);
+  delay(10);
     
 }
 
@@ -113,20 +105,20 @@ void flush_ports(){
   delay(delay_ms_flush_ports);    
   digitalWrite(VALVE_PIN,LOW);
   digitalWrite(SPKR_PIN,LOW);
-  delay(100);
+  delay(10);
     
 }
 
 // closes door and publishes 
 void close_door(){  
   door.write(DOOR_CLOSE_PWM);
-  delay(150);
+  delay(10);
 }
 
 // opens door and publishes 
 void open_door(){  
   door.write(DOOR_OPEN_PWM);  
-  delay(150);
+  delay(10);
 }
 
 
