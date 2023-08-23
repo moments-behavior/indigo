@@ -95,7 +95,7 @@ int main(int, char **)
     if (window == NULL)
         return 1;
     glfwMakeContextCurrent(window);
-    glfwSwapInterval(1); // Enable vsync
+    glfwSwapInterval(0); // 1-->Enables vsync; 0-->Disables vsync
 
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();

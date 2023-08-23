@@ -3,6 +3,12 @@
 void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
 {
 
+    const char ch_GIVE_REWARD  = 'a';
+    const char ch_OPEN_DOOR    = 'b';
+    const char ch_CLOSE_DOOR   = 'c';
+    const char ch_FLUSH_PORTS  = 'd';
+
+
     int serialPort = open("/dev/ttyACM0", O_WRONLY);
     if (serialPort < 0) {
         std::cerr << "Error opening serial port\n";                                
@@ -19,6 +25,7 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
     tcsetattr(serialPort, TCSANOW, &serialParams);
 
 
+
     while (shelter_state->activate) 
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -29,25 +36,22 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
             
             if (action == GiveReward)
             {
-                if (!shelter_state->stop) {
-                    std::string message = "give_reward";
-                    ssize_t bytesWritten = write(serialPort, message.c_str(), message.length());
+                if (!shelter_state->stop) {                                        
+                    ssize_t bytesWritten = write(serialPort, &ch_GIVE_REWARD, 1);
                 }
             }
 
             if (action == FlushPorts)
             {
                 if (!shelter_state->stop) {
-                    std::string message = "flush_ports";
-                    ssize_t bytesWritten = write(serialPort, message.c_str(), message.length());
+                    ssize_t bytesWritten = write(serialPort, &ch_FLUSH_PORTS, 1);
                 }
             }
 
             if (action == OpenDoor)
             {
-                if (!shelter_state->stop) {
-                    std::string message = "open_door";                    
-                    ssize_t bytesWritten = write(serialPort, message.c_str(), message.length());
+                if (!shelter_state->stop) {                    
+                    ssize_t bytesWritten = write(serialPort, &ch_OPEN_DOOR, 1);
                     shelter_state->door_open = true;
                 }
             }
@@ -55,8 +59,7 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
             if (action == CloseDoor)
             {
                 if (!shelter_state->stop) {
-                    std::string message = "close_door";
-                    ssize_t bytesWritten = write(serialPort, message.c_str(), message.length());
+                    ssize_t bytesWritten = write(serialPort, &ch_CLOSE_DOOR, 1);
                     shelter_state->door_open = false;
                 }
             }
@@ -66,15 +69,13 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
                 if (!shelter_state->stop ) {
                     
                     if(!shelter_state->door_open)
-                    {
-                        std::string message = "open_door";
-                        ssize_t bytesWritten = write(serialPort, message.c_str(), message.length());
+                    {                        
+                        ssize_t bytesWritten = write(serialPort, &ch_OPEN_DOOR, 1);
                         shelter_state->door_open = true;
                     }
                     else
-                    {
-                        std::string message = "close_door";
-                        ssize_t bytesWritten = write(serialPort, message.c_str(), message.length());
+                    {                        
+                        ssize_t bytesWritten = write(serialPort, &ch_CLOSE_DOOR, 1);
                         shelter_state->door_open = false;
                     }
                 }
