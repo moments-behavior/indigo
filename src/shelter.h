@@ -3,10 +3,12 @@
 void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
 {
 
-    const char ch_GIVE_REWARD  = 'a';
-    const char ch_OPEN_DOOR    = 'b';
-    const char ch_CLOSE_DOOR   = 'c';
-    const char ch_FLUSH_PORTS  = 'd';
+    const char ch_GIVE_REWARD   = 'a';
+    const char ch_OPEN_DOOR     = 'b';
+    const char ch_CLOSE_DOOR    = 'c';
+    const char ch_TOGGLE_DOOR   = 'd';
+    const char ch_FLUSH_PORTS   = 'e';
+
 
 
     int serialPort = open("/dev/ttyACM0", O_WRONLY);
@@ -67,19 +69,20 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
 
             if (action == ToggleDoor)
             {
-                if (!shelter_state->stop ) {
+                ssize_t bytesWritten = write(serialPort, &ch_TOGGLE_DOOR, 1);
+                // if (!shelter_state->stop ) {
                     
-                    if(!shelter_state->door_open)
-                    {                        
-                        ssize_t bytesWritten = write(serialPort, &ch_OPEN_DOOR, 1);
-                        shelter_state->door_open = true;
-                    }
-                    else
-                    {                        
-                        ssize_t bytesWritten = write(serialPort, &ch_CLOSE_DOOR, 1);
-                        shelter_state->door_open = false;
-                    }
-                }
+                //     if(!shelter_state->door_open)
+                //     {                        
+                //         ssize_t bytesWritten = write(serialPort, &ch_OPEN_DOOR, 1);
+                //         shelter_state->door_open = true;
+                //     }
+                //     else
+                //     {                        
+                //         ssize_t bytesWritten = write(serialPort, &ch_CLOSE_DOOR, 1);
+                //         shelter_state->door_open = false;
+                //     }
+                // }
             }
 
         }

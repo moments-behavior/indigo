@@ -140,6 +140,7 @@ int main(int, char **)
     ShelterState shelter_state;
     std::thread shelter_thread;
     TSQueue<int> shelter_queue;
+    std::string toggle_btn_text = "Toggle door";
 
     
 
@@ -241,7 +242,12 @@ int main(int, char **)
                 shelter_queue.push(GiveReward);                
             }
 
-            if (ImGui::Button("Toggle Door"))
+            // if(shelter_state.door_open)            
+            //     toggle_btn_text = "Toggle to close";
+            // else
+            //     toggle_btn_text = "Toggle to open";    
+
+            if (ImGui::Button(toggle_btn_text.c_str()))
             {
                 shelter_queue.push(ToggleDoor);                
             }
@@ -266,13 +272,11 @@ int main(int, char **)
                 shelter_queue.push(FlushPorts);
             }
             
-
-            
-
-
          
             ImGui::End();
         }
+
+        // robot 1
         {
             ImGui::Begin("Bumblebee Control");
 
@@ -301,45 +305,12 @@ int main(int, char **)
 
 
             
-            if (bumblebee_state.robot_state == 0) {
-                ImGui::Checkbox("Next", &checkbox);
-                ImGui::SameLine();
-            }
-
-            if (ImGui::Button("Grab Ball"))
-            {
-                bumblebee_queue.push(GrabBall);
-                bumblebee_state.robot_state=1;
-            }
-
-
-            if (bumblebee_state.robot_state == 1) {
-                ImGui::Checkbox("Next", &checkbox);
-                ImGui::SameLine();
-            }
-
-            if (ImGui::Button("Give Ball"))
-            {
-                bumblebee_queue.push(GiveBall);
-                bumblebee_state.robot_state=2;
-
-            }
-
-            if (bumblebee_state.robot_state == 2) {
-                ImGui::Checkbox("Next", &checkbox);
-                ImGui::SameLine();
-            }
-
-            if (ImGui::Button("Drop ball"))
-            {
-                bumblebee_queue.push(DropBall);
-                bumblebee_state.robot_state=0;
-            }
+          
            
             ImGui::End();
         }
        
-      
+        // robot 2
         {
             ImGui::Begin("Grimlock Control");
 
@@ -358,42 +329,18 @@ int main(int, char **)
                 }
             }
 
+            if (ImGui::Button("Open Gripper"))
+            {
+                grimlock_queue.push(OpenGripper);                
+            }
+
+            if (ImGui::Button("Close Gripper"))
+            {
+                grimlock_queue.push(CloseGripper);                
+            }
           
 
-            if (grimlock_state.robot_state == 0) {
-                ImGui::Checkbox("Next", &checkbox);
-                ImGui::SameLine();
-            }
-
-            if (ImGui::Button("Grab Ball"))
-            {
-                grimlock_queue.push(GrabBall);
-                grimlock_state.robot_state=1;
-            }
-
-            if (grimlock_state.robot_state == 1) {
-                ImGui::Checkbox("Next", &checkbox);
-                ImGui::SameLine();
-            }
-
-            if (ImGui::Button("Give Ball"))
-            {
-                grimlock_queue.push(GiveBall);
-                grimlock_state.robot_state=2;
-            }
-
-            if (grimlock_state.robot_state == 2) {
-                ImGui::Checkbox("Next", &checkbox);
-                ImGui::SameLine();
-            }
-
-            if (ImGui::Button("Drop ball"))
-            {
-                grimlock_queue.push(DropBall);
-                grimlock_state.ball_idx++;
-                grimlock_state.robot_state=0;
-
-            }
+          
 
           
 
