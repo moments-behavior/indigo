@@ -16,6 +16,7 @@ struct ShelterState {
     bool activate = false;
     bool stop = false;
     bool door_open = true;
+    int num_rewards = 0;
 };
 
 

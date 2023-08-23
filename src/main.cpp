@@ -234,6 +234,8 @@ int main(int, char **)
                 
             }
 
+            ImGui::Text("%d rewards given ", shelter_state.num_rewards);
+
             if (ImGui::Button("Give Reward"))
             {
                 shelter_queue.push(GiveReward);                
@@ -263,6 +265,9 @@ int main(int, char **)
             {
                 shelter_queue.push(FlushPorts);
             }
+            
+
+            
 
 
          
