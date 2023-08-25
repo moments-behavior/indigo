@@ -3,8 +3,13 @@
 
 std::random_device rd;
 std::mt19937 e2(rd());
-std::uniform_real_distribution<> dist_mid_x(-0.4,0.4);
-std::uniform_real_distribution<> dist_mid_y(-0.1,0.1);
+
+std::uniform_real_distribution<> dist_far_x(-0.4,-0.2);
+std::uniform_real_distribution<> dist_far_y(-0.33-0.15,-0.33+0.15);
+std::uniform_real_distribution<> dist_mid_x(-0.2,0.24);
+std::uniform_real_distribution<> dist_mid_y(-0.33-0.1,-0.33+0.1);
+std::uniform_real_distribution<> dist_near_x(0.24,0.336);
+std::uniform_real_distribution<> dist_near_y(-0.57,-0.07);
 
 void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz) 
 {    
@@ -36,7 +41,7 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
     std::vector<double> target_j,target_tcp;
     std::vector<double> home_j = {-0.857821,-2.03225,1.74297,0.283105,1.03865,0.00598302};        
     std::vector<double> table_mid_j = {1.04454,-2.03225,1.74297,0.283105,1.03865,0.00598302};        
-    std::vector<double> doorstep_j = {1.04454,-2.03225,1.74297,0.283105,1.03865,0.00598302};        
+    std::vector<double> doorstep_j = {2.29238,-1.6347,1.45922,0.174618,2.28659,0.00283544};        
 
     while (control_state->activate) {
 
@@ -76,7 +81,29 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
                         get_pos_tcp(&robot_receive, target_tcp);    
                         target_tcp.at(0) = dist_mid_x(e2);
                         target_tcp.at(1) = dist_mid_y(e2);
-                        moveJ_IK_async(&robot_control, control_state, table_mid_j, 1.2, 1.0);
+                        moveJ_IK_async(&robot_control, control_state, target_tcp, 1.2, 1.0);
+                    }
+                    break;
+                
+                case GoRandNear:
+                    if (!control_state->stop)                     
+                    {
+                        // get current tcp
+                        get_pos_tcp(&robot_receive, target_tcp);    
+                        target_tcp.at(0) = dist_near_x(e2);
+                        target_tcp.at(1) = dist_near_y(e2);
+                        moveJ_IK_async(&robot_control, control_state, target_tcp, 1.2, 1.0);
+                    }
+                    break;
+                
+                case GoRandFar:
+                    if (!control_state->stop)                     
+                    {
+                        // get current tcp
+                        get_pos_tcp(&robot_receive, target_tcp);    
+                        target_tcp.at(0) = dist_far_x(e2);
+                        target_tcp.at(1) = dist_far_y(e2);
+                        moveJ_IK_async(&robot_control, control_state, target_tcp, 1.2, 1.0);
                     }
                     break;
 

@@ -302,7 +302,7 @@ int main(int, char **)
             {
                 if(!dan_bot_state.stop)
                 {
-                    dan_bot_queue.push(GoRandClose);                
+                    dan_bot_queue.push(GoRandNear);                
                 }
             }
 
