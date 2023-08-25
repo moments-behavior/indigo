@@ -257,54 +257,54 @@ int main(int, char **)
             ImGui::End();
         }
 
-        // ima_bot
-        {
-            ImGui::Begin("IMA Control");
+        // // ima_bot
+        // {
+        //     ImGui::Begin("IMA Control");
 
-            if (ImGui::Button(ima_bot_state.activate ? "Deactivate": "Activate"))
-            {
-                ima_bot_state.activate = !ima_bot_state.activate;
-                if (ima_bot_state.activate) {
-                    ima_bot_thread = std::thread(&ima_robot_process, ima_bot_ip, &ima_bot_state, &ima_bot_queue, &ima_bot_tcp_pos, &ima_bot_tcp_rz);
-                }
-                else {
-                    ima_bot_thread.join();
-                }
-            }
+        //     if (ImGui::Button(ima_bot_state.activate ? "Deactivate": "Activate"))
+        //     {
+        //         ima_bot_state.activate = !ima_bot_state.activate;
+        //         if (ima_bot_state.activate) {
+        //             ima_bot_thread = std::thread(&ima_robot_process, ima_bot_ip, &ima_bot_state, &ima_bot_queue, &ima_bot_tcp_pos, &ima_bot_tcp_rz);
+        //         }
+        //         else {
+        //             ima_bot_thread.join();
+        //         }
+        //     }
             
-            if (ImGui::Button("Open Gripper"))
-            {
-                ima_bot_queue.push(OpenGripper);                
-            }
+        //     if (ImGui::Button("Open Gripper"))
+        //     {
+        //         ima_bot_queue.push(OpenGripper);                
+        //     }
 
-            if (ImGui::Button("Close Gripper"))
-            {
-                ima_bot_queue.push(CloseGripper);                
-            }
-            if (ImGui::Button("Get Joint Posn"))
-            {
-                ima_bot_queue.push(GetPoseJ);      
-                for (int i = 0; i < 6; i++) {
-                    ImGui::SameLine(); // Display the text on the same line as the button
-                    ImGui::Text("XX");
-                }          
-            }
-            // if (ImGui::Button("Spark Joy"))
-            // {
-            //     if(joystick_fd < 0) 
-            //     {
-            //         std::cerr << "Failed to open joystick device " << device << std::endl;
-            //         return 1;
-            //     }
-            // }
+        //     if (ImGui::Button("Close Gripper"))
+        //     {
+        //         ima_bot_queue.push(CloseGripper);                
+        //     }
+        //     if (ImGui::Button("Get Joint Posn"))
+        //     {
+        //         ima_bot_queue.push(GetPoseJ);      
+        //         for (int i = 0; i < 6; i++) {
+        //             ImGui::SameLine(); // Display the text on the same line as the button
+        //             ImGui::Text("XX");
+        //         }          
+        //     }
+        //     // if (ImGui::Button("Spark Joy"))
+        //     // {
+        //     //     if(joystick_fd < 0) 
+        //     //     {
+        //     //         std::cerr << "Failed to open joystick device " << device << std::endl;
+        //     //         return 1;
+        //     //     }
+        //     // }
             
 
 
             
           
            
-            ImGui::End();
-        }
+        //     ImGui::End();
+        // }
        
         // dan_bot
         {
@@ -322,6 +322,22 @@ int main(int, char **)
                 }
             }
 
+            if (ImGui::Button("Home"))
+            {
+                if(!dan_bot_state.stop)
+                {
+                    dan_bot_queue.push(GoHome);                
+                }
+            }
+
+            if (ImGui::Button("TableMid"))
+            {
+                if(!dan_bot_state.stop)
+                {
+                    dan_bot_queue.push(GoTableMid);                
+                }
+            }
+
             if (ImGui::Button("Open Gripper"))
             {
                 dan_bot_queue.push(OpenGripper);                
@@ -332,7 +348,18 @@ int main(int, char **)
                 dan_bot_queue.push(CloseGripper);                
             }
           
-
+            if (ImGui::Button("Get Joint Posn"))
+            {
+                dan_bot_queue.push(GetPoseJ);      
+                
+                for (const auto& value : dan_bot_state.joint_psn) 
+                {
+                    ImGui::SameLine(); // Display the text on the same line as the button
+                    // ImGui::Text("%.1f", value);
+                    std::cout<<value <<",";
+                }
+                std::cout<<""<<std::endl;
+            }
           
 
           

@@ -28,8 +28,8 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
     gripper.move(70);
 
     // defining joint and tcp value vectors
-    std::vector<double> home_j = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};    
-    std::vector<double> table_mid_j = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};        
+    std::vector<double> home_j = {-0.857821,-2.03225,1.74297,0.283105,1.03865,0.00598302};        
+    std::vector<double> table_mid_j = {1.04454,-2.03225,1.74297,0.283105,1.03865,0.00598302};        
 
     while (control_state->activate) {
 
@@ -51,7 +51,7 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
                 case GoTableMid:                
                     if (!control_state->stop) 
                     {
-                        moveJ_async(&robot_control, control_state, home_j, 1.2, 1.0);
+                        moveJ_async(&robot_control, control_state, table_mid_j, 1.2, 1.0);
                     }
                     break;            
 
@@ -66,8 +66,7 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
                 case OpenGripper:                
                     gripper.move(70);
                     break;
-                
-
+              
                 case CloseGripper:
                     gripper.close();
                     break;
