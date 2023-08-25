@@ -46,6 +46,10 @@ void printStatus(int Status) {
 enum ActionPrimitives {
     GoHome, 
     GoTableMid, 
+    GoDoorStep,
+    GoRandClose,
+    GoRandMid,
+    GoRandFar,
     OpenGripper, 
     CloseGripper, 
     StopJ, 
@@ -53,12 +57,17 @@ enum ActionPrimitives {
     JogUp, 
     StopJogging, 
     GetPoseJ, 
-    GetPoseP
+    GetPoseP,
+    
 };
 
 static const char *ActionPrimitivesStr[] = {
     "GoHome", 
     "GoTableMid",
+    "GoDoorStep",
+    "GoRandClose",
+    "GoRandMid",
+    "GoRandFar",    
     "OpenGripper",
     "CloseGripper",
     "StopJ",
@@ -107,6 +116,36 @@ void moveJ_async(RTDEControlInterface* robot_control, ControlState* control_stat
     }
     std::cout << "end: " << robot_control->getAsyncOperationProgress() << std::endl;
 }
+
+
+void moveJ_IK_async(RTDEControlInterface* robot_control, ControlState* control_state, std::vector<double>& tcp_psn, double speed, double acceleration)
+{
+
+    std::cout << "before start: " << robot_control->getAsyncOperationProgress() << std::endl;
+    robot_control->moveJ_IK(tcp_psn, speed, acceleration, true);  
+
+
+    // Wait for start of asynchronous operation
+    while (robot_control->getAsyncOperationProgress() < 0)
+    {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    std::cout << "Async movej started.. " << std::endl;
+
+    while (robot_control->getAsyncOperationProgress() >= 0)
+    {
+        if (!control_state->stop) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));  
+        }
+        else {
+            robot_control->stopJ(1.0);
+            std::cout << "Async path interrupted" << std::endl;
+            return;
+        }
+    }
+    std::cout << "end: " << robot_control->getAsyncOperationProgress() << std::endl;
+}
+
 
 void moveL_async(RTDEControlInterface* robot_control, ControlState* control_state, std::vector<double>& tcp, double speed, double acceleration)
 {

@@ -257,58 +257,10 @@ int main(int, char **)
             ImGui::End();
         }
 
-        // // ima_bot
-        // {
-        //     ImGui::Begin("IMA Control");
-
-        //     if (ImGui::Button(ima_bot_state.activate ? "Deactivate": "Activate"))
-        //     {
-        //         ima_bot_state.activate = !ima_bot_state.activate;
-        //         if (ima_bot_state.activate) {
-        //             ima_bot_thread = std::thread(&ima_robot_process, ima_bot_ip, &ima_bot_state, &ima_bot_queue, &ima_bot_tcp_pos, &ima_bot_tcp_rz);
-        //         }
-        //         else {
-        //             ima_bot_thread.join();
-        //         }
-        //     }
-            
-        //     if (ImGui::Button("Open Gripper"))
-        //     {
-        //         ima_bot_queue.push(OpenGripper);                
-        //     }
-
-        //     if (ImGui::Button("Close Gripper"))
-        //     {
-        //         ima_bot_queue.push(CloseGripper);                
-        //     }
-        //     if (ImGui::Button("Get Joint Posn"))
-        //     {
-        //         ima_bot_queue.push(GetPoseJ);      
-        //         for (int i = 0; i < 6; i++) {
-        //             ImGui::SameLine(); // Display the text on the same line as the button
-        //             ImGui::Text("XX");
-        //         }          
-        //     }
-        //     // if (ImGui::Button("Spark Joy"))
-        //     // {
-        //     //     if(joystick_fd < 0) 
-        //     //     {
-        //     //         std::cerr << "Failed to open joystick device " << device << std::endl;
-        //     //         return 1;
-        //     //     }
-        //     // }
-            
-
-
-            
-          
-           
-        //     ImGui::End();
-        // }
-       
+               
         // dan_bot
         {
-            ImGui::Begin("dan_bot Control");
+            ImGui::Begin("Right Bot (Dan)");
 
             
             if (ImGui::Button(dan_bot_state.activate ? "Deactivate": "Activate"))
@@ -338,6 +290,44 @@ int main(int, char **)
                 }
             }
 
+            if (ImGui::Button("DoorStep"))
+            {
+                if(!dan_bot_state.stop)
+                {
+                    dan_bot_queue.push(GoDoorStep);                
+                }
+            }
+
+            if (ImGui::Button("Random--Close"))
+            {
+                if(!dan_bot_state.stop)
+                {
+                    dan_bot_queue.push(GoRandClose);                
+                }
+            }
+
+            if (ImGui::Button("Random--Mid"))
+            {
+                if(!dan_bot_state.stop)
+                {
+                    dan_bot_queue.push(GoRandMid);                
+                }
+                
+            }
+            if (ImGui::Button("Random--Far"))
+            {
+                if(!dan_bot_state.stop)
+                {               
+                    dan_bot_queue.push(GoRandFar);                
+                }
+                
+            }
+
+
+            if (ImGui::Button("--------------------")){}            
+            if (ImGui::Button("--Diagnostics--")){}
+                
+
             if (ImGui::Button("Open Gripper"))
             {
                 dan_bot_queue.push(OpenGripper);                
@@ -360,7 +350,7 @@ int main(int, char **)
                 }
                 std::cout<<""<<std::endl;
             }
-          
+            
 
           
 
