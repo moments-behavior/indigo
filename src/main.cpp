@@ -3,9 +3,11 @@
 // If you are new to Dear ImGui, read documentation from the docs/ folder + read the top of imgui.cpp.
 // Read online: https://github.com/ocornut/imgui/tree/master/docs
 #include "robot_control.h"
-#include "grimlock.h"
-#include "bumblebee.h"
-#include "optimus.h"
+#include "dan_bot.h"
+#include "ima_bot.h"
+// #include "dan_bot.h"
+// #include "ima_bot.h"
+// #include "optimus.h"
 #include "shelter.h"
 #include <thread>
 #include <chrono>
@@ -16,6 +18,7 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 #include <stdio.h>
+// #include <linux/joystick.h>
 
 #include <iostream>
 #include <fcntl.h>
@@ -32,6 +35,13 @@
 // #include "fetch_generated.h" // -- used for serialized enet comm with Unity -- supressing currently
 #include "math.h"
 // #include "curriculum.h"
+
+
+// const char* device = "/dev/input/js0";
+// int joystick_fd = open(device, O_RDONLY);
+// js_event event;
+
+
 
 
 // [Win32] Our example includes a copy of glfw3.lib pre-compiled with VS2010 to maximize ease of testing and compatibility with old VS compilers.
@@ -125,15 +135,15 @@ int main(int, char **)
     // Our state
     ImVec4 clear_color = ImVec4(0.45f, 0.8f, 0.60f, 1.00f);
 
-    char grimlock_ip[] = "192.168.10.50";
-    ControlState grimlock_state;
-    std::thread grimlock_thread;
-    TSQueue<int> grimlock_queue; 
+    char dan_bot_ip[] = "192.168.10.50";
+    ControlState dan_bot_state;
+    std::thread dan_bot_thread;
+    TSQueue<int> dan_bot_queue; 
 
-    char bumblebee_ip[] = "192.168.10.20";
-    ControlState bumblebee_state;
-    std::thread bumblebee_thread;
-    TSQueue<int> bumblebee_queue; 
+    char ima_bot_ip[] = "192.168.10.20";
+    ControlState ima_bot_state;
+    std::thread ima_bot_thread;
+    TSQueue<int> ima_bot_queue; 
 
     char shelter_port[] = "/dev/ttyACM0";
     int shelter_baud = 115200;
@@ -150,15 +160,15 @@ int main(int, char **)
     bool checkbox;
    
     
-    vec3 grimlock_tcp_pos;
-    f32 grimlock_tcp_rz;
-    mat3 rotation_matrix_grimlock = mat3_diagonal(1.0);
-    vec3 tvec_grimlock = {2.92761431, -1166.32374045, 279.28798844};
+    vec3 dan_bot_tcp_pos;
+    f32 dan_bot_tcp_rz;
+    mat3 rotation_matrix_dan_bot = mat3_diagonal(1.0);
+    vec3 tvec_dan_bot = {2.92761431, -1166.32374045, 279.28798844};
 
-    vec3 bumblebee_tcp_pos;
-    f32 bumblebee_tcp_rz;
-    mat3 rotation_matrix_bumblebee = {-1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 1.0};
-    vec3 tvec_bumblebee = {-1.40768614, -1176.17124577, 278.54366178};
+    vec3 ima_bot_tcp_pos;
+    f32 ima_bot_tcp_rz;
+    mat3 rotation_matrix_ima_bot = {-1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 1.0};
+    vec3 tvec_ima_bot = {-1.40768614, -1176.17124577, 278.54366178};
 
     
     bool network_on = false;
@@ -176,37 +186,7 @@ int main(int, char **)
     while (!glfwWindowShouldClose(window))
 #endif
     {
-        if (network_on) {
-            while (enet_host_service(client, &event, 0) > 0) {
-                switch (event.type) {
-                    case ENET_EVENT_TYPE_CONNECT:
-                        printf("\nA new client connected from %x:%u. %s\n", event.peer->address.ipv4, event.peer->address.port, CURRENT_TIME_STR);
-                        /* Store any relevant client information here. */
-                        break;
-                    case ENET_EVENT_TYPE_RECEIVE:
-                        {
-                            printf("\nA packet of length %lu containing %s was received from %s on channel %u. %s.\n",
-                                event.packet->dataLength,
-                                event.packet->data,
-                                event.peer->data,
-                                event.channelID,
-                                CURRENT_TIME_STR);
-
-                   
-                            enet_packet_destroy(event.packet);
-                            break;
-                        }
-                    case ENET_EVENT_TYPE_DISCONNECT:
-                        printf("\n%s disconnected. %s\n", event.peer->data, CURRENT_TIME_STR);
-                        /* Reset the peer's client information. */
-                        event.peer->data = NULL;
-                        break;
-                    case ENET_EVENT_TYPE_NONE:
-                        break;                    
-                }
-            }
-        }
-
+        
         // Poll and handle events (inputs, window resize, etc.)
         // You can read the io.WantCaptureMouse, io.WantCaptureKeyboard flags to tell if dear imgui wants to use your inputs.
         // - When io.WantCaptureMouse is true, do not dispatch mouse input data to your main application, or clear/overwrite your copy of the mouse data.
@@ -218,6 +198,7 @@ int main(int, char **)
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();       
+        // shelter
         {
             ImGui::Begin("Shelter");
 
@@ -276,32 +257,47 @@ int main(int, char **)
             ImGui::End();
         }
 
-        // robot 1
+        // ima_bot
         {
-            ImGui::Begin("Bumblebee Control");
+            ImGui::Begin("IMA Control");
 
-            ImGui::InputInt("Ball counter", &bumblebee_state.ball_idx);
-
-            if (ImGui::Button(bumblebee_state.activate ? "Deactivate": "Activate"))
+            if (ImGui::Button(ima_bot_state.activate ? "Deactivate": "Activate"))
             {
-                bumblebee_state.activate = !bumblebee_state.activate;
-                if (bumblebee_state.activate) {
-                    bumblebee_thread = std::thread(&bumblebee_robot_process, bumblebee_ip, &bumblebee_state, &bumblebee_queue, &bumblebee_tcp_pos, &bumblebee_tcp_rz);
+                ima_bot_state.activate = !ima_bot_state.activate;
+                if (ima_bot_state.activate) {
+                    ima_bot_thread = std::thread(&ima_robot_process, ima_bot_ip, &ima_bot_state, &ima_bot_queue, &ima_bot_tcp_pos, &ima_bot_tcp_rz);
                 }
                 else {
-                    bumblebee_thread.join();
+                    ima_bot_thread.join();
                 }
             }
-
+            
             if (ImGui::Button("Open Gripper"))
             {
-                bumblebee_queue.push(OpenGripper);                
+                ima_bot_queue.push(OpenGripper);                
             }
 
             if (ImGui::Button("Close Gripper"))
             {
-                bumblebee_queue.push(CloseGripper);                
+                ima_bot_queue.push(CloseGripper);                
             }
+            if (ImGui::Button("Get Joint Posn"))
+            {
+                ima_bot_queue.push(GetPoseJ);      
+                for (int i = 0; i < 6; i++) {
+                    ImGui::SameLine(); // Display the text on the same line as the button
+                    ImGui::Text("XX");
+                }          
+            }
+            // if (ImGui::Button("Spark Joy"))
+            // {
+            //     if(joystick_fd < 0) 
+            //     {
+            //         std::cerr << "Failed to open joystick device " << device << std::endl;
+            //         return 1;
+            //     }
+            // }
+            
 
 
             
@@ -310,33 +306,30 @@ int main(int, char **)
             ImGui::End();
         }
        
-        // robot 2
+        // dan_bot
         {
-            ImGui::Begin("Grimlock Control");
+            ImGui::Begin("dan_bot Control");
 
-            ImGui::InputInt("Ball counter", &grimlock_state.ball_idx);
-            // ImGui::InputInt("Ramp state", &grimlock_state.ramp_state);
-
-
-            if (ImGui::Button(grimlock_state.activate ? "Deactivate": "Activate"))
+            
+            if (ImGui::Button(dan_bot_state.activate ? "Deactivate": "Activate"))
             {
-                grimlock_state.activate = !grimlock_state.activate;
-                if (grimlock_state.activate) {
-                    grimlock_thread = std::thread(&grimlock_robot_process, grimlock_ip, &grimlock_state, &grimlock_queue, &grimlock_tcp_pos, &grimlock_tcp_rz);
+                dan_bot_state.activate = !dan_bot_state.activate;
+                if (dan_bot_state.activate) {
+                    dan_bot_thread = std::thread(&dan_robot_process, dan_bot_ip, &dan_bot_state, &dan_bot_queue, &dan_bot_tcp_pos, &dan_bot_tcp_rz);
                 }
                 else {
-                    grimlock_thread.join();
+                    dan_bot_thread.join();
                 }
             }
 
             if (ImGui::Button("Open Gripper"))
             {
-                grimlock_queue.push(OpenGripper);                
+                dan_bot_queue.push(OpenGripper);                
             }
 
             if (ImGui::Button("Close Gripper"))
             {
-                grimlock_queue.push(CloseGripper);                
+                dan_bot_queue.push(CloseGripper);                
             }
           
 
@@ -368,14 +361,14 @@ int main(int, char **)
         EMSCRIPTEN_MAINLOOP_END;
     #endif
 
-    if (grimlock_state.activate) {
-        grimlock_state.activate = false;
-        grimlock_thread.join();
+    if (dan_bot_state.activate) {
+        dan_bot_state.activate = false;
+        dan_bot_thread.join();
     }
 
-    if (bumblebee_state.activate) {
-        bumblebee_state.activate = false;
-        bumblebee_thread.join();
+    if (ima_bot_state.activate) {
+        ima_bot_state.activate = false;
+        ima_bot_thread.join();
     }
 
     if (shelter_state.activate) {
@@ -392,7 +385,7 @@ int main(int, char **)
     glfwDestroyWindow(window);
     glfwTerminate();
 
-    // grimlock_control.stopScript();
+    // dan_bot_control.stopScript();
 
     return 0;
 }
