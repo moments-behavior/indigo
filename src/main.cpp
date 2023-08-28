@@ -386,10 +386,11 @@ int main(int, char **)
                 optimus_state.ramp_state++;
             }
 
-            if (ImGui::Button("Get New Ball"))
-            {
-                optimus_queue.push(GetNewBall);
-            }
+            // if (ImGui::Button("Get New Ball"))
+            // {
+            //     optimus_queue.push(GetNewBall);
+            // }
+
 
             // if (ImGui::Button("Button Ball Drop"))
             // {
@@ -397,7 +398,17 @@ int main(int, char **)
             //     optimus_state.ball_idx++;
             // }
 
-            if (optimus_state.robot_state == 1 && button_press != -1) {
+            if (ImGui::Button("Start Button Training"))
+            {   
+                optimus_state.robot_state = 1;
+            }
+
+            if (optimus_state.robot_state == 1) {
+                optimus_state.robot_state = 2;
+                optimus_queue.push(GetNewBall);
+            }
+
+            if (optimus_state.robot_state == 3 && button_press != -1) {
                 optimus_queue.push(ButtonBallDrop);
             }
 

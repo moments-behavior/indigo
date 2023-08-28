@@ -110,7 +110,6 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
             }
 
             if (action == GetNewBall) {    
-                
                 if (!control_state->stop) {
                     gripper_open_sync(&gripper, control_state, 70);
                 }
@@ -178,14 +177,13 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 if (!control_state->stop) {
                     move_path_async(&robot_control, control_state, path2);
                 }
-                control_state->robot_state = 1;
+                control_state->robot_state = 3;
                 *button_press = -1;
-
             }
 
             if (action == ButtonBallDrop)
             {
-                control_state->robot_state = 2;
+                control_state->robot_state = 4;
                 // go down and then open gripper 
                 // std::vector<double> drop_ball_t = current_ramp_tcp;
                 // drop_ball_t[0] = robot_ball_tcp->x;
@@ -224,7 +222,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 if (!control_state->stop) {
                     moveJ_async(&robot_control, control_state, out_of_camera_j_left, 1.2, 1.2);
                 }
-                control_state->robot_state=0;
+                control_state->robot_state=1;
             }
 
             if (action == GrabRampShelf) {
