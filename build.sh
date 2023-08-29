@@ -1,6 +1,5 @@
 mkdir -p targets;
 rm -f targets/cbot;
-DIR_IMGUI="third_party/imgui"
 DIR_ENET="third_party/EnetCsharp"
 
 # g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui.o ./third_party/imgui/imgui.cpp
@@ -13,10 +12,11 @@ DIR_ENET="third_party/EnetCsharp"
 
 g++ -Ofast -ffast-math -std=c++17 \
     -o targets/*.o \
-    -o targets/cbot -I./src/ src/main.cpp \
+    -o targets/cbot src/main.cpp \
     -lrtde \
     -I$DIR_ENET \
     -I./third_party/IconFontCppHeaders \
+    -I./third_party/flatbuffers/include \
     -I/usr/local/include/ -I./third_party/imgui -I./third_party/imgui/backends -lGLEW -lGLU -lGL `pkg-config --static --libs glfw3`
 
 ./targets/cbot
