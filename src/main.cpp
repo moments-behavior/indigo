@@ -135,12 +135,12 @@ int main(int, char **)
     // Our state
     ImVec4 clear_color = ImVec4(0.45f, 0.8f, 0.60f, 1.00f);
 
-    char dan_bot_ip[] = "192.168.10.50";
+    char dan_bot_ip[] = "192.168.1.50";
     ControlState dan_bot_state;
     std::thread dan_bot_thread;
     TSQueue<int> dan_bot_queue; 
 
-    char ima_bot_ip[] = "192.168.10.20";
+    char ima_bot_ip[] = "192.168.1.20";
     ControlState ima_bot_state;
     std::thread ima_bot_thread;
     TSQueue<int> ima_bot_queue; 
@@ -295,6 +295,22 @@ int main(int, char **)
                 if(!dan_bot_state.stop)
                 {
                     dan_bot_queue.push(GoDoorStep);                
+                }
+            }
+
+            if (ImGui::Button("Up"))
+            {
+                if(!dan_bot_state.stop)
+                {
+                    dan_bot_queue.push(GoUp);                
+                }
+            }
+
+            if (ImGui::Button("Down"))
+            {
+                if(!dan_bot_state.stop)
+                {
+                    dan_bot_queue.push(GoDown);                
                 }
             }
 

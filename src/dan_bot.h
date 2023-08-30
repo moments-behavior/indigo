@@ -107,6 +107,26 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
                     }
                     break;
 
+                case GoUp:
+                    if (!control_state->stop)                     
+                    {
+                        // get current tcp
+                        get_pos_tcp(&robot_receive, target_tcp);    
+                        target_tcp.at(2) = target_tcp.at(2) + 0.05;                        
+                        moveL_async(&robot_control, control_state, target_tcp, 1.2, 1.0);
+                    }
+                    break;
+                
+                case GoDown:
+                    if (!control_state->stop)                     
+                    {
+                        // get current tcp
+                        get_pos_tcp(&robot_receive, target_tcp);    
+                        target_tcp.at(2) = target_tcp.at(2) - 0.05;                        
+                        moveL_async(&robot_control, control_state, target_tcp, 1.2, 1.0);
+                    }
+                    break;
+
                 case GetPoseJ:                
                     get_pos_joints(&robot_receive, control_state->joint_psn);                
                     break;

@@ -1,3 +1,11 @@
+#!/bin/bash
+
+
+
+export PATH="/usr/local/cuda/bin:/home/ratan/build/FFmpeg/build/bin/:$PATH"
+export LD_LIBRARY_PATH="/usr/local/lib:/usr/local/cuda/lib64:/home/ratan/build/FFmpeg/build/lib/:$LD_LIBRARY_PATH"
+
+
 mkdir -p targets;
 rm -f targets/cbot;
 DIR_IMGUI="third_party/imgui"
@@ -18,6 +26,8 @@ g++ -Ofast -ffast-math -std=c++17 \
     -pthread \
     -I$DIR_ENET \
     -I./third_party/IconFontCppHeaders \
-    -I/usr/local/include/ -I./third_party/imgui -I./third_party/imgui/backends -lGLEW -lGLU -lGL `pkg-config --static --libs glfw3`
+    -I/usr/local/include/ \
+    -I./third_party/imgui -I./third_party/imgui/backends \
+    -lGLEW -lGLU -lGL `pkg-config --static --libs glfw3`
 
 ./targets/cbot
