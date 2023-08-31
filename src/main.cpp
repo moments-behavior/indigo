@@ -139,6 +139,7 @@ int main(int, char **)
     ControlState dan_bot_state;
     std::thread dan_bot_thread;
     TSQueue<int> dan_bot_queue; 
+    
 
     char ima_bot_ip[] = "192.168.1.20";
     ControlState ima_bot_state;
@@ -196,13 +197,14 @@ int main(int, char **)
 
         // Start the Dear ImGui frame
         ImGui_ImplOpenGL3_NewFrame();
-        ImGui_ImplGlfw_NewFrame();
+        ImGui_ImplGlfw_NewFrame();        
         ImGui::NewFrame();       
-        // shelter
+        // setup
         {
-            ImGui::Begin("Shelter");
-
-            if (ImGui::Button(shelter_state.activate ? "Deactivate": "Activate"))
+            ImGui::Begin("setup");
+            
+            // activate shelter
+            if (ImGui::Button(shelter_state.activate ? "Deactivate shelter": "Activate shelter"))
             {
                 shelter_state.activate = !shelter_state.activate;
                 if (shelter_state.activate) 
@@ -213,25 +215,167 @@ int main(int, char **)
                 {
                     shelter_thread.join();
                 }
-                
+            }
+            
+            ImGui::SameLine(0.0f, 50.0f);
+
+            //activate right robot
+            if (ImGui::Button(dan_bot_state.activate ? "Deactivate right bot": "Activate right bot"))
+            {
+                dan_bot_state.activate = !dan_bot_state.activate;
+                if (dan_bot_state.activate) 
+                {
+                    dan_bot_thread = std::thread(&dan_robot_process, dan_bot_ip, &dan_bot_state, &dan_bot_queue, &dan_bot_tcp_pos, &dan_bot_tcp_rz);
+                }
+                else 
+                {
+                    dan_bot_thread.join();
+                }
             }
 
-            ImGui::Text("%d rewards given ", shelter_state.num_rewards);
 
+            
+
+            ImGui::End();
+        }        
+
+        // experiment control
+        {
+
+            ImGui::Begin("experiment control");
+
+            // reward button
             if (ImGui::Button("Give Reward"))
             {
                 shelter_queue.push(GiveReward);                
             }
+            ImGui::SameLine(0.0f,10.0f);
+            ImGui::Text("%d rewards given ", shelter_state.num_rewards);
+            ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
 
-            // if(shelter_state.door_open)            
-            //     toggle_btn_text = "Toggle to close";
-            // else
-            //     toggle_btn_text = "Toggle to open";    
 
+            // toggle button
             if (ImGui::Button(toggle_btn_text.c_str()))
             {
                 shelter_queue.push(ToggleDoor);                
             }
+
+
+
+            // robot fixed moves
+            ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
+            ImGui::TextColored(ImVec4(1,1,0,1), "FIXED : " );
+
+            ImGui::SameLine(0.0f, 50.0f);
+            if (ImGui::Button("Home"))
+            {
+                if(!dan_bot_state.stop)
+                {
+                    dan_bot_queue.push(GoHome);
+                }
+                
+
+                
+            }
+
+            ImGui::SameLine(0.0f, 50.0f);
+            if (ImGui::Button("TableMid"))
+            {
+                if(!dan_bot_state.stop)        
+                {
+                    dan_bot_queue.push(GoTableMid);
+                }        
+                    
+                
+            }
+
+            ImGui::SameLine(0.0f, 50.0f);
+            if (ImGui::Button("DoorStep"))
+            {
+                if(!dan_bot_state.stop)                
+                {
+                    dan_bot_queue.push(GoDoorStep);
+                }
+                    
+            }
+
+
+            ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
+            
+            ImGui::TextColored(ImVec4(1,0,0,1), "RANDM : " );
+            
+            ImGui::SameLine(0.0f, 50.0f);
+            if (ImGui::Button("Near"))
+            {
+                if(!dan_bot_state.stop)
+                {
+                    dan_bot_queue.push(GoRandNear);
+                }
+                    
+                
+            }
+
+            ImGui::SameLine(0.0f, 50.0f);
+            if (ImGui::Button("Mid"))
+            {
+                if(!dan_bot_state.stop)
+                {
+                    dan_bot_queue.push(GoRandMid);
+                }
+                    
+                
+                
+            }
+
+            ImGui::SameLine(0.0f, 50.0f);
+            if (ImGui::Button("Far"))
+            {
+                if(!dan_bot_state.stop)                
+                {
+                    dan_bot_queue.push(GoRandFar);
+                }
+                    
+                
+                
+            }
+
+
+
+
+
+            ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
+            
+            ImGui::TextColored(ImVec4(1,0,0,1), "Delta : " );
+            
+            ImGui::SameLine(0.0f, 50.0f);
+            if (ImGui::Button("Up"))
+            {
+                if(!dan_bot_state.stop)                
+                {
+                    dan_bot_queue.push(GoUp);
+                }
+                    
+            }
+
+            ImGui::SameLine(0.0f, 50.0f);
+            if (ImGui::Button("Down"))
+            {
+                if(!dan_bot_state.stop)                
+                {
+                    dan_bot_queue.push(GoDown);
+                }
+                    
+            }
+
+            
+
+
+            ImGui::End();
+
+        }
+        // shelter
+        {
+            ImGui::Begin("Shelter");
 
             if (ImGui::Button("  "))
             {
@@ -263,81 +407,7 @@ int main(int, char **)
             ImGui::Begin("Right Bot (Dan)");
 
             
-            if (ImGui::Button(dan_bot_state.activate ? "Deactivate": "Activate"))
-            {
-                dan_bot_state.activate = !dan_bot_state.activate;
-                if (dan_bot_state.activate) {
-                    dan_bot_thread = std::thread(&dan_robot_process, dan_bot_ip, &dan_bot_state, &dan_bot_queue, &dan_bot_tcp_pos, &dan_bot_tcp_rz);
-                }
-                else {
-                    dan_bot_thread.join();
-                }
-            }
-
-            if (ImGui::Button("Home"))
-            {
-                if(!dan_bot_state.stop)
-                {
-                    dan_bot_queue.push(GoHome);                
-                }
-            }
-
-            if (ImGui::Button("TableMid"))
-            {
-                if(!dan_bot_state.stop)
-                {
-                    dan_bot_queue.push(GoTableMid);                
-                }
-            }
-
-            if (ImGui::Button("DoorStep"))
-            {
-                if(!dan_bot_state.stop)
-                {
-                    dan_bot_queue.push(GoDoorStep);                
-                }
-            }
-
-            if (ImGui::Button("Up"))
-            {
-                if(!dan_bot_state.stop)
-                {
-                    dan_bot_queue.push(GoUp);                
-                }
-            }
-
-            if (ImGui::Button("Down"))
-            {
-                if(!dan_bot_state.stop)
-                {
-                    dan_bot_queue.push(GoDown);                
-                }
-            }
-
-            if (ImGui::Button("Random--Close"))
-            {
-                if(!dan_bot_state.stop)
-                {
-                    dan_bot_queue.push(GoRandNear);                
-                }
-            }
-
-            if (ImGui::Button("Random--Mid"))
-            {
-                if(!dan_bot_state.stop)
-                {
-                    dan_bot_queue.push(GoRandMid);                
-                }
-                
-            }
-            if (ImGui::Button("Random--Far"))
-            {
-                if(!dan_bot_state.stop)
-                {               
-                    dan_bot_queue.push(GoRandFar);                
-                }
-                
-            }
+            
 
 
             if (ImGui::Button("--------------------")){}            

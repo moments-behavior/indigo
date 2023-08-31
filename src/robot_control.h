@@ -13,17 +13,6 @@ using namespace ur_rtde;
 using namespace std::chrono;
 
 
-struct ControlState {
-    bool activate = false;    
-    bool simple_task = true;
-    bool stop = false;
-    bool jogging = false;
-    bool joycontrol = false;
-    int robot_state = 0;
-    std::vector<double> joint_psn;
-    std::vector<double> tcp_psn;
-};
-
 void printStatus(int Status) {
     switch (Status)
     {
@@ -44,6 +33,7 @@ void printStatus(int Status) {
 }
 
 enum ActionPrimitives {
+    Starting,
     GoHome, 
     GoTableMid, 
     GoDoorStep,
@@ -64,6 +54,7 @@ enum ActionPrimitives {
 };
 
 static const char *ActionPrimitivesStr[] = {
+    "Starting",
     "GoHome", 
     "GoTableMid",
     "GoDoorStep",
@@ -82,6 +73,21 @@ static const char *ActionPrimitivesStr[] = {
     "GetPoseP"
 };
 
+struct ControlState {
+    bool activate = false;    
+    bool simple_task = true;
+    bool stop = false;
+    bool jogging = false;
+    bool joycontrol = false;
+    int robot_state = 0;
+    bool forbidden_transition = true;
+    std::vector<double> joint_psn;
+    std::vector<double> tcp_psn;
+    ActionPrimitives current = Starting;
+    ActionPrimitives target = Starting;
+    bool valid_move = false;
+    
+};
 
 void get_pos_joints(RTDEReceiveInterface* robot_receive, std::vector<double>& joint_psn)
 {    
@@ -121,7 +127,6 @@ void moveJ_async(RTDEControlInterface* robot_control, ControlState* control_stat
     std::cout << "end: " << robot_control->getAsyncOperationProgress() << std::endl;
 }
 
-
 void moveJ_IK_async(RTDEControlInterface* robot_control, ControlState* control_state, std::vector<double>& tcp_psn, double speed, double acceleration)
 {
 
@@ -149,7 +154,6 @@ void moveJ_IK_async(RTDEControlInterface* robot_control, ControlState* control_s
     }
     std::cout << "end: " << robot_control->getAsyncOperationProgress() << std::endl;
 }
-
 
 void moveL_async(RTDEControlInterface* robot_control, ControlState* control_state, std::vector<double>& tcp, double speed, double acceleration)
 {
