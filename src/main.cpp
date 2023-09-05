@@ -25,6 +25,9 @@
 #include "fetch_generated.h"
 #include "math.h"
 #include "curriculum.h"
+#include "periphery.h"
+
+
 
 
 // [Win32] Our example includes a copy of glfw3.lib pre-compiled with VS2010 to maximize ease of testing and compatibility with old VS compilers.
@@ -182,6 +185,13 @@ int main(int, char **)
     ENetPeer *peer;
     ENetEvent event;
 
+    bool button_network = false;
+    unsigned int button_press = -1;
+    int status, valread, client_fd;
+    struct sockaddr_in serv_addr;
+    unsigned int button_buffer[1] = { 0 };
+    std::thread button_thread;
+
     // Main loop
 #ifdef __EMSCRIPTEN__
     // For an Emscripten build we are disabling file-system access, so let's not attempt to do a fopen() of the imgui.ini file.
@@ -301,6 +311,33 @@ int main(int, char **)
                 }
             }
 
+            if (ImGui::Button(button_network ? "Connected": "Connect to button")) {
+                if ((client_fd = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
+                    printf("\n Socket creation error \n");
+                    return -1;
+                }
+                serv_addr.sin_family = AF_INET;
+                serv_addr.sin_port = htons(4243);
+                if (inet_pton(AF_INET, "10.42.0.169", &serv_addr.sin_addr)
+                    <= 0) {
+                    printf(
+                        "\nInvalid address/ Address not supported \n");
+                    return -1;
+                }
+            
+                if ((status
+                    = connect(client_fd, (struct sockaddr*)&serv_addr,
+                            sizeof(serv_addr)))
+                    < 0) {
+                    printf("\nConnection failed. \n");
+                    return -1;
+                } else {
+                    printf("\nConnected to server. \n");
+                    button_network = true;
+                }
+                // start a thread for button
+                button_thread = std::thread(&button_receiver, client_fd, button_buffer, &button_network, &button_press);
+            }
             if (ImGui::Button("Reward"))
             {
                 ENetPacket *packet = enet_packet_create("reward",
@@ -389,7 +426,7 @@ int main(int, char **)
             {
                 optimus_state.activate = !optimus_state.activate;
                 if (optimus_state.activate) {
-                    optimus_thread = std::thread(&optimus_robot_process, optimus_ip, &optimus_state, &optimus_queue, &optimus_tcp_pos, &optimus_tcp_rz, &optimus_balldrop_tcp);
+                    optimus_thread = std::thread(&optimus_robot_process, optimus_ip, &optimus_state, &optimus_queue, &optimus_tcp_pos, &optimus_tcp_rz, &optimus_balldrop_tcp, &button_press);
                 }
                 else {
                     optimus_thread.join();
@@ -414,9 +451,7 @@ int main(int, char **)
 
                 vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
                 
-                // vec3 marker_to_drop = {50.0f, 0.0f, 0.0f}; 
-                vec3 marker_to_drop = {0.0f, 0.0f, 0.0f}; 
-
+                vec3 marker_to_drop = {-74.5f, 0.0f, 0.0f}; 
                 vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
                 // change coordinates
@@ -433,10 +468,21 @@ int main(int, char **)
                 ImGui::SameLine();
             }
 
-            if (ImGui::Button("Grab Ball"))
-            {
-                optimus_queue.push(GrabBall);
-                optimus_state.robot_state=1;
+            // if (ImGui::Button("Get New Ball"))
+            // {
+            //     optimus_queue.push(GetNewBall);
+            // }
+
+
+            // if (ImGui::Button("Button Ball Drop"))
+            // {
+            //     optimus_queue.push(ButtonBallDrop);
+            //     optimus_state.ball_idx++;
+            // }
+
+            if (ImGui::Button("Start Button Training"))
+            {   
+                optimus_state.robot_state = 1;
             }
 
             if (optimus_state.robot_state == 1) {
@@ -472,7 +518,7 @@ int main(int, char **)
                 vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
                 vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
 
-                vec3 marker_to_drop = {50.0f, 0.0f, 0.0f}; 
+                vec3 marker_to_drop = {-74.5f, 0.0f, 0.0f}; 
                 vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
                 // change coordinates
@@ -527,56 +573,6 @@ int main(int, char **)
                 }
                 ImGui::EndTable();
             }
-
-            // if (ImGui::Button("Pick Up Ramp"))
-            // {
-            //     vec3 z_axis = {0.0f, 0.0f, 1.0f};
-            //     mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-            //     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
-            //     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-            //     // change coordinates
-            //     optimus_tcp_pos = rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus;
-            //     optimus_tcp_pos = optimus_tcp_pos / 1000.0f;
-            //     optimus_tcp_rz = -ramp_angle;
-            //     optimus_queue.push(PickUpRamp);
-            // }
-
-            // if (ImGui::Button("Pick Up Ball"))
-            // {
-            //     optimus_tcp_pos = rotation_matrix_optimus * ball_xyz + tvec_optimus;
-            //     print_vec(optimus_tcp_pos);
-            //     optimus_tcp_pos = optimus_tcp_pos / 1000.0f;
-            //     optimus_queue.push(PickUpBall);
-            // }
-
-            // if (ImGui::Button("Place Ball Arena"))
-            // {
-            //     optimus_queue.push(PlaceBallArena);
-            // }
-
-            // if (optimus_state.robot_state == 0) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
-
-
-
-            // if (optimus_state.robot_state == 1) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
-
-            // if (ImGui::Button("Give Ball"))
-            // {
-            //     optimus_queue.push(GiveBall);
-            //     optimus_state.robot_state=2;
-            // }
-
-            // if (optimus_state.robot_state == 2) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
-
 
             ImGui::End();
         }
@@ -749,6 +745,10 @@ int main(int, char **)
         optimus_thread.join();
     }
 
+    if (button_network) {
+        button_network = false;
+        button_thread.join();
+    }
 
     // Cleanup
     ImGui_ImplOpenGL3_Shutdown();
