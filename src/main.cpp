@@ -176,7 +176,11 @@ int main(int, char **)
         printf(", orientation: (radian): %f \n", curriculum_ramp_rz[i]);
     }
 
+    // for simple shelter
     bool network_on = false;
+    bool entry_open = true;
+    bool ball_door_open = false;
+    bool reward_open = false;
     ENetHost *client;
     ENetPeer *peer;
     ENetEvent event;
@@ -207,27 +211,27 @@ int main(int, char **)
                         break;
                     case ENET_EVENT_TYPE_RECEIVE:
                         {
-                            printf("\nA packet of length %lu containing %s was received from %s on channel %u. %s.\n",
-                                event.packet->dataLength,
-                                event.packet->data,
-                                event.peer->data,
-                                event.channelID,
-                                CURRENT_TIME_STR);
-                            // need to parse the data
-                            uint8_t* buffer_pointer = event.packet->data;
-                            auto scene = FetchGame::GetScene(buffer_pointer);
-                            auto ball = scene->ball();
-                            ball_xyz.x = ball->position()->x();
-                            ball_xyz.y = ball->position()->y();
-                            ball_xyz.z = ball->position()->z();
-                            std::cout << "Ball: " << ball_xyz.x << ", "  << ball_xyz.y << ", " << ball_xyz.z << "." << std::endl;  
-                            auto ramp = scene->ramp();
-                            ramp_xyz.x = ramp->position()->x();
-                            ramp_xyz.y = ramp->position()->y();
-                            ramp_xyz.z = ramp->position()->z();
-                            ramp_angle = ramp->orientation();
-                            f32 ramp_angle_degree = degrees(ramp_angle);
-                            std::cout << "Ramp: " << ramp_xyz.x << ", "  << ramp_xyz.y << ", " << ramp_xyz.z << "," << "at angle (degrees):" << ramp_angle_degree << std::endl;  
+                            // printf("\nA packet of length %lu containing %s was received from %s on channel %u. %s.\n",
+                            //     event.packet->dataLength,
+                            //     event.packet->data,
+                            //     event.peer->data,
+                            //     event.channelID,
+                            //     CURRENT_TIME_STR);
+                            // // need to parse the data
+                            // uint8_t* buffer_pointer = event.packet->data;
+                            // auto scene = FetchGame::GetScene(buffer_pointer);
+                            // auto ball = scene->ball();
+                            // ball_xyz.x = ball->position()->x();
+                            // ball_xyz.y = ball->position()->y();
+                            // ball_xyz.z = ball->position()->z();
+                            // std::cout << "Ball: " << ball_xyz.x << ", "  << ball_xyz.y << ", " << ball_xyz.z << "." << std::endl;  
+                            // auto ramp = scene->ramp();
+                            // ramp_xyz.x = ramp->position()->x();
+                            // ramp_xyz.y = ramp->position()->y();
+                            // ramp_xyz.z = ramp->position()->z();
+                            // ramp_angle = ramp->orientation();
+                            // f32 ramp_angle_degree = degrees(ramp_angle);
+                            // std::cout << "Ramp: " << ramp_xyz.x << ", "  << ramp_xyz.y << ", " << ramp_xyz.z << "," << "at angle (degrees):" << ramp_angle_degree << std::endl;  
 
                             /* Clean up the packet now that we're done using it. */
                             enet_packet_destroy(event.packet);
@@ -255,10 +259,11 @@ int main(int, char **)
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
+    
        
         {
-            ImGui::Begin("Application");
-            if (ImGui::Button(network_on ? "Turn off network": "Start network"))
+            ImGui::Begin("Simpleshelter");
+            if (ImGui::Button(network_on ? "Connected": "Connect"))
             {
                 // initialization
                 if (enet_initialize() != 0)
@@ -267,9 +272,9 @@ int main(int, char **)
                     return 1;
                 }
                 ENetAddress client_address;
-                enet_address_set_ip(&client_address, "127.0.0.3");
+                enet_address_set_ip(&client_address, "127.0.0.1");
 
-                client = enet_host_create(&client_address, 1, 2, 0, 0, 1024);
+                client = enet_host_create(NULL, 1, 2, 0, 0, 1024);
                 if (client == NULL)
                 {
                     fprintf(stderr,
@@ -278,8 +283,8 @@ int main(int, char **)
                 }
 
                 ENetAddress host_address;
-                enet_address_set_ip(&host_address, "127.0.0.1");
-                host_address.port = 6005;
+                enet_address_set_ip(&host_address, "192.168.20.40");
+                host_address.port = 7777;
 
                 /* Initiate the connection, allocating the two channels 0 and 1. */
                 peer = enet_host_connect(client, &host_address, 2, 0);
@@ -333,11 +338,81 @@ int main(int, char **)
                 // start a thread for button
                 button_thread = std::thread(&button_receiver, client_fd, button_buffer, &button_network, &button_press);
             }
+            if (ImGui::Button("Reward"))
+            {
+                ENetPacket *packet = enet_packet_create("reward",
+                                                        strlen("reward") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                /* Send the packet to the peer over channel id 0. */
+                /* One could also broadcast the packet by         */
+                /* enet_host_broadcast (host, 0, packet);         */
+                enet_peer_send(peer, 0, packet);
+
+                // Receive some events
+                enet_host_service(client, &event, 0);
+            }
+
+            if (ImGui::Button(entry_open ? "Close Door" : "Open Door"))
+            {
+                if (entry_open)
+                {
+                    ENetPacket *packet = enet_packet_create("Close Door",
+                                                            strlen("Close Door") + 1,
+                                                            ENET_PACKET_FLAG_RELIABLE);
+                    /* Send the packet to the peer over channel id 0. */
+                    /* One could also broadcast the packet by         */
+                    /* enet_host_broadcast (host, 0, packet);         */
+                    enet_peer_send(peer, 0, packet);
+                    // Receive some events
+                    enet_host_service(client, &event, 0);
+                }
+                else
+                {
+                    ENetPacket *packet = enet_packet_create("Open Door",
+                                                            strlen("Open Door") + 1,
+                                                            ENET_PACKET_FLAG_RELIABLE);
+                    /* Send the packet to the peer over channel id 0. */
+                    /* One could also broadcast the packet by         */
+                    /* enet_host_broadcast (host, 0, packet);         */
+                    enet_peer_send(peer, 0, packet);
+                    // Receive some events
+                    enet_host_service(client, &event, 0);
+                }
+                entry_open = !entry_open;
+            }
+
+            if (ImGui::Button("Ball Door Toggle"))
+            {
+               
+                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+                                                        strlen("Ball Door Toggle") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                /* Send the packet to the peer over channel id 0. */
+                /* One could also broadcast the packet by         */
+                /* enet_host_broadcast (host, 0, packet);         */
+                enet_peer_send(peer, 0, packet);
+
+                // Receive some events
+                enet_host_service(client, &event, 0);
+            }
+
+            if (ImGui::Button("Restart Motors")) {
+                ENetPacket *packet = enet_packet_create("Restart Motors",
+                                                        strlen("Restart Motors") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                /* Send the packet to the peer over channel id 0. */
+                /* One could also broadcast the packet by         */
+                /* enet_host_broadcast (host, 0, packet);         */
+                enet_peer_send(peer, 0, packet);
+            }
+
+
 
             ImGui::End();
         }
 
-        if (optimus_state.ramp_state == 3) {
+ 
+        if (optimus_state.ramp_state == curriculum_ramp_loc.size()) {
             optimus_state.ramp_state = 0;
         }
 
@@ -373,6 +448,7 @@ int main(int, char **)
                 vec3 z_axis = {0.0f, 0.0f, 1.0f};
                 mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
                 vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f}; // height 13cm
+
                 vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
                 
                 vec3 marker_to_drop = {-74.5f, 0.0f, 0.0f}; 
@@ -381,9 +457,15 @@ int main(int, char **)
                 // change coordinates
                 optimus_tcp_pos = (rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus) / 1000.0f;
                 optimus_balldrop_tcp = (rotation_matrix_optimus * ramp_drop_xyz + tvec_optimus) / 1000.0f;
+
                 optimus_tcp_rz = -ramp_angle;
                 optimus_queue.push(PlaceRampAt);
                 optimus_state.ramp_state++;
+            }
+            
+            if (optimus_state.robot_state == 0) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
             }
 
             // if (ImGui::Button("Get New Ball"))
@@ -404,12 +486,25 @@ int main(int, char **)
             }
 
             if (optimus_state.robot_state == 1) {
-                optimus_state.robot_state = 2;
-                optimus_queue.push(GetNewBall);
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
             }
 
-            if (optimus_state.robot_state == 3 && button_press != -1) {
-                optimus_queue.push(ButtonBallDrop);
+            if (ImGui::Button("Place Ball Ramp"))
+            {
+                optimus_queue.push(PlaceBallRamp);
+                optimus_state.robot_state=2;
+            }
+
+            if (optimus_state.robot_state == 2) {
+                ImGui::Checkbox("Next", &checkbox);
+                ImGui::SameLine();
+            }
+            if (ImGui::Button("Drop ball"))
+            {
+                optimus_queue.push(DropBall);
+                optimus_state.ball_idx++;
+                optimus_state.robot_state=0;
             }
 
             if (ImGui::Button("Replace Ramp"))
@@ -443,6 +538,22 @@ int main(int, char **)
                 optimus_queue.push(PutRampShelf);
             }
 
+            if (ImGui::Button("Go Home"))
+            {
+                optimus_queue.push(GoHomeLeft);
+            }
+
+            // if (ImGui::Button("Go Above Arena"))
+            // {
+            //     optimus_queue.push(GoAboveArena);
+            // }
+
+            // if (ImGui::Button("Go Home Rright"))
+            // {
+            //     optimus_queue.push(GoHome);
+            // }
+
+
             if (ImGui::BeginTable("table1", 1))
             {
 
@@ -465,8 +576,145 @@ int main(int, char **)
 
             ImGui::End();
         }
+  
+       
+        // {
+        //     ImGui::Begin("Jogging Control");
 
-     
+        //     if (ImGui::Button(grimlock_state.jogging ? ICON_FK_YOUTUBE_PLAY: ICON_FK_STOP))
+        //     {
+        //         grimlock_state.jogging = !grimlock_state.jogging;
+        //         if (grimlock_state.jogging) {
+        //             grimlock_queue.push(InitiateJogging);
+        //         } else {
+        //             grimlock_queue.push(StopJogging);
+        //         }
+        //     }
+
+        //     if (ImGui::Button(ICON_FK_ARROW_UP))
+        //     {
+        //         grimlock_queue.push(JogUp);
+        //     }
+
+
+        //     ImGui::End();
+        // }
+
+
+        // {
+        //     ImGui::Begin("Prototype Move");
+
+        //     if (ImGui::Button("Pose Trans")) {
+        //         grimlock_queue.push(PoseTrans);
+        //     }
+            
+        //     if (ImGui::Button("Go Home"))
+        //     {
+        //         grimlock_queue.push(GoHome);
+        //     }
+
+        //     if (ImGui::Button("GoWorksurface"))
+        //     {
+        //         grimlock_queue.push(GoWorksurface);
+        //     }
+
+
+        //     if (ImGui::Button("OpenGripper"))
+        //     {
+        //         grimlock_queue.push(OpenGripper);
+
+        //     }
+
+        //     if (ImGui::Button("CloseGripper"))
+        //     {
+        //         grimlock_queue.push(CloseGripper);
+        //     }
+
+        //    if (ImGui::Button("StopJ"))
+        //     {
+        //         grimlock_queue.push(StopJ);
+        //     }
+
+        //     if (ImGui::Button("StopL"))
+        //     {
+        //         grimlock_queue.push(StopL);
+        //     }
+
+        //     if (ImGui::Button("Get Pose"))
+        //     {
+        //         grimlock_queue.push(GetPose);
+        //     }
+
+        //     ImGui::End();
+        // }
+
+        // {
+        //     ImGui::Begin("Grimlock Experiment Control");
+
+        //     if (ImGui::Button(grimlock_state.activate ? "Deactivate Robot": "Activate Grimlock"))
+        //     {
+        //         grimlock_state.activate = !grimlock_state.activate;
+        //         if (grimlock_state.activate) {
+        //             grimlock_thread = std::thread(&robot_process, grimlock_ip, &grimlock_state, &grimlock_queue);
+        //         }
+        //         else {
+        //             grimlock_thread.join();
+        //         }
+        //     }
+
+        //     ImGui::InputInt("Ball id", &grimlock_state.ball_idx);
+
+        //     if (ImGui::Button(grimlock_state.simple_task ? "Simple" : "Hard"))
+        //     {
+        //         grimlock_state.simple_task = !grimlock_state.simple_task;
+        //     }
+
+        //     if (ImGui::Button("Grab ball"))
+        //     {
+        //         grimlock_queue.push(GrabBall);
+        //     }
+
+        //     if (ImGui::Button("Place ball ramp"))
+        //     {
+        //         grimlock_queue.push(PlaceBallRamp);
+        //     }
+
+        //     if (ImGui::Button("Drop ball"))
+        //     {
+        //         grimlock_queue.push(DropBall);
+        //     }
+
+        //     if (ImGui::Button(grimlock_state.stop ? "Start Robot" : "Stop Robot"))
+        //     {
+        //         grimlock_state.stop = !grimlock_state.stop;
+        //         for (int row = 0; row < grimlock_queue.size(); row++) {
+        //             grimlock_queue.pop();
+        //         }
+        //     }
+
+        //     if (ImGui::BeginTable("table1", 1))
+        //     {
+
+        //         ImGui::TableSetupColumn("Action Queue");
+        //         ImGui::TableHeadersRow();
+
+        //         for (int row = 0; row < grimlock_queue.size(); row++)
+        //         {
+        //             ImGui::TableNextRow();
+        //             for (int column = 0; column < 1; column++)
+        //             {
+        //                 ImGui::TableSetColumnIndex(column);
+        //                 char buf[32];
+        //                 sprintf(buf, "%s", ActionPrimitivesStr[grimlock_queue.front()]);
+        //                 ImGui::TextUnformatted(buf);
+        //             }
+        //         }
+        //         ImGui::EndTable();
+        //     }
+
+        //     ImGui::End();
+        // }
+       
         // Rendering
         ImGui::Render();
         int display_w, display_h;

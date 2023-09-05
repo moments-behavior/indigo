@@ -21,7 +21,7 @@ void load_exp_rig_mm_degree(std::string file_name, std::vector<vec3>& curriculum
         curriculum_ramp_rz_degree.push_back(curriculum_json["ramp_rz"][i]);
     }
 
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < curriculum_json["ramp_rz"].size(); i++) {
         curriculum_ramp_rz.push_back(radians(curriculum_ramp_rz_degree.at(i)));
     }
 }
