@@ -32,11 +32,10 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
     std::vector<double> out_of_camera_j_left = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};
     std::vector<double> out_of_camera_tcp = {0.4659405959492545, -0.11822489548604821, 1.4235970963343239, 0.983483347595748, -1.6618163551764011, 1.9846161648157994};
     std::vector<double> out_of_camera_tcp_left = {-0.38526563540433073, -0.17874544439624024, 1.410993848749974, -1.1560803223072715, -1.0641689998178403, 0.4691507235384074};
-    std::vector<double> ramp_shelf = {0.5724182529579154, 0.25564019454460146, 1.007907787848643, 3.1415182183937462, 0.020879725541594257, 0.0056092532501796485};
+    std::vector<double> ramp_shelf = {0.5724182529579154, 0.25564019454460146, 1.007907787848643, 3.14159, 0.0, 0.0};
     std::vector<double> clear_off_shelf_tcp = {0.6230085369259406, -0.06987777070668345, 1.0243170331168634, 3.035680637918934, -0.8049897476367348, 0.005334740899866166};
     std::vector<double> clear_off_shelf_j = {0.1702866554260254, -1.6165830097594203, -0.871924877166748, -2.2221275768675746, 1.5681209564208984, -0.8813431898700159};
     std::vector<double> current_ramp_tcp;
-    float current_ramp_orien;
     
     f32 robot_speed = 1.2;
     f32 robot_acc = 1.0;
@@ -158,7 +157,10 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
                 std::vector<double> above_ramp_shelf_low = ramp_shelf; 
                 above_ramp_shelf_low[2] = above_ramp_shelf_low[2] + 0.02;
                 std::vector<double> above_ramp_shelf_low_path = make_path_entry(above_ramp_shelf_low, robot_speed, robot_acc, 0);
-                std::vector<double> ramp_shelf_path = make_path_entry(ramp_shelf, 0.8, 0.6, 0);
+
+                std::vector<double> ramp_shelf_slight_up = ramp_shelf;
+                ramp_shelf_slight_up[2] = ramp_shelf_slight_up[2] + 0.005;
+                std::vector<double> ramp_shelf_path = make_path_entry(ramp_shelf_slight_up, 0.8, 0.6, 0);
 
                 ur_rtde::Path path;
                 path.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, above_arena_j_path});
@@ -201,7 +203,6 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
                 std::vector<double> pick_tcp_low = pick_tcp;
                 pick_tcp_low[2] = 0.329047;
                 current_ramp_tcp = pick_tcp_low;
-                current_ramp_orien = *robot_tcp_rz;
                 std::vector<double> pick_tcp_low_path = make_path_entry(pick_tcp_low, 0.8, 0.6, 0);
                 std::vector<double> above_arena_j_path = make_path_entry(above_arena_j, robot_speed, robot_acc, 0);
 
