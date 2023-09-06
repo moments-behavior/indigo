@@ -17,6 +17,13 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
     RTDEControlInterface robot_control(ip);
     RTDEReceiveInterface robot_receive(ip);
     
+
+    // setup dashboard client
+    DashboardClient dashboard(ip,29999,true);
+    dashboard.connect();
+
+
+    
     // gripper safety check?
     RobotiqGripper gripper(ip, 63352, true);
     gripper.connect();
@@ -57,6 +64,17 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
 
             switch(action)
             {
+
+                case ClearStops:
+                    get_safety_status(&robot_receive, control_state);
+                    if (control_state->safety_status == robot_receive.IS_SYSTEM_EMERGENCY_STOPPED) 
+                    {
+                        dashboard.closeSafetyPopup();
+                        dashboard.unlockProtectiveStop();
+                        control_state->safety_status = robot_receive.getSafetyStatusBits();
+                    }
+                    break;
+
                 case GoHome:                
                     if (!control_state->stop) 
                     {
@@ -153,6 +171,8 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
                 case CloseGripper:
                     gripper.close();
                     break;
+                
+                
 
                 
 

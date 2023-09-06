@@ -5,6 +5,7 @@
 #include <ur_rtde/rtde_control_interface.h>
 #include <ur_rtde/rtde_receive_interface.h>
 #include <ur_rtde/robotiq_gripper.h>
+#include <ur_rtde/dashboard_client.h>
 #include <iostream>
 #include <string>
 #include "math.h"
@@ -33,6 +34,7 @@ void printStatus(int Status) {
 }
 
 enum ActionPrimitives {
+    ClearStops,
     Starting,
     GoHome, 
     GoTableMid, 
@@ -55,6 +57,7 @@ enum ActionPrimitives {
 };
 
 static const char *ActionPrimitivesStr[] = {
+    "ClearStops",
     "Starting",
     "GoHome", 
     "GoTableMid",
@@ -82,6 +85,7 @@ struct ControlState {
     bool jogging = false;
     bool joycontrol = false;
     int robot_state = 0;
+    u_int32_t safety_status = 0;
     bool forbidden_transition = true;
     std::vector<double> joint_psn;
     std::vector<double> tcp_psn;
@@ -309,6 +313,12 @@ void gripper_open_sync(RobotiqGripper* gripper, ControlState* control_state, int
     printStatus(status);
 }
 
+void get_safety_status(RTDEReceiveInterface* robot_receive, ControlState* control_state)
+{
+    control_state->safety_status = robot_receive->getSafetyStatusBits();
+    std::cout << "safety_status: " << control_state->safety_status << std::endl;
+}
+
 inline std::vector<double> make_path_entry(std::vector<double>& entry_tcp, f32 velocity, f32 acceleration, f32 blend)
 {   
     std::vector<double> path_entry(entry_tcp.begin(), entry_tcp.end());
@@ -317,6 +327,7 @@ inline std::vector<double> make_path_entry(std::vector<double>& entry_tcp, f32 v
     path_entry.push_back(blend);
     return path_entry;
 }
+
 
 
 #endif

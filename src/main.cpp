@@ -441,6 +441,28 @@ int main(int, char **)
             {
                 dan_bot_queue.push(ToggleTeachMode);                
             }
+
+            if (ImGui::Button("Clear Safety Stop"))
+            {
+                ImGui::OpenPopup("ClearSafetyPopup");
+
+                if (ImGui::BeginPopupModal("ClearSafetyPopup", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+                {
+                    ImGui::Text("Are you sure you want to clear safety stop?");
+                    ImGui::Separator();
+
+                    if (ImGui::Button("Yes", ImVec2(120, 0))) 
+                    { 
+                        dan_bot_queue.push(ClearStops);
+                        ImGui::CloseCurrentPopup(); 
+                    }
+                    ImGui::SetItemDefaultFocus();
+                    ImGui::SameLine();
+                    if (ImGui::Button("No", ImVec2(120, 0))) { ImGui::CloseCurrentPopup(); }
+                    ImGui::EndPopup();
+                }
+                // dan_bot_queue.push(ClearStops);                
+            }
             
 
           
