@@ -18,10 +18,15 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
     RTDEReceiveInterface robot_receive(ip);
     
 
+    
+
     // setup dashboard client
+    // DashboardClient dashboard("ur-20225501544",29999,false);
     DashboardClient dashboard(ip,29999,true);
+    std::cout << " HERE" << std::endl;
     dashboard.connect();
 
+    std::cout << " HERE2" << std::endl;
 
     
     // gripper safety check?
@@ -66,13 +71,17 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
             {
 
                 case ClearStops:
-                    get_safety_status(&robot_receive, control_state);
-                    if (control_state->safety_status == robot_receive.IS_SYSTEM_EMERGENCY_STOPPED) 
-                    {
+                    // get_safety_status(&robot_receive, control_state);
+                    // if (control_state->safety_status == robot_receive.IS_SYSTEM_EMERGENCY_STOPPED) 
+                    // {
                         dashboard.closeSafetyPopup();
-                        dashboard.unlockProtectiveStop();
+                        std::cout << "Clearing stops" << std::endl;
+                        dashboard.unlockProtectiveStop();                        
+                        std::cout << "unlocking protective stop" << std::endl;
+                        dashboard.powerOn();
+                        dashboard.brakeRelease();
                         control_state->safety_status = robot_receive.getSafetyStatusBits();
-                    }
+                    // }
                     break;
 
                 case GoHome:                
