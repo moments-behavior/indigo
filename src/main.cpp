@@ -260,6 +260,40 @@ int main(int, char **)
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
     
+        {
+            ImGui::Begin("Initiation Gate"); 
+            if (ImGui::Button(button_network ? "Connected": "Connect")) {
+                if ((client_fd = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
+                    printf("\n Socket creation error \n");
+                    return -1;
+                }
+                serv_addr.sin_family = AF_INET;
+                serv_addr.sin_port = htons(4242);
+                if (inet_pton(AF_INET, "10.42.0.198", &serv_addr.sin_addr)
+                    <= 0) {
+                    printf(
+                        "\nInvalid address/ Address not supported \n");
+                    return -1;
+                }
+            
+                if ((status = connect(client_fd, (struct sockaddr*)&serv_addr, sizeof(serv_addr)))< 0) {
+                    printf("\nConnection failed. \n");
+                    return -1;
+                } else {
+                    printf("\nConnected to server. \n");
+                    button_network = true;
+                }
+                // start a thread for button
+                button_thread = std::thread(&button_receiver, client_fd, button_buffer, &button_network, &button_press);
+            }
+            if (ImGui::Button("Close server")) {
+                button_network = false;
+            }
+
+
+            ImGui::End();
+        }
+
        
         {
             ImGui::Begin("Simpleshelter");
@@ -311,33 +345,6 @@ int main(int, char **)
                 }
             }
 
-            if (ImGui::Button(button_network ? "Connected": "Connect to button")) {
-                if ((client_fd = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
-                    printf("\n Socket creation error \n");
-                    return -1;
-                }
-                serv_addr.sin_family = AF_INET;
-                serv_addr.sin_port = htons(4243);
-                if (inet_pton(AF_INET, "10.42.0.169", &serv_addr.sin_addr)
-                    <= 0) {
-                    printf(
-                        "\nInvalid address/ Address not supported \n");
-                    return -1;
-                }
-            
-                if ((status
-                    = connect(client_fd, (struct sockaddr*)&serv_addr,
-                            sizeof(serv_addr)))
-                    < 0) {
-                    printf("\nConnection failed. \n");
-                    return -1;
-                } else {
-                    printf("\nConnected to server. \n");
-                    button_network = true;
-                }
-                // start a thread for button
-                button_thread = std::thread(&button_receiver, client_fd, button_buffer, &button_network, &button_press);
-            }
             if (ImGui::Button("Reward"))
             {
                 ENetPacket *packet = enet_packet_create("reward",
@@ -448,9 +455,7 @@ int main(int, char **)
                 vec3 z_axis = {0.0f, 0.0f, 1.0f};
                 mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
                 vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f}; // height 13cm
-
                 vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-                
                 vec3 marker_to_drop = {-74.5f, 0.0f, 0.0f}; 
                 vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
@@ -480,10 +485,18 @@ int main(int, char **)
             //     optimus_state.ball_idx++;
             // }
 
-            if (ImGui::Button("Start Button Training"))
-            {   
+            // if (ImGui::Button("Start Button Training"))
+            // {   
+            //     optimus_state.robot_state = 1;
+            // }
+
+
+            if (ImGui::Button("Grab ball"))
+            {
+                optimus_queue.push(GrabBall);
                 optimus_state.robot_state = 1;
             }
+
 
             if (optimus_state.robot_state == 1) {
                 ImGui::Checkbox("Next", &checkbox);
@@ -517,13 +530,13 @@ int main(int, char **)
                 mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
                 vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f};
                 vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-
                 vec3 marker_to_drop = {-74.5f, 0.0f, 0.0f}; 
                 vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
                 // change coordinates
-                optimus_tcp_pos = rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus;
-                optimus_tcp_pos = optimus_tcp_pos / 1000.0f;
+                optimus_tcp_pos = (rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus) / 1000.0f;
+                optimus_balldrop_tcp = (rotation_matrix_optimus * ramp_drop_xyz + tvec_optimus) / 1000.0f;
+
                 optimus_tcp_rz = -ramp_angle;
                 optimus_queue.push(ReplaceObject);
                 optimus_state.ramp_state++;

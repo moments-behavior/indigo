@@ -178,7 +178,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                     move_path_async(&robot_control, control_state, path2);
                 }
                 control_state->robot_state = 3;
-                *button_press = -1;
+                // *button_press = -1;
             }
 
             if (action == ButtonBallDrop)
