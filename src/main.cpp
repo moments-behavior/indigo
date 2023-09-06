@@ -436,6 +436,11 @@ int main(int, char **)
                 }
                 std::cout<<""<<std::endl;
             }
+
+            if (ImGui::Button(dan_bot_state.teachmode ? "Freedrive -- Stop": "Freedrive -- Start"))
+            {
+                dan_bot_queue.push(ToggleTeachMode);                
+            }
             
 
           

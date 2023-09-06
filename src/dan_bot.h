@@ -16,6 +16,8 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
 {    
     RTDEControlInterface robot_control(ip);
     RTDEReceiveInterface robot_receive(ip);
+    
+    // gripper safety check?
     RobotiqGripper gripper(ip, 63352, true);
     gripper.connect();
     // Test emergency release functionality
@@ -29,7 +31,6 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
     gripper.setUnit(RobotiqGripper::POSITION, RobotiqGripper::UNIT_MM);
     gripper.setUnit(RobotiqGripper::SPEED, RobotiqGripper::UNIT_NORMALIZED);
     gripper.setUnit(RobotiqGripper::FORCE, RobotiqGripper::UNIT_NORMALIZED);
-
     gripper.setPositionRange_mm(140);
     std::cout << "OpenPosition: " << gripper.getOpenPosition() << "  ClosedPosition: " << gripper.getClosedPosition()
             << std::endl;
@@ -52,6 +53,8 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
         {
             int action = queue->pop();   
             
+            
+
             switch(action)
             {
                 case GoHome:                
@@ -125,6 +128,13 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
                         get_pos_tcp(&robot_receive, target_tcp);    
                         target_tcp.at(2) = target_tcp.at(2) - 0.05;                        
                         moveL_async(&robot_control, control_state, target_tcp, 1.2, 1.0);
+                    }
+                    break;
+
+                case ToggleTeachMode:
+                    if (!control_state->stop)                     
+                    {
+                        toggle_teach_mode(&robot_control, control_state);
                     }
                     break;
 

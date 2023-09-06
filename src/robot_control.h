@@ -50,6 +50,7 @@ enum ActionPrimitives {
     StopJogging, 
     GetPoseJ, 
     GetPoseP,
+    ToggleTeachMode
     
 };
 
@@ -70,12 +71,13 @@ static const char *ActionPrimitivesStr[] = {
     "JogUp",
     "StopJogging",
     "GetPoseJ",
-    "GetPoseP"
+    "GetPoseP",
+    "ToggleTeachMode"
 };
 
 struct ControlState {
     bool activate = false;    
-    bool simple_task = true;
+    bool teachmode = false;        
     bool stop = false;
     bool jogging = false;
     bool joycontrol = false;
@@ -89,7 +91,45 @@ struct ControlState {
     
 };
 
+
+void toggle_teach_mode(RTDEControlInterface* robot_control, ControlState* control_state)
+{
+
+    // Wait for start of asynchronous operation
+    while (robot_control->getAsyncOperationProgress() < 0)
+    {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    while (robot_control->getAsyncOperationProgress() >= 0)
+    {
+        if (!control_state->stop) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));  
+        }
+        else
+        {
+            if(control_state->teachmode) 
+            {
+                robot_control->endTeachMode();
+                control_state->teachmode = false;
+                std::cout << "disengaging teach mode" << std::endl;         
+                return;
+            }
+            else
+            {
+                robot_control->teachMode();
+                control_state->teachmode = true;
+                std::cout << "engaging teach mode" << std::endl;         
+                return;
+            }
+        }
+    }
+    std::cout << "end: " << robot_control->getAsyncOperationProgress() << std::endl;
+
+}
+
 void get_pos_joints(RTDEReceiveInterface* robot_receive, std::vector<double>& joint_psn)
+
+
 {    
     joint_psn = robot_receive->getActualQ();  
 }
