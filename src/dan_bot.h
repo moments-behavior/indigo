@@ -22,11 +22,9 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
 
     // setup dashboard client
     // DashboardClient dashboard("ur-20225501544",29999,false);
-    DashboardClient dashboard(ip,29999,true);
-    std::cout << " HERE" << std::endl;
+    DashboardClient dashboard(ip,29999,true);    
     dashboard.connect();
-
-    std::cout << " HERE2" << std::endl;
+    std::cout << "dashboard client connected" << std::endl;
 
     
     // gripper safety check?
@@ -61,7 +59,16 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
 
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
 
-        while (!queue->empty()) 
+        //check safety status
+        get_safety_status(&robot_receive, control_state);
+        if (control_state->safety_status != robot_receive.IS_NORMAL_MODE) 
+        {            
+            control_state->activate = false;
+            std::cout << "robot NOT normal, exiting thread" << std::endl;
+            break;
+        }
+
+        while (!queue->empty() && control_state->activate) 
         {
             int action = queue->pop();   
             
