@@ -135,11 +135,15 @@ int main(int, char **)
     // Our state
     ImVec4 clear_color = ImVec4(0.45f, 0.8f, 0.60f, 1.00f);
 
-    char dan_bot_ip[] = "192.168.1.50";
+    char dan_bot_ip[] = "192.168.1.50";    
     ControlState dan_bot_state;
     std::thread dan_bot_thread;
     TSQueue<int> dan_bot_queue; 
+    DashboardClient dan_bot_dash(dan_bot_ip,29999,true);    
     
+            
+
+
 
     char ima_bot_ip[] = "192.168.1.20";
     ControlState ima_bot_state;
@@ -219,13 +223,22 @@ int main(int, char **)
             
             ImGui::SameLine(0.0f, 50.0f);
 
+            if (ImGui::Button(dan_bot_dash.isConnected() ? "Robots connected!": "Connect to robot"))
+            {
+                dan_bot_dash.connect();                
+                std::cout << "dashboard client connected" << std::endl;
+            }
+
+            ImGui::SameLine(0.0f, 50.0f);
+
+            
             //activate right robot
             if (ImGui::Button(dan_bot_state.activate ? "Deactivate right bot": "Activate right bot"))
             {
                 dan_bot_state.activate = !dan_bot_state.activate;
                 if (dan_bot_state.activate) 
                 {
-                    dan_bot_thread = std::thread(&dan_robot_process, dan_bot_ip, &dan_bot_state, &dan_bot_queue, &dan_bot_tcp_pos, &dan_bot_tcp_rz);
+                    dan_bot_thread = std::thread(&dan_robot_process, dan_bot_ip, &dan_bot_dash, &dan_bot_state, &dan_bot_queue, &dan_bot_tcp_pos, &dan_bot_tcp_rz);
                 }
                 else 
                 {
@@ -443,9 +456,13 @@ int main(int, char **)
             }
 
             if (ImGui::Button("Clear Safety Stop"))
-            {
-                
-                    dan_bot_queue.push(ClearStops);
+            {                
+                dan_bot_dash.closeSafetyPopup();
+                std::cout << "clearing stops" << std::endl;
+                dan_bot_dash.unlockProtectiveStop();                        
+                std::cout << "unlocking protective stop" << std::endl;
+                dan_bot_dash.powerOn();
+                dan_bot_dash.brakeRelease();
             }
                 
                 

@@ -13,7 +13,6 @@
 using namespace ur_rtde;
 using namespace std::chrono;
 
-
 void printStatus(int Status) {
     switch (Status)
     {
@@ -34,7 +33,6 @@ void printStatus(int Status) {
 }
 
 enum ActionPrimitives {
-    ClearStops,
     Starting,
     GoHome, 
     GoTableMid, 
@@ -57,7 +55,6 @@ enum ActionPrimitives {
 };
 
 static const char *ActionPrimitivesStr[] = {
-    "ClearStops",
     "Starting",
     "GoHome", 
     "GoTableMid",
@@ -94,6 +91,7 @@ struct ControlState {
     bool valid_move = false;
     
 };
+
 
 
 void toggle_teach_mode(RTDEControlInterface* robot_control, ControlState* control_state)
@@ -315,8 +313,7 @@ void gripper_open_sync(RobotiqGripper* gripper, ControlState* control_state, int
 
 void get_safety_status(RTDEReceiveInterface* robot_receive, ControlState* control_state)
 {
-    control_state->safety_status = robot_receive->getSafetyStatusBits();
-    std::cout << "safety_status: " << control_state->safety_status << std::endl;
+    control_state->safety_status = robot_receive->getSafetyStatusBits();    
 }
 
 inline std::vector<double> make_path_entry(std::vector<double>& entry_tcp, f32 velocity, f32 acceleration, f32 blend)

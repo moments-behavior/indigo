@@ -12,7 +12,7 @@ std::uniform_real_distribution<> dist_near_x(0.24,0.336);
 std::uniform_real_distribution<> dist_near_y(-0.57,-0.07);
 
 
-void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz) 
+void dan_robot_process(const char* ip, DashboardClient* dashboard_client, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz) 
 {    
     RTDEControlInterface robot_control(ip);
     RTDEReceiveInterface robot_receive(ip);
@@ -20,13 +20,6 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
 
     
 
-    // setup dashboard client
-    // DashboardClient dashboard("ur-20225501544",29999,false);
-    DashboardClient dashboard(ip,29999,true);    
-    dashboard.connect();
-    std::cout << "dashboard client connected" << std::endl;
-
-    
     // gripper safety check?
     RobotiqGripper gripper(ip, 63352, true);
     gripper.connect();
@@ -61,7 +54,8 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
 
         //check safety status
         get_safety_status(&robot_receive, control_state);
-        if (control_state->safety_status != robot_receive.IS_NORMAL_MODE) 
+        if ( (control_state->safety_status != robot_receive.IS_NORMAL_MODE) ||
+             (control_state->safety_status != robot_receive.IS_REDUCED_MODE)) 
         {            
             control_state->activate = false;
             std::cout << "robot NOT normal, exiting thread" << std::endl;
@@ -72,24 +66,8 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
         {
             int action = queue->pop();   
             
-            
-
             switch(action)
-            {
-
-                case ClearStops:
-                    // get_safety_status(&robot_receive, control_state);
-                    // if (control_state->safety_status == robot_receive.IS_SYSTEM_EMERGENCY_STOPPED) 
-                    // {
-                        dashboard.closeSafetyPopup();
-                        std::cout << "Clearing stops" << std::endl;
-                        dashboard.unlockProtectiveStop();                        
-                        std::cout << "unlocking protective stop" << std::endl;
-                        dashboard.powerOn();
-                        dashboard.brakeRelease();
-                        control_state->safety_status = robot_receive.getSafetyStatusBits();
-                    // }
-                    break;
+            {   
 
                 case GoHome:                
                     if (!control_state->stop) 
