@@ -81,8 +81,14 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
 
                 case GoTableMid:                
                     if (!control_state->stop) 
-                    {
+                    {                        
+                        // can simplify this into one move
                         moveJ_async(&robot_control, control_state, table_mid_j, 1.2, 1.0);
+                        get_pos_tcp(&robot_receive, target_tcp);    
+                        target_tcp.at(0) = 0.0196;
+                        target_tcp.at(1) = -0.328;
+                        moveJ_IK_async(&robot_control, control_state, target_tcp, 1.2, 1.0);
+
                     }
                     break;            
 
@@ -112,6 +118,8 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
                         target_tcp.at(0) = dist_near_x(e2);
                         target_tcp.at(1) = dist_near_y(e2);
                         moveJ_IK_async(&robot_control, control_state, target_tcp, 1.2, 1.0);
+                        get_pos_tcp(&robot_receive, control_state->tcp_center);    
+                        
                     }
                     break;
                 
@@ -123,6 +131,11 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
                         target_tcp.at(0) = dist_far_x(e2);
                         target_tcp.at(1) = dist_far_y(e2);
                         moveJ_IK_async(&robot_control, control_state, target_tcp, 1.2, 1.0);
+
+                        // update the center tcp
+                        get_pos_tcp(&robot_receive, target_tcp);    
+                        control_state->tcp_center.at(0) = target_tcp.at(0);
+                        control_state->tcp_center.at(1) = target_tcp.at(1);
                     }
                     break;
 

@@ -50,7 +50,8 @@ enum ActionPrimitives {
     StopJogging, 
     GetPoseJ, 
     GetPoseP,
-    ToggleTeachMode
+    ToggleTeachMode,
+    GoPerimeter
     
 };
 
@@ -73,6 +74,7 @@ static const char *ActionPrimitivesStr[] = {
     "GetPoseJ",
     "GetPoseP",
     "ToggleTeachMode"
+    "GoPerimeter"
 };
 
 struct ControlState {
@@ -87,6 +89,8 @@ struct ControlState {
     bool forbidden_transition = true;
     std::vector<double> joint_psn;
     std::vector<double> tcp_psn;
+    std::vector<double> tcp_center;
+    std::vector<double> tcp_perimeter;
     ActionPrimitives current = Starting;
     ActionPrimitives target = Starting;
     bool valid_move = false;
@@ -97,19 +101,7 @@ struct ControlState {
 
 void toggle_teach_mode(RTDEControlInterface* robot_control, ControlState* control_state)
 {
-
-    // // Wait for start of asynchronous operation
-    // while (robot_control->getAsyncOperationProgress() < 0)
-    // {
-    //     std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    // }
-    // while (robot_control->getAsyncOperationProgress() >= 0)
-    // {
-        // if (!control_state->stop) {
-        //     std::this_thread::sleep_for(std::chrono::milliseconds(20));  
-        // }
-        // else
-        // {
+    // need check for payload before going on teach mode
             if(control_state->teachmode) 
             {
                 robot_control->endTeachMode();
@@ -124,10 +116,7 @@ void toggle_teach_mode(RTDEControlInterface* robot_control, ControlState* contro
                 std::cout << "engaging teach mode" << std::endl;         
                 return;
             }
-        // }
-    // }
-    // std::cout << "end: " << robot_control->getAsyncOperationProgress() << std::endl;
-
+ 
 }
 
 void get_pos_joints(RTDEReceiveInterface* robot_receive, ControlState* control_state)

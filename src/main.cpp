@@ -32,10 +32,9 @@
 #include <GLFW/glfw3.h> // Will drag system OpenGL headers
 #define ENET_IMPLEMENTATION
 #include "enet.h"
-// #include "fetch_generated.h" // -- used for serialized enet comm with Unity -- supressing currently
 #include "math.h"
-// #include "curriculum.h"
 
+#define DEG2RAD 3.14/180.0
 
 // const char* device = "/dev/input/js0";
 // int joystick_fd = open(device, O_RDONLY);
@@ -101,7 +100,7 @@ int main(int, char **)
 #endif
 
     // Create window with graphics context
-    GLFWwindow *window = glfwCreateWindow(1280, 720, "cbot", NULL, NULL);
+    GLFWwindow *window = glfwCreateWindow(1280, 720, "task : bsctrl", NULL, NULL);
     if (window == NULL)
         return 1;
     glfwMakeContextCurrent(window);
@@ -139,13 +138,10 @@ int main(int, char **)
     ControlState dan_bot_state;    
     std::thread dan_bot_thread;
     TSQueue<int> dan_bot_queue; 
+    float dan_bot_task_radius = 0.1;
     DashboardClient dan_bot_dash(dan_bot_ip,29999,true);    
     
-            
-
-
-
-    char ima_bot_ip[] = "192.168.1.20";
+      char ima_bot_ip[] = "192.168.1.20";
     ControlState ima_bot_state;
     std::thread ima_bot_thread;
     TSQueue<int> ima_bot_queue; 
@@ -222,7 +218,7 @@ int main(int, char **)
             }            
             
 
-            // connect ima_bot
+            // connect to robot dashboard server
             ImGui::SameLine(0.0f, 50.0f);
             if (ImGui::Button(dan_bot_dash.isConnected() ? "Robots connected!": "Connect to robot"))
             {
@@ -291,19 +287,17 @@ int main(int, char **)
             ImGui::TextColored(ImVec4(1,1,0,1), "FIXED : " );
 
             ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("Home"))
+            if (ImGui::Button("home"))
             {
                 if(!dan_bot_state.stop)
                 {
                     dan_bot_queue.push(GoHome);
                 }
                 
-
-                
             }
 
             ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("TableMid"))
+            if (ImGui::Button("center"))
             {
                 if(!dan_bot_state.stop)        
                 {
@@ -314,7 +308,7 @@ int main(int, char **)
             }
 
             ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("DoorStep"))
+            if (ImGui::Button("doorstep"))
             {
                 if(!dan_bot_state.stop)                
                 {
@@ -326,70 +320,61 @@ int main(int, char **)
 
             ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
             
-            ImGui::TextColored(ImVec4(1,0,0,1), "RANDM : " );
+            ImGui::TextColored(ImVec4(1,0,0,1), "PERIMETER : " );
             
             ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("Near"))
-            {
-                if(!dan_bot_state.stop)
-                {
-                    dan_bot_queue.push(GoRandNear);
-                }
-                    
-                
-            }
-
-            ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("Mid"))
-            {
-                if(!dan_bot_state.stop)
-                {
-                    dan_bot_queue.push(GoRandMid);
-                }
-                    
-                
-                
-            }
-
-            ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("Far"))
+            if (ImGui::Button("-2"))
             {
                 if(!dan_bot_state.stop)                
                 {
-                    dan_bot_queue.push(GoRandFar);
+                    // assign taret perimeter point 
+                    dan_bot_state.tcp_perimeter.at(0) = dan_bot_state.tcp_center.at(0) - dan_bot_task_radius*sin(30.0*DEG2RAD);
+                    dan_bot_state.tcp_perimeter.at(1) = dan_bot_state.tcp_center.at(1) - dan_bot_task_radius*cos(30.0*DEG2RAD);
+                    dan_bot_queue.push(GoPerimeter);
                 }
                     
-                
-                
             }
-
-
-
-
-
-            ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
-            
-            ImGui::TextColored(ImVec4(1,0,0,1), "Delta : " );
-            
-            ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("Up"))
+            if (ImGui::Button("-1"))
             {
                 if(!dan_bot_state.stop)                
                 {
-                    dan_bot_queue.push(GoUp);
+                    dan_bot_state.tcp_perimeter.at(0) = dan_bot_state.tcp_center.at(0) - dan_bot_task_radius*sin(60.0*DEG2RAD);
+                    dan_bot_state.tcp_perimeter.at(1) = dan_bot_state.tcp_center.at(1) - dan_bot_task_radius*cos(60.0*DEG2RAD);
+                    dan_bot_queue.push(GoPerimeter);
+                }
+                    
+            }
+            if (ImGui::Button("0"))
+            {
+                if(!dan_bot_state.stop)                
+                {
+                    dan_bot_state.tcp_perimeter.at(0) = dan_bot_state.tcp_center.at(0) - dan_bot_task_radius*sin(90.0*DEG2RAD);
+                    dan_bot_state.tcp_perimeter.at(1) = dan_bot_state.tcp_center.at(1) - dan_bot_task_radius*cos(90.0*DEG2RAD);
+                    dan_bot_queue.push(GoPerimeter);
+                }
+                    
+            }
+            if (ImGui::Button("1"))
+            {
+                if(!dan_bot_state.stop)                
+                {
+                    dan_bot_state.tcp_perimeter.at(0) = dan_bot_state.tcp_center.at(0) - dan_bot_task_radius*sin(60.0*DEG2RAD);
+                    dan_bot_state.tcp_perimeter.at(1) = dan_bot_state.tcp_center.at(1) + dan_bot_task_radius*cos(60.0*DEG2RAD);
+                    dan_bot_queue.push(GoPerimeter);
+                }
+                    
+            }
+            if (ImGui::Button("2"))
+            {
+                if(!dan_bot_state.stop)                
+                {
+                    dan_bot_state.tcp_perimeter.at(0) = dan_bot_state.tcp_center.at(0) - dan_bot_task_radius*sin(30.0*DEG2RAD);
+                    dan_bot_state.tcp_perimeter.at(1) = dan_bot_state.tcp_center.at(1) + dan_bot_task_radius*cos(30.0*DEG2RAD);
+                    dan_bot_queue.push(GoPerimeter);
                 }
                     
             }
 
-            ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("Down"))
-            {
-                if(!dan_bot_state.stop)                
-                {
-                    dan_bot_queue.push(GoDown);
-                }
-                    
-            }
 
             
 
