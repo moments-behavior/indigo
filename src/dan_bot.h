@@ -154,11 +154,11 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
                     break;
 
                 case GetPoseJ:                
-                    get_pos_joints(&robot_receive, control_state->joint_psn);                
+                    get_pos_joints(&robot_receive, control_state);                
                     break;
 
                 case GetPoseP:
-                    get_pos_joints(&robot_receive, control_state->joint_psn);
+                    get_pos_tcp(&robot_receive, control_state);
                     break;
                 
                 case OpenGripper:                

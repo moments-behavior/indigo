@@ -130,11 +130,21 @@ void toggle_teach_mode(RTDEControlInterface* robot_control, ControlState* contro
 
 }
 
-void get_pos_joints(RTDEReceiveInterface* robot_receive, std::vector<double>& joint_psn)
-
-
+void get_pos_joints(RTDEReceiveInterface* robot_receive, ControlState* control_state)
 {    
-    joint_psn = robot_receive->getActualQ();  
+    control_state->joint_psn = robot_receive->getActualQ();  
+    std::cout << "joint_psn read for introspect"  << std::endl;  
+}
+
+void get_pos_joints(RTDEReceiveInterface* robot_receive, std::vector<double>& joint_psn)
+{    
+    joint_psn = robot_receive->getActualQ();
+    std::cout << "joint_psn read for rnd"  << std::endl;  
+}
+
+void get_pos_tcp(RTDEReceiveInterface* robot_receive, ControlState* control_state)
+{    
+    control_state->tcp_psn = robot_receive->getActualTCPPose();  
 }
 
 void get_pos_tcp(RTDEReceiveInterface* robot_receive, std::vector<double>& tcp_psn)

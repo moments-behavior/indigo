@@ -444,7 +444,26 @@ int main(int, char **)
             {
                 dan_bot_queue.push(GetPoseJ);   
                 
+                std::cout<<"Joint position in Degreees"<<std::endl;
                 for (const auto& value : dan_bot_state.joint_psn) 
+                {                    
+                    std::cout<<value*180.0/3.14 <<",";
+                }
+                std::cout<<""<<std::endl;
+
+                std::cout<<"Joint position in Radians"<<std::endl;
+                for (const auto& value : dan_bot_state.joint_psn) 
+                {                    
+                    std::cout<<value <<",";
+                }
+                std::cout<<""<<std::endl;
+            }
+
+            if (ImGui::Button("Get TCP Posn"))
+            {
+                dan_bot_queue.push(GetPoseP);   
+                
+                for (const auto& value : dan_bot_state.tcp_psn) 
                 {                    
                     std::cout<<value <<",";
                 }
