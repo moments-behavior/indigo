@@ -12,7 +12,7 @@ std::uniform_real_distribution<> dist_near_x(0.24,0.336);
 std::uniform_real_distribution<> dist_near_y(-0.57,-0.07);
 
 
-void dan_robot_process(const char* ip, DashboardClient* dashboard_client, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz) 
+void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue) 
 {    
     RTDEControlInterface robot_control(ip);
     RTDEReceiveInterface robot_receive(ip);
@@ -52,12 +52,16 @@ void dan_robot_process(const char* ip, DashboardClient* dashboard_client, Contro
 
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
 
-        //check safety status
-        get_safety_status(&robot_receive, control_state);
-        if ( (control_state->safety_status != robot_receive.IS_NORMAL_MODE) ||
-             (control_state->safety_status != robot_receive.IS_REDUCED_MODE)) 
+        //query safety status        
+        control_state->safety_status = robot_receive.getSafetyStatusBits();    
+        if ( (control_state->safety_status == robot_receive.IS_NORMAL_MODE) ||
+             (control_state->safety_status == robot_receive.IS_REDUCED_MODE)) 
         {            
-            control_state->activate = false;
+            control_state->activate = true;            
+        }
+        else
+        {
+            control_state->activate = false;            
             std::cout << "robot NOT normal, exiting thread" << std::endl;
             break;
         }

@@ -219,26 +219,27 @@ int main(int, char **)
                 {
                     shelter_thread.join();
                 }
-            }
+            }            
             
-            ImGui::SameLine(0.0f, 50.0f);
 
+            // connect ima_bot
+            ImGui::SameLine(0.0f, 50.0f);
             if (ImGui::Button(dan_bot_dash.isConnected() ? "Robots connected!": "Connect to robot"))
             {
                 dan_bot_dash.connect();                
                 std::cout << "dashboard client connected" << std::endl;
             }
 
-            ImGui::SameLine(0.0f, 50.0f);
 
-            
+
             //activate right robot
+            ImGui::SameLine(0.0f, 50.0f);
             if (ImGui::Button(dan_bot_state.activate ? "Deactivate right bot": "Activate right bot"))
             {
                 dan_bot_state.activate = !dan_bot_state.activate;
                 if (dan_bot_state.activate) 
                 {
-                    dan_bot_thread = std::thread(&dan_robot_process, dan_bot_ip, &dan_bot_dash, &dan_bot_state, &dan_bot_queue, &dan_bot_tcp_pos, &dan_bot_tcp_rz);
+                    dan_bot_thread = std::thread(&dan_robot_process, dan_bot_ip, &dan_bot_state, &dan_bot_queues);
                 }
                 else 
                 {
@@ -419,14 +420,6 @@ int main(int, char **)
         {
             ImGui::Begin("Right Bot (Dan)");
 
-            
-            
-
-
-            if (ImGui::Button("--------------------")){}            
-            if (ImGui::Button("--Diagnostics--")){}
-                
-
             if (ImGui::Button("Open Gripper"))
             {
                 dan_bot_queue.push(OpenGripper);                
@@ -439,12 +432,10 @@ int main(int, char **)
           
             if (ImGui::Button("Get Joint Posn"))
             {
-                dan_bot_queue.push(GetPoseJ);      
+                dan_bot_queue.push(GetPoseJ);   
                 
                 for (const auto& value : dan_bot_state.joint_psn) 
-                {
-                    ImGui::SameLine(); // Display the text on the same line as the button
-                    // ImGui::Text("%.1f", value);
+                {                    
                     std::cout<<value <<",";
                 }
                 std::cout<<""<<std::endl;
@@ -462,17 +453,12 @@ int main(int, char **)
                 dan_bot_dash.unlockProtectiveStop();                        
                 std::cout << "unlocking protective stop" << std::endl;
                 dan_bot_dash.powerOn();
+                std::cout << "powering on" << std::endl;
                 dan_bot_dash.brakeRelease();
+                std::cout << "releasing brakes" << std::endl;
             }
                 
-                
-            
-
-          
-
-
-
-
+ 
             ImGui::End();
         }
 

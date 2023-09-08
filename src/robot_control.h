@@ -311,10 +311,6 @@ void gripper_open_sync(RobotiqGripper* gripper, ControlState* control_state, int
     printStatus(status);
 }
 
-void get_safety_status(RTDEReceiveInterface* robot_receive, ControlState* control_state)
-{
-    control_state->safety_status = robot_receive->getSafetyStatusBits();    
-}
 
 inline std::vector<double> make_path_entry(std::vector<double>& entry_tcp, f32 velocity, f32 acceleration, f32 blend)
 {   
