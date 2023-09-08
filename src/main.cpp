@@ -190,7 +190,7 @@ int main(int, char **)
     int status, valread, client_fd;
     struct sockaddr_in serv_addr;
     unsigned int button_buffer[1] = { 0 };
-    std::thread button_thread;
+    std::thread button_thread;    
 
     // Main loop
 #ifdef __EMSCRIPTEN__
@@ -466,22 +466,10 @@ int main(int, char **)
                 optimus_queue.push(PlaceRampAt);
                 optimus_state.ramp_state++;
             }
-            
-            // if (optimus_state.robot_state == 0) {
-            //     ImGui::Checkbox("Next", &checkbox);
-            //     ImGui::SameLine();
-            // }
 
             if (ImGui::Button("Get New Ball"))
             {
                 optimus_queue.push(GetNewBall);
-            }
-
-
-            if (ImGui::Button("Button Ball Drop"))
-            {
-                optimus_queue.push(ButtonBallDrop);
-                optimus_state.ball_idx++;
             }
 
             if (ImGui::Button("Start Button Training"))
@@ -489,6 +477,31 @@ int main(int, char **)
                 optimus_state.robot_state = 1;
             }
 
+            if (optimus_state.robot_state == 1) {
+                optimus_state.robot_state = 2;
+                optimus_queue.push(GetNewBall);
+            }
+
+            if (optimus_state.robot_state == 3 && button_press == STATE_FIR_TRIGEERED) {
+                optimus_queue.push(ButtonBallPrepare);
+            }
+
+            if (optimus_state.robot_state == 4 && button_press == STATE_RESET) {
+                optimus_state.robot_state = 3;
+                button_press = STATE_DEVICE_REST;
+                optimus_queue.push(ButtonBallRetract);
+            }
+
+            if (optimus_state.robot_state == 4 && button_press == STATE_SEC_TRIGEERED) {
+                optimus_state.robot_state = 5;
+                button_press = STATE_DEVICE_REST;
+                optimus_queue.push(ButtonBallDrop);
+            }
+
+            // if (optimus_state.robot_state == 0) {
+            //     ImGui::Checkbox("Next", &checkbox);
+            //     ImGui::SameLine();
+            // }
 
             // if (ImGui::Button("Grab ball"))
             // {

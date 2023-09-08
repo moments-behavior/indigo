@@ -7,6 +7,15 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+
+enum GateStates {
+    STATE_DEVICE_REST = 0,
+    STATE_FIR_TRIGEERED = 1,
+    STATE_RESET = 2,
+    STATE_SEC_TRIGEERED = 3
+};
+
+
 void button_receiver(int client_fd, unsigned int* button_buffer, bool* button_activate, unsigned int* button_press)
 {
     while(*button_activate) {

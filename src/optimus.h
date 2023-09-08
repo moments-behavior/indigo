@@ -23,7 +23,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
             << std::endl;
     // We preset force and and speed so we don't need to pass it to the following move functions
     gripper.setForce(0.05);
-    gripper.setSpeed(0.7);
+    gripper.setSpeed(0.9);
     gripper.move(70);
 
     std::vector<double> above_arena_j = {-1.4784882704364222, -1.4564135831645508, -1.3549933433532715, -1.900963922540182, 1.5698461532592773, 0.07291722297668457};
@@ -121,21 +121,9 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 for (int i = 0; i < ball_tcp.size(); i++)
                     dispenser_tcp.push_back(ball_tcp[i] + ball_to_dispenser[i]);
                        
-                std::vector<double> out_of_camera_j_left_path(out_of_camera_j_left.begin(), out_of_camera_j_left.end());
-                std::vector<double> dispenser_tcp_path(dispenser_tcp.begin(), dispenser_tcp.end());
-                std::vector<double> ball_tcp_path(ball_tcp.begin(), ball_tcp.end());
-
-                out_of_camera_j_left_path.push_back(1.2);
-                out_of_camera_j_left_path.push_back(1.2);
-                out_of_camera_j_left_path.push_back(0);
-
-                dispenser_tcp_path.push_back(0.8);
-                dispenser_tcp_path.push_back(0.6);
-                dispenser_tcp_path.push_back(0);
-
-                ball_tcp_path.push_back(0.8);
-                ball_tcp_path.push_back(0.6);
-                ball_tcp_path.push_back(0);
+                std::vector<double> out_of_camera_j_left_path = make_path_entry(out_of_camera_j_left, robot_speed, robot_acc, 0);
+                std::vector<double> dispenser_tcp_path = make_path_entry(dispenser_tcp, robot_speed, robot_acc, 0);
+                std::vector<double> ball_tcp_path = make_path_entry(ball_tcp, 0.8, 0.8, 0);
 
                 ur_rtde::Path path;
                 path.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, out_of_camera_j_left_path});
@@ -151,11 +139,8 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                     gripper_close_async(&gripper, control_state);
                 }
 
-                std::vector<double> above_arena_j_path(above_arena_j.begin(), above_arena_j.end());
-                above_arena_j_path.push_back(1.2);
-                above_arena_j_path.push_back(1.2);
-                above_arena_j_path.push_back(0);
 
+                std::vector<double> above_arena_j_path = make_path_entry(above_arena_j, robot_speed, robot_acc, 0);
 
                 // std::vector<double> above_ramp_t = current_ramp_tcp;
                 // above_ramp_t[0] = robot_ball_tcp->x;
@@ -178,10 +163,10 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                     move_path_async(&robot_control, control_state, path2);
                 }
                 control_state->robot_state = 3;
-                // *button_press = -1;
+                *button_press = -1;
             }
 
-            if (action == ButtonBallDrop)
+            if (action == ButtonBallPrepare)
             {
                 control_state->robot_state = 4;
                 // go down and then open gripper 
@@ -195,7 +180,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 above_ramp_t[2] = 0.65;
 
                 ur_rtde::Path path;
-                std::vector<double> drop_ball_t_path = make_path_entry(drop_ball_t, 0.5, 0.5, 0);
+                std::vector<double> drop_ball_t_path = make_path_entry(drop_ball_t, robot_speed, robot_acc, 0);
                 std::vector<double> above_ramp_t_path = make_path_entry(above_ramp_t, robot_speed, robot_acc, 0);
                 
                 path.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, above_ramp_t_path});
@@ -204,8 +189,23 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 if (!control_state->stop) {
                     move_path_async(&robot_control, control_state, path);
                 }
+            }
 
-                std::vector<double> above_arena_j_path = make_path_entry(above_arena_j, 1.2, 1.2, 0);
+
+            if (action == ButtonBallDrop)
+            {
+                // go down and then open gripper 
+                // std::vector<double> drop_ball_t = current_ramp_tcp;
+                // drop_ball_t[0] = robot_ball_tcp->x;
+                // drop_ball_t[1] = robot_ball_tcp->y;
+                // drop_ball_t[2] = 0.42;
+
+                std::vector<double> drop_ball_t = {-0.0635713424665221, -0.8148690704010203, 0.39649682575856534, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
+                std::vector<double> above_ramp_t = drop_ball_t;
+                above_ramp_t[2] = 0.65;
+
+                std::vector<double> above_ramp_t_path = make_path_entry(above_ramp_t, robot_speed, robot_acc, 0);
+                std::vector<double> above_arena_j_path = make_path_entry(above_arena_j, robot_speed, robot_acc, 0);
 
                 ur_rtde::Path path2;
                 path2.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, above_ramp_t_path});
@@ -220,9 +220,31 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 }
 
                 if (!control_state->stop) {
-                    moveJ_async(&robot_control, control_state, out_of_camera_j_left, 1.2, 1.2);
+                    moveJ_async(&robot_control, control_state, out_of_camera_j_left, robot_speed, robot_acc);
                 }
                 control_state->robot_state=1;
+            }
+
+            if (action == ButtonBallRetract)
+            {
+                // go down and then open gripper 
+                // std::vector<double> drop_ball_t = current_ramp_tcp;
+                // drop_ball_t[0] = robot_ball_tcp->x;
+                // drop_ball_t[1] = robot_ball_tcp->y;
+                // drop_ball_t[2] = 0.42;
+
+                std::vector<double> drop_ball_t = {-0.0635713424665221, -0.8148690704010203, 0.39649682575856534, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
+                std::vector<double> above_ramp_t = drop_ball_t;
+                above_ramp_t[2] = 0.65;
+
+                std::vector<double> above_ramp_t_path = make_path_entry(above_ramp_t, robot_speed, robot_acc, 0);
+
+                ur_rtde::Path path2;
+                path2.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, above_ramp_t_path});
+                               
+                if (!control_state->stop) {
+                    move_path_async(&robot_control, control_state, path2);
+                }
             }
 
             if (action == GrabRampShelf) {
