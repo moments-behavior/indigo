@@ -96,8 +96,8 @@ void loop() {
       case ch_GIVE_REWARD:
         // Serial.println("giving reward");
         deliver_reward();
-        wait_for_ir_trigger = true;
-        Serial.println(wait_for_ir_trigger);
+        // wait_for_ir_trigger = true;
+        // Serial.println(wait_for_ir_trigger);
         // while(1)
         // {
 
@@ -141,18 +141,18 @@ void loop() {
     }
 
   }
-  else if(wait_for_ir_trigger)
-  {
-    sensor_state = digitalRead(IRLED_PIN);
-    digitalWrite(LED_PIN,HIGH);
-    // Serial.println(sensor_state);
-    if(sensor_state==BEAM_BROKEN)
-    {
-      close_door();
-      digitalWrite(LED_PIN,LOW);
-      wait_for_ir_trigger = false;
-    }
-  }
+  // else if(wait_for_ir_trigger)
+  // {
+  //   sensor_state = digitalRead(IRLED_PIN);
+  //   digitalWrite(LED_PIN,HIGH);
+  //   // Serial.println(sensor_state);
+  //   if(sensor_state==BEAM_BROKEN)
+  //   {
+  //     close_door();
+  //     digitalWrite(LED_PIN,LOW);
+  //     wait_for_ir_trigger = false;
+  //   }
+  // }
   else
   {
     digitalWrite(LED_PIN,LOW);

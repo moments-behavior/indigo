@@ -98,18 +98,18 @@ struct ControlState {
 void toggle_teach_mode(RTDEControlInterface* robot_control, ControlState* control_state)
 {
 
-    // Wait for start of asynchronous operation
-    while (robot_control->getAsyncOperationProgress() < 0)
-    {
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    }
-    while (robot_control->getAsyncOperationProgress() >= 0)
-    {
-        if (!control_state->stop) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(20));  
-        }
-        else
-        {
+    // // Wait for start of asynchronous operation
+    // while (robot_control->getAsyncOperationProgress() < 0)
+    // {
+    //     std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    // }
+    // while (robot_control->getAsyncOperationProgress() >= 0)
+    // {
+        // if (!control_state->stop) {
+        //     std::this_thread::sleep_for(std::chrono::milliseconds(20));  
+        // }
+        // else
+        // {
             if(control_state->teachmode) 
             {
                 robot_control->endTeachMode();
@@ -124,9 +124,9 @@ void toggle_teach_mode(RTDEControlInterface* robot_control, ControlState* contro
                 std::cout << "engaging teach mode" << std::endl;         
                 return;
             }
-        }
-    }
-    std::cout << "end: " << robot_control->getAsyncOperationProgress() << std::endl;
+        // }
+    // }
+    // std::cout << "end: " << robot_control->getAsyncOperationProgress() << std::endl;
 
 }
 
