@@ -136,7 +136,7 @@ int main(int, char **)
     ImVec4 clear_color = ImVec4(0.45f, 0.8f, 0.60f, 1.00f);
 
     char dan_bot_ip[] = "192.168.1.50";    
-    ControlState dan_bot_state;
+    ControlState dan_bot_state;    
     std::thread dan_bot_thread;
     TSQueue<int> dan_bot_queue; 
     DashboardClient dan_bot_dash(dan_bot_ip,29999,true);    
@@ -236,16 +236,26 @@ int main(int, char **)
             ImGui::SameLine(0.0f, 50.0f);
             if (ImGui::Button(dan_bot_state.activate ? "Deactivate right bot": "Activate right bot"))
             {
-                dan_bot_state.activate = !dan_bot_state.activate;
+                dan_bot_state.activate = !dan_bot_state.activate; 
+                std::cout << dan_bot_state.activate << std::endl;               
                 if (dan_bot_state.activate) 
-                {
-                    dan_bot_thread = std::thread(&dan_robot_process, dan_bot_ip, &dan_bot_state, &dan_bot_queues);
+                {                    
+                    dan_bot_state.end_thread = false;
+                    dan_bot_thread = std::thread(&dan_robot_process, dan_bot_ip, &dan_bot_state, &dan_bot_queue);
                 }
                 else 
-                {
+                {   
+                    std::cout << "deactivating right bot" << std::endl;
                     dan_bot_thread.join();
+                    dan_bot_state.end_thread = false;
                 }
             }
+            if(dan_bot_state.end_thread)
+            {
+                dan_bot_thread.join();
+                dan_bot_state.end_thread = false;
+            }
+            
 
 
             

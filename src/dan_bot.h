@@ -14,6 +14,9 @@ std::uniform_real_distribution<> dist_near_y(-0.57,-0.07);
 
 void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue) 
 {    
+
+    std::cout << "robot thread started" << std::endl;
+
     RTDEControlInterface robot_control(ip);
     RTDEReceiveInterface robot_receive(ip);
     
@@ -48,25 +51,21 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
     std::vector<double> table_mid_j = {1.04454,-2.03225,1.74297,0.283105,1.03865,0.00598302};        
     std::vector<double> doorstep_j = {2.29238,-1.6347,1.45922,0.174618,2.28659,0.00283544};        
 
-    while (control_state->activate) {
+    while (control_state->activate)
+    {
 
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
 
         //query safety status        
         control_state->safety_status = robot_receive.getSafetyStatusBits();    
-        if ( (control_state->safety_status == robot_receive.IS_NORMAL_MODE) ||
-             (control_state->safety_status == robot_receive.IS_REDUCED_MODE)) 
+        if ( (control_state->safety_status != robot_receive.IS_NORMAL_MODE) &&
+             (control_state->safety_status != robot_receive.IS_REDUCED_MODE))         
         {            
-            control_state->activate = true;            
-        }
-        else
-        {
-            control_state->activate = false;            
-            std::cout << "robot NOT normal, exiting thread" << std::endl;
-            break;
+            control_state->activate = false;               
+            std::cout << "robot NOT normal, trigerring thread exit" << std::endl;  
         }
 
-        while (!queue->empty() && control_state->activate) 
+        while ((!queue->empty()) && (control_state->activate)) 
         {
             int action = queue->pop();   
             
@@ -177,11 +176,12 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
 
             }
 
-            
-
         }
     }
-    
+
+
     robot_control.stopScript();
+    robot_receive.disconnect();
+    control_state->end_thread = true;         
     printf("Robot thread exit\n");
 }

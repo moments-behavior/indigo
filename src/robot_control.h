@@ -81,6 +81,7 @@ struct ControlState {
     bool stop = false;
     bool jogging = false;
     bool joycontrol = false;
+    bool end_thread = false;
     int robot_state = 0;
     u_int32_t safety_status = 0;
     bool forbidden_transition = true;
