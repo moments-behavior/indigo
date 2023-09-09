@@ -139,6 +139,11 @@ int main(int, char **)
     std::thread dan_bot_thread;
     TSQueue<int> dan_bot_queue; 
     float dan_bot_task_radius = 0.1;
+    std::vector<uint16_t> num_trials;
+    for(int i = 0; i < 6; i++) 
+    {
+        num_trials.push_back(0);
+    }
     DashboardClient dan_bot_dash(dan_bot_ip,29999,true);    
     
       char ima_bot_ip[] = "192.168.1.20";
@@ -264,22 +269,7 @@ int main(int, char **)
 
             ImGui::Begin("experiment control");
 
-            // reward button
-            if (ImGui::Button("Give Reward"))
-            {
-                shelter_queue.push(GiveReward);                
-            }
-            ImGui::SameLine(0.0f,10.0f);
-            ImGui::Text("%d rewards given ", shelter_state.num_rewards);
-            ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
-
-
-            // toggle button
-            if (ImGui::Button(toggle_btn_text.c_str()))
-            {
-                shelter_queue.push(ToggleDoor);                
-            }
-
+            
 
 
             // robot fixed moves
@@ -320,9 +310,28 @@ int main(int, char **)
 
             ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
             
+            ImGui::SliderFloat("rotation", &dan_bot_task_radius, 0.1, 0.4);
+            ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
             ImGui::TextColored(ImVec4(1,0,0,1), "PERIMETER : " );
             
-            ImGui::SameLine(0.0f, 50.0f);
+
+            //ImGui::SameLine(0.0f, 50.0f);
+
+            if (ImGui::Button("-3"))
+            {
+                if(!dan_bot_state.stop)                
+                {
+                    // assign taret perimeter point 
+                    dan_bot_state.tcp_perimeter.at(0) = dan_bot_state.tcp_center.at(0) - dan_bot_task_radius*sin(0.0*DEG2RAD);
+                    dan_bot_state.tcp_perimeter.at(1) = dan_bot_state.tcp_center.at(1) - dan_bot_task_radius*cos(0.0*DEG2RAD);
+                    dan_bot_queue.push(GoPerimeter);
+                    num_trials.at(0) += 1;
+                }
+                    
+            }
+
+            ImGui::SameLine(0.0f, 10.0f);
+
             if (ImGui::Button("-2"))
             {
                 if(!dan_bot_state.stop)                
@@ -331,9 +340,11 @@ int main(int, char **)
                     dan_bot_state.tcp_perimeter.at(0) = dan_bot_state.tcp_center.at(0) - dan_bot_task_radius*sin(30.0*DEG2RAD);
                     dan_bot_state.tcp_perimeter.at(1) = dan_bot_state.tcp_center.at(1) - dan_bot_task_radius*cos(30.0*DEG2RAD);
                     dan_bot_queue.push(GoPerimeter);
+                    num_trials.at(1) += 1;
                 }
                     
             }
+            ImGui::SameLine(0.0f, 10.0f);
             if (ImGui::Button("-1"))
             {
                 if(!dan_bot_state.stop)                
@@ -341,19 +352,24 @@ int main(int, char **)
                     dan_bot_state.tcp_perimeter.at(0) = dan_bot_state.tcp_center.at(0) - dan_bot_task_radius*sin(60.0*DEG2RAD);
                     dan_bot_state.tcp_perimeter.at(1) = dan_bot_state.tcp_center.at(1) - dan_bot_task_radius*cos(60.0*DEG2RAD);
                     dan_bot_queue.push(GoPerimeter);
+                    num_trials.at(2) += 1;
                 }
                     
             }
+            ImGui::SameLine(0.0f, 10.0f);
             if (ImGui::Button("0"))
             {
                 if(!dan_bot_state.stop)                
                 {
                     dan_bot_state.tcp_perimeter.at(0) = dan_bot_state.tcp_center.at(0) - dan_bot_task_radius*sin(90.0*DEG2RAD);
                     dan_bot_state.tcp_perimeter.at(1) = dan_bot_state.tcp_center.at(1) - dan_bot_task_radius*cos(90.0*DEG2RAD);
+                    std::cout <<"here"<<std::endl;
                     dan_bot_queue.push(GoPerimeter);
+                    num_trials.at(3) += 1;
                 }
                     
             }
+            ImGui::SameLine(0.0f, 10.0f);
             if (ImGui::Button("1"))
             {
                 if(!dan_bot_state.stop)                
@@ -361,19 +377,54 @@ int main(int, char **)
                     dan_bot_state.tcp_perimeter.at(0) = dan_bot_state.tcp_center.at(0) - dan_bot_task_radius*sin(60.0*DEG2RAD);
                     dan_bot_state.tcp_perimeter.at(1) = dan_bot_state.tcp_center.at(1) + dan_bot_task_radius*cos(60.0*DEG2RAD);
                     dan_bot_queue.push(GoPerimeter);
+                    num_trials.at(4) += 1;
                 }
                     
             }
-            if (ImGui::Button("2"))
+
+
+            ImGui::SameLine(0.0f, 10.0f);
+            if (ImGui::Button("1.5"))
             {
                 if(!dan_bot_state.stop)                
                 {
-                    dan_bot_state.tcp_perimeter.at(0) = dan_bot_state.tcp_center.at(0) - dan_bot_task_radius*sin(30.0*DEG2RAD);
-                    dan_bot_state.tcp_perimeter.at(1) = dan_bot_state.tcp_center.at(1) + dan_bot_task_radius*cos(30.0*DEG2RAD);
+                    dan_bot_state.tcp_perimeter.at(0) = dan_bot_state.tcp_center.at(0) - dan_bot_task_radius*sin(45.0*DEG2RAD);
+                    dan_bot_state.tcp_perimeter.at(1) = dan_bot_state.tcp_center.at(1) + dan_bot_task_radius*cos(45.0*DEG2RAD);
                     dan_bot_queue.push(GoPerimeter);
+                    num_trials.at(5) += 1;
                 }
                     
             }
+
+            for (const auto& value : num_trials) 
+            {   
+                       
+                    ImGui::Text("%d, ", value);                 
+                    ImGui::SameLine(0.0f, 10.0f); 
+            }
+            
+            ImGui::Text("total trials");
+
+
+            
+            // reward button
+
+            if (ImGui::Button("Give Reward"))
+            {
+                shelter_queue.push(GiveReward);                
+            }
+            ImGui::SameLine(0.0f,10.0f);
+            ImGui::Text("%d rewards given ", shelter_state.num_rewards);
+            ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
+
+
+            // toggle button
+            if (ImGui::Button(toggle_btn_text.c_str()))
+            {
+                shelter_queue.push(ToggleDoor);                
+            }
+
+
 
 
             

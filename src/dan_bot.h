@@ -89,6 +89,10 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
                         target_tcp.at(1) = -0.328;
                         moveJ_IK_async(&robot_control, control_state, target_tcp, 1.2, 1.0);
 
+                        // update the center tcp and perimeter tcp
+                        get_pos_tcp(&robot_receive, target_tcp);                         
+                        control_state->tcp_center = target_tcp;
+                        control_state->tcp_perimeter = target_tcp;
                     }
                     break;            
 
@@ -132,10 +136,7 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
                         target_tcp.at(1) = dist_far_y(e2);
                         moveJ_IK_async(&robot_control, control_state, target_tcp, 1.2, 1.0);
 
-                        // update the center tcp
-                        get_pos_tcp(&robot_receive, target_tcp);    
-                        control_state->tcp_center.at(0) = target_tcp.at(0);
-                        control_state->tcp_center.at(1) = target_tcp.at(1);
+                       
                     }
                     break;
 
@@ -158,6 +159,14 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
                         moveL_async(&robot_control, control_state, target_tcp, 1.2, 1.0);
                     }
                     break;
+
+                case GoPerimeter:
+                    if (!control_state->stop)                     
+                    {
+                        moveJ_IK_async(&robot_control, control_state, control_state->tcp_perimeter, 1.2, 1.0);
+                    }
+                    break;
+
 
                 case ToggleTeachMode:
                     if (!control_state->stop)                     
