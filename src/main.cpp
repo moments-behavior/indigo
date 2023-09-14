@@ -401,11 +401,6 @@ int main(int, char **)
         {
             ImGui::Begin("Shelter");
 
-            if (ImGui::Button("  "))
-            {
-                //shelter_queue.push(GiveReward);                
-            }
-
             if (ImGui::Button("Open Door"))
             {
                 shelter_queue.push(OpenDoor);                
@@ -419,6 +414,14 @@ int main(int, char **)
             if (ImGui::Button("Flush Ports"))
             {
                 shelter_queue.push(FlushPorts);
+            }
+            if (ImGui::Button("Open Ports"))
+            {
+                shelter_queue.push(OpenPorts);
+            }
+            if (ImGui::Button("Close Ports"))
+            {
+                shelter_queue.push(ClosePorts);
             }
             
          

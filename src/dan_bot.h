@@ -9,7 +9,7 @@ std::uniform_real_distribution<> dist_far_y(-0.33-0.15,-0.33+0.15);
 std::uniform_real_distribution<> dist_mid_x(-0.2,0.24);
 std::uniform_real_distribution<> dist_mid_y(-0.33-0.1,-0.33+0.1);
 std::uniform_real_distribution<> dist_near_x(0.24,0.336);
-std::uniform_real_distribution<> dist_near_y(-0.57,-0.07);
+std::uniform_real_distribution<> dist_near_y(-0.57+0.15,-0.07-0.15);
 
 
 void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue) 
@@ -44,6 +44,8 @@ void dan_robot_process(const char* ip, ControlState* control_state, TSQueue<int>
     gripper.setForce(0.3);
     gripper.setSpeed(0.5);
     gripper.move(70);
+    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+    gripper.close();
 
     // defining joint and tcp value vectors
     std::vector<double> target_j,target_tcp;

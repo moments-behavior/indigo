@@ -32,7 +32,8 @@ const char ch_OPEN_DOOR     = 'b';
 const char ch_CLOSE_DOOR    = 'c';
 const char ch_TOGGLE_DOOR   = 'd';
 const char ch_FLUSH_PORTS   = 'e';
-
+const char ch_OPEN_PORTS   = 'f';
+const char ch_CLOSE_PORTS   = 'g';
 
 const int delay_ms_sound_to_reward = 500;
 const int delay_ms_valve_open = 125;
@@ -138,6 +139,14 @@ void loop() {
         flush_ports();
         wait_for_ir_trigger = false;
         break;
+      case ch_OPEN_PORTS:
+        open_ports();
+        wait_for_ir_trigger = false;
+        break;
+      case ch_CLOSE_PORTS:
+        close_ports();
+        wait_for_ir_trigger = false;
+        break;  
     }
 
   }
@@ -204,6 +213,26 @@ void flush_ports(){
   delay(10);
     
 }
+
+
+void open_ports(){
+
+  // make sound and delay a bit
+  digitalWrite(VALVE_PIN,HIGH);
+  current_state = FLUSHING_PORTS;
+  delay(10);
+    
+}
+
+void close_ports(){
+
+  // make sound and delay a bit
+  digitalWrite(VALVE_PIN,LOW);
+  current_state = FLUSHING_PORTS;
+  delay(10);
+    
+}
+
 
 // closes door and publishes 
 void close_door(){  

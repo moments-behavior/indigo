@@ -8,6 +8,8 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
     const char ch_CLOSE_DOOR    = 'c';
     const char ch_TOGGLE_DOOR   = 'd';
     const char ch_FLUSH_PORTS   = 'e';
+    const char ch_OPEN_PORTS   = 'f';
+    const char ch_CLOSE_PORTS   = 'g';
 
 
 
@@ -51,6 +53,20 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
                 }
             }
 
+            if (action == OpenPorts)
+            {
+                if (!shelter_state->stop) {
+                    ssize_t bytesWritten = write(serialPort, &ch_OPEN_PORTS, 1);
+                }
+            }
+
+            if (action == ClosePorts)
+            {
+                if (!shelter_state->stop) {
+                    ssize_t bytesWritten = write(serialPort, &ch_CLOSE_PORTS, 1);
+                }
+            }
+
             if (action == OpenDoor)
             {
                 if (!shelter_state->stop) {                    
@@ -66,6 +82,8 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
                     shelter_state->door_open = false;
                 }
             }
+
+            
 
             if (action == ToggleDoor)
             {

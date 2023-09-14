@@ -21,7 +21,7 @@ struct ShelterState {
 
 
 enum ShelterPrimitives {
-    GiveReward,OpenDoor,CloseDoor,ToggleDoor,FlushPorts
+    GiveReward,OpenDoor,CloseDoor,ToggleDoor,FlushPorts,OpenPorts,ClosePorts
 };
 
 static const char *ShelterPrimitivesStr[] = {"GiveReward","OpenDoor","CloseDoor","ToggleDoor","FlushPorts"};
