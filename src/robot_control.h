@@ -13,6 +13,10 @@ using namespace ur_rtde;
 using namespace std::chrono;
 
 
+enum ActionPrimitives {
+    ButtonBallRetract, ButtonBallPrepare, ButtonBallDrop, GetNewBall, ReplaceObject, PickUpRampAt, PlaceRampAt, GoHome, GiveBall, PickUpRamp, PickUpBall, PlaceRampArena, GrabRampShelf, PutRampShelf, GoHomeLeft, GoAboveArena, PlaceBallArena, GoWorksurface, OpenGripper, CloseGripper, StopJ, StopL, GrabBall, PlaceBallRamp, DropBall, InitiateJogging, JogUp, StopJogging, GetPose, PoseTrans, ObstacleMoveRight, ObstacleMoveLeft, ObstacleMoveForward, ObstacleMoveBack, InitialObstacleLocation, EndOfIdentification, MoveRampLeft, MoveRampRight, PlaceBallRampRight, PlaceBallRampLeft
+};
+
 struct ControlState {
     bool activate = false;
     int ball_idx = 0;
@@ -20,7 +24,8 @@ struct ControlState {
     bool simple_task = true;
     bool stop = false;
     bool jogging = false;
-    int robot_state = 0;
+    int robot_state = 10;
+    int last_action;
 };
 
 void printStatus(int Status) {
@@ -42,9 +47,7 @@ void printStatus(int Status) {
     std::cout << std::endl;
 }
 
-enum ActionPrimitives {
-    ButtonBallRetract, ButtonBallPrepare, ButtonBallDrop, GetNewBall, ReplaceObject, PickUpRampAt, PlaceRampAt, GoHome, GiveBall, PickUpRamp, PickUpBall, PlaceRampArena, GrabRampShelf, PutRampShelf, GoHomeLeft, GoAboveArena, PlaceBallArena, GoWorksurface, OpenGripper, CloseGripper, StopJ, StopL, GrabBall, PlaceBallRamp, DropBall, InitiateJogging, JogUp, StopJogging, GetPose, PoseTrans, ObstacleMoveRight, ObstacleMoveLeft, ObstacleMoveForward, ObstacleMoveBack, InitialObstacleLocation, EndOfIdentification, MoveRampLeft, MoveRampRight, PlaceBallRampRight, PlaceBallRampLeft
-};
+
 
 static const char *ActionPrimitivesStr[] = {"ButtonBallRetract", "ButtonBallPrepare", "ButtonBallDrop", "GetNewBall", "ReplaceObject", "PickUpRampAt", "PlaceRampAt", "GoHome", "GiveBall", "PickUpRamp", "PickUpBall", "PlaceRampArena", "GrabRampShelf", "PutRampShelf", "GoHomeLeft", "GoAboveArena", "PlaceBallArena", "GoWorksurface", "OpenGripper", "CloseGripper", "StopJ", "StopL", "GrabBall", "PlaceBallRamp", "DropBall", "InitiateJogging", "JogUp", "StopJogging", "GetPose", "PoseTrans", "ObstacleMoveRight", "ObstacleMoveLeft", "ObstacleMoveForward", "ObstacleMoveBack", "InitialObstacleLocation", "EndOfIdentification", "MoveRampLeft", "MoveRampRight", "PlaceBallRampRight", "PlaceBallRampLeft"};
 

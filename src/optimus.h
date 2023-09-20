@@ -43,9 +43,11 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
 
     while (control_state->activate) {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
-
         while (!queue->empty()){
             int action = queue->pop();  
+
+            control_state->last_action = action;
+
             if (action == GoHome) {
                 robot_control.moveJ(out_of_camera_j, 0.8, 0.6, true);  
             }
@@ -54,6 +56,13 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
             }
             if (action == GoAboveArena) {
                 robot_control.moveJ(above_arena_j, 0.8, 0.6, true);  
+            }
+
+            if (action == OpenGripper) {
+                gripper.move(140);
+            }
+            if (action == CloseGripper) {
+                gripper.close();
             }
 
             if (action == GrabBall) {    
@@ -657,8 +666,8 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 std::vector<double> drop_ball_t = current_ramp_tcp;
                 drop_ball_t[0] = robot_ball_tcp->x;
                 drop_ball_t[1] = robot_ball_tcp->y;
-                // drop_ball_t[2] = 0.36;
-                drop_ball_t[2] = 0.4103820686976264;
+                drop_ball_t[2] = robot_ball_tcp->z;
+                //drop_ball_t[2] = 0.4103820686976264;
                 
                 std::vector<double> above_ramp_t = drop_ball_t;
                 above_ramp_t[2] = drop_ball_t[2] + 0.15;

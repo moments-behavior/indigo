@@ -33,7 +33,6 @@ void bumblebee_robot_process(const char* ip, ControlState* control_state, TSQueu
 
     while (control_state->activate) {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
-
         while (!queue->empty()) {
             int action = queue->pop();   
             if (action == GoHome)

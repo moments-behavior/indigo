@@ -42,7 +42,6 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
 
     while (control_state->activate) {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
-
         while (!queue->empty()) {
             int action = queue->pop();   
             if (action == GoHome) {
