@@ -2,6 +2,10 @@
 // (GLFW is a cross-platform general purpose library for handling windows, inputs, OpenGL/Vulkan/Metal graphics context creation, etc.)
 // If you are new to Dear ImGui, read documentation from the docs/ folder + read the top of imgui.cpp.
 // Read online: https://github.com/ocornut/imgui/tree/master/docs
+
+#include "FrameBuffer.h"
+#include "mujoco.h"
+
 #include "robot_control.h"
 #include "grimlock.h"
 #include "bumblebee.h"
@@ -19,6 +23,9 @@
 #if defined(IMGUI_IMPL_OPENGL_ES2)
 #include <GLES2/gl2.h>
 #endif
+
+
+
 #include <GLFW/glfw3.h> // Will drag system OpenGL headers
 #define ENET_IMPLEMENTATION
 #include "enet.h"
@@ -28,6 +35,30 @@
 #include "periphery.h"
 
 
+#include "simulated_robot.h"
+
+// MuJoCo data structures
+mjModel* m = NULL;                  // MuJoCo model
+mjvCamera cam;                      // abstract camera
+mjvOption opt;                      // visualization options
+mjvScene scn;                       // abstract scene
+mjrContext con;                     // custom GPU context
+mjData *d;
+
+
+void load_model(int argc, const char ** argv, mjModel* &model)
+{
+
+	// load and compile model
+	char error[1000] = "Could not load binary model";
+
+	std::string full_path = "robots/universal_robots_ur10e/scene.xml";
+	model = mj_loadXML(full_path.c_str(), 0, error, 1000);
+
+	if (!model)
+		mju_error_s("Load model error: %s", error);
+
+}
 
 
 // [Win32] Our example includes a copy of glfw3.lib pre-compiled with VS2010 to maximize ease of testing and compatibility with old VS compilers.
@@ -57,8 +88,16 @@ std::string CurrentTimeStr()
 
 
 // Main code
-int main(int, char **)
+int main(int argc, const char** argv)
 {
+  
+  
+  	load_model(argc, argv, m);
+	d = mj_makeData(m);
+	mj_resetData(m, d);
+	mj_forward(m, d);
+
+  
     glfwSetErrorCallback(glfw_error_callback);
     if (!glfwInit())
         return 1;
@@ -91,7 +130,26 @@ int main(int, char **)
     if (window == NULL)
         return 1;
     glfwMakeContextCurrent(window);
+    if (!gladLoadGL((GLADloadfunc)glfwGetProcAddress)) {
+		printf("Failed to initialize GLAD\n");
+		exit(EXIT_FAILURE);
+	}
     glfwSwapInterval(1); // Enable vsync
+
+
+	FrameBuffer sceneBuffer(1280, 720);
+	sceneBuffer.Bind();
+	// initialize visualization data structures
+	mjv_defaultCamera(&cam);
+	mjv_defaultOption(&opt);
+	mjv_defaultScene(&scn);
+	mjr_defaultContext(&con);
+	mjv_makeScene(m, &scn, 2000);                // space for 2000 objects
+	mjr_makeContext(m, &con, mjFONTSCALE_150);   // model-specific context
+	mjrRect viewport = mjr_maxViewport(&con);
+	sceneBuffer.Unbind();
+
+
 
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
@@ -100,10 +158,20 @@ int main(int, char **)
     (void)io;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard; // Enable Keyboard Controls
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;  // Enable Gamepad Controls
+    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;         // Enable Docking
 
     // Setup Dear ImGui style
     ImGui::StyleColorsDark();
     // ImGui::StyleColorsLight();
+
+    // When viewports are enabled we tweak WindowRounding/WindowBg so platform windows can look identical to regular ones.
+    ImGuiStyle& style = ImGui::GetStyle();
+    if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+    {
+        style.WindowRounding = 0.0f;
+        style.Colors[ImGuiCol_WindowBg].w = 1.0f;
+    }
+
 
     // Setup Platform/Renderer backends
     ImGui_ImplGlfw_InitForOpenGL(window, true);
@@ -138,6 +206,11 @@ int main(int, char **)
     std::thread optimus_thread;
     TSQueue<int> optimus_queue; 
 
+    char simulated_ip[] = "172.17.0.2"; // simulating robot for optimus
+    ControlState simulated_state;
+    std::thread simulated_thread;
+    TSQueue<int> simulated_queue; 
+
     int obstacle_state = 0; 
     int move_obstacle = 0;
     bool change_color = false;
@@ -163,9 +236,14 @@ int main(int, char **)
     mat3 rotation_matrix_optimus = {0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
     vec3 tvec_optimus = {0.368184691, -1166.59016, 275.512858};
 
+    vec3 simulated_tcp_pos;
+    vec3 simulated_balldrop_tcp;
+    f32 simulated_tcp_rz;
+    mat3 rotation_matrix_simulated = {0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
+    vec3 tvec_simulated = {0.368184691, -1166.59016, 275.512858};
 
     // load curriculum
-    std::string curriculum_file = "/home/user/src/fetch_analysis_examples/data/exp_rig_mm_radian.json";
+    std::string curriculum_file = "config/exp_rig_mm_radian.json";
     std::vector<vec3> curriculum_ramp_loc;
     std::vector<f32> curriculum_ramp_rz;
     load_exp_rig_mm_degree(curriculum_file, curriculum_ramp_loc, curriculum_ramp_rz);
@@ -202,6 +280,21 @@ int main(int, char **)
     while (!glfwWindowShouldClose(window))
 #endif
     {
+
+        // mjtNum simstart = d->time;
+        // while( d->time - simstart < 1.0/60.0 )
+        // {
+        //     mj_step(m, d);
+        // }
+
+		mj_step(m, d);
+
+
+		sceneBuffer.Bind();
+		mjv_updateScene(m, d, &opt, NULL, &cam, mjCAT_ALL, &scn);
+		mjr_render(viewport, &scn, &con);
+		sceneBuffer.Unbind();
+
         if (network_on) {
             while (enet_host_service(client, &event, 0) > 0) {
                 switch (event.type) {
@@ -260,6 +353,26 @@ int main(int, char **)
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
     
+
+		{
+			ImGui::Begin("Scene");
+			ImGui::BeginChild("GameRender");			
+			float width = ImGui::GetContentRegionAvail().x;
+			float height = ImGui::GetContentRegionAvail().y;
+
+			ImGui::Image(
+				(ImTextureID)sceneBuffer.getFrameTexture(), 
+				ImGui::GetContentRegionAvail(), 
+				ImVec2(0, 1), 
+				ImVec2(1, 0)
+			);
+
+			ImGui::EndChild();
+            ImGui::End();
+		}
+
+
+    
         // {
         //     ImGui::Begin("Initiation Gate"); 
         //     if (ImGui::Button(button_network ? "Connected": "Connect")) {
@@ -292,7 +405,6 @@ int main(int, char **)
 
         //     ImGui::End();
         // }
-
        
         {
             ImGui::Begin("Simpleshelter");
@@ -461,6 +573,46 @@ int main(int, char **)
         //     ImGui::End();
 
         // }
+
+
+        {
+            ImGui::Begin("Simulated Robot Control");
+
+            ImGui::InputInt("Ball counter", &simulated_state.ball_idx);
+            ImGui::InputInt("Ramp state", &simulated_state.ramp_state);
+            ImGui::InputInt("Robot state", &simulated_state.robot_state);
+
+            if (ImGui::Button(simulated_state.activate ? "Deactivate": "Activate"))
+            {
+                simulated_state.activate = !optimus_state.activate;
+                if (simulated_state.activate) {
+                    simulated_thread = std::thread(&simulated_robot_process, simulated_ip, &simulated_state, &simulated_queue, &simulated_tcp_pos, &simulated_tcp_rz, &simulated_balldrop_tcp);
+                }
+                else {
+                    optimus_thread.join();
+                }
+            }
+            
+
+            if (ImGui::Button("Go Home"))
+            {
+                simulated_queue.push(GoHomeLeft);
+            }
+
+            if (ImGui::Button("Go Above Arena"))
+            {
+                simulated_queue.push(GoAboveArena);
+            }
+
+            if (ImGui::Button("Go Home Rright"))
+            {
+                simulated_queue.push(GoHome);
+            }
+
+            ImGui::End();
+
+        }
+
 
 
         {
@@ -1062,6 +1214,21 @@ int main(int, char **)
         glClearColor(clear_color.x * clear_color.w, clear_color.y * clear_color.w, clear_color.z * clear_color.w, clear_color.w);
         glClear(GL_COLOR_BUFFER_BIT);
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+
+
+
+        // Update and Render additional Platform Windows
+        // (Platform functions may change the current OpenGL context, so we save/restore it to make it easier to paste this code elsewhere.
+        //  For this specific demo app we could also call glfwMakeContextCurrent(window) directly)
+        if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+        {
+            GLFWwindow* backup_current_context = glfwGetCurrentContext();
+            ImGui::UpdatePlatformWindows();
+            ImGui::RenderPlatformWindowsDefault();
+            glfwMakeContextCurrent(backup_current_context);
+        }
+
 
         glfwSwapBuffers(window);
     }

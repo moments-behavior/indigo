@@ -12,11 +12,16 @@ DIR_ENET="third_party/EnetCsharp"
 
 g++ -Ofast -ffast-math -std=c++17 \
     -o targets/*.o \
-    -o targets/cbot src/main.cpp \
+    -o targets/cbot src/main.cpp include/glad/gl.cpp src/FrameBuffer.cpp \
+    -I include \
     -lrtde \
     -I$DIR_ENET \
     -I./third_party/IconFontCppHeaders \
     -I./third_party/flatbuffers/include \
+    -L/home/jinyao/build/mujoco-2.3.7-linux-x86_64/mujoco-2.3.7/lib \
+    -I/home/jinyao/build/mujoco-2.3.7-linux-x86_64/mujoco-2.3.7/include/mujoco \
+    -I/home/jinyao/build/mujoco-2.3.7-linux-x86_64/mujoco-2.3.7/include/ \
+    -lmujoco \
     -I/usr/local/include/ -I./third_party/imgui -I./third_party/imgui/backends -lGLEW -lGLU -lGL `pkg-config --static --libs glfw3`
 
 ./targets/cbot

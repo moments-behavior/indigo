@@ -1,0 +1,12 @@
+Thu Sep 21 17:40:32 2023
+WARNING: mju_openResource: unknown file '/home/jinyao/src/mujoco_template/universal_robots_ur10e/scene.xml'
+
+Thu Sep 21 17:40:32 2023
+ERROR: Load model error: mjParseXML: could not open file '/home/jinyao/src/mujoco_template/universal_robots_ur10e/scene.xml'
+
+Thu Sep 21 18:03:23 2023
+WARNING: mju_openResource: unknown file '/home/jinyao/src/mujoco_template/universal_robots_ur10e/scene.xml'
+
+Thu Sep 21 18:03:23 2023
+ERROR: Load model error: mjParseXML: could not open file '/home/jinyao/src/mujoco_template/universal_robots_ur10e/scene.xml'
+
