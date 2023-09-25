@@ -1,6 +1,6 @@
 #include "robot_control.h"
 
-void simulated_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz, vec3* robot_ball_tcp)
+void simulated_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz, vec3* robot_ball_tcp, double* joint_position)
 {
     RTDEControlInterface robot_control(ip);
     RTDEReceiveInterface robot_receive(ip);
@@ -37,6 +37,14 @@ void simulated_robot_process(const char* ip, ControlState* control_state, TSQueu
 
             if (action == GoAboveArena) {
                 robot_control.moveJ(above_arena_j, 0.8, 0.6, true);  
+            }
+
+            if (action == SyncRTDE) {
+                std::vector<double> current_pos = robot_receive.getActualQ();
+                for (int i=0; i < current_pos.size(); i++) {
+                    std::cout << current_pos[i] << ' ' << std::endl;
+                    joint_position[i] = current_pos[i];
+                }
             }
         }
     }

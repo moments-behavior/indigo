@@ -15,6 +15,7 @@
 #include "IconsForkAwesome.h"
 #include "utility.h"
 #include <string.h>
+#include "imgui_internal.h"
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
@@ -23,7 +24,6 @@
 #if defined(IMGUI_IMPL_OPENGL_ES2)
 #include <GLES2/gl2.h>
 #endif
-
 
 
 #include <GLFW/glfw3.h> // Will drag system OpenGL headers
@@ -44,6 +44,78 @@ mjvOption opt;                      // visualization options
 mjvScene scn;                       // abstract scene
 mjrContext con;                     // custom GPU context
 mjData *d;
+
+
+// mouse interaction
+bool button_left = false;
+bool button_middle = false;
+bool button_right =  false;
+double lastx = 0;
+double lasty = 0;
+bool mujoco_viewport_forcused = false;
+
+// mouse button callback
+void mouse_button(GLFWwindow* window, int button, int act, int mods)
+{
+    // update button state
+    button_left =   (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT)==GLFW_PRESS);
+    button_middle = (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE)==GLFW_PRESS);
+    button_right =  (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT)==GLFW_PRESS);
+
+    // update mouse position
+    glfwGetCursorPos(window, &lastx, &lasty);
+}
+
+
+// mouse move callback
+void mouse_move(GLFWwindow* window, double xpos, double ypos)
+{
+    if (mujoco_viewport_forcused) {
+        // no buttons down: nothing to do
+        if( !button_left && !button_middle && !button_right )
+            return;
+
+        // compute mouse displacement, save
+        double dx = xpos - lastx;
+        double dy = ypos - lasty;
+        lastx = xpos;
+        lasty = ypos;
+
+        // get current window size
+        int width, height;
+        glfwGetWindowSize(window, &width, &height);
+
+        // get shift key state
+        bool mod_shift = (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT)==GLFW_PRESS ||
+                        glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT)==GLFW_PRESS);
+
+        // determine action based on mouse button
+        mjtMouse action;
+        if( button_right )
+            action = mod_shift ? mjMOUSE_MOVE_H : mjMOUSE_MOVE_V;
+        else if( button_left )
+            action = mod_shift ? mjMOUSE_ROTATE_H : mjMOUSE_ROTATE_V;
+        else
+            action = mjMOUSE_ZOOM;
+
+        // move camera
+        mjv_moveCamera(m, action, dx/height, dy/height, &scn, &cam);
+    }
+}
+
+
+// scroll callback
+void scroll(GLFWwindow* window, double xoffset, double yoffset)
+{
+    if (mujoco_viewport_forcused) {
+        // emulate vertical mouse motion = 5% of window height
+        mjv_moveCamera(m, mjMOUSE_ZOOM, 0, -0.05*yoffset, &scn, &cam);
+    }
+}
+
+int sign(int x) {
+    return (x > 0) - (x < 0);
+}
 
 
 void load_model(int argc, const char ** argv, mjModel* &model)
@@ -85,6 +157,15 @@ std::string CurrentTimeStr()
     return std::string(ctime(&now));
 }
 #define CURRENT_TIME_STR CurrentTimeStr().c_str()
+
+double joint_position[6]{0}; 
+
+void my_controller(const mjModel* m, mjData* d)
+{
+    for (int i=0; i<m->nu; i++) {
+        d->ctrl[i] = joint_position[i];
+    }
+}
 
 
 // Main code
@@ -148,7 +229,6 @@ int main(int argc, const char** argv)
 	mjr_makeContext(m, &con, mjFONTSCALE_150);   // model-specific context
 	mjrRect viewport = mjr_maxViewport(&con);
 	sceneBuffer.Unbind();
-
 
 
     // Setup Dear ImGui context
@@ -270,15 +350,11 @@ int main(int argc, const char** argv)
     unsigned int button_buffer[1] = { 0 };
     std::thread button_thread;    
 
-    // Main loop
-#ifdef __EMSCRIPTEN__
-    // For an Emscripten build we are disabling file-system access, so let's not attempt to do a fopen() of the imgui.ini file.
-    // You may manually call LoadIniSettingsFromMemory() to load settings from your own storage.
-    io.IniFilename = NULL;
-    EMSCRIPTEN_MAINLOOP_BEGIN
-#else
+    cam.distance = 5;
+    mjcb_control = my_controller;
+
+
     while (!glfwWindowShouldClose(window))
-#endif
     {
 
         // mjtNum simstart = d->time;
@@ -360,12 +436,35 @@ int main(int argc, const char** argv)
 			float width = ImGui::GetContentRegionAvail().x;
 			float height = ImGui::GetContentRegionAvail().y;
 
-			ImGui::Image(
+			ImGui::ImageButton(
 				(ImTextureID)sceneBuffer.getFrameTexture(), 
 				ImGui::GetContentRegionAvail(), 
 				ImVec2(0, 1), 
 				ImVec2(1, 0)
 			);
+
+            static ImVec2 scrolling(0.0f, 0.0f);
+            ImVec2 canvas_p0 = ImGui::GetCursorScreenPos();      // ImDrawList API uses screen coordinates!
+
+            const bool is_hovered = ImGui::IsItemHovered(); // Hovered
+            const bool is_active = ImGui::IsItemActive();   // Held
+            const ImVec2 origin(canvas_p0.x + scrolling.x, canvas_p0.y + scrolling.y); // Lock scrolled origin
+            const ImVec2 mouse_pos_in_canvas(io.MousePos.x - origin.x, io.MousePos.y - origin.y);
+            ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelY);
+
+            if (is_hovered)
+            {
+                ImVec2 drag_delta_right = ImGui::GetMouseDragDelta(ImGuiMouseButton_Right);
+                mjv_moveCamera(m, mjMOUSE_MOVE_H, 5 * sign(drag_delta_right.x)/height, 5 * sign(drag_delta_right.y)/height, &scn, &cam);
+
+                ImVec2 drag_delta_left = ImGui::GetMouseDragDelta(ImGuiMouseButton_Left);
+                mjv_moveCamera(m, mjMOUSE_ROTATE_H, 5 * sign(drag_delta_left.x)/height, 5 * sign(drag_delta_left.y)/height, &scn, &cam);
+
+                float wheel = ImGui::GetIO().MouseWheel;
+                if (wheel) {
+                    mjv_moveCamera(m, mjMOUSE_ZOOM, 0, wheel/10.0, &scn, &cam);
+                }
+            }
 
 			ImGui::EndChild();
             ImGui::End();
@@ -586,7 +685,7 @@ int main(int argc, const char** argv)
             {
                 simulated_state.activate = !optimus_state.activate;
                 if (simulated_state.activate) {
-                    simulated_thread = std::thread(&simulated_robot_process, simulated_ip, &simulated_state, &simulated_queue, &simulated_tcp_pos, &simulated_tcp_rz, &simulated_balldrop_tcp);
+                    simulated_thread = std::thread(&simulated_robot_process, simulated_ip, &simulated_state, &simulated_queue, &simulated_tcp_pos, &simulated_tcp_rz, &simulated_balldrop_tcp, joint_position);
                 }
                 else {
                     optimus_thread.join();
@@ -608,6 +707,12 @@ int main(int argc, const char** argv)
             {
                 simulated_queue.push(GoHome);
             }
+
+            if (ImGui::Button("Sync Mujoco Robot"))
+            {
+                simulated_queue.push(SyncRTDE);
+            }
+
 
             ImGui::End();
 
@@ -1250,6 +1355,12 @@ int main(int argc, const char** argv)
         optimus_state.activate = false;
         optimus_thread.join();
     }
+
+    if (simulated_state.activate) {
+        simulated_state.activate = false;
+        simulated_thread.join();
+    }
+
 
     if (button_network) {
         button_network = false;
