@@ -1,6 +1,20 @@
 #include "robot_control.h"
 
-void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz, vec3* robot_ball_tcp, unsigned int* button_press)
+
+void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, ControlState* control_state, double* joint_position, bool* sync_virtual_robot)
+{
+    while(control_state->activate) {
+        if (*sync_virtual_robot) {
+            std::vector<double> current_pos = robot_receive->getActualQ();
+            for (int i=0; i < current_pos.size(); i++) {
+                joint_position[i] = current_pos[i];
+            }
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+}
+
+void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz, vec3* robot_ball_tcp, unsigned int* button_press, double* joint_position, bool* sync_virtual_robot)
 {
     RTDEControlInterface robot_control(ip);
     RTDEReceiveInterface robot_receive(ip);
@@ -41,8 +55,12 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
     f32 robot_speed = 1.1;
     f32 robot_acc = 1.1;
 
+    std::thread virtual_robot_thread = std::thread(&sync_virtual_robot_thread, &robot_receive, control_state, joint_position, sync_virtual_robot);
+
     while (control_state->activate) {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
+
+
         while (!queue->empty()){
             int action = queue->pop();  
 
@@ -63,6 +81,10 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
             }
             if (action == CloseGripper) {
                 gripper.close();
+            }
+
+            if (action == StopJ) {
+                robot_control.stopJ(1.0);
             }
 
             if (action == GrabBall) {    
@@ -807,9 +829,11 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 gripper.waitForMotionComplete();
 
             }
+
         }
     }
     
     robot_control.stopScript();
+    virtual_robot_thread.join();
     printf("Robot thread exit\n");
 }

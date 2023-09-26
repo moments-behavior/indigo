@@ -285,6 +285,7 @@ int main(int argc, const char** argv)
     ControlState optimus_state;
     std::thread optimus_thread;
     TSQueue<int> optimus_queue; 
+    bool sync_virtual_robot = false;
 
     char simulated_ip[] = "172.17.0.2"; // simulating robot for optimus
     ControlState simulated_state;
@@ -357,13 +358,13 @@ int main(int argc, const char** argv)
     while (!glfwWindowShouldClose(window))
     {
 
-        // mjtNum simstart = d->time;
-        // while( d->time - simstart < 1.0/60.0 )
-        // {
-        //     mj_step(m, d);
-        // }
+        mjtNum simstart = d->time;
+        while( d->time - simstart < 1.0/60.0 )
+        {
+            mj_step(m, d);
+        }
 
-		mj_step(m, d);
+		// mj_step(m, d);
 
 
 		sceneBuffer.Bind();
@@ -429,6 +430,21 @@ int main(int argc, const char** argv)
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
     
+        {
+            if (ImGui::Begin("Robot Control")){
+                ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
+            }
+
+            if (ImGui::Button("Stop All Robots")) {
+                if (optimus_state.activate) {
+                    optimus_state.stop = true;
+                    optimus_queue.push(StopJ);
+                }
+            }
+        }
+        ImGui::End();
+
+
 
 		{
 			ImGui::Begin("Scene");
@@ -674,49 +690,49 @@ int main(int argc, const char** argv)
         // }
 
 
-        {
-            ImGui::Begin("Simulated Robot Control");
+        // {
+        //     ImGui::Begin("Simulated Robot Control");
 
-            ImGui::InputInt("Ball counter", &simulated_state.ball_idx);
-            ImGui::InputInt("Ramp state", &simulated_state.ramp_state);
-            ImGui::InputInt("Robot state", &simulated_state.robot_state);
+        //     ImGui::InputInt("Ball counter", &simulated_state.ball_idx);
+        //     ImGui::InputInt("Ramp state", &simulated_state.ramp_state);
+        //     ImGui::InputInt("Robot state", &simulated_state.robot_state);
 
-            if (ImGui::Button(simulated_state.activate ? "Deactivate": "Activate"))
-            {
-                simulated_state.activate = !optimus_state.activate;
-                if (simulated_state.activate) {
-                    simulated_thread = std::thread(&simulated_robot_process, simulated_ip, &simulated_state, &simulated_queue, &simulated_tcp_pos, &simulated_tcp_rz, &simulated_balldrop_tcp, joint_position);
-                }
-                else {
-                    optimus_thread.join();
-                }
-            }
+        //     if (ImGui::Button(simulated_state.activate ? "Deactivate": "Activate"))
+        //     {
+        //         simulated_state.activate = !optimus_state.activate;
+        //         if (simulated_state.activate) {
+        //             simulated_thread = std::thread(&simulated_robot_process, simulated_ip, &simulated_state, &simulated_queue, &simulated_tcp_pos, &simulated_tcp_rz, &simulated_balldrop_tcp, joint_position);
+        //         }
+        //         else {
+        //             simulated_thread.join();
+        //         }
+        //     }
             
 
-            if (ImGui::Button("Go Home"))
-            {
-                simulated_queue.push(GoHomeLeft);
-            }
+        //     if (ImGui::Button("Go Home"))
+        //     {
+        //         simulated_queue.push(GoHomeLeft);
+        //     }
 
-            if (ImGui::Button("Go Above Arena"))
-            {
-                simulated_queue.push(GoAboveArena);
-            }
+        //     if (ImGui::Button("Go Above Arena"))
+        //     {
+        //         simulated_queue.push(GoAboveArena);
+        //     }
 
-            if (ImGui::Button("Go Home Rright"))
-            {
-                simulated_queue.push(GoHome);
-            }
+        //     if (ImGui::Button("Go Home Rright"))
+        //     {
+        //         simulated_queue.push(GoHome);
+        //     }
 
-            if (ImGui::Button("Sync Mujoco Robot"))
-            {
-                simulated_queue.push(SyncRTDE);
-            }
+        //     if (ImGui::Button("Sync Mujoco Robot"))
+        //     {
+        //         simulated_queue.push(SyncRTDE);
+        //     }
 
 
-            ImGui::End();
+        //     ImGui::End();
 
-        }
+        // }
 
 
 
@@ -731,7 +747,7 @@ int main(int argc, const char** argv)
             {
                 optimus_state.activate = !optimus_state.activate;
                 if (optimus_state.activate) {
-                    optimus_thread = std::thread(&optimus_robot_process, optimus_ip, &optimus_state, &optimus_queue, &optimus_tcp_pos, &optimus_tcp_rz, &optimus_balldrop_tcp, &button_press);
+                    optimus_thread = std::thread(&optimus_robot_process, optimus_ip, &optimus_state, &optimus_queue, &optimus_tcp_pos, &optimus_tcp_rz, &optimus_balldrop_tcp, &button_press, joint_position, &sync_virtual_robot);
                 }
                 else {
                     optimus_thread.join();
@@ -889,6 +905,11 @@ int main(int argc, const char** argv)
             if (ImGui::Button("CloseGripper"))
             {
                 optimus_queue.push(CloseGripper);
+            }
+
+            if (ImGui::Button("Sync Virtual Robot"))
+            {
+                sync_virtual_robot = true;
             }
 
             if (ImGui::BeginTable("table1", 1))
@@ -1375,7 +1396,6 @@ int main(int argc, const char** argv)
     glfwDestroyWindow(window);
     glfwTerminate();
 
-    // grimlock_control.stopScript();
 
     return 0;
 }
