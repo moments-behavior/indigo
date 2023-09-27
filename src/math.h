@@ -12,6 +12,10 @@
 #define M_PI_2 1.57079632679489661923
 #endif
 
+static inline int sign(int x) {
+    return (x > 0) - (x < 0);
+}
+
 // scalar
 static inline f32 absolute(f32 x) {
 	if (x >= 0) {

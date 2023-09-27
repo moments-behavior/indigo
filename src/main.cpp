@@ -36,6 +36,7 @@
 
 
 #include "simulated_robot.h"
+#include "coordinates.h"
 
 // MuJoCo data structures
 mjModel* m = NULL;                  // MuJoCo model
@@ -44,78 +45,6 @@ mjvOption opt;                      // visualization options
 mjvScene scn;                       // abstract scene
 mjrContext con;                     // custom GPU context
 mjData *d;
-
-
-// mouse interaction
-bool button_left = false;
-bool button_middle = false;
-bool button_right =  false;
-double lastx = 0;
-double lasty = 0;
-bool mujoco_viewport_forcused = false;
-
-// mouse button callback
-void mouse_button(GLFWwindow* window, int button, int act, int mods)
-{
-    // update button state
-    button_left =   (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT)==GLFW_PRESS);
-    button_middle = (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_MIDDLE)==GLFW_PRESS);
-    button_right =  (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT)==GLFW_PRESS);
-
-    // update mouse position
-    glfwGetCursorPos(window, &lastx, &lasty);
-}
-
-
-// mouse move callback
-void mouse_move(GLFWwindow* window, double xpos, double ypos)
-{
-    if (mujoco_viewport_forcused) {
-        // no buttons down: nothing to do
-        if( !button_left && !button_middle && !button_right )
-            return;
-
-        // compute mouse displacement, save
-        double dx = xpos - lastx;
-        double dy = ypos - lasty;
-        lastx = xpos;
-        lasty = ypos;
-
-        // get current window size
-        int width, height;
-        glfwGetWindowSize(window, &width, &height);
-
-        // get shift key state
-        bool mod_shift = (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT)==GLFW_PRESS ||
-                        glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT)==GLFW_PRESS);
-
-        // determine action based on mouse button
-        mjtMouse action;
-        if( button_right )
-            action = mod_shift ? mjMOUSE_MOVE_H : mjMOUSE_MOVE_V;
-        else if( button_left )
-            action = mod_shift ? mjMOUSE_ROTATE_H : mjMOUSE_ROTATE_V;
-        else
-            action = mjMOUSE_ZOOM;
-
-        // move camera
-        mjv_moveCamera(m, action, dx/height, dy/height, &scn, &cam);
-    }
-}
-
-
-// scroll callback
-void scroll(GLFWwindow* window, double xoffset, double yoffset)
-{
-    if (mujoco_viewport_forcused) {
-        // emulate vertical mouse motion = 5% of window height
-        mjv_moveCamera(m, mjMOUSE_ZOOM, 0, -0.05*yoffset, &scn, &cam);
-    }
-}
-
-int sign(int x) {
-    return (x > 0) - (x < 0);
-}
 
 
 void load_model(int argc, const char ** argv, mjModel* &model)
@@ -183,28 +112,12 @@ int main(int argc, const char** argv)
     if (!glfwInit())
         return 1;
 
-        // Decide GL+GLSL versions
-#if defined(IMGUI_IMPL_OPENGL_ES2)
-    // GL ES 2.0 + GLSL 100
-    const char *glsl_version = "#version 100";
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
-    glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_ES_API);
-#elif defined(__APPLE__)
-    // GL 3.2 + GLSL 150
-    const char *glsl_version = "#version 150";
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 2);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE); // 3.2+ only
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);           // Required on Mac
-#else
     // GL 3.0 + GLSL 130
     const char *glsl_version = "#version 130";
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
     // glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);  // 3.2+ only
     // glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);            // 3.0+ only
-#endif
 
     // Create window with graphics context
     GLFWwindow *window = glfwCreateWindow(1280, 720, "cbot", NULL, NULL);
@@ -354,6 +267,17 @@ int main(int argc, const char** argv)
     cam.distance = 5;
     mjcb_control = my_controller;
 
+    // initialization 
+    ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
+    ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
+    vec3 ramp_grab_xyz = get_ramp_grab_xyz_from_marker(ramp_xyz, ramp_angle);
+    optimus_tcp_pos = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ramp_grab_xyz);       
+    vec3 ball_drop_xyz = get_ball_drop_xyz(-74.5f, ramp_xyz, ramp_angle);
+    optimus_balldrop_tcp = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ball_drop_xyz);
+    optimus_tcp_rz = -ramp_angle;
+    print_vec(optimus_balldrop_tcp);
+    printf("/n");
+    std::cout << optimus_tcp_rz << std::endl;
 
     while (!glfwWindowShouldClose(window))
     {
@@ -642,10 +566,6 @@ int main(int argc, const char** argv)
             ImGui::End();
         }
 
- 
-        if (optimus_state.ramp_state == curriculum_ramp_loc.size()) {
-            optimus_state.ramp_state = 0;
-        }
 
         // {
         //     ImGui::Begin("Gate Training");
@@ -737,10 +657,21 @@ int main(int argc, const char** argv)
 
 
         {
+            static float fx = -74.5f;
             ImGui::Begin("Optimus Control");
-
             ImGui::InputInt("Ball counter", &optimus_state.ball_idx);
-            ImGui::InputInt("Ramp state", &optimus_state.ramp_state);
+
+            if (ImGui::SliderInt("Ramp State", &optimus_state.ramp_state, 0, curriculum_ramp_loc.size()-1)) {
+                ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
+                ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
+                vec3 ramp_grab_xyz = get_ramp_grab_xyz_from_marker(ramp_xyz, ramp_angle);
+                optimus_tcp_pos = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ramp_grab_xyz);
+                vec3 ball_drop_xyz = get_ball_drop_xyz(fx, ramp_xyz, ramp_angle);
+                optimus_balldrop_tcp = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ball_drop_xyz);   
+                optimus_tcp_rz = -ramp_angle;
+                optimus_queue.push(UpdateRampTcp);
+            }
+
             ImGui::InputInt("Robot state", &optimus_state.robot_state);
 
             if (ImGui::Button(optimus_state.activate ? "Deactivate": "Activate"))
@@ -754,12 +685,12 @@ int main(int argc, const char** argv)
                 }
             }
 
+
             if (ImGui::Button("Grab Ramp Shelf"))
             {
                 optimus_queue.push(GrabRampShelf);
             }
 
-            static float fx = -74.5f;
             if(ImGui::SliderFloat("Drop offset", &fx, 100.0f, -74.5f, "x = %.3f")) {
 
                 f32 ramp_angle_in_radian = radians(26.57);
@@ -781,30 +712,13 @@ int main(int argc, const char** argv)
 
                 ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
                 ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
-
-                // coordinate change to grabing point
-                vec3 z_axis = {0.0f, 0.0f, 1.0f};
-                mat3 ramp_rotation_matrix = mat3_affine_rotate(z_axis, ramp_angle);
-                vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f}; // height 13cm
-                vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-
-                // change coordinates
-                optimus_tcp_pos = (rotation_matrix_optimus * ramp_grab_xyz + tvec_optimus) / 1000.0f;
-
-                f32 ramp_angle_in_radian = radians(26.57);
-                f32 fz = -tan(ramp_angle_in_radian) * (fx);
-                fz += 19.05 + 10; // 10 mm for a gap on the ramp
-                vec3 marker_to_drop = {fx, 0.0f, fz}; 
-                vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
-                optimus_balldrop_tcp = (rotation_matrix_optimus * ramp_drop_xyz + tvec_optimus) / 1000.0f;
-
+                vec3 ramp_grab_xyz = get_ramp_grab_xyz_from_marker(ramp_xyz, ramp_angle);
+                optimus_tcp_pos = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ramp_grab_xyz);       
+                
+                vec3 ball_drop_xyz = get_ball_drop_xyz(fx, ramp_xyz, ramp_angle);
+                optimus_balldrop_tcp = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ball_drop_xyz);
                 optimus_tcp_rz = -ramp_angle;
                 optimus_queue.push(PlaceRampAt);
-                optimus_state.ramp_state++;
-
-                printf("ball drop xyz: " );
-                print_vec(optimus_balldrop_tcp);
-                printf("\n");
             }
 
 
@@ -844,6 +758,12 @@ int main(int argc, const char** argv)
 
             if (ImGui::Button("Replace Ramp"))
             {
+                if (optimus_state.ramp_state == curriculum_ramp_loc.size() - 1) {
+                    optimus_state.ramp_state = 0;
+                } else {
+                    optimus_state.ramp_state++;
+                }
+              
                 ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
                 ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
 
@@ -865,21 +785,17 @@ int main(int argc, const char** argv)
 
                 optimus_tcp_rz = -ramp_angle;
                 optimus_queue.push(ReplaceObject);
-                optimus_state.ramp_state++;
 
-                printf("ball drop xyz: " );
-                print_vec(optimus_balldrop_tcp);
-                printf("\n");
             }
 
-            if (ImGui::Button("Pick Up Ramp At"))
-            {
-                optimus_queue.push(PickUpRampAt);
-            }
-            if (ImGui::Button("Put Ramp Shelf"))
-            {
-                optimus_queue.push(PutRampShelf);
-            }
+            // if (ImGui::Button("Pick Up Ramp At"))
+            // {
+            //     optimus_queue.push(PickUpRampAt);
+            // }
+            // if (ImGui::Button("Put Ramp Shelf"))
+            // {
+            //     optimus_queue.push(PutRampShelf);
+            // }
 
             if (ImGui::Button("Go Home"))
             {
