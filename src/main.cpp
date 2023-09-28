@@ -53,7 +53,7 @@ void load_model(int argc, const char ** argv, mjModel* &model)
 	// load and compile model
 	char error[1000] = "Could not load binary model";
 
-	std::string full_path = "robots/universal_robots_ur10e/scene.xml";
+	std::string full_path = "assets/universal_robots_ur10e/scene.xml";
 	model = mj_loadXML(full_path.c_str(), 0, error, 1000);
 
 	if (!model)

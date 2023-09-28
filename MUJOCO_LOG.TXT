@@ -10,3 +10,8 @@ WARNING: mju_openResource: unknown file '/home/jinyao/src/mujoco_template/univer
 Thu Sep 21 18:03:23 2023
 ERROR: Load model error: mjParseXML: could not open file '/home/jinyao/src/mujoco_template/universal_robots_ur10e/scene.xml'
 
+Wed Sep 27 20:01:13 2023
+ERROR: Load model error: XML Error: File 'assets/universal_robots_ur10e/ur10e.xml' already included
+Element 'include', line 8
+
+

@@ -1,0 +1,13 @@
+<mujoco model="ramp">
+  <compiler meshdir="assets"/>
+  <worldbody>
+    <body name="wedge_simple" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0">
+      <geom type="mesh" name="wedge_simple geom" mesh="wedge_simple" material= "creamy"/>
+    </body>
+  </worldbody>
+
+  <asset>
+      <mesh name="wedge_simple" file="wedge_simple.stl"/>
+      <material name="creamy" specular="0.5" shininess="0.25" rgba="0.9 0.9 0.9 1"/>
+  </asset>
+</mujoco>
