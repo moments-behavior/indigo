@@ -152,9 +152,9 @@ int main(int, char **)
     TSQueue<int> shelter_queue;
     std::string toggle_btn_text = "Toggle door";
 
-    const char *js_device_path = "/dev/input/js0";  
+    char js_port[] = "/dev/input/js0";  
     bool is_js_connected = false;
-    int joystick_fd = open(js_device_path, O_NONBLOCK);
+    int joystick_fd = open(js_port, O_NONBLOCK);
     struct js_event js_evt;
     std::string js_event_string = "no event";
     
@@ -264,7 +264,7 @@ int main(int, char **)
                 ImGui::SameLine(0.0f,10.0f);
                 if(is_js_connected)
                 {
-                    joystick_fd = open(js_device_path, O_NONBLOCK);
+                    joystick_fd = open(js_port, O_NONBLOCK);
                     if(joystick_fd >= 0)
                     {
                         is_js_connected = true;
@@ -279,7 +279,7 @@ int main(int, char **)
                 }
                 else
                 {
-                    joystick_fd = open(js_device_path, O_NONBLOCK);
+                    joystick_fd = open(js_port, O_NONBLOCK);
                     if(joystick_fd >= 0)
                     {
                         is_js_connected = true;
