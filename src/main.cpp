@@ -18,7 +18,7 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 #include <stdio.h>
-// #include <linux/joystick.h>
+#include <linux/joystick.h>
 
 #include <iostream>
 #include <fcntl.h>
@@ -32,14 +32,12 @@
 #include <GLFW/glfw3.h> // Will drag system OpenGL headers
 #define ENET_IMPLEMENTATION
 #include "enet.h"
-// #include "fetch_generated.h" // -- used for serialized enet comm with Unity -- supressing currently
 #include "math.h"
-// #include "curriculum.h"
 
 
-// const char* device = "/dev/input/js0";
-// int joystick_fd = open(device, O_RDONLY);
-// js_event event;
+#define JS_EVENT_BUTTON         0x01    /* button pressed/released */
+#define JS_EVENT_AXIS           0x02    /* joystick moved */
+#define JS_EVENT_INIT           0x80    /* initial state of device */
 
 
 
@@ -141,10 +139,7 @@ int main(int, char **)
     TSQueue<int> dan_bot_queue; 
     DashboardClient dan_bot_dash(dan_bot_ip,29999,true);    
     
-            
-
-
-
+  
     char ima_bot_ip[] = "192.168.1.20";
     ControlState ima_bot_state;
     std::thread ima_bot_thread;
@@ -157,6 +152,11 @@ int main(int, char **)
     TSQueue<int> shelter_queue;
     std::string toggle_btn_text = "Toggle door";
 
+    const char *js_device_path = "/dev/input/js0";  
+    bool is_js_connected = false;
+    int joystick_fd = open(js_device_path, O_NONBLOCK);
+    struct js_event js_evt;
+    std::string js_event_string = "no event";
     
 
     int obstacle_state = 0; 
@@ -257,14 +257,73 @@ int main(int, char **)
             }
             
 
-
             
 
+            if (ImGui::Button(is_js_connected? "joystick : PLUGGED (click to check)" : "joystick : UNPLUGGED (press to connect)"))
+            {
+                ImGui::SameLine(0.0f,10.0f);
+                if(is_js_connected)
+                {
+                    joystick_fd = open(js_device_path, O_NONBLOCK);
+                    if(joystick_fd >= 0)
+                    {
+                        is_js_connected = true;
+                        js_event_string = "last event: connected" ;
+
+                    }
+                    else
+                    {
+                        is_js_connected = false;
+                        js_event_string = "last event: disconnected" ;
+                    }
+                }
+                else
+                {
+                    joystick_fd = open(js_device_path, O_NONBLOCK);
+                    if(joystick_fd >= 0)
+                    {
+                        is_js_connected = true;
+                        js_event_string = "last event: connected" ;
+
+                    }
+
+                }
+                
+                
+            
+            }
+            ImGui::SameLine(0.0f,10.0f);
+            ImGui::Text(js_event_string.c_str());
             ImGui::End();
         }        
 
         // experiment control
         {
+
+            //poll joystick for different events
+            while (read (joystick_fd, &js_evt, sizeof(js_evt)) > 0) {
+                if(js_evt.type == JS_EVENT_BUTTON)
+                {
+                    switch (js_evt.number)
+                    {
+                    case 0:
+                        if(js_evt.value == 1)
+                            js_event_string = "last event: reward button" ;
+                            shelter_queue.push(GiveReward);
+                        break;
+                    
+                    case 1:
+                        if(js_evt.value == 1)
+                            js_event_string = "last event: door button" ;
+                            shelter_queue.push(ToggleDoor);
+                        break;
+                    
+                    default:
+                        break;
+                    }
+                }
+            }
+
 
             ImGui::Begin("experiment control");
 
@@ -401,6 +460,11 @@ int main(int, char **)
         {
             ImGui::Begin("Shelter");
 
+            if (ImGui::Button("  "))
+            {
+                //shelter_queue.push(GiveReward);                
+            }
+
             if (ImGui::Button("Open Door"))
             {
                 shelter_queue.push(OpenDoor);                
@@ -414,14 +478,6 @@ int main(int, char **)
             if (ImGui::Button("Flush Ports"))
             {
                 shelter_queue.push(FlushPorts);
-            }
-            if (ImGui::Button("Open Ports"))
-            {
-                shelter_queue.push(OpenPorts);
-            }
-            if (ImGui::Button("Close Ports"))
-            {
-                shelter_queue.push(ClosePorts);
             }
             
          
@@ -508,6 +564,13 @@ int main(int, char **)
         glfwSwapBuffers(window);
     }
 
+    if(is_js_connected)
+    {
+        close(joystick_fd);
+        is_js_connected = false;
+    }
+
+
     #ifdef __EMSCRIPTEN__
         EMSCRIPTEN_MAINLOOP_END;
     #endif
@@ -537,6 +600,7 @@ int main(int, char **)
     glfwTerminate();
 
     // dan_bot_control.stopScript();
+
 
     return 0;
 }
