@@ -308,14 +308,18 @@ int main(int, char **)
                     {
                     case 0:
                         if(js_evt.value == 1)
+                        {
                             js_event_string = "last event: reward button" ;
                             shelter_queue.push(GiveReward);
+                        }
                         break;
                     
                     case 1:
                         if(js_evt.value == 1)
+                        {
                             js_event_string = "last event: door button" ;
                             shelter_queue.push(ToggleDoor);
+                        }
                         break;
                     
                     default:
