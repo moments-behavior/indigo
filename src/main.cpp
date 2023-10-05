@@ -359,12 +359,21 @@ int main(int argc, const char** argv)
                 ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
             }
 
-            if (ImGui::Button("Stop All Robots")) {
+            if (ImGui::Button("Stop Optimus")) {
                 if (optimus_state.activate) {
                     optimus_state.stop = true;
                     optimus_queue.push(StopJ);
                 }
             }
+
+            ImGui::SameLine()
+
+            if (ImGui::Button("Start Optimus")) {
+                if (optimus_state.activate) {
+                    optimus_state.stop = false;
+                }
+            }
+
         }
         ImGui::End();
 
@@ -691,6 +700,20 @@ int main(int argc, const char** argv)
                 optimus_queue.push(GrabRampShelf);
             }
 
+            if (ImGui::Button("Place Ramp At"))
+            {
+
+                ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
+                ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
+                vec3 ramp_grab_xyz = get_ramp_grab_xyz_from_marker(ramp_xyz, ramp_angle);
+                optimus_tcp_pos = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ramp_grab_xyz);       
+                
+                vec3 ball_drop_xyz = get_ball_drop_xyz(fx, ramp_xyz, ramp_angle);
+                optimus_balldrop_tcp = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ball_drop_xyz);
+                optimus_tcp_rz = -ramp_angle;
+                optimus_queue.push(PlaceRampAt);
+            }
+
             if(ImGui::SliderFloat("Drop offset", &fx, 100.0f, -74.5f, "x = %.3f")) {
 
                 f32 ramp_angle_in_radian = radians(26.57);
@@ -706,21 +729,6 @@ int main(int argc, const char** argv)
                 print_vec(optimus_balldrop_tcp);
                 printf("\n");
             };
-
-            if (ImGui::Button("Place Ramp At"))
-            {
-
-                ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
-                ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
-                vec3 ramp_grab_xyz = get_ramp_grab_xyz_from_marker(ramp_xyz, ramp_angle);
-                optimus_tcp_pos = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ramp_grab_xyz);       
-                
-                vec3 ball_drop_xyz = get_ball_drop_xyz(fx, ramp_xyz, ramp_angle);
-                optimus_balldrop_tcp = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ball_drop_xyz);
-                optimus_tcp_rz = -ramp_angle;
-                optimus_queue.push(PlaceRampAt);
-            }
-
 
             if (optimus_state.robot_state == 10) {
                 ImGui::Checkbox("Next", &checkbox);
