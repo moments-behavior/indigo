@@ -366,7 +366,7 @@ int main(int argc, const char** argv)
                 }
             }
 
-            ImGui::SameLine()
+            ImGui::SameLine();
 
             if (ImGui::Button("Start Optimus")) {
                 if (optimus_state.activate) {
