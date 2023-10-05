@@ -17,6 +17,7 @@
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
+#include "implot.h"
 #include <stdio.h>
 #include <linux/joystick.h>
 
@@ -108,6 +109,7 @@ int main(int, char **)
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
+    ImPlot::CreateContext();
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard; // Enable Keyboard Controls
@@ -151,6 +153,12 @@ int main(int, char **)
     std::thread shelter_thread;
     TSQueue<int> shelter_queue;
     std::string toggle_btn_text = "Toggle door";
+    
+    std::vector<int> calib_delay_input;
+    std::vector<float> calib_water_output;
+    int temp_calib_delay_input = 125;
+    float temp_calib_water_output = 1.25;
+    float temp_desired_reward;
 
     char js_port[] = "/dev/input/js0";  
     bool is_js_connected = false;
@@ -311,7 +319,7 @@ int main(int, char **)
                         {
                             js_event_string = "last event: reward button" ;
                             shelter_queue.push(GiveReward);
-                        }
+                        } 
                         break;
                     
                     case 1:
@@ -463,11 +471,7 @@ int main(int, char **)
         // shelter
         {
             ImGui::Begin("Shelter");
-
-            if (ImGui::Button("  "))
-            {
-                //shelter_queue.push(GiveReward);                
-            }
+        
 
             if (ImGui::Button("Open Door"))
             {
@@ -484,8 +488,126 @@ int main(int, char **)
                 shelter_queue.push(FlushPorts);
             }
             
+         ImGui::End();
+        }
+
+                // calibratyion
+        {
+            ImGui::Begin("Port calibration");
+            
+            if(ImGui::Button(shelter_state.is_calib_mode ? "exit calib mode" : "enter calib mode"))
+            {
+                if(shelter_state.is_calib_mode)
+                {
+                    shelter_state.is_calib_mode = false;
+                }
+                else
+                {
+                    shelter_state.is_calib_mode = true;
+                }
+                calib_delay_input.clear();
+                calib_water_output.clear(); 
+                
+            }
+            
+            if(shelter_state.is_calib_mode)
+            {
+                
+                ImGui::InputInt("delay (ms)", &temp_calib_delay_input );
+                ImGui::InputFloat("water (ml)", &temp_calib_water_output  );
+                
+                if(ImGui::Button("send calib command"))
+                {
+
+                    shelter_queue.push(Calibrate);
+                
+                    shelter_state.calib_delay_input_ms = temp_calib_delay_input;
+                    shelter_queue.push(DelayValueUpdate);
+                }
+
+                if(ImGui::Button("log data point"))
+                {
+
+                    calib_delay_input.push_back(temp_calib_delay_input);
+                    calib_water_output.push_back(temp_calib_water_output);
+                    std::cout<< "Added values to calibration data" << std::endl;
+                }
+            }
+
+
+            if (ImGui::BeginTable("MyTable", 3)) 
+            {
+                ImGui::TableNextRow();
+                ImGui::TableSetColumnIndex(0);
+                ImGui::Text("delay (ms)");
+                ImGui::TableSetColumnIndex(1);  
+                ImGui::Text("water (ml)");  
+                for (int row = 0; row < calib_delay_input.size(); ++row) 
+                {
+                    ImGui::TableNextRow();
+                    ImGui::TableSetColumnIndex(0);
+                    ImGui::Text("%d", calib_delay_input.at(row));
+                    ImGui::TableSetColumnIndex(1);
+                    ImGui::Text("%f", calib_water_output.at(row));
+                
+            }
+            ImGui::EndTable();
+
+            if(calib_delay_input.size() > 1)
+            {
+
+                // Calculate means of x and y
+                double meanX = 0.0;
+                double meanY = 0.0;
+
+                for (size_t i = 0; i < calib_delay_input.size(); ++i) {
+                    meanX += calib_delay_input[i];
+                    meanY += calib_water_output[i];
+                }
+
+                meanX /= calib_delay_input.size();
+                meanY /= calib_water_output.size();
+
+                // Calculate slope (m) and intercept (b)
+                double numerator = 0.0;
+                double denominator = 0.0;
+
+                for (size_t i = 0; i < calib_delay_input.size(); ++i) {
+                    numerator += (calib_delay_input[i] - meanX) * (calib_water_output[i] - meanY);
+                    denominator += (calib_delay_input[i] - meanX) * (calib_delay_input[i] - meanX);
+                }
+
+                double m = numerator / denominator;
+                double b = meanY - m * meanX;
+
+                // Calculate R-squared value
+                double tss = 0.0; // Total sum of squares
+                double rss = 0.0; // Residual sum of squares
+
+                for (size_t i = 0; i < calib_delay_input.size(); ++i) {
+                    double yFit = m * calib_delay_input[i] + b;
+                    tss += (calib_water_output[i] - meanY) * (calib_water_output[i] - meanY);
+                    rss += (calib_water_output[i] - yFit) * (calib_water_output[i] - yFit);
+                }
+
+                double rSquared = 1.0 - (rss / tss);
+
+                // Print the line equation and R-squared value
+                ImGui::Text("water = %f * delay + %f; (r2= %f)", m, b,rSquared);
+                ImGui::Text("delay = %f * water + %f;", 1.0/m, b/m);
+
+                
+                ImGui::InputFloat("reward(uL)", &temp_desired_reward );
+                ImGui::Text("use delay %f ms", (temp_desired_reward*0.001 - b)/m);
+            }
+
+            
+}
          
             ImGui::End();
+
+
+
         }
 
                
@@ -599,6 +721,7 @@ int main(int, char **)
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
+    ImPlot::DestroyContext();
 
     glfwDestroyWindow(window);
     glfwTerminate();

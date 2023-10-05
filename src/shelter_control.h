@@ -16,15 +16,17 @@ struct ShelterState {
     bool activate = false;
     bool stop = false;
     bool door_open = true;
+    bool is_calib_mode = false;
     int num_rewards = 0;
+    int calib_delay_input_ms = 100;
 };
 
 
 enum ShelterPrimitives {
-    GiveReward,OpenDoor,CloseDoor,ToggleDoor,FlushPorts,OpenPorts,ClosePorts
+    GiveReward,OpenDoor,CloseDoor,ToggleDoor,FlushPorts,OpenPorts,ClosePorts,Calibrate, EndCalib, CalibDelayInput, DelayValueUpdate
 };
 
-static const char *ShelterPrimitivesStr[] = {"GiveReward","OpenDoor","CloseDoor","ToggleDoor","FlushPorts"};
+static const char *ShelterPrimitivesStr[] = {"GiveReward","OpenDoor","CloseDoor","ToggleDoor","FlushPorts","OpenPorts","ClosePorts","Calibrate", "EndCalib", "CalibDelayInput", "DelayValueUpdate"};
 
 
 

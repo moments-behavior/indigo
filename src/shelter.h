@@ -10,13 +10,17 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
     const char ch_FLUSH_PORTS   = 'e';
     const char ch_OPEN_PORTS   = 'f';
     const char ch_CLOSE_PORTS   = 'g';
+    const char ch_CALIB_MODE   = 'h';
 
 
 
     int serialPort = open("/dev/ttyACM0", O_WRONLY);
     if (serialPort < 0) {
         std::cerr << "Error opening serial port\n";                                
-    }    
+    }   
+    else {
+        std::cout << "Serial port opened\n";
+    } 
     // Configure the serial port
     struct termios serialParams;
     tcgetattr(serialPort, &serialParams);
@@ -45,6 +49,8 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
                     shelter_state->num_rewards++;
                 }
             }
+
+
 
             if (action == FlushPorts)
             {
@@ -88,19 +94,35 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
             if (action == ToggleDoor)
             {
                 ssize_t bytesWritten = write(serialPort, &ch_TOGGLE_DOOR, 1);
-                // if (!shelter_state->stop ) {
-                    
-                //     if(!shelter_state->door_open)
-                //     {                        
-                //         ssize_t bytesWritten = write(serialPort, &ch_OPEN_DOOR, 1);
-                //         shelter_state->door_open = true;
-                //     }
-                //     else
-                //     {                        
-                //         ssize_t bytesWritten = write(serialPort, &ch_CLOSE_DOOR, 1);
-                //         shelter_state->door_open = false;
-                //     }
-                // }
+                
+            }
+
+
+            if (action == Calibrate)
+            {
+                if (!shelter_state->stop) {
+                    ssize_t bytesWritten = write(serialPort, &ch_CALIB_MODE, 1);
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                std::cout << "entering calibration mode" << std::endl;
+            }
+            if (action == EndCalib)
+            {
+
+                std::ofstream teensy;
+	            teensy.open( "/dev/ttyACM0");
+	            teensy << 6666 << "\n";
+	            teensy.close();   
+                std::cout << "exiting calibration mode" << std::endl;             
+            }
+            if (action == DelayValueUpdate)
+            {
+
+                std::ofstream teensy;
+	            teensy.open( "/dev/ttyACM0");
+                std::cout << " testing delay : " << shelter_state->calib_delay_input_ms << std::endl;
+	            teensy << shelter_state->calib_delay_input_ms << "\n";
+	            teensy.close();                
             }
 
         }
