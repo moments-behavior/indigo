@@ -1,13 +1,17 @@
 #include "robot_control.h"
 #include "robot_gripper.h"
 
-void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, ControlState* control_state, double* joint_position, bool* sync_virtual_robot)
+void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, RobotGripper* robot_gripper,  ControlState* control_state, double* joint_position, bool* sync_virtual_robot)
 {
     while(control_state->activate) {
         if (*sync_virtual_robot) {
             std::vector<double> current_pos = robot_receive->getActualQ();
             for (int i=0; i < current_pos.size(); i++) {
                 joint_position[i] = current_pos[i];
+            }
+
+            if (!control_state->offline_mode) {
+                joint_position[6] = robot_gripper->getCurrentPosition();
             }
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -19,15 +23,16 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
 {   
 
     const char* work_ip;
-    if (!control_state->offline_mode) {
+    if (control_state->offline_mode) {
         work_ip = offline_ip;
     } else {
         work_ip = ip;
     }
+    std::cout << work_ip << std::endl;
 
-    RTDEControlInterface robot_control(offline_ip);
-    RTDEReceiveInterface robot_receive(offline_ip);
-    RobotGripper gripper(ip, 63352, true, &joint_position[6], control_state->offline_mode);
+    RTDEControlInterface robot_control(work_ip);
+    RTDEReceiveInterface robot_receive(work_ip);
+    RobotGripper gripper(work_ip, 63352, true, &joint_position[6], control_state->offline_mode);
 
     std::vector<double> above_arena_j = {-1.4784882704364222, -1.4564135831645508, -1.3549933433532715, -1.900963922540182, 1.5698461532592773, 0.07291722297668457};
     std::vector<double> above_arena_tcp = {-0.11923967663343167, -0.6038857139939887, 0.8587092326066262, 0.03116446178699657, -3.1414255610877717, 5.4721393488575565e-05};
@@ -53,7 +58,8 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
     f32 robot_speed = 1.1;
     f32 robot_acc = 1.1;
 
-    std::thread virtual_robot_thread = std::thread(&sync_virtual_robot_thread, &robot_receive, control_state, joint_position, sync_virtual_robot);
+
+    std::thread virtual_robot_thread = std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper, control_state, joint_position, sync_virtual_robot);
 
     while (control_state->activate) {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
