@@ -1,0 +1,21 @@
+#ifndef ROBOTGRIPPER
+#define ROBOTGRIPPER
+#include <ur_rtde/robotiq_gripper.h>
+using namespace ur_rtde;
+#include "types.h"
+#include "robot_control.h"
+
+class RobotGripper
+{
+public:
+    RobotGripper(const char* ip, int port_num, bool verbose, double* mujoco_actuator, bool offline_mode);
+    void move(f32 pos);
+    void close();
+    void close_async(ControlState* control_state);
+    void open_sync(ControlState* control_state, int open_mm);
+private:
+    RobotiqGripper* gripper;
+    double* virtual_gripper;
+    bool m_offline_mode;
+};
+#endif

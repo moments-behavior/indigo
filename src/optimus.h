@@ -1,5 +1,5 @@
 #include "robot_control.h"
-
+#include "robot_gripper.h"
 
 void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, ControlState* control_state, double* joint_position, bool* sync_virtual_robot)
 {
@@ -15,31 +15,19 @@ void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, ControlState
 }
 
 
-void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz, vec3* robot_ball_tcp, unsigned int* button_press, double* joint_position, bool* sync_virtual_robot)
-{
-    RTDEControlInterface robot_control(ip);
-    RTDEReceiveInterface robot_receive(ip);
-    RobotiqGripper gripper(ip, 63352, true);
-    gripper.connect();
-    // Test emergency release functionality
-    if (!gripper.isActive())
-    {
-    gripper.emergencyRelease(RobotiqGripper::OPEN);
-    }
-    std::cout << "Fault status: 0x" << std::hex << gripper.faultStatus() << std::dec << std::endl;
-    std::cout << "activating gripper" << std::endl;
-    gripper.activate();
-    gripper.setUnit(RobotiqGripper::POSITION, RobotiqGripper::UNIT_MM);
-    gripper.setUnit(RobotiqGripper::SPEED, RobotiqGripper::UNIT_NORMALIZED);
-    gripper.setUnit(RobotiqGripper::FORCE, RobotiqGripper::UNIT_NORMALIZED);
+void optimus_robot_process(const char* ip, const char* offline_ip, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz, vec3* robot_ball_tcp, unsigned int* button_press, double* joint_position, bool* sync_virtual_robot)
+{   
 
-    gripper.setPositionRange_mm(140);
-    std::cout << "OpenPosition: " << gripper.getOpenPosition() << "  ClosedPosition: " << gripper.getClosedPosition()
-            << std::endl;
-    // We preset force and and speed so we don't need to pass it to the following move functions
-    gripper.setForce(0.05);
-    gripper.setSpeed(0.9);
-    gripper.move(70);
+    const char* work_ip;
+    if (!control_state->offline_mode) {
+        work_ip = offline_ip;
+    } else {
+        work_ip = ip;
+    }
+
+    RTDEControlInterface robot_control(offline_ip);
+    RTDEReceiveInterface robot_receive(offline_ip);
+    RobotGripper gripper(ip, 63352, true, &joint_position[6], control_state->offline_mode);
 
     std::vector<double> above_arena_j = {-1.4784882704364222, -1.4564135831645508, -1.3549933433532715, -1.900963922540182, 1.5698461532592773, 0.07291722297668457};
     std::vector<double> above_arena_tcp = {-0.11923967663343167, -0.6038857139939887, 0.8587092326066262, 0.03116446178699657, -3.1414255610877717, 5.4721393488575565e-05};
@@ -142,7 +130,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
    
                 // grabbing 
                 if (!control_state->stop) {
-                    gripper_close_async(&gripper, control_state);
+                    gripper.close_async(control_state);
                 }
 
                 std::vector<double> above_arena_j_path(above_arena_j.begin(), above_arena_j.end());
@@ -161,7 +149,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
 
             if (action == GetNewBall) {    
                 if (!control_state->stop) {
-                    gripper_open_sync(&gripper, control_state, 70);
+                    gripper.open_sync(control_state, 70);
                 }
                 // move to ball location 
                 std::vector<double> ball_tcp = {-0.09592771218895824, 0.2806866730425414, 1.0315239613763585, -2.5221402329340226, 0.1838843948071184, -0.16709947329660702};
@@ -186,7 +174,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
    
                 // grabbing 
                 if (!control_state->stop) {
-                    gripper_close_async(&gripper, control_state);
+                    gripper.close_async(control_state);
                 }
 
 
@@ -244,7 +232,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 path2.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, above_arena_j_path});
                                
                 if (!control_state->stop) {
-                    gripper_open_sync(&gripper, control_state, 70);
+                    gripper.open_sync(control_state, 70);
                 }
 
                 if (!control_state->stop) {
@@ -286,7 +274,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, ramp_shelf_path});
 
                 if (!control_state->stop) {
-                    gripper_open_sync(&gripper, control_state, 140);
+                    gripper.open_sync(control_state, 140);
                 }
 
                 if (!control_state->stop) {
@@ -295,7 +283,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
 
                 // grabbing 
                 if (!control_state->stop) {
-                    gripper_close_async(&gripper, control_state);
+                    gripper.close_async(control_state);
                 }
 
                 std::vector<double> above_ramp_shelf_low = ramp_shelf; 
@@ -335,7 +323,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 }
 
                 if (!control_state->stop) {
-                    gripper_open_sync(&gripper, control_state, 140);
+                    gripper.open_sync(control_state, 140);
                 }
 
                 std::vector<double> above_ramp_shelf = ramp_shelf; 
@@ -378,7 +366,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 }
 
                 if (!control_state->stop) {
-                    gripper_open_sync(&gripper, control_state, 140);
+                    gripper.open_sync(control_state, 140);
                 }
 
                 std::vector<double> out_of_camera_j_left_path = make_path_entry(out_of_camera_j_left, robot_speed, robot_acc, 0);
@@ -396,7 +384,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
             if (action == ReplaceObject) {
                 // grab ramp from old location 
                 if (!control_state->stop) {
-                    gripper_open_sync(&gripper, control_state, 140);
+                    gripper.open_sync(control_state, 140);
                 }
 
                 std::vector<double> pick_tcp = current_ramp_tcp;
@@ -422,7 +410,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 
                 // grabbing 
                 if (!control_state->stop) {
-                    gripper_close_async(&gripper, control_state);
+                    gripper.close_async(control_state);
                 }
 
                 // put ramp in new location  
@@ -457,7 +445,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 }
 
                 if (!control_state->stop) {
-                    gripper_open_sync(&gripper, control_state, 140);
+                    gripper.open_sync(control_state, 140);
                 }
 
                 // get out of the way
@@ -475,7 +463,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
             
             if (action == PickUpRampAt) {
                 if (!control_state->stop) {
-                    gripper_open_sync(&gripper, control_state, 140);
+                    gripper.open_sync(control_state, 140);
                 }
 
                 std::vector<double> pick_tcp = current_ramp_tcp;
@@ -501,7 +489,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 
                 // grabbing 
                 if (!control_state->stop) {
-                    gripper_close_async(&gripper, control_state);
+                    gripper.close_async(control_state);
                 }
 
                 ur_rtde::Path path2;
@@ -589,7 +577,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
 
             if (action == PickUpRamp) {
                 if (!control_state->stop) {
-                    gripper_open_sync(&gripper, control_state, 140);
+                    gripper.open_sync(control_state, 140);
                 }
 
                 // go to above arena location, then go to above ramp
@@ -619,7 +607,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 
                 // grabbing 
                 if (!control_state->stop) {
-                    gripper_close_async(&gripper, control_state);
+                    gripper.close_async(control_state);
                 }
 
                 ur_rtde::Path path2;
@@ -635,7 +623,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 // it should take inputs from vision, right now just hard coded to test registration
                 // gripper go to 70, move to above arena, use the tcp of the ball to pick up the ball 
                 if (!control_state->stop) {
-                    gripper_open_sync(&gripper, control_state, 70);
+                    gripper.open_sync(control_state, 70);
                 }
 
                 // need to check if it is a valid location before using object_tcp
@@ -668,7 +656,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
 
                 // gripper close
                 if (!control_state->stop) {
-                    gripper_close_async(&gripper, control_state);
+                    gripper.close_async(control_state);
                 }
 
                 ur_rtde::Path path2;
@@ -791,7 +779,7 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                 path.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, above_arena_j_path});
                                
                 if (!control_state->stop) {
-                    gripper_open_sync(&gripper, control_state, 70);
+                    gripper.open_sync(control_state, 70);
                 }
 
                 if (!control_state->stop) {
@@ -802,30 +790,6 @@ void optimus_robot_process(const char* ip, ControlState* control_state, TSQueue<
                     moveJ_async(&robot_control, control_state, out_of_camera_j_left, 1.2, 1.2);
                 }
             }
-
-            if (action == MoveRampLeft) {
-                gripper.move(140);
-                gripper.waitForMotionComplete();
-                std::vector<double> obstacle_state_0 = {0.5441168178563583, -0.6831037447872875, 0.33033822658734835, 1.4208619237049016, 2.801838819076234, -1.659467504756093e-05};
-                std::vector<double> obstacle_state_1 = {-0.6102562652192847, -0.5899235378479807, 0.3302098862905253, -1.2668802171023967, 2.855494475394307, 0.019677572191730903};
-
-                move_arena_obstacle(&robot_control, &gripper, control_state, above_arena_j, obstacle_state_0, obstacle_state_1, out_of_camera_j_left);
-                gripper.move(70);
-                gripper.waitForMotionComplete();
-
-            }
-
-            if (action == MoveRampRight) {
-                gripper.move(140);
-                gripper.waitForMotionComplete();
-                std::vector<double> obstacle_state_0 = {-0.6124250527604702, -0.5930818275370264, 0.3302098862905253, -1.1915070871291948, 2.9068254620867546, 0.00010283973105144961};
-                std::vector<double> obstacle_state_1 = {0.5441168178563583, -0.6831037447872875, 0.33033822658734835, 1.4208619237049016, 2.801838819076234, -1.659467504756093e-05};
-                move_arena_obstacle(&robot_control, &gripper, control_state, above_arena_j, obstacle_state_0, obstacle_state_1, out_of_camera_j_left);
-                gripper.move(70);
-                gripper.waitForMotionComplete();
-
-            }
-
         }
     }
     

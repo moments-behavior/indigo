@@ -87,7 +87,7 @@ std::string CurrentTimeStr()
 }
 #define CURRENT_TIME_STR CurrentTimeStr().c_str()
 
-double joint_position[6]{0}; 
+double joint_position[7]{0};  // last dimension for the gripper 
 
 void my_controller(const mjModel* m, mjData* d)
 {
@@ -195,6 +195,7 @@ int main(int argc, const char** argv)
 
 
     char optimus_ip[] = "192.168.20.31";
+    char optimus_offline_ip[] = "172.17.0.2";
     ControlState optimus_state;
     std::thread optimus_thread;
     TSQueue<int> optimus_queue; 
@@ -682,12 +683,13 @@ int main(int argc, const char** argv)
             }
 
             ImGui::InputInt("Robot state", &optimus_state.robot_state);
+            ImGui::Checkbox("Offline", &optimus_state.offline_mode);
 
             if (ImGui::Button(optimus_state.activate ? "Deactivate": "Activate"))
             {
                 optimus_state.activate = !optimus_state.activate;
                 if (optimus_state.activate) {
-                    optimus_thread = std::thread(&optimus_robot_process, optimus_ip, &optimus_state, &optimus_queue, &optimus_tcp_pos, &optimus_tcp_rz, &optimus_balldrop_tcp, &button_press, joint_position, &sync_virtual_robot);
+                    optimus_thread = std::thread(&optimus_robot_process, optimus_ip, optimus_offline_ip, &optimus_state, &optimus_queue, &optimus_tcp_pos, &optimus_tcp_rz, &optimus_balldrop_tcp, &button_press, joint_position, &sync_virtual_robot);
                 }
                 else {
                     optimus_thread.join();
@@ -1204,11 +1206,6 @@ int main(int argc, const char** argv)
         //     }
 
         //     ImGui::InputInt("Ball id", &grimlock_state.ball_idx);
-
-        //     if (ImGui::Button(grimlock_state.simple_task ? "Simple" : "Hard"))
-        //     {
-        //         grimlock_state.simple_task = !grimlock_state.simple_task;
-        //     }
 
         //     if (ImGui::Button("Grab ball"))
         //     {

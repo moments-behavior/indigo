@@ -12,7 +12,7 @@ DIR_ENET="third_party/EnetCsharp"
 
 g++ -Ofast -ffast-math -std=c++17 \
     -o targets/*.o \
-    -o targets/cbot src/main.cpp include/glad/gl.cpp src/FrameBuffer.cpp \
+    -o targets/cbot src/main.cpp include/glad/gl.cpp src/FrameBuffer.cpp src/robot_gripper.cpp src/robot_control.cpp \
     -I include \
     -lrtde \
     -I$DIR_ENET \
