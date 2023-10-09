@@ -1,6 +1,7 @@
 <mujoco model="ur10e scene">
 
-  <include file="ur10e.xml"/>
+  <include file="ur10e_bumblebee.xml"/>
+  <include file="ur10e_grimlock.xml"/>
   <include file="simple_ramp.xml"/>
 
   <statistic center="0.3 0 0.4" extent="0.8"/>

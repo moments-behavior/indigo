@@ -1,3 +1,5 @@
 .vscode/
 /targets
-imgui.init
+imgui.ini
+*.obj
+.ipynb_checkpoints
