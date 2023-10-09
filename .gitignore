@@ -2,4 +2,5 @@
 /targets
 imgui.ini
 *.obj
+*.stl
 .ipynb_checkpoints
