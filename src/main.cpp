@@ -5,7 +5,6 @@
 
 #include "FrameBuffer.h"
 #include "mujoco.h"
-
 #include "robot_control.h"
 #include "grimlock.h"
 #include "bumblebee.h"
@@ -53,7 +52,7 @@ void load_model(int argc, const char ** argv, mjModel* &model)
 	// load and compile model
 	char error[1000] = "Could not load binary model";
 
-	std::string full_path = "assets/universal_robots_ur10e/scene.xml";
+	std::string full_path = "assets/2c349/full_scene.xml";
 	model = mj_loadXML(full_path.c_str(), 0, error, 1000);
 
 	if (!model)
@@ -195,16 +194,12 @@ int main(int argc, const char** argv)
 
 
     char optimus_ip[] = "192.168.20.31";
-    char optimus_offline_ip[] = "172.17.0.2";
+    char optimus_offline_ip[] = "192.168.56.101";
     ControlState optimus_state;
     std::thread optimus_thread;
     TSQueue<int> optimus_queue; 
     bool sync_virtual_robot = false;
 
-    char simulated_ip[] = "172.17.0.2"; // simulating robot for optimus
-    ControlState simulated_state;
-    std::thread simulated_thread;
-    TSQueue<int> simulated_queue; 
 
     int obstacle_state = 0; 
     int move_obstacle = 0;
@@ -231,11 +226,6 @@ int main(int argc, const char** argv)
     mat3 rotation_matrix_optimus = {0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
     vec3 tvec_optimus = {0.368184691, -1166.59016, 275.512858};
 
-    vec3 simulated_tcp_pos;
-    vec3 simulated_balldrop_tcp;
-    f32 simulated_tcp_rz;
-    mat3 rotation_matrix_simulated = {0.0, -1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
-    vec3 tvec_simulated = {0.368184691, -1166.59016, 275.512858};
 
     // load curriculum
     std::string curriculum_file = "config/exp_rig_mm_radian.json";
@@ -618,52 +608,6 @@ int main(int argc, const char** argv)
         //     ImGui::End();
 
         // }
-
-
-        // {
-        //     ImGui::Begin("Simulated Robot Control");
-
-        //     ImGui::InputInt("Ball counter", &simulated_state.ball_idx);
-        //     ImGui::InputInt("Ramp state", &simulated_state.ramp_state);
-        //     ImGui::InputInt("Robot state", &simulated_state.robot_state);
-
-        //     if (ImGui::Button(simulated_state.activate ? "Deactivate": "Activate"))
-        //     {
-        //         simulated_state.activate = !optimus_state.activate;
-        //         if (simulated_state.activate) {
-        //             simulated_thread = std::thread(&simulated_robot_process, simulated_ip, &simulated_state, &simulated_queue, &simulated_tcp_pos, &simulated_tcp_rz, &simulated_balldrop_tcp, joint_position);
-        //         }
-        //         else {
-        //             simulated_thread.join();
-        //         }
-        //     }
-            
-
-        //     if (ImGui::Button("Go Home"))
-        //     {
-        //         simulated_queue.push(GoHomeLeft);
-        //     }
-
-        //     if (ImGui::Button("Go Above Arena"))
-        //     {
-        //         simulated_queue.push(GoAboveArena);
-        //     }
-
-        //     if (ImGui::Button("Go Home Rright"))
-        //     {
-        //         simulated_queue.push(GoHome);
-        //     }
-
-        //     if (ImGui::Button("Sync Mujoco Robot"))
-        //     {
-        //         simulated_queue.push(SyncRTDE);
-        //     }
-
-
-        //     ImGui::End();
-
-        // }
-
 
 
         {
@@ -1296,11 +1240,6 @@ int main(int argc, const char** argv)
     if (optimus_state.activate) {
         optimus_state.activate = false;
         optimus_thread.join();
-    }
-
-    if (simulated_state.activate) {
-        simulated_state.activate = false;
-        simulated_thread.join();
     }
 
 

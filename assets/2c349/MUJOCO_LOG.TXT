@@ -1,0 +1,6 @@
+Thu Oct 12 19:49:32 2023
+WARNING: mju_openResource: unknown file '/home/jinyao/src/cbot/assets/2c349/wedge3/wedge3.xml'
+
+Thu Oct 12 19:55:03 2023
+WARNING: mju_openResource: unknown file '/home/jinyao/src/cbot/assets/2c349/wedge'
+
