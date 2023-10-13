@@ -5,7 +5,6 @@
 #define ENET_IMPLEMENTATION
 #include "gx_helper.h"
 #include "FrameBuffer.h"
-#include "mujoco.h"
 #include "robot_control.h"
 #include "grimlock.h"
 #include "bumblebee.h"
@@ -25,17 +24,7 @@
 #include "curriculum.h"
 #include "periphery.h"
 #include "coordinates.h"
-
-// MuJoCo data structures
-mjModel* m = NULL;                  // MuJoCo model
-mjvCamera cam;                      // abstract camera
-mjvOption opt;                      // visualization options
-mjvScene scn;                       // abstract scene
-mjrContext con;                     // custom GPU context
-mjData *d;
-
-double joint_position[7]{0};  // last dimension for the gripper 
-
+#include "mujoco_helper.h"
 
 // A nice way of printing out the system time
 std::string CurrentTimeStr()
@@ -45,35 +34,31 @@ std::string CurrentTimeStr()
 }
 #define CURRENT_TIME_STR CurrentTimeStr().c_str()
 
-
-void load_model(int argc, const char ** argv, mjModel* &model)
-{
-
-    // load and compile model
-    char error[1000] = "Could not load binary model";
-
-    std::string full_path = "assets/2c349/full_scene.xml";
-    model = mj_loadXML(full_path.c_str(), 0, error, 1000);
-
-    if (!model)
-        mju_error_s("Load model error: %s", error);
-
-}
+double joint_position[7]{0};  // last dimension for the gripper 
 
 
 void my_controller(const mjModel* m, mjData* d)
 {
-    for (int i=0; i<m->nu; i++) {
+    // for (int i=0; i<m->nu; i++) {
+    for (int i=0; i<7; i++) {
         d->ctrl[i] = joint_position[i];
     }
 }
 
-
 // Main code
 int main(int argc, const char** argv)
 {
-  
-    load_model(argc, argv, m);
+
+    // MuJoCo data structures
+    mjModel* m = NULL;                  // MuJoCo model
+    mjvCamera cam;                      // abstract camera
+    mjvOption opt;                      // visualization options
+    mjvScene scn;                       // abstract scene
+    mjrContext con;                     // custom GPU context
+    mjData *d;
+
+
+    load_model(m);
     d = mj_makeData(m);
     mj_resetData(m, d);
     mj_forward(m, d);
