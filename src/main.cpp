@@ -63,8 +63,8 @@ int main(int argc, const char** argv)
     mj_resetData(m, d);
     mj_forward(m, d);
 
-    int win_width = 1920;
-    int win_height = 1080;
+    u32 win_width = 1920;
+    u32 win_height = 1080;
     // window 
     gx_context *window = (gx_context *)malloc(sizeof(gx_context));
     *window = (gx_context){

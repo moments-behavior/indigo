@@ -1,7 +1,7 @@
 #include "robot_control.h"
 
-void printStatus(int Status) {
-    switch (Status)
+void print_status(int status) {
+    switch (status)
     {
     case RobotiqGripper::MOVING:
         std::cout << "moving";
@@ -153,14 +153,14 @@ void gripper_close_async(RobotiqGripper* gripper, ControlState* control_state)
             return;
         }
     }
-    printStatus(gripper->objectDetectionStatus());
+    print_status(gripper->objectDetectionStatus());
 }
 
 void gripper_open_sync(RobotiqGripper* gripper, ControlState* control_state, int open_mm)
 {
     gripper->move(open_mm);
     int status = gripper->waitForMotionComplete();
-    printStatus(status);
+    print_status(status);
 }
 
 std::vector<double> make_path_entry(std::vector<double>& entry_tcp, f32 velocity, f32 acceleration, f32 blend)
@@ -170,6 +170,30 @@ std::vector<double> make_path_entry(std::vector<double>& entry_tcp, f32 velocity
     path_entry.push_back(acceleration);
     path_entry.push_back(blend);
     return path_entry;
+}
+
+
+std::vector<double> make_path_entry(double* entry_tcp, f32 velocity, f32 acceleration, f32 blend)
+{   
+    std::vector<double> path_entry;
+    for (int i=0; i<6; i++) {
+        path_entry.push_back(entry_tcp[i]);
+    }
+    
+    path_entry.push_back(velocity);
+    path_entry.push_back(acceleration);
+    path_entry.push_back(blend);
+    return path_entry;
+}
+
+Path create_a_path(std::vector<PathPoint> path_pts)
+{
+    Path path;
+    for(int i = 0; i < path_pts.size(); i++) {
+        std::vector<double> path_entry = make_path_entry(path_pts[i].pos, path_pts[i].vel, path_pts[i].acc, path_pts[i].blend);
+        path.addEntry({path_pts[i].mov_type, path_pts[i].pos_type, path_entry});
+    }
+    return path;
 }
 
 void move_arena_obstacle(RTDEControlInterface* robot_control, RobotiqGripper* gripper, ControlState* control_state, std::vector<double>& above_arena_j, std::vector<double>& obstacle_state_0, std::vector<double>& obstacle_state_1, std::vector<double>& out_of_camera_j) 

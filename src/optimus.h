@@ -35,8 +35,13 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
     RobotGripper gripper(work_ip, 63352, true, &joint_position[6], control_state->offline_mode);
 
     std::vector<double> above_arena_j = {-1.4784882704364222, -1.4564135831645508, -1.3549933433532715, -1.900963922540182, 1.5698461532592773, 0.07291722297668457};
+    double above_arena_j_array[6] = {-1.4784882704364222, -1.4564135831645508, -1.3549933433532715, -1.900963922540182, 1.5698461532592773, 0.07291722297668457};
     std::vector<double> above_arena_tcp = {-0.11923967663343167, -0.6038857139939887, 0.8587092326066262, 0.03116446178699657, -3.1414255610877717, 5.4721393488575565e-05};
     std::vector<double> out_of_camera_j_left = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};
+    
+    double out_of_camera_j_left_array[6] = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};
+    
+
     std::vector<double> out_of_camera_j = {0.39556360244750977, -1.7887522182860316, -0.16179800033569336, -1.654752870599264, -0.1336286703692835, -0.3313959280597132};
     std::vector<double> out_of_camera_tcp = {0.4659405959492545, -0.11822489548604821, 1.4235970963343239, 0.983483347595748, -1.6618163551764011, 1.9846161648157994};
     std::vector<double> out_of_camera_tcp_left = {-0.38526563540433073, -0.17874544439624024, 1.410993848749974, -1.1560803223072715, -1.0641689998178403, 0.4691507235384074};
@@ -44,6 +49,18 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
     std::vector<double> ramp_shelf = {0.5703521713346591, 0.2568950997864926, 1.010907787848643, 3.141519, 0.0, 0.0};
     std::vector<double> clear_off_shelf_tcp = {0.6230085369259406, -0.06987777070668345, 1.0243170331168634, 3.035680637918934, -0.8049897476367348, 0.005334740899866166};
     std::vector<double> clear_off_shelf_j = {0.1702866554260254, -1.6165830097594203, -0.871924877166748, -2.2221275768675746, 1.5681209564208984, -0.8813431898700159};
+    std::vector<double> ball_tcp = {-0.09592771218895824, 0.2806866730425414, 1.0315239613763585, -2.5221402329340226, 0.1838843948071184, -0.16709947329660702};
+    std::vector<double> ball_to_dispenser = {0.0, -0.01206919,  0.05445303, 0.0, 0.0, 0.0};
+
+    double dispenser_tcp_array[6];
+    std::vector<double> dispenser_tcp;
+    for (int i = 0; i < ball_tcp.size(); i++) {
+        dispenser_tcp.push_back(ball_tcp[i] + ball_to_dispenser[i]);
+        dispenser_tcp_array[i] = ball_tcp[i] + ball_to_dispenser[i];
+    }
+
+    double ball_tcp_array[6] = {-0.09592771218895824, 0.2806866730425414, 1.0315239613763585, -2.5221402329340226, 0.1838843948071184, -0.16709947329660702};
+
     std::vector<double> current_ramp_tcp(above_arena_tcp);
 
     current_ramp_tcp[0] = robot_ball_tcp->x;
@@ -100,35 +117,39 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
                 current_ramp_tcp = robot_control.poseTrans(current_ramp_tcp, relative_p);
             }
 
-            if (action == GrabBall) {    
-                // move to ball location 
-                std::vector<double> ball_tcp = {-0.09592771218895824, 0.2806866730425414, 1.0315239613763585, -2.5221402329340226, 0.1838843948071184, -0.16709947329660702};
-                std::vector<double> ball_to_dispenser = {0.0, -0.01206919,  0.05445303, 0.0, 0.0, 0.0};
-
-                std::vector<double> dispenser_tcp;
-                for (int i = 0; i < ball_tcp.size(); i++)
-                    dispenser_tcp.push_back(ball_tcp[i] + ball_to_dispenser[i]);
+            if (action == GrabBall) {
                        
-                std::vector<double> out_of_camera_j_left_path(out_of_camera_j_left.begin(), out_of_camera_j_left.end());
-                std::vector<double> dispenser_tcp_path(dispenser_tcp.begin(), dispenser_tcp.end());
-                std::vector<double> ball_tcp_path(ball_tcp.begin(), ball_tcp.end());
+                PathPoint p1 = {
+                    out_of_camera_j_left_array,
+                    PathEntry::MoveJ,
+                    PathEntry::PositionJoints,
+                    robot_speed,
+                    robot_acc,
+                    0
+                }; 
 
-                out_of_camera_j_left_path.push_back(1.2);
-                out_of_camera_j_left_path.push_back(1.2);
-                out_of_camera_j_left_path.push_back(0);
 
-                dispenser_tcp_path.push_back(0.8);
-                dispenser_tcp_path.push_back(0.6);
-                dispenser_tcp_path.push_back(0);
+                PathPoint p2 = {
+                    dispenser_tcp_array,
+                    PathEntry::MoveJ,
+                    PathEntry::PositionTcpPose,
+                    robot_speed,
+                    robot_acc,
+                    0
+                }; 
 
-                ball_tcp_path.push_back(0.8);
-                ball_tcp_path.push_back(0.6);
-                ball_tcp_path.push_back(0);
 
-                ur_rtde::Path path;
-                path.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, out_of_camera_j_left_path});
-                path.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, dispenser_tcp_path});
-                path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, ball_tcp_path});
+                PathPoint p3 = {
+                    ball_tcp_array,
+                    PathEntry::MoveL,
+                    PathEntry::PositionTcpPose,
+                    robot_speed,
+                    robot_acc,
+                    0
+                }; 
+
+                std::vector<PathPoint> path1_pts = {p1, p2, p3};
+                Path path = create_a_path(path1_pts);
 
                 if (!control_state->stop) {
                     move_path_async(&robot_control, control_state, path);
@@ -139,14 +160,27 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
                     gripper.close_async(control_state);
                 }
 
-                std::vector<double> above_arena_j_path(above_arena_j.begin(), above_arena_j.end());
-                above_arena_j_path.push_back(1.2);
-                above_arena_j_path.push_back(1.2);
-                above_arena_j_path.push_back(0);
+                PathPoint p4 = {
+                    dispenser_tcp_array,
+                    PathEntry::MoveL,
+                    PathEntry::PositionTcpPose,
+                    robot_speed,
+                    robot_acc,
+                    0   
+                };
 
-                ur_rtde::Path path2;
-                path2.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, dispenser_tcp_path});
-                path2.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, above_arena_j_path});
+
+                PathPoint p5 = {
+                    above_arena_j_array,
+                    PathEntry::MoveJ,
+                    PathEntry::PositionJoints,
+                    robot_speed,
+                    robot_acc,
+                    0                
+                };
+
+                std::vector<PathPoint> path2_pts = {p4, p5};
+                Path path2 = create_a_path(path2_pts);
 
                 if (!control_state->stop) {
                     move_path_async(&robot_control, control_state, path2);
@@ -160,10 +194,6 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
                 // move to ball location 
                 std::vector<double> ball_tcp = {-0.09592771218895824, 0.2806866730425414, 1.0315239613763585, -2.5221402329340226, 0.1838843948071184, -0.16709947329660702};
                 std::vector<double> ball_to_dispenser = {0.0, -0.01206919,  0.05445303, 0.0, 0.0, 0.0};
-
-                std::vector<double> dispenser_tcp;
-                for (int i = 0; i < ball_tcp.size(); i++)
-                    dispenser_tcp.push_back(ball_tcp[i] + ball_to_dispenser[i]);
                        
                 std::vector<double> out_of_camera_j_left_path = make_path_entry(out_of_camera_j_left, robot_speed, robot_acc, 0);
                 std::vector<double> dispenser_tcp_path = make_path_entry(dispenser_tcp, robot_speed, robot_acc, 0);
