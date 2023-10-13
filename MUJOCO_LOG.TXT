@@ -15,3 +15,9 @@ ERROR: Load model error: XML Error: File 'assets/universal_robots_ur10e/ur10e.xm
 Element 'include', line 8
 
 
+Thu Oct 12 23:37:49 2023
+ERROR: OpenGL ARB_framebuffer_object required
+
+Thu Oct 12 23:39:53 2023
+ERROR: OpenGL ARB_framebuffer_object required
+
