@@ -119,24 +119,8 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
 
             if (action == GrabBall) {
                        
-                PathPoint p1 = {
-                    out_of_camera_j_left_array,
-                    PathEntry::MoveJ,
-                    PathEntry::PositionJoints,
-                    robot_speed,
-                    robot_acc,
-                    0
-                }; 
-
-
-                PathPoint p2 = {
-                    dispenser_tcp_array,
-                    PathEntry::MoveJ,
-                    PathEntry::PositionTcpPose,
-                    robot_speed,
-                    robot_acc,
-                    0
-                }; 
+                PathPoint p1 = {out_of_camera_j_left_array, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0}; 
+                PathPoint p2 = {dispenser_tcp_array, PathEntry::MoveJ, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 
 
 
                 PathPoint p3 = {
