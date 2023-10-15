@@ -17,7 +17,7 @@
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
-#include "implot.h"
+// #include "implot.h"
 #include <stdio.h>
 #include <linux/joystick.h>
 
@@ -109,7 +109,7 @@ int main(int, char **)
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
-    ImPlot::CreateContext();
+    // ImPlot::CreateContext();
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard; // Enable Keyboard Controls
@@ -157,6 +157,7 @@ int main(int, char **)
     std::vector<int> calib_delay_input;
     std::vector<float> calib_water_output;
     int temp_calib_delay_input = 125;
+    int post_calib_delay_input = 125;
     float temp_calib_water_output = 1.25;
     float temp_desired_reward;
 
@@ -491,7 +492,7 @@ int main(int, char **)
          ImGui::End();
         }
 
-                // calibratyion
+        // calibration
         {
             ImGui::Begin("Port calibration");
             
@@ -522,7 +523,7 @@ int main(int, char **)
                     shelter_queue.push(Calibrate);
                 
                     shelter_state.calib_delay_input_ms = temp_calib_delay_input;
-                    shelter_queue.push(DelayValueUpdate);
+                    shelter_queue.push(TestDelayValue);
                 }
 
                 if(ImGui::Button("log data point"))
@@ -601,7 +602,14 @@ int main(int, char **)
                 ImGui::Text("use delay %f ms", (temp_desired_reward*0.001 - b)/m);
             }
 
-            
+
+            ImGui::InputInt("calibrated delay (ms)", &post_calib_delay_input);
+            if(ImGui::Button("update calib value"))
+            {
+                shelter_state.updated_calib_value = post_calib_delay_input;
+                shelter_queue.push(UpdateDelayValue);
+            }
+                       
 }
          
             ImGui::End();
@@ -721,7 +729,7 @@ int main(int, char **)
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
-    ImPlot::DestroyContext();
+    // ImPlot::DestroyContext();
 
     glfwDestroyWindow(window);
     glfwTerminate();

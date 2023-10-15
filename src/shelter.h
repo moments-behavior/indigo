@@ -8,9 +8,9 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
     const char ch_CLOSE_DOOR    = 'c';
     const char ch_TOGGLE_DOOR   = 'd';
     const char ch_FLUSH_PORTS   = 'e';
-    const char ch_OPEN_PORTS   = 'f';
+    const char ch_OPEN_PORTS    = 'f';
     const char ch_CLOSE_PORTS   = 'g';
-    const char ch_CALIB_MODE   = 'h';
+    const char ch_CALIB_MODE    = 'h';
 
 
 
@@ -115,7 +115,7 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
 	            teensy.close();   
                 std::cout << "exiting calibration mode" << std::endl;             
             }
-            if (action == DelayValueUpdate)
+            if (action == TestDelayValue)
             {
 
                 std::ofstream teensy;
@@ -124,6 +124,16 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
 	            teensy << shelter_state->calib_delay_input_ms << "\n";
 	            teensy.close();                
             }
+            if (action == UpdateDelayValue)
+            {
+
+                std::ofstream teensy;
+	            teensy.open( "/dev/ttyACM0");
+                std::cout << " updating permanent delay to : " << shelter_state->updated_calib_value << std::endl;
+	            teensy << shelter_state->updated_calib_value << "\n";
+	            teensy.close();                
+            }
+
 
         }
 
