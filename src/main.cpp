@@ -529,7 +529,7 @@ int main(int argc, const char** argv)
             {
                 optimus_state.activate = !optimus_state.activate;
                 if (optimus_state.activate) {
-                    optimus_thread = std::thread(&optimus_robot_process, optimus_ip, optimus_offline_ip, &optimus_state, &optimus_queue, &optimus_tcp_pos, &optimus_tcp_rz, &optimus_balldrop_tcp, &button_press, joint_position, &sync_virtual_robot);
+                    optimus_thread = std::thread(&optimus_robot_process, optimus_ip, optimus_offline_ip, &optimus_state, &optimus_queue, &optimus_tcp_pos, &optimus_tcp_rz, &optimus_balldrop_tcp, &button_press, joint_position, d, &sync_virtual_robot);
                 }
                 else {
                     optimus_thread.join();
@@ -642,10 +642,10 @@ int main(int argc, const char** argv)
             // {
             //     optimus_queue.push(PickUpRampAt);
             // }
-            // if (ImGui::Button("Put Ramp Shelf"))
-            // {
-            //     optimus_queue.push(PutRampShelf);
-            // }
+            if (ImGui::Button("Put Ramp Shelf"))
+            {
+                optimus_queue.push(PutRampShelf);
+            }
 
             if (ImGui::Button("Go Home"))
             {

@@ -1,0 +1,162 @@
+#ifndef ROBOTPRIMITIVES
+#define ROBOTPRIMITIVES
+
+#include "robot_control.h"
+#include "robot_gripper.h"
+
+void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, RobotGripper* robot_gripper,  ControlState* control_state, double* joint_position, bool* sync_virtual_robot)
+{
+    while(control_state->activate) {
+        if (*sync_virtual_robot) {
+            std::vector<double> current_pos = robot_receive->getActualQ();
+            for (int i=0; i < current_pos.size(); i++) {
+                joint_position[i] = current_pos[i];
+            }
+
+            if (!control_state->offline_mode) {
+                joint_position[6] = robot_gripper->getCurrentPosition();
+            }
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+}
+
+
+void grab_ball(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
+    double* out_of_camera_j_left, double* dispenser_tcp, double* ball_tcp, double* above_arena_j, 
+    f32 robot_speed, f32 robot_acc) 
+{
+    PathPoint p1 = {out_of_camera_j_left, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0}; 
+    PathPoint p2 = {dispenser_tcp, PathEntry::MoveJ, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 
+    PathPoint p3 = {ball_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 
+
+    std::vector<PathPoint> path0_pts = {p1, p2, p3};
+    Path path0 = create_a_path(path0_pts);
+
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path0);
+    }
+
+    if (!control_state->stop) {
+        gripper->close_async(control_state);
+    }
+
+    PathPoint p4 = {dispenser_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p5 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+
+    std::vector<PathPoint> path1_pts = {p4, p5};
+    Path path1 = create_a_path(path1_pts);
+
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path1);
+    }
+}
+
+void grab_ramp_shelf(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
+    double* out_of_camera_j, double* ramp_shelf, double* clear_off_shelf_tcp, double* above_arena_j,
+    f32 robot_speed, f32 robot_acc)
+{
+    double above_ramp_shelf[6];
+    memcpy(above_ramp_shelf, ramp_shelf, sizeof(above_ramp_shelf));
+    above_ramp_shelf[2] += 0.1;
+
+    PathPoint p1 = {out_of_camera_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p2 = {above_ramp_shelf, PathEntry::MoveJ, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p3 = {ramp_shelf, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    
+    std::vector<PathPoint> path0_pts = {p1, p2, p3};
+    Path path0 = create_a_path(path0_pts);
+
+    if (!control_state->stop) {
+        gripper->open_sync(control_state, 140);
+    }
+
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path0);
+    }
+
+    if (!control_state->stop) {
+        gripper->close_async(control_state);
+    }
+
+    double above_ramp_shelf_low[6];
+    memcpy(above_ramp_shelf_low, ramp_shelf, sizeof(above_ramp_shelf_low));
+    above_ramp_shelf_low[2] += 0.02;
+    PathPoint p4 = {above_ramp_shelf_low, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p5 = {clear_off_shelf_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p6 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    
+    std::vector<PathPoint> path1_pts = {p4, p5, p6};
+    Path path1 = create_a_path(path1_pts);
+
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path1);
+    }
+}
+
+void put_ramp_shelf(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
+    double* out_of_camera_j, double* ramp_shelf, double* clear_off_shelf_j, double* above_arena_j,
+    f32 robot_speed, f32 robot_acc)
+{
+    double above_ramp_shelf_low[6];
+    memcpy(above_ramp_shelf_low, ramp_shelf, sizeof(above_ramp_shelf_low));
+    above_ramp_shelf_low[2] += 0.02;
+
+    double ramp_shelf_slight_up[6];
+    memcpy(ramp_shelf_slight_up, ramp_shelf, sizeof(ramp_shelf_slight_up));
+    ramp_shelf_slight_up[2] += 0.005;
+
+    PathPoint p1 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p2 = {clear_off_shelf_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p3 = {above_ramp_shelf_low, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p4 = {ramp_shelf_slight_up, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+
+    std::vector<PathPoint> path0_pts = {p1, p2, p3, p4};
+    Path path0 = create_a_path(path0_pts);
+ 
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path0);
+    }
+    if (!control_state->stop) {
+        gripper->open_sync(control_state, 140);
+    }
+
+    double above_ramp_shelf[6];
+    memcpy(above_ramp_shelf, ramp_shelf, sizeof(above_ramp_shelf));
+    above_ramp_shelf[2] += 0.1;
+
+    PathPoint p5 = {above_ramp_shelf, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p6 = {out_of_camera_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+
+    std::vector<PathPoint> path1_pts = {p5, p6};
+    Path path1 = create_a_path(path1_pts);
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path1);
+    }
+}
+
+void tcp_from(RTDEControlInterface* robot_control, double* to_tcp, double* from_tcp, vec3* xyz, f32* rz)
+{
+    memcpy(to_tcp, from_tcp, 6 * sizeof(double));
+    to_tcp[0] = xyz->x;
+    to_tcp[1] = xyz->y;
+    to_tcp[2] = xyz->z;
+    
+    std::vector<double> to_tcp_vector(to_tcp, to_tcp+6);
+
+    std::vector<double> relative_p = {0.0, 0.0, 0.0, 0.0, 0.0, *rz};
+    to_tcp_vector = robot_control->poseTrans(to_tcp_vector, relative_p);
+
+    for (int i=0; i<6; i++){
+        to_tcp[i] = to_tcp_vector[i];
+    }
+}
+
+// void place_ramp_at(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
+//     double* out_of_camera_j, double* ramp_shelf, double* clear_off_shelf_j, double* above_arena_j,
+//     f32 robot_speed, f32 robot_acc)
+// {
+
+// }
+
+#endif

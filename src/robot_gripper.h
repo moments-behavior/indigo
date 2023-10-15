@@ -8,7 +8,7 @@ using namespace ur_rtde;
 class RobotGripper
 {
 public:
-    RobotGripper(const char* ip, int port_num, bool verbose, double* mujoco_actuator, bool offline_mode);
+    RobotGripper(const char* ip, int port_num, bool verbose, double* mujoco_actuator, double* mujoco_actuator_state, bool offline_mode);
     void move(f32 pos);
     void close();
     void close_async(ControlState* control_state);
@@ -17,6 +17,7 @@ public:
 private:
     RobotiqGripper* gripper;
     double* virtual_gripper;
+    double* virtual_gripper_velocity;
     bool m_offline_mode;
 };
 #endif

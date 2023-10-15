@@ -196,6 +196,7 @@ Path create_a_path(std::vector<PathPoint> path_pts)
     return path;
 }
 
+
 void move_arena_obstacle(RTDEControlInterface* robot_control, RobotiqGripper* gripper, ControlState* control_state, std::vector<double>& above_arena_j, std::vector<double>& obstacle_state_0, std::vector<double>& obstacle_state_1, std::vector<double>& out_of_camera_j) 
 {
     // obstacle_state_0 is from 
