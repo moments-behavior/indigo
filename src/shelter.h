@@ -3,14 +3,18 @@
 void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
 {
 
-    const char ch_GIVE_REWARD   = 'a';
-    const char ch_OPEN_DOOR     = 'b';
-    const char ch_CLOSE_DOOR    = 'c';
-    const char ch_TOGGLE_DOOR   = 'd';
-    const char ch_FLUSH_PORTS   = 'e';
-    const char ch_OPEN_PORTS    = 'f';
-    const char ch_CLOSE_PORTS   = 'g';
-    const char ch_CALIB_MODE    = 'h';
+// char place holders for functions
+const char ch_NULL          = '0';
+const char ch_GIVE_REWARD   = 'a';
+const char ch_OPEN_DOOR     = 'b';
+const char ch_CLOSE_DOOR    = 'c';
+const char ch_TOGGLE_DOOR   = 'd';
+const char ch_FLUSH_PORTS   = 'e';
+
+const char ch_OPEN_PORTS    = 'f';
+const char ch_CLOSE_PORTS   = 'g';
+const char ch_CALIB_MODE    = 'h';
+const char ch_UPDATE_VALVE_DELAY  = 'i';
 
 
 
@@ -117,15 +121,21 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
             }
             if (action == TestDelayValue)
             {
-
-                std::ofstream teensy;
-	            teensy.open( "/dev/ttyACM0");
-                std::cout << " testing delay : " << shelter_state->calib_delay_input_ms << std::endl;
-	            teensy << shelter_state->calib_delay_input_ms << "\n";
-	            teensy.close();                
+               
+                    std::ofstream teensy;
+                    teensy.open( "/dev/ttyACM0");
+                    std::cout << " testing delay : " << shelter_state->calib_delay_input_ms << std::endl;
+                    teensy << shelter_state->calib_delay_input_ms << "\n";
+                    teensy.close();
             }
             if (action == UpdateDelayValue)
             {
+
+                if (!shelter_state->stop) {
+                    ssize_t bytesWritten = write(serialPort, &ch_UPDATE_VALVE_DELAY, 1);
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                std::cout << "about to update calibration value" << std::endl;
 
                 std::ofstream teensy;
 	            teensy.open( "/dev/ttyACM0");

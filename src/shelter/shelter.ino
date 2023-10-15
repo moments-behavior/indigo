@@ -38,7 +38,11 @@ const char ch_OPEN_DOOR     = 'b';
 const char ch_CLOSE_DOOR    = 'c';
 const char ch_TOGGLE_DOOR   = 'd';
 const char ch_FLUSH_PORTS   = 'e';
-const char ch_CALIB_MODE    = 'f';
+
+const char ch_OPEN_PORTS    = 'f';
+const char ch_CLOSE_PORTS   = 'g';
+const char ch_CALIB_MODE    = 'h';
+const char ch_UPDATE_VALVE_DELAY  = 'i';
 
 
 const int delay_ms_sound_to_reward = 500;
@@ -119,6 +123,10 @@ void loop() {
         calib_mode = true;
         calibration_mode();
         break;
+      
+      case ch_UPDATE_VALVE_DELAY:
+        update_valve_delay();
+        break;
     }
 
   }
@@ -195,63 +203,27 @@ void toggle_door()
 void calibration_mode()
 {
   dataNumber = 0;
+
+  receivedChars[numChars] = {'0'};
   calib_mode=true;
   bool run_calib = false;
   bool update_valve_delay = false;
   Serial.println("in calib mode");
+  
   while(calib_mode==true)
   {
     recvWithEndMarker();
     
-
     if(newData)
     {
       dataNumber = atoi(receivedChars);  
+      
       if(int(dataNumber)>100)
       {
-        run_calib = true; 
-        if(update_valve_delay)
-        {
-          delay_ms_valve_open = dataNumber;
-          update_valve_delay = false;
-          Serial.print("updated valve delay ");
-          Serial.print(delay_ms_valve_open);
-          Serial.print(" ms");
-          Serial.println();
-        }
-      }
-      else if(int(dataNumber)==17)
-      {
-        update_valve_delay = true;
-      }
-      else
-      {
-        run_calib = false;
-        update_valve_delay = false;
-      }
-      newData = false;  
-      
-    }
-    else
-    {
-      dataNumber = 0;
-    }
-    
-
-    if(dataNumber==6666)
-    {
-      calib_mode = false;
-      break;
-    }
-
-
-    
-    if(run_calib)
-    {
-        int calib_delay_ms_open = dataNumber;
+        // int calib_delay_ms_open = v;
 
         Serial.print("Calib: delay = ");
-        Serial.print(calib_delay_ms_open);
+        Serial.print(dataNumber);
         Serial.println();
         // make sound and delay a bit
         
@@ -265,28 +237,79 @@ void calibration_mode()
           
         }
 
+        //run 50 iterations
         for(int i=0; i<50; i++ )
         {
           
           // open and close valve
           digitalWrite(VALVE_PIN,HIGH);
-          delay(delay_ms_valve_open);
+          delay(dataNumber);
           digitalWrite(VALVE_PIN,LOW);
-          delay(100);
+          delay(500);
           Serial.print(i);
           Serial.print(", ");
         }
         Serial.println();
 
-      run_calib = false;
+        break;
+        
+
+      }
+
+      
+      
+       
     }
-    // ;
+    else
+    {
+      dataNumber = 0;
+    }
+    
+
+
+    
+    
 
     delay(1);
   }
   Serial.println("exiting calib mode");
 } 
 
+
+void update_valve_delay()
+{
+  dataNumber = 0;
+  receivedChars[numChars] = {'0'}; 
+  int temp_delay;
+  while(true)
+  {
+    recvWithEndMarker();
+
+    if(newData)
+    {
+      dataNumber = atoi(receivedChars);  
+      
+      if(int(dataNumber)>100)
+      {
+          delay_ms_valve_open = dataNumber;
+          Serial.print("updating valve delay to ");
+          Serial.print(dataNumber);
+          Serial.print(" ms");
+          Serial.println();
+          break;
+      }
+      newData = false;  
+      
+    }
+    else
+    {
+      dataNumber = 0;
+    }
+    
+    delay(1);
+  }
+  Serial.print("updated valve delay");
+} 
 
 
 

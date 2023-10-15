@@ -156,7 +156,7 @@ int main(int, char **)
     
     std::vector<int> calib_delay_input;
     std::vector<float> calib_water_output;
-    int temp_calib_delay_input = 125;
+    int temp_calib_delay_input = 10;
     int post_calib_delay_input = 125;
     float temp_calib_water_output = 1.25;
     float temp_desired_reward;
@@ -519,11 +519,12 @@ int main(int, char **)
                 
                 if(ImGui::Button("send calib command"))
                 {
-
-                    shelter_queue.push(Calibrate);
-                
-                    shelter_state.calib_delay_input_ms = temp_calib_delay_input;
-                    shelter_queue.push(TestDelayValue);
+                    if(temp_calib_delay_input > 100)
+                    {
+                        shelter_queue.push(Calibrate);
+                        shelter_state.calib_delay_input_ms = temp_calib_delay_input;
+                        shelter_queue.push(TestDelayValue);
+                    }
                 }
 
                 if(ImGui::Button("log data point"))
@@ -604,6 +605,7 @@ int main(int, char **)
 
 
             ImGui::InputInt("calibrated delay (ms)", &post_calib_delay_input);
+            
             if(ImGui::Button("update calib value"))
             {
                 shelter_state.updated_calib_value = post_calib_delay_input;
