@@ -19,6 +19,7 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
     std::vector<double> above_arena_j = {-1.4784882704364222, -1.4564135831645508, -1.3549933433532715, -1.900963922540182, 1.5698461532592773, 0.07291722297668457};
     double above_arena_j_array[6] = {-1.4784882704364222, -1.4564135831645508, -1.3549933433532715, -1.900963922540182, 1.5698461532592773, 0.07291722297668457};
     std::vector<double> above_arena_tcp = {-0.11923967663343167, -0.6038857139939887, 0.8587092326066262, 0.03116446178699657, -3.1414255610877717, 5.4721393488575565e-05};
+    double above_arena_tcp_array[6] = {-0.11923967663343167, -0.6038857139939887, 0.8587092326066262, 0.03116446178699657, -3.1414255610877717, 5.4721393488575565e-05};
     std::vector<double> out_of_camera_j_left = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};
     double out_of_camera_j_left_array[6] = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};
     
@@ -51,7 +52,6 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
     double ball_tcp_array[6] = {-0.09592771218895824, 0.2806866730425414, 1.0315239613763585, -2.5221402329340226, 0.1838843948071184, -0.16709947329660702};
 
     std::vector<double> current_ramp_tcp(above_arena_tcp);
-
     current_ramp_tcp[0] = robot_ball_tcp->x;
     current_ramp_tcp[1] = robot_ball_tcp->y;
     current_ramp_tcp[2] = robot_ball_tcp->z;
@@ -59,6 +59,10 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
     current_ramp_tcp = robot_control.poseTrans(current_ramp_tcp, relative_p);
     for (auto i: current_ramp_tcp)
         std::cout << i <<  std::endl;
+
+
+    double current_ramp_tcp_array[6];
+    tcp_from(&robot_control, current_ramp_tcp_array, above_arena_tcp.data(), robot_tcp_pos, robot_tcp_rz);
 
 
     f32 robot_speed = 1.1;
@@ -98,14 +102,7 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
             }
 
             if (action == UpdateRampTcp) {
-                // current_ramp_tcp = above_arena_tcp;
-                // current_ramp_tcp[0] = robot_tcp_pos->x;
-                // current_ramp_tcp[1] = robot_tcp_pos->y;
-                // current_ramp_tcp[2] = robot_tcp_pos->z;
-                // std::vector<double> relative_p = {0.0, 0.0, 0.0, 0.0, 0.0, *robot_tcp_rz};
-                // current_ramp_tcp = robot_control.poseTrans(current_ramp_tcp, relative_p);
-                double new_tcp[6];
-                tcp_from(&robot_control, new_tcp, above_arena_tcp.data(), robot_tcp_pos, robot_tcp_rz);
+                tcp_from(&robot_control, current_ramp_tcp_array, above_arena_tcp_array, robot_tcp_pos, robot_tcp_rz);
             }
 
             if (action == GrabBall) {           
@@ -121,44 +118,12 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
             }
 
             if (action == PlaceRampAt) {
-                std::vector<double> pick_tcp = above_arena_tcp;
-                pick_tcp[0] = robot_tcp_pos->x;
-                pick_tcp[1] = robot_tcp_pos->y;
-                pick_tcp[2] = 0.50148;
-                std::vector<double> relative_p = {0.0, 0.0, 0.0, 0.0, 0.0, *robot_tcp_rz};
-                pick_tcp = robot_control.poseTrans(pick_tcp, relative_p);
-                std::vector<double> pick_tcp_path = make_path_entry(pick_tcp, 0.8, 0.6, 0);
-                
-                // slowly move down 
-                std::vector<double> pick_tcp_low = pick_tcp;
-                pick_tcp_low[2] = 0.329047;
-                current_ramp_tcp = pick_tcp_low;
-                std::vector<double> pick_tcp_low_path = make_path_entry(pick_tcp_low, 0.8, 0.6, 0);
-                std::vector<double> above_arena_j_path = make_path_entry(above_arena_j, robot_speed, robot_acc, 0);
-
-                ur_rtde::Path path;
-                path.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, above_arena_j_path});
-                path.addEntry({PathEntry::MoveJ, PathEntry::PositionTcpPose, pick_tcp_path});
-                path.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, pick_tcp_low_path});
-
-                if (!control_state->stop) {
-                    move_path_async(&robot_control, control_state, path);
-                }
-
-                if (!control_state->stop) {
-                    gripper.open_sync(control_state, 140);
-                }
-
-                std::vector<double> out_of_camera_j_left_path = make_path_entry(out_of_camera_j_left, robot_speed, robot_acc, 0);
-                // move up and then go home 
-                ur_rtde::Path path2;
-                path2.addEntry({PathEntry::MoveL, PathEntry::PositionTcpPose, pick_tcp_path});
-                path2.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, above_arena_j_path});
-                path2.addEntry({PathEntry::MoveJ, PathEntry::PositionJoints, out_of_camera_j_left_path});
-
-                if (!control_state->stop) {
-                    move_path_async(&robot_control, control_state, path2);
-                }
+                // has two steps, first calculate new location of the ramp, 
+                // then put ramp there 
+                // TODO: consider how to put the data of tcp 
+                tcp_from(&robot_control, current_ramp_tcp_array, above_arena_tcp_array, robot_tcp_pos, robot_tcp_rz);
+                current_ramp_tcp_array[2] = 0.329047;
+                place_ramp_at(&robot_control, &gripper, control_state, current_ramp_tcp_array, out_of_camera_j_left_array, above_arena_j_array, robot_speed, robot_acc);
             }
 
             if (action == ReplaceObject) {
