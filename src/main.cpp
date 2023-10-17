@@ -21,10 +21,10 @@
 #include "enet.h"
 #include "fetch_generated.h"
 #include "math.h"
-#include "curriculum.h"
 #include "periphery.h"
 #include "coordinates.h"
 #include "mujoco_helper.h"
+#include "robot_base.h"
 
 // A nice way of printing out the system time
 std::string CurrentTimeStr()
@@ -86,6 +86,12 @@ int main(int argc, const char** argv)
     mjr_makeContext(m, &con, mjFONTSCALE_150);   // model-specific context
     mjrRect viewport = mjr_maxViewport(&con);
     sceneBuffer.Unbind();
+
+
+    RobotRig* robot_rig = (RobotRig *)malloc(sizeof(robot_rig));
+    initialize_robot_rig_2c349(robot_rig);
+    load_robot_configs(robot_rig, "config/2c349_robots");
+
 
 
     char grimlock_ip[] = "192.168.20.32";

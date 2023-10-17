@@ -1,6 +1,9 @@
 #include "robot_primitives.h"
 #include "mujoco.h"
 
+
+
+
 void optimus_robot_process(const char* ip, const char* offline_ip, ControlState* control_state, TSQueue<int>* queue, vec3* robot_tcp_pos, float* robot_tcp_rz, vec3* robot_ball_tcp, unsigned int* button_press, double* joint_position, mjData* mj_d, bool* sync_virtual_robot)
 {   
 
