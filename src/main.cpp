@@ -197,7 +197,6 @@ int main(int argc, const char** argv)
         }
 
 
-
         render_a_frame(window);
     }
 
