@@ -565,13 +565,13 @@ void grimlock_robot_process(const char* ip, ControlState* control_state, TSQueue
             if (action == PlaceBallArena){
                 std::vector<double> drop_ball_t; 
 
-                if (control_state->ball_idx % 3 == 0) {
-                    drop_ball_t = {0.14012911977911227, -0.5821583612758228, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
-                } else if (control_state->ball_idx % 3 == 1) {
-                    drop_ball_t = {-0.20425455396001496, -0.8824986473232735, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
-                } else if (control_state->ball_idx % 3 == 2) {
-                    drop_ball_t = {0.34661205265437794, -0.9786488193979884, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
-                }
+                // if (control_state->ball_idx % 3 == 0) {
+                //     drop_ball_t = {0.14012911977911227, -0.5821583612758228, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
+                // } else if (control_state->ball_idx % 3 == 1) {
+                //     drop_ball_t = {-0.20425455396001496, -0.8824986473232735, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
+                // } else if (control_state->ball_idx % 3 == 2) {
+                //     drop_ball_t = {0.34661205265437794, -0.9786488193979884, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
+                // }
 
                 std::vector<double> above_ramp_t = drop_ball_t;
                 above_ramp_t[2] = drop_ball_t[2] + 0.1;
@@ -737,9 +737,9 @@ void robot_process(const char* ip, ControlState* control_state, TSQueue<int>* qu
                 if (!control_state->stop) {
                     moveJ_async(&grimlock_control, control_state, home_j, 2.0, 1.5);}
 
-                if (RobotiqGripper::STOPPED_INNER_OBJECT == gripper.objectDetectionStatus()) {
-                    control_state->ball_idx = control_state->ball_idx + 1;
-                }
+                // if (RobotiqGripper::STOPPED_INNER_OBJECT == gripper.objectDetectionStatus()) {
+                //     control_state->ball_idx = control_state->ball_idx + 1;
+                // }
 
             }  else if (action == DropBall) {
                 

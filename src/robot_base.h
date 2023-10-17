@@ -19,9 +19,18 @@ struct RobotData
     TSQueue<int> robot_queue;
 };
 
+
 struct Ramp 
 {
-    int index;   
+    u32 state;
+    vec3 world_pos = {0.0, 0.0, 0.0}; // mm
+    f32 world_orien = 0.0f; // radian  
+};
+
+struct Ball
+{
+    u32 index = 0; 
+    vec3 world_pos = {0.0, 0.0, 0.0};
 };
 
 struct RobotRig
@@ -33,13 +42,18 @@ struct RobotRig
 void initialize_robot(RobotData* robot, const char* name , const char* ip, const char* offline_ip) 
 {
     robot->name = (char*) malloc(32 * sizeof(char));
-    strcpy(robot->name, name);
+    strncpy(robot->name, name, 32);
 
     robot->ip = (char*) malloc(64 * sizeof(char));
-    strcpy(robot->ip, ip);
+    strncpy(robot->ip, ip, 64);
 
     robot->offline_ip = (char*) malloc(64 * sizeof(char));
-    strcpy(robot->offline_ip, offline_ip);
+    strncpy(robot->offline_ip, offline_ip, 64);
+
+    robot->robot_state.activate = false;
+    robot->robot_state.offline_mode = false;
+    robot->robot_state.stop = false;
+    robot->robot_state.jogging = false;
 } 
 
 
@@ -85,11 +99,10 @@ void load_robot_configs(RobotRig* robot_rig, const char* folder_name)
         robot_names.push_back(tokenized_path.back());
     }
     
-    std::vector<std::string> robots_ordered = {"bumblebee", "optimus", "grimlock"};
-
     for (int i=0; i < robot_rig->num_robots; i++)
     {    
-        auto it = std::find(robot_names.begin(), robot_names.end(), robots_ordered[i] + ".json");
+        std::string which_robot = robot_rig->robots[i].name;
+        auto it = std::find(robot_names.begin(), robot_names.end(),  which_robot + ".json");
         if (it != robot_names.end()) {
             auto config_idx = std::distance(robot_names.begin(), it);
             std::cout << "Load robot json file: " << robot_config_files[config_idx] << std::endl;
@@ -129,7 +142,45 @@ void load_exp_rig_mm_degree(std::string file_name, std::vector<vec3>& curriculum
     for (int i = 0; i < curriculum_json["ramp_rz"].size(); i++) {
         curriculum_ramp_rz.push_back(radians(curriculum_ramp_rz_degree.at(i)));
     }
+
+    for (int i = 0; i < curriculum_ramp_loc.size(); i++) {
+        printf("ramp at (mm): ");
+        print_vec(curriculum_ramp_loc[i]);
+        printf(", orientation: (radian): %f \n", curriculum_ramp_rz[i]);
+    }
 }
 
+
+vec3 world_to_robot_tcp_transform(mat3 robot_rotation_matrix, vec3 robot_tv, vec3 world_coord)
+{
+    return (robot_rotation_matrix * world_coord + robot_tv) / 1000.0f;
+}
+
+mat3 get_ramp_rotation_matrix(f32 ramp_angle)
+{
+    vec3 z_axis = {0.0f, 0.0f, 1.0f};
+    return mat3_affine_rotate(z_axis, ramp_angle);
+}
+
+
+vec3 get_ramp_grab_xyz_from_marker(vec3 ramp_xyz, f32 ramp_angle)
+{
+    mat3 ramp_rotation_matrix = get_ramp_rotation_matrix(ramp_angle);
+    vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f}; // height 13cm
+    vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
+    return ramp_grab_xyz;
+}
+
+vec3 get_ball_drop_xyz(f32 fx, vec3 ramp_xyz, f32 ramp_angle)
+{
+    // fx the offset to the marker
+    f32 ramp_angle_in_radian = radians(26.57);
+    f32 fz = -tan(ramp_angle_in_radian) * (fx);
+    fz += 19.05 + 10; // 10 mm for a gap on the ramp, 19.05mm for the height of marker?
+    vec3 marker_to_drop = {fx, 0.0f, fz};
+    mat3 ramp_rotation_matrix = get_ramp_rotation_matrix(ramp_angle);
+    vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
+    return ramp_drop_xyz;
+}
 
 #endif

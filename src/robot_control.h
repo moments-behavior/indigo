@@ -29,14 +29,10 @@ enum ActionPrimitives {
 static const char *ActionPrimitivesStr[] = {"UpdateRampTcp", "SyncRTDE", "ButtonBallRetract", "ButtonBallPrepare", "ButtonBallDrop", "GetNewBall", "ReplaceObject", "PickUpRampAt", "PlaceRampAt", "GoHome", "GiveBall", "PickUpRamp", "PickUpBall", "PlaceRampArena", "GrabRampShelf", "PutRampShelf", "GoHomeLeft", "GoAboveArena", "PlaceBallArena", "GoWorksurface", "OpenGripper", "CloseGripper", "StopJ", "StopL", "GrabBall", "PlaceBallRamp", "DropBall", "InitiateJogging", "JogUp", "StopJogging", "GetPose", "PoseTrans", "ObstacleMoveRight", "ObstacleMoveLeft", "ObstacleMoveForward", "ObstacleMoveBack", "InitialObstacleLocation", "EndOfIdentification", "MoveRampLeft", "MoveRampRight", "PlaceBallRampRight", "PlaceBallRampLeft"};
 
 struct ControlState {
-    bool activate = false;
-    bool offline_mode = false;
-    int ball_idx = 0;
-    int ramp_state = 0;
-    bool stop = false;
-    bool jogging = false;
-    int robot_state = 10;
-    int last_action;
+    bool activate;
+    bool offline_mode;
+    bool stop;
+    bool jogging;
 };
 
 void print_status(int status);

@@ -80,9 +80,6 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
 
         while (!queue->empty()){
             int action = queue->pop();  
-
-            control_state->last_action = action;
-
             if (action == GoHome) {
                 robot_control.moveJ(out_of_camera_j, 0.8, 0.6, true);  
             }
@@ -252,13 +249,13 @@ void optimus_robot_process(const char* ip, const char* offline_ip, ControlState*
             if (action == PlaceBallArena){
                 std::vector<double> drop_ball_t; 
 
-                if (control_state->ball_idx % 3 == 0) {
-                    drop_ball_t = {-0.0635713424665221, -0.8148690704010203, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
-                } else if (control_state->ball_idx % 3 == 1) {
-                    drop_ball_t = {0.2984940147755882, -0.894954424454769, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
-                } else if (control_state->ball_idx % 3 == 2) {
-                    drop_ball_t = {-0.2531783182345712, -0.9224159826986098, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
-                }
+                // if (control_state->ball_idx % 3 == 0) {
+                //     drop_ball_t = {-0.0635713424665221, -0.8148690704010203, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
+                // } else if (control_state->ball_idx % 3 == 1) {
+                //     drop_ball_t = {0.2984940147755882, -0.894954424454769, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
+                // } else if (control_state->ball_idx % 3 == 2) {
+                //     drop_ball_t = {-0.2531783182345712, -0.9224159826986098, 0.2878901251085676, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655};
+                // }
 
                 std::vector<double> above_ramp_t = drop_ball_t;
                 above_ramp_t[2] = drop_ball_t[2] + 0.1;
