@@ -3,17 +3,18 @@
 
 #include "robot_control.h"
 #include "robot_gripper.h"
+#include "robot_base.h"
 
-void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, RobotGripper* robot_gripper,  ControlState* control_state, double* joint_position, bool* sync_virtual_robot)
+void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, RobotGripper* robot_gripper,  double* joint_position, RobotData* robot)
 {
-    while(control_state->activate) {
-        if (*sync_virtual_robot) {
+    while(robot->robot_state.activate) {
+        if (robot->sync_virtual_robot) {
             std::vector<double> current_pos = robot_receive->getActualQ();
             for (int i=0; i < current_pos.size(); i++) {
                 joint_position[i] = current_pos[i];
             }
 
-            if (!control_state->offline_mode) {
+            if (!robot->robot_state.offline_mode) {
                 joint_position[6] = robot_gripper->getCurrentPosition();
             }
         }
@@ -23,9 +24,14 @@ void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, RobotGripper
 
 
 void grab_ball(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
-    double* out_of_camera_j_left, double* dispenser_tcp, double* ball_tcp, double* above_arena_j, 
+    double* out_of_camera_j_left, double* ball_to_dispenser_tcp, double* ball_tcp, double* above_arena_j, 
     f32 robot_speed, f32 robot_acc) 
 {
+    double dispenser_tcp[6];
+    for (u32 i = 0; i < 6; i++) {
+        dispenser_tcp[i] = ball_tcp[i] + ball_to_dispenser_tcp[i];
+    }
+
     PathPoint p1 = {out_of_camera_j_left, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0}; 
     PathPoint p2 = {dispenser_tcp, PathEntry::MoveJ, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 
     PathPoint p3 = {ball_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 

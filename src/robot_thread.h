@@ -1,0 +1,67 @@
+#include "robot_primitives.h"
+#include "robot_base.h"
+
+static double above_arena_j[6] = {-1.4784882704364222, -1.4564135831645508, -1.3549933433532715, -1.900963922540182, 1.5698461532592773, 0.07291722297668457};
+static double above_arena_tcp[6] = {-0.11923967663343167, -0.6038857139939887, 0.8587092326066262, 0.03116446178699657, -3.1414255610877717, 5.4721393488575565e-05};
+static double out_of_camera_j[6] = {0.39556360244750977, -1.7887522182860316, -0.16179800033569336, -1.654752870599264, -0.1336286703692835, -0.3313959280597132};
+static double out_of_camera_tcp[6] = {0.4659405959492545, -0.11822489548604821, 1.4235970963343239, 0.983483347595748, -1.6618163551764011, 1.9846161648157994};
+static double out_of_camera_left_j[6] = {-1.960731331502096, -2.0644575558104457, 0.45750219026674444, -1.6547571621336878, -0.1336734930621546, -0.33143550554384404};
+static double out_of_camera_left_tcp[6] = {-0.38526563540433073, -0.17874544439624024, 1.410993848749974, -1.1560803223072715, -1.0641689998178403, 0.4691507235384074};
+static double clear_off_shelf_j[6] = {0.1702866554260254, -1.6165830097594203, -0.871924877166748, -2.2221275768675746, 1.5681209564208984, -0.8813431898700159};
+static double clear_off_shelf_tcp[6] = {0.6230085369259406, -0.06987777070668345, 1.0243170331168634, 3.035680637918934, -0.8049897476367348, 0.005334740899866166};
+
+static double ramp_shelf_tcp[3][6] = {
+    {0.5703521713346591, 0.2568950997864926, 1.010907787848643, 3.141519, 0.0, 0.0},
+    {0.5703521713346591, 0.2568950997864926, 1.010907787848643, 3.141519, 0.0, 0.0},
+    {0.5724182529579154, 0.25564019454460146, 1.007907787848643, 3.14159, 0.0, 0.0}
+};
+
+static double ball_tcp[3][6] = {
+    {-0.09703697741133352, 0.2800309524622899, 1.0346778081705243, -2.522254245935718, 0.18379531249136685, -0.16701885830780475},
+    {-0.09592771218895824, 0.2806866730425414, 1.0315239613763585, -2.5221402329340226, 0.1838843948071184, -0.16709947329660702},
+    {-0.09515541835134515, 0.28330447055535884, 1.0206619055003239, -2.5222536864981753, 0.18381825968080992, -0.16709431889891618}
+};
+
+static double ball_to_dispenser_tcp[6] = {0.0, -0.01206919,  0.05445303, 0.0, 0.0, 0.0};
+
+static f32 robot_speed = 1.1;
+static f32 robot_acc = 1.1; 
+
+
+void robot_work(RobotData* robot, int robot_idx, double* joint_position, double* gripper_velocity) 
+{   
+
+    const char* work_ip;
+    if (robot->robot_state.offline_mode) {
+        work_ip = robot->offline_ip;
+    } else {
+        work_ip = robot->ip;
+    }
+
+    RTDEControlInterface robot_control(work_ip);
+    RTDEReceiveInterface robot_receive(work_ip);
+    RobotGripper gripper(work_ip, 63352, true, &joint_position[6], gripper_velocity, robot->robot_state.offline_mode);
+
+    std::thread virtual_robot_thread = std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper, joint_position, robot);
+    while (robot->robot_state.activate) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        while (!robot->queue->empty()){
+            int action = robot->queue->pop();
+            if (action == OpenGripper) {
+                gripper.move(140);
+            }
+            if (action == CloseGripper) {
+                gripper.close();
+            }
+            if (action == StopJ) {
+                robot_control.stopJ(1.0);
+            }
+            if (action == GrabBall) {
+                grab_ball(&robot_control, &gripper, &robot->robot_state, out_of_camera_left_j, ball_to_dispenser_tcp, ball_tcp[robot_idx], above_arena_j, robot_speed, robot_acc);
+            }
+        }
+    }
+    robot_control.stopScript();
+    virtual_robot_thread.join();
+    printf("Robot thread exit\n");
+}

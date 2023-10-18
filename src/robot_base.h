@@ -5,6 +5,7 @@
 #include "math.h"
 #include "json.hpp"
 using json = nlohmann::json;
+#include <pthread.h> 
 
 struct RobotData 
 {
@@ -14,9 +15,9 @@ struct RobotData
     mat3 rotation_matrix;
     vec3 tvec;
     ControlState robot_state;
-    std::thread robot_thread;
-    bool sync_virtual_robot = false;
-    TSQueue<int> robot_queue;
+    bool sync_virtual_robot;
+    TSQueue<int>* queue;
+    std::thread* thread; 
 };
 
 
@@ -54,6 +55,8 @@ void initialize_robot(RobotData* robot, const char* name , const char* ip, const
     robot->robot_state.offline_mode = false;
     robot->robot_state.stop = false;
     robot->robot_state.jogging = false;
+    
+    robot->sync_virtual_robot = true;
 } 
 
 

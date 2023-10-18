@@ -6,10 +6,6 @@
 #include "gx_helper.h"
 #include "FrameBuffer.h"
 #include "robot_control.h"
-#include "grimlock.h"
-#include "bumblebee.h"
-#include "optimus.h"
-#include <thread>
 #include <chrono>
 #include "IconsForkAwesome.h"
 #include "utility.h"
@@ -23,6 +19,7 @@
 #include "math.h"
 #include "mujoco_helper.h"
 #include "robot_base.h"
+#include "robot_thread.h"
 
 // A nice way of printing out the system time
 std::string CurrentTimeStr()
@@ -32,13 +29,12 @@ std::string CurrentTimeStr()
 }
 #define CURRENT_TIME_STR CurrentTimeStr().c_str()
 
-double joint_position[7]{0};  // last dimension for the gripper 
+double joint_position[21]{0};  // last dimension for the gripper 
 
 
 void my_controller(const mjModel* m, mjData* d)
 {
-    // for (int i=0; i<m->nu; i++) {
-    for (int i=0; i<7; i++) {
+    for (int i=0; i<m->nu; i++) {
         d->ctrl[i] = joint_position[i];
     }
 }
@@ -110,7 +106,6 @@ int main(int argc, const char** argv)
     // optimus_balldrop_tcp = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ball_drop_xyz);
     // optimus_tcp_rz = -ramp_angle;
 
-
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
 
@@ -175,11 +170,12 @@ int main(int argc, const char** argv)
                 ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
             }
 
+
             if (ImGui::Button("Stop All Robots")) {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {
                     if (robot_rig->robots[i].robot_state.activate) {
                         robot_rig->robots[i].robot_state.stop = true;
-                        robot_rig->robots[i].robot_queue.push(StopJ);
+                        robot_rig->robots[i].queue->push(StopJ);
                     }                    
                 }
             }
@@ -196,6 +192,39 @@ int main(int argc, const char** argv)
             ImGui::End();
         }
 
+        for (u32 i = 0; i < robot_rig->num_robots; i++) {
+            ImGui::Begin(robot_rig->robots[i].name);
+            ImGui::Checkbox("Offline", &robot_rig->robots[i].robot_state.offline_mode);
+            if (ImGui::Button(robot_rig->robots[i].robot_state.activate ? "Deactivate": "Activate"))
+            {
+                robot_rig->robots[i].robot_state.activate = !robot_rig->robots[i].robot_state.activate;
+                if (robot_rig->robots[i].robot_state.activate) {
+                    robot_rig->robots[i].queue = new TSQueue<int>;
+                    u32 joint_start_pos = i * 7;
+                    u32 actuator_velocity_pos = 6 + i*7;
+                    robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &d->actuator_velocity[actuator_velocity_pos]);
+                } else {
+                    robot_rig->robots[i].thread->join();
+                }
+            }
+
+            if (ImGui::Button("OpenGripper"))
+            {
+                robot_rig->robots[i].queue->push(OpenGripper);
+            }
+
+            if (ImGui::Button("CloseGripper"))
+            {
+                robot_rig->robots[i].queue->push(CloseGripper);
+            }
+
+            if (ImGui::Button("Grab ball"))
+            {
+                robot_rig->robots[i].queue->push(GrabBall);
+            }
+
+            ImGui::End();
+        }
 
         render_a_frame(window);
     }
@@ -203,7 +232,7 @@ int main(int argc, const char** argv)
     for (u32 i = 0; i < robot_rig->num_robots; i++) {
         if (robot_rig->robots[i].robot_state.activate) {
             robot_rig->robots[i].robot_state.activate = false;
-            robot_rig->robots[i].robot_thread.join();
+            robot_rig->robots[i].thread->join();
         }
     }
 
