@@ -24,8 +24,9 @@ struct RobotData
 struct Ramp 
 {
     u32 state;
-    vec3 world_pos = {0.0, 0.0, 0.0}; // mm
-    f32 world_orien = 0.0f; // radian  
+    f32 orien = 0.0f; // radian  
+    vec3 pos = {0.0, 0.0, 0.0}; // mm
+    bool mocap;
 };
 
 struct Ball

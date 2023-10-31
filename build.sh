@@ -22,6 +22,7 @@ g++ -Ofast -ffast-math -std=c++17 \
     -I$HOME/build/mujoco-2.3.7/include/mujoco \
     -I$HOME/build/mujoco-2.3.7/include/ \
     -lmujoco \
+    -lenet \
     -I/usr/local/include/ -I./third_party/imgui -I./third_party/imgui/backends -lGLEW -lGLU -lGL `pkg-config --static --libs glfw3`
 
 ./targets/cbot

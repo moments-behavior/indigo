@@ -14,12 +14,13 @@
 #include "imgui.h"
 #include <stdio.h>
 #include <GLFW/glfw3.h> // Will drag system OpenGL headers
-#include "enet.h"
+#include <enet/enet.h>
 #include "fetch_generated.h"
 #include "math.h"
 #include "mujoco_helper.h"
 #include "robot_base.h"
 #include "robot_thread.h"
+#include "network.h"
 
 // A nice way of printing out the system time
 std::string CurrentTimeStr()
@@ -42,7 +43,21 @@ void my_controller(const mjModel* m, mjData* d)
 // Main code
 int main(int argc, const char** argv)
 {
+    // enet 
+    if (enet_initialize() != 0)
+    {
+        printf("Network innitialize failed.");
+    }
 
+    ENetPeer *server_connection;
+    EnetContext client;
+    if (enet_initialize(&client, 0, 1))
+    {
+        printf("Network Initialized!\n");
+        server_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
+    }
+
+    
     // MuJoCo data structures
     mjModel* m = NULL;                  // MuJoCo model
     mjvCamera cam;                      // abstract camera
@@ -92,6 +107,9 @@ int main(int argc, const char** argv)
     bool checkbox;
     int ramp_state = 0;
 
+    Ramp ramp_object;
+    ramp_object.mocap = false;
+
     // load curriculum
     std::string curriculum_file = "config/exp_rig_mm_radian.json";
     std::vector<vec3> curriculum_ramp_loc;
@@ -105,12 +123,66 @@ int main(int argc, const char** argv)
     // vec3 ball_drop_xyz = get_ball_drop_xyz(-74.5f, ramp_xyz, ramp_angle);
     // optimus_balldrop_tcp = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ball_drop_xyz);
     // optimus_tcp_rz = -ramp_angle;
+    f32 last_time = tick();
+    f32 current_time = tick();
+
 
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
 
     while (!glfwWindowShouldClose(window->render_target))
     {
+
+        //networking 
+        current_time = tick();
+        // Handle All Incoming Packets and Send any enqued packets, does this need to be on another thread?
+        service_network(&client, current_time - last_time, [&](const ENetEvent &evnt)
+                        {
+            switch (evnt.type)
+                {
+                //New connection request or an existing peer accepted our connection request
+                case ENET_EVENT_TYPE_CONNECT:
+                    {
+                        if (evnt.peer == server_connection)
+                        {
+                            printf("Network: Successfully connected to server! \n");
+                        }	
+                    }
+                    break;
+
+
+                //Server has sent us a new packet
+                case ENET_EVENT_TYPE_RECEIVE:
+                    {
+                        printf ("\n A packet of length %u was received from %s on channel %u.\n",
+                                evnt.packet -> dataLength,
+                                evnt.peer -> data,
+                                evnt.channelID);
+
+                        uint8_t* buffer_pointer = evnt.packet->data;
+                        auto enet_scene = FetchGame::GetScene(buffer_pointer);
+                        auto enet_ramp = enet_scene->ramp();
+
+                        ramp_object.pos.x  = enet_ramp->position()->x();
+                        ramp_object.pos.y  = enet_ramp->position()->y();
+                        ramp_object.pos.z  = enet_ramp->position()->z();
+                        ramp_object.orien = enet_ramp->orientation();
+                        f32 ramp_angle_degree = degrees(ramp_object.orien);
+                        std::cout << "Ramp: " << ramp_object.pos.x << ", "  << ramp_object.pos.y << ", " << ramp_object.pos.z << "," << "at angle (degrees):" << ramp_angle_degree << std::endl;
+
+                        enet_packet_destroy(evnt.packet);
+                    }
+                    break;
+
+                //Server has disconnected
+                case ENET_EVENT_TYPE_DISCONNECT:
+                    {
+                        printf("Network: Server has disconnected!");
+                    }
+                    break;
+                } });
+
+
 
         mjtNum simstart = d->time;
         while( d->time - simstart < 1.0/60.0 )
@@ -167,7 +239,7 @@ int main(int argc, const char** argv)
         }
 
         {
-            ImGui::Begin("Test");
+            ImGui::Begin("Ciriculum");
 
             if (ImGui::SliderInt("Ciriculum", &ramp_state, 0, curriculum_ramp_loc.size()-1)) {
 
@@ -183,7 +255,23 @@ int main(int argc, const char** argv)
 
             }
 
+            if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start mocap")) {
+                ramp_object.mocap = !ramp_object.mocap;
+            }
+
             ImGui::End();
+        }
+
+        if (ramp_object.mocap) {
+            mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
+            vec3 rig2mujoco_tv = {0, 0, 0};
+            vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, ramp_object.pos);
+            
+            d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
+            d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
+
+            mjtNum z_axis[3] = {0, 0, 1};
+            mju_axisAngle2Quat(d->mocap_quat, z_axis, ramp_object.orien - 3.14159);
         }
 
         {
