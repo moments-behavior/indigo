@@ -186,4 +186,9 @@ vec3 get_ball_drop_xyz(f32 fx, vec3 ramp_xyz, f32 ramp_angle)
     return ramp_drop_xyz;
 }
 
+vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
+{
+    return (rotation_matrix * coord + tv);
+}
+
 #endif

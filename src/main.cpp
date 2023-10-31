@@ -57,7 +57,6 @@ int main(int argc, const char** argv)
     mj_resetData(m, d);
     mj_forward(m, d);
 
-
     u32 win_width = 1920;
     u32 win_height = 1080;
     // window 
@@ -85,12 +84,13 @@ int main(int argc, const char** argv)
     cam.distance = 5;
     mjcb_control = my_controller;
 
-
+    
     RobotRig* robot_rig = (RobotRig *)malloc(sizeof(robot_rig));
     initialize_robot_rig_2c349(robot_rig);
     load_robot_configs(robot_rig, "config/2c349_robots");
 
     bool checkbox;
+    int ramp_state = 0;
 
     // load curriculum
     std::string curriculum_file = "config/exp_rig_mm_radian.json";
@@ -125,6 +125,7 @@ int main(int argc, const char** argv)
 
 
         create_new_frame();
+        
         {
             ImGui::Begin("Scene");
             ImGui::BeginChild("GameRender");			
@@ -162,6 +163,26 @@ int main(int argc, const char** argv)
             }
 
             ImGui::EndChild();
+            ImGui::End();
+        }
+
+        {
+            ImGui::Begin("Test");
+
+            if (ImGui::SliderInt("Ciriculum", &ramp_state, 0, curriculum_ramp_loc.size()-1)) {
+
+                mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
+                vec3 rig2mujoco_tv = {0, 0, 0};
+                vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, curriculum_ramp_loc[ramp_state]);
+
+                d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
+                d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
+                
+                mjtNum z_axis[3] = {0, 0, 1};
+                mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_state] - 3.14159);
+
+            }
+
             ImGui::End();
         }
 

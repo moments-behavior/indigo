@@ -416,6 +416,11 @@ struct quat {
 	f32 w;
 };
 
+static inline void print_quat(quat a) {
+	printf("(x: %f, y: %f, z: %f, w: %f)\n", a.x, a.y, a.z, a.w);
+}
+
+
 // binary quat ops
 static inline quat operator+(const quat& a, const quat& b) {
 	return (quat) {a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w};

@@ -21,3 +21,14 @@ ERROR: OpenGL ARB_framebuffer_object required
 Thu Oct 12 23:39:53 2023
 ERROR: OpenGL ARB_framebuffer_object required
 
+Mon Oct 30 20:20:55 2023
+ERROR: Load model error: XML Error: Include error: 'XML parse error 6:
+Error=XML_ERROR_PARSING_ELEMENT ErrorID=6 (0x6) Line number=4
+'
+Element 'include', line 6
+
+
+Mon Oct 30 20:21:17 2023
+ERROR: Load model error: Error: mocap body 'wedge_aruco' is not a fixed child of world
+Object name = wedge_aruco, id = 61, line = 0, column = -1
+
