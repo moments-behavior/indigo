@@ -97,6 +97,11 @@ int main(int argc, const char** argv)
     sceneBuffer.Unbind();
 
     cam.distance = 5;
+    cam.lookat[0] = 0;
+    cam.lookat[0] = 0;
+    cam.lookat[0] = 0;
+    cam.elevation = -35;
+
     mjcb_control = my_controller;
 
     
