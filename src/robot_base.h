@@ -26,7 +26,7 @@ struct Ramp
     u32 state;
     f32 orien = 0.0f; // radian  
     vec3 pos = {0.0, 0.0, 0.0}; // mm
-    bool mocap;
+    bool mocap=false;
 };
 
 struct Ball

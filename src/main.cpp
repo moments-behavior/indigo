@@ -115,6 +115,10 @@ int main(int argc, const char** argv)
     Ramp ramp_object;
     ramp_object.mocap = false;
 
+    Ramp robot_ramps[3];
+    
+
+
     // load curriculum
     std::string curriculum_file = "config/exp_rig_mm_radian.json";
     std::vector<vec3> curriculum_ramp_loc;
@@ -322,12 +326,12 @@ int main(int argc, const char** argv)
                 }
             }
 
-            if (ImGui::Button("OpenGripper"))
+            if (ImGui::Button("Open gripper"))
             {
                 robot_rig->robots[i].queue->push(OpenGripper);
             }
 
-            if (ImGui::Button("CloseGripper"))
+            if (ImGui::Button("Close gripper"))
             {
                 robot_rig->robots[i].queue->push(CloseGripper);
             }
@@ -335,6 +339,11 @@ int main(int argc, const char** argv)
             if (ImGui::Button("Grab ball"))
             {
                 robot_rig->robots[i].queue->push(GrabBall);
+            }
+
+            if (ImGui::Button("Grab ramp shelf"))
+            {
+                robot_rig->robots[i].queue->push(GrabRampShelf);
             }
 
             ImGui::End();

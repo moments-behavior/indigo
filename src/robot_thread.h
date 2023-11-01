@@ -28,7 +28,7 @@ static f32 robot_speed = 1.1;
 static f32 robot_acc = 1.1; 
 
 
-void robot_work(RobotData* robot, int robot_idx, double* joint_position, double* gripper_velocity) 
+void robot_work(RobotData* robot, int robot_idx, double* joint_position, double* gripper_velocity, Ramp* ramp) 
 {   
 
     const char* work_ip;
@@ -57,7 +57,11 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 robot_control.stopJ(1.0);
             }
             if (action == GrabBall) {
+                std::cout << "here?" << std::endl;
                 grab_ball(&robot_control, &gripper, &robot->robot_state, out_of_camera_left_j, ball_to_dispenser_tcp, ball_tcp[robot_idx], above_arena_j, robot_speed, robot_acc);
+            }
+            if (action == GrabRampShelf) {
+                grab_ramp_shelf(&robot_control, &gripper, &robot->robot_state, out_of_camera_j, ramp_shelf_tcp[robot_idx], clear_off_shelf_tcp, above_arena_j, robot_speed, robot_acc);
             }
         }
     }

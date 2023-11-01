@@ -28,8 +28,5 @@
     <body name="arena" pos="0.0 0.0 0.174625" quat="1.0 0.0 0.0 0.0">
       <geom type="box" size="0.762 0.762 0.174625" material="wood"/>
     </body>
-    <body name="ball" pos="0.0 0.0 0.75">
-      <geom type="sphere" size="0.01905" material="ball"/>
-    </body>
   </worldbody>
 </mujoco>
