@@ -991,10 +991,10 @@ int main(int argc, const char** argv)
 
             // }
 
-            // if (ImGui::Button("Go Home"))
-            // {
-            //     grimlock_queue.push(GoHomeLeft);
-            // }
+            if (ImGui::Button("Go Home"))
+            {
+                grimlock_queue.push(GoHomeLeft);
+            }
 
             
             // if (ImGui::Button("Go Above Arena"))
@@ -1100,10 +1100,10 @@ int main(int argc, const char** argv)
             }
 
 
-            // if (ImGui::Button("Go Home"))
-            // {
-            //     bumblebee_queue.push(GoHome);
-            // }
+            if (ImGui::Button("Go Home"))
+            {
+                bumblebee_queue.push(GoHome);
+            }
 
                         
             // if (ImGui::Button("Go Above Arena"))
