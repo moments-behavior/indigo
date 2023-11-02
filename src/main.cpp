@@ -115,9 +115,7 @@ int main(int argc, const char** argv)
     Ramp ramp_object;
     ramp_object.mocap = false;
 
-    Ramp robot_ramps[3];
-    
-
+    RobotTCP robot_tcp[3];
 
     // load curriculum
     std::string curriculum_file = "config/exp_rig_mm_radian.json";
@@ -343,6 +341,12 @@ int main(int argc, const char** argv)
 
             if (ImGui::Button("Grab ramp shelf"))
             {
+                robot_rig->robots[i].queue->push(GrabRampShelf);
+            }
+
+            if (ImGui::Button("Place ramp shelf"))
+            {
+
                 robot_rig->robots[i].queue->push(GrabRampShelf);
             }
 
