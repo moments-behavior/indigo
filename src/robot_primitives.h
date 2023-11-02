@@ -141,12 +141,14 @@ void put_ramp_shelf(RTDEControlInterface* robot_control, RobotGripper* gripper, 
     }
 }
 
-void tcp_from(RTDEControlInterface* robot_control, double* to_tcp, double* from_tcp, vec3* xyz, f32* rz)
+void tcp_from(RTDEControlInterface* robot_control, double* to_tcp, double* from_tcp, vec3* xyz, f32* rz, bool skip_z=false)
 {
     memcpy(to_tcp, from_tcp, 6 * sizeof(double));
     to_tcp[0] = xyz->x;
     to_tcp[1] = xyz->y;
-    to_tcp[2] = xyz->z;
+    if (!skip_z) {
+        to_tcp[2] = xyz->z;
+    }
     
     std::vector<double> to_tcp_vector(to_tcp, to_tcp+6);
 
@@ -159,9 +161,13 @@ void tcp_from(RTDEControlInterface* robot_control, double* to_tcp, double* from_
 }
 
 void place_ramp_at(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
-    double* current_ramp_tcp, double* out_of_camera_j_left, double* above_arena_j, 
+    RobotTCP* robot_tcp, double* current_ramp_tcp, double* out_of_camera_j_left, double* above_arena_j, double* above_arena_tcp,
     f32 robot_speed, f32 robot_acc)
 {
+
+    tcp_from(robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
+    current_ramp_tcp[2] = 0.329047;
+
     double pick_tcp[6];
     memcpy(pick_tcp, current_ramp_tcp, 6 * sizeof(double));
     pick_tcp[2] += 0.17;
@@ -193,5 +199,85 @@ void place_ramp_at(RTDEControlInterface* robot_control, RobotGripper* gripper, C
     }
 }
 
+
+void replace_object(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
+    RobotTCP* robot_tcp, double* current_ramp_tcp, double* out_of_camera_j_left, double* above_arena_j, double* above_arena_tcp,
+    f32 robot_speed, f32 robot_acc)
+{
+    // grab ramp from old location 
+    if (!control_state->stop) {
+        gripper->open_sync(control_state, 140);
+    }
+    double pick_tcp[6];
+    memcpy(pick_tcp, current_ramp_tcp, 6 * sizeof(double));
+    pick_tcp[2] = 0.50148;
+
+    double pick_tcp2[6];
+    memcpy(pick_tcp2, pick_tcp, 6 * sizeof(double));
+    pick_tcp2[2] = 0.329047;
+
+    PathPoint p1 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p2 = {pick_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p3 = {pick_tcp2, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    
+    std::vector<PathPoint> path0_pts = {p1, p2, p3};
+    Path path0 = create_a_path(path0_pts);
+
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path0);
+    }
+
+    // grabbing 
+    if (!control_state->stop) {
+        gripper->close_async(control_state);
+    }
+
+    // put ramp in new location  
+    double pick_tcp_path_zero_orien[6];
+    pick_tcp_path_zero_orien[0] = pick_tcp[0];
+    pick_tcp_path_zero_orien[1] = pick_tcp[1];
+    pick_tcp_path_zero_orien[2] = 0.429047;
+    pick_tcp_path_zero_orien[3] = 0;
+    pick_tcp_path_zero_orien[4] = -3.1415415898433214;
+    pick_tcp_path_zero_orien[5] = 0;
+
+    // new location 
+    double place_tcp[6];
+    tcp_from(robot_control, place_tcp, pick_tcp_path_zero_orien, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz, true);
+    
+    // slowly move down 
+    double place_tcp2[6];
+    memcpy(place_tcp2, place_tcp, 6 * sizeof(double));
+    place_tcp2[2] = 0.329047;
+    memcpy(current_ramp_tcp, place_tcp2, 6 * sizeof(double));
+
+    PathPoint p4 = {pick_tcp_path_zero_orien, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p5 = {place_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p6 = {place_tcp2, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    
+    std::vector<PathPoint> path1_pts = {p4, p5, p6};
+    Path path1 = create_a_path(path1_pts);
+
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path1);
+    }
+
+    if (!control_state->stop) {
+        gripper->open_sync(control_state, 140);
+    }
+
+    // get out of the way
+    PathPoint p7 = {place_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p8 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p9 = {out_of_camera_j_left, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+
+    std::vector<PathPoint> path2_pts = {p7, p8, p9};
+    Path path2 = create_a_path(path2_pts);
+
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path2);
+    }
+
+}
 
 #endif

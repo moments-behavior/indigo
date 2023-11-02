@@ -3,7 +3,7 @@
       <flag multiccd="enable"/>
   </option>
   <include file="three_robots.xml"/>
-  <include file="wedge_visual.xml"/>
+  <include file="wedge_aruco.xml"/>
   <visual>
     <headlight diffuse="1.0 1.0 1.0"  ambient="0.3 0.3 0.3" specular="0 0 0"/>
     <rgba haze="0.15 0.25 0.35 1"/>

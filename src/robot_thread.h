@@ -42,6 +42,10 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
     RTDEReceiveInterface robot_receive(work_ip);
     RobotGripper gripper(work_ip, 63352, true, &joint_position[6], gripper_velocity, robot->robot_state.offline_mode);
 
+    double current_ramp_tcp[6];
+    tcp_from(&robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
+    current_ramp_tcp[2] = 0.329047;
+
     std::thread virtual_robot_thread = std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper, joint_position, robot);
     while (robot->robot_state.activate) {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -63,9 +67,10 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 grab_ramp_shelf(&robot_control, &gripper, &robot->robot_state, out_of_camera_j, ramp_shelf_tcp[robot_idx], clear_off_shelf_tcp, above_arena_j, robot_speed, robot_acc);
             }
             if (action == PlaceRampAt) {
-                double current_ramp_tcp[6];
-                tcp_from(&robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
-                place_ramp_at(&robot_control, &gripper, &robot->robot_state, current_ramp_tcp, out_of_camera_left_j, above_arena_j, robot_speed, robot_acc);
+                place_ramp_at(&robot_control, &gripper, &robot->robot_state, robot_tcp, current_ramp_tcp, out_of_camera_left_j, above_arena_j, above_arena_tcp, robot_speed, robot_acc);
+            }
+            if (action == ReplaceObject) {
+                replace_object(&robot_control, &gripper, &robot->robot_state, robot_tcp, current_ramp_tcp, out_of_camera_left_j, above_arena_j, above_arena_tcp, robot_speed, robot_acc);
             }
         }
     }
