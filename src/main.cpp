@@ -243,20 +243,24 @@ int main(int argc, const char** argv)
         }
 
         {
-            ImGui::Begin("Ciriculum");
+            ImGui::Begin("Curriculum");
 
-            if (ImGui::SliderInt("Ciriculum", &ramp_object.state, 0, curriculum_ramp_loc.size()-1)) {
+            if (ImGui::SliderInt("Curriculum", &ramp_object.state, 0, curriculum_ramp_loc.size()-1)) {
 
                 mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
-                vec3 rig2mujoco_tv = {0, 0, 0};
+                vec3 rig2mujoco_tv = {0, 0, 457.468};
                 vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, curriculum_ramp_loc[ramp_object.state]);
 
                 d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
                 d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
+                d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
                 
                 mjtNum z_axis[3] = {0, 0, 1};
                 mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
 
+                set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[1], &robot_tcp[1]);
+                set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[1], &robot_tcp[1]);
+                robot_rig->robots[1].queue->push(UpdateRampTcp);
             }
 
             if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start mocap")) {
@@ -268,11 +272,12 @@ int main(int argc, const char** argv)
 
         if (ramp_object.mocap) {
             mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
-            vec3 rig2mujoco_tv = {0, 0, 0};
+            vec3 rig2mujoco_tv = {0, 0, 457.468};
             vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, ramp_object.pos);
             
             d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
             d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
+            d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
 
             mjtNum z_axis[3] = {0, 0, 1};
             mju_axisAngle2Quat(d->mocap_quat, z_axis, ramp_object.orien - 3.14159);

@@ -72,6 +72,10 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
             if (action == ReplaceObject) {
                 replace_object(&robot_control, &gripper, &robot->robot_state, robot_tcp, current_ramp_tcp, out_of_camera_left_j, above_arena_j, above_arena_tcp, robot_speed, robot_acc);
             }
+            if (action == UpdateRampTcp) {
+                tcp_from(&robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
+                current_ramp_tcp[2] = 0.329047;
+            }
         }
     }
     robot_control.stopScript();
