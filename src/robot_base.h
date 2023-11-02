@@ -21,9 +21,17 @@ struct RobotData
 };
 
 
+// contain all the object tcp states
+struct RobotTCP
+{
+    vec3 ramp_tcp;
+    f32 ramp_rz;
+    vec3 ball_tcp;
+};
+
 struct Ramp 
 {
-    u32 state;
+    int state;
     f32 orien = 0.0f; // radian  
     vec3 pos = {0.0, 0.0, 0.0}; // mm
     bool mocap=false;
@@ -156,11 +164,6 @@ void load_exp_rig_mm_degree(std::string file_name, std::vector<vec3>& curriculum
 }
 
 
-vec3 world_to_robot_tcp_transform(mat3 robot_rotation_matrix, vec3 robot_tv, vec3 world_coord)
-{
-    return (robot_rotation_matrix * world_coord + robot_tv) / 1000.0f;
-}
-
 mat3 get_ramp_rotation_matrix(f32 ramp_angle)
 {
     vec3 z_axis = {0.0f, 0.0f, 1.0f};
@@ -168,7 +171,7 @@ mat3 get_ramp_rotation_matrix(f32 ramp_angle)
 }
 
 
-vec3 get_ramp_grab_xyz_from_marker(vec3 ramp_xyz, f32 ramp_angle)
+vec3 get_ramp_grab_pos_from_marker(vec3 ramp_xyz, f32 ramp_angle)
 {
     mat3 ramp_rotation_matrix = get_ramp_rotation_matrix(ramp_angle);
     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f}; // height 13cm
@@ -176,7 +179,7 @@ vec3 get_ramp_grab_xyz_from_marker(vec3 ramp_xyz, f32 ramp_angle)
     return ramp_grab_xyz;
 }
 
-vec3 get_ball_drop_xyz(f32 fx, vec3 ramp_xyz, f32 ramp_angle)
+vec3 get_ball_drop_pos(f32 fx, vec3 ramp_xyz, f32 ramp_angle)
 {
     // fx the offset to the marker
     f32 ramp_angle_in_radian = radians(26.57);
@@ -191,6 +194,36 @@ vec3 get_ball_drop_xyz(f32 fx, vec3 ramp_xyz, f32 ramp_angle)
 vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
 {
     return (rotation_matrix * coord + tv);
+}
+
+
+f32 world2robot_rz_transfer_2c349(f32 world_angle, RobotData* robot_data)
+{
+    if(strcmp(robot_data->name, "optimus")==0) {
+        return -world_angle;
+    } else if(strcmp(robot_data->name, "grimlock")==0) {
+        return -world_angle - M_PI_2;
+    } else if (strcmp(robot_data->name, "bumblebee")==0) {
+        return M_PI_2 -world_angle;
+    } else {
+        throw std::invalid_argument("Robot world2robot_rz_transfer not supported");
+    }
+}
+
+
+void set_robot_ramp_tcp(vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, RobotTCP* robot_tcp)
+{   
+    vec3 ramp_grab_pos = get_ramp_grab_pos_from_marker(ramp_pos, ramp_rz);
+    robot_tcp->ramp_tcp = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ramp_grab_pos) / 1000.0f;
+    robot_tcp->ramp_rz = world2robot_rz_transfer_2c349(ramp_rz, robot_data);     
+}
+
+
+void set_ramp_ball_drop_tcp(f32 fx, vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, RobotTCP* robot_tcp)
+{
+    
+    vec3 ball_drop_pos = get_ball_drop_pos(fx, ramp_pos, ramp_rz);
+    robot_tcp->ball_tcp = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ball_drop_pos) / 1000.0f;
 }
 
 #endif

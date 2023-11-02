@@ -110,9 +110,9 @@ int main(int argc, const char** argv)
     load_robot_configs(robot_rig, "config/2c349_robots");
 
     bool checkbox;
-    int ramp_state = 0;
 
     Ramp ramp_object;
+    ramp_object.state = 0;
     ramp_object.mocap = false;
 
     RobotTCP robot_tcp[3];
@@ -123,13 +123,10 @@ int main(int argc, const char** argv)
     std::vector<f32> curriculum_ramp_rz;
     load_exp_rig_mm_degree(curriculum_file, curriculum_ramp_loc, curriculum_ramp_rz);
  
-    // ramp_xyz = curriculum_ramp_loc.at(optimus_state.ramp_state);
-    // ramp_angle = curriculum_ramp_rz.at(optimus_state.ramp_state);
-    // vec3 ramp_grab_xyz = get_ramp_grab_xyz_from_marker(ramp_xyz, ramp_angle);
-    // optimus_tcp_pos = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ramp_grab_xyz);       
-    // vec3 ball_drop_xyz = get_ball_drop_xyz(-74.5f, ramp_xyz, ramp_angle);
-    // optimus_balldrop_tcp = world_to_robot_tcp_transform(rotation_matrix_optimus, tvec_optimus, ball_drop_xyz);
-    // optimus_tcp_rz = -ramp_angle;
+    // here only set optimus
+    set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[1], &robot_tcp[1]);
+    set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[1], &robot_tcp[1]);
+
     f32 last_time = tick();
     f32 current_time = tick();
 
@@ -248,17 +245,17 @@ int main(int argc, const char** argv)
         {
             ImGui::Begin("Ciriculum");
 
-            if (ImGui::SliderInt("Ciriculum", &ramp_state, 0, curriculum_ramp_loc.size()-1)) {
+            if (ImGui::SliderInt("Ciriculum", &ramp_object.state, 0, curriculum_ramp_loc.size()-1)) {
 
                 mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
                 vec3 rig2mujoco_tv = {0, 0, 0};
-                vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, curriculum_ramp_loc[ramp_state]);
+                vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, curriculum_ramp_loc[ramp_object.state]);
 
                 d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
                 d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
                 
                 mjtNum z_axis[3] = {0, 0, 1};
-                mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_state] - 3.14159);
+                mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
 
             }
 
@@ -318,7 +315,7 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue = new TSQueue<int>;
                     u32 joint_start_pos = i * 7;
                     u32 actuator_velocity_pos = 6 + i*7;
-                    robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &d->actuator_velocity[actuator_velocity_pos]);
+                    robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i]);
                 } else {
                     robot_rig->robots[i].thread->join();
                 }
@@ -344,10 +341,10 @@ int main(int argc, const char** argv)
                 robot_rig->robots[i].queue->push(GrabRampShelf);
             }
 
-            if (ImGui::Button("Place ramp shelf"))
+            if (ImGui::Button("Place ramp at"))
             {
 
-                robot_rig->robots[i].queue->push(GrabRampShelf);
+                robot_rig->robots[i].queue->push(PlaceRampAt);
             }
 
             ImGui::End();

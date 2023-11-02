@@ -28,7 +28,7 @@ static f32 robot_speed = 1.1;
 static f32 robot_acc = 1.1; 
 
 
-void robot_work(RobotData* robot, int robot_idx, double* joint_position, double* gripper_velocity, Ramp* ramp) 
+void robot_work(RobotData* robot, int robot_idx, double* joint_position, double* gripper_velocity, RobotTCP* robot_tcp) 
 {   
 
     const char* work_ip;
@@ -61,6 +61,11 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
             }
             if (action == GrabRampShelf) {
                 grab_ramp_shelf(&robot_control, &gripper, &robot->robot_state, out_of_camera_j, ramp_shelf_tcp[robot_idx], clear_off_shelf_tcp, above_arena_j, robot_speed, robot_acc);
+            }
+            if (action == PlaceRampAt) {
+                double current_ramp_tcp[6];
+                tcp_from(&robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
+                place_ramp_at(&robot_control, &gripper, &robot->robot_state, current_ramp_tcp, out_of_camera_left_j, above_arena_j, robot_speed, robot_acc);
             }
         }
     }
