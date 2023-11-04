@@ -32,3 +32,8 @@ Mon Oct 30 20:21:17 2023
 ERROR: Load model error: Error: mocap body 'wedge_aruco' is not a fixed child of world
 Object name = wedge_aruco, id = 61, line = 0, column = -1
 
+Sat Nov  4 17:09:31 2023
+ERROR: Load model error: XML Error: problem reading attribute 'pos'
+Element 'body', line 0
+
+

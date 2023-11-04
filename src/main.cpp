@@ -257,6 +257,10 @@ int main(int argc, const char** argv)
                 mjtNum z_axis[3] = {0, 0, 1};
                 mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
 
+                std::cout << d->mocap_pos[0] <<"," << d->mocap_pos[1] <<"," << d->mocap_pos[2] << std::endl;
+                std::cout << d->mocap_quat[0] <<"," << d->mocap_quat[1] <<"," << d->mocap_quat[2] <<"," << d->mocap_quat[3] << std::endl;
+
+
             }
 
             if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start mocap")) {
