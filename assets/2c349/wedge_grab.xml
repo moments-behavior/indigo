@@ -2,6 +2,7 @@
   <compiler meshdir="assets"/>
   <worldbody>
     <body name="wedge_aruco" pos="0.509 0.453 0.42375" quat="-0.382682 0 0 -0.92388">
+        <freejoint/>
         <geom type="mesh" name="w0" mesh="w0" />
         <geom type="mesh" name="w1" mesh="w1" />
         <geom type="mesh" name="w2" mesh="w2" />

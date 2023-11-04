@@ -37,3 +37,7 @@ ERROR: Load model error: XML Error: problem reading attribute 'pos'
 Element 'body', line 0
 
 
+Sat Nov  4 17:16:14 2023
+ERROR: Load model error: Error: body mass is too small, cannot compute center of mass
+Object name = wedge_aruco, id = 61, line = 0, column = -1
+
