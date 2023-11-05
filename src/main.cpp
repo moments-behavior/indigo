@@ -134,6 +134,9 @@ int main(int argc, const char** argv)
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
 
+    int wedge_grab_id = mj_name2id(m, mjOBJ_JOINT, "wedge_jnt");
+    std::cout << wedge_grab_id << std::endl;
+
     while (!glfwWindowShouldClose(window->render_target))
     {
 
@@ -251,16 +254,27 @@ int main(int argc, const char** argv)
                 vec3 rig2mujoco_tv = {0, 0, 457.468};
                 vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, curriculum_ramp_loc[ramp_object.state]);
 
-                d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
-                d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
-                d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
-                
                 mjtNum z_axis[3] = {0, 0, 1};
-                mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
 
-                set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[1], &robot_tcp[1]);
-                set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[1], &robot_tcp[1]);
-                robot_rig->robots[1].queue->push(UpdateRampTcp);
+                // set mocap wedge
+                // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
+                // d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
+                // d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
+                // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
+
+                mjtNum new_wedge_pos[3] = {mujoco_ramp_loc.x / 1000, mujoco_ramp_loc.y / 1000, mujoco_ramp_loc.z / 1000};
+                mjtNum new_wedge_quat[4];
+                mju_axisAngle2Quat(new_wedge_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
+                
+                // set physics wedge
+                mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
+                mju_copy(&d->qpos[wedge_grab_id], pose_new_wedge, 7);
+
+                if (robot_rig->robots[1].robot_state.activate) {
+                    set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[1], &robot_tcp[1]);
+                    set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[1], &robot_tcp[1]);
+                    robot_rig->robots[1].queue->push(UpdateRampTcp);
+                }
             }
 
             if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start mocap")) {
