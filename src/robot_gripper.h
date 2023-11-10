@@ -13,8 +13,11 @@ public:
     void close();
     void close_async(ControlState* control_state);
     void open_sync(ControlState* control_state, int open_mm);
+    int gripper_unnormalized(f32 x);
     f32 getCurrentPosition();
 private:
+    float open_pos;
+    float close_pos;
     RobotiqGripper* gripper;
     double* virtual_gripper;
     double* virtual_gripper_velocity;

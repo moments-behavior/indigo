@@ -1,9 +1,9 @@
 #include "robot_gripper.h"
 #include <iostream>
 
-int gripper_unnormalized(f32 x)
+int RobotGripper::gripper_unnormalized(f32 x)
 {
-    f32 y = (140.0f - x) * 255.0f / 140.0f;
+    f32 y = (open_pos - x) * 255.0f / (open_pos - close_pos);
     return y;
 }
 
@@ -12,6 +12,8 @@ RobotGripper::RobotGripper(const char* ip, int port_num, bool verbose, double* m
     if (m_offline_mode) {
         f32 new_pos = gripper_unnormalized(70);
         *virtual_gripper = new_pos;
+        open_pos = 140.0f;
+        close_pos = 0.0f;
     } else {
         gripper = new RobotiqGripper(ip, 63352, true);
         gripper->connect();
@@ -27,9 +29,11 @@ RobotGripper::RobotGripper(const char* ip, int port_num, bool verbose, double* m
         gripper->setUnit(RobotiqGripper::SPEED, RobotiqGripper::UNIT_NORMALIZED);
         gripper->setUnit(RobotiqGripper::FORCE, RobotiqGripper::UNIT_NORMALIZED);
 
+        gripper->autoCalibrate();
         gripper->setPositionRange_mm(140);
-        std::cout << "OpenPosition: " << gripper->getOpenPosition() << "  ClosedPosition: " << gripper->getClosedPosition()
-                << std::endl;
+        this->open_pos = gripper->getOpenPosition();
+        this->close_pos = gripper->getClosedPosition();
+        
         // We preset force and and speed so we don't need to pass it to the following move functions
         gripper->setForce(0.05);
         gripper->setSpeed(0.9);
