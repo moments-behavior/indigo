@@ -17,9 +17,9 @@ struct RobotData
     ControlState robot_state;
     bool sync_virtual_robot;
     TSQueue<int>* queue;
-    std::thread* thread; 
-};
+    std::thread* thread;
 
+};
 
 // contain all the object tcp states
 struct RobotTCP
@@ -74,7 +74,6 @@ void initialize_robot_rig_2c349(RobotRig* robot_rig)
 {
     robot_rig->num_robots = 3;
     robot_rig->robots = (RobotData *)malloc(sizeof(RobotData) * robot_rig->num_robots);
-
     initialize_robot(&robot_rig->robots[0], "bumblebee", "192.168.20.30", "192.168.56.101");
     initialize_robot(&robot_rig->robots[1], "optimus", "192.168.20.31", "192.168.56.102");
     initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.20.32", "192.168.56.103");
@@ -196,6 +195,13 @@ vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
     return (rotation_matrix * coord + tv);
 }
 
+vec3 inverse_coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
+{
+    // get inverse transfer
+    mat3 inverse_r_matrix = transpose(rotation_matrix);
+    vec3 inverse_tv = inverse_r_matrix * tv * (-1.0f);
+    return (inverse_r_matrix * coord + inverse_tv);
+}
 
 f32 world2robot_rz_transfer_2c349(f32 world_angle, RobotData* robot_data)
 {
@@ -209,7 +215,6 @@ f32 world2robot_rz_transfer_2c349(f32 world_angle, RobotData* robot_data)
         throw std::invalid_argument("Robot world2robot_rz_transfer not supported");
     }
 }
-
 
 void set_robot_ramp_tcp(vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, RobotTCP* robot_tcp)
 {   

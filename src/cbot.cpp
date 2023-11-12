@@ -30,15 +30,6 @@ std::string CurrentTimeStr()
 }
 #define CURRENT_TIME_STR CurrentTimeStr().c_str()
 
-double joint_position[21]{0};  // last dimension for the gripper 
-
-
-void my_controller(const mjModel* m, mjData* d)
-{
-    for (int i=0; i<m->nu; i++) {
-        d->ctrl[i] = joint_position[i];
-    }
-}
 
 // Main code
 int main(int argc, const char** argv)
@@ -57,20 +48,8 @@ int main(int argc, const char** argv)
         server_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
     }
 
-    
-    // MuJoCo data structures
-    mjModel* m = NULL;                  // MuJoCo model
-    mjvCamera cam;                      // abstract camera
-    mjvOption opt;                      // visualization options
-    mjvScene scn;                       // abstract scene
-    mjrContext con;                     // custom GPU context
-    mjData *d;
-
-
-    load_model(m);
-    d = mj_makeData(m);
-    mj_resetData(m, d);
-    mj_forward(m, d);
+    mj_context mj_c;
+    initialize_mujoco_data(&mj_c);
 
     u32 win_width = 1920;
     u32 win_height = 1080;
@@ -86,30 +65,16 @@ int main(int argc, const char** argv)
 
     FrameBuffer sceneBuffer(win_width, win_height);
     sceneBuffer.Bind();
-    // initialize visualization data structures
-    mjv_defaultCamera(&cam);
-    mjv_defaultOption(&opt);
-    mjv_defaultScene(&scn);
-    mjr_defaultContext(&con);
-    mjv_makeScene(m, &scn, 2000);                // space for 2000 objects
-    mjr_makeContext(m, &con, mjFONTSCALE_150);   // model-specific context
-    mjrRect viewport = mjr_maxViewport(&con);
+    set_mujoco_scene(&mj_c);
+    mjrRect viewport = mjr_maxViewport(&mj_c.con);
     sceneBuffer.Unbind();
-
-    cam.distance = 5;
-    cam.lookat[0] = 0;
-    cam.lookat[0] = 0;
-    cam.lookat[0] = 0;
-    cam.elevation = -35;
-
+    set_mujoco_camera(&mj_c);
     mjcb_control = my_controller;
 
     
     RobotRig* robot_rig = (RobotRig *)malloc(sizeof(robot_rig));
     initialize_robot_rig_2c349(robot_rig);
     load_robot_configs(robot_rig, "config/2c349_robots");
-
-    bool checkbox;
 
     Ramp ramp_object;
     ramp_object.state = 0;
@@ -134,7 +99,7 @@ int main(int argc, const char** argv)
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
 
-    int wedge_grab_id = mj_name2id(m, mjOBJ_JOINT, "wedge_jnt");
+    int wedge_grab_id = mj_name2id(mj_c.m, mjOBJ_JOINT, "wedge_jnt");
     std::cout << wedge_grab_id << std::endl;
 
     while (!glfwWindowShouldClose(window->render_target))
@@ -189,20 +154,10 @@ int main(int argc, const char** argv)
                     break;
                 } });
 
-
-
-        mjtNum simstart = d->time;
-        while( d->time - simstart < 1.0/60.0 )
-        {
-            mj_step(m, d);
-        }
-
+        step_mujoco(&mj_c);
         sceneBuffer.Bind();
-        mjv_updateScene(m, d, &opt, NULL, &cam, mjCAT_ALL, &scn);
-        mjr_render(viewport, &scn, &con);
+        mujoco_update_render_scene(&mj_c, viewport);
         sceneBuffer.Unbind();
-
-
         create_new_frame();
         
         {
@@ -230,14 +185,14 @@ int main(int argc, const char** argv)
             if (is_hovered)
             {
                 ImVec2 drag_delta_right = ImGui::GetMouseDragDelta(ImGuiMouseButton_Right);
-                mjv_moveCamera(m, mjMOUSE_MOVE_H, 5 * sign(drag_delta_right.x)/height, 5 * sign(drag_delta_right.y)/height, &scn, &cam);
+                mjv_moveCamera(mj_c.m, mjMOUSE_MOVE_H, 5 * sign(drag_delta_right.x)/height, 5 * sign(drag_delta_right.y)/height, &mj_c.scn, &mj_c.cam);
 
                 ImVec2 drag_delta_left = ImGui::GetMouseDragDelta(ImGuiMouseButton_Left);
-                mjv_moveCamera(m, mjMOUSE_ROTATE_H, 5 * sign(drag_delta_left.x)/height, 5 * sign(drag_delta_left.y)/height, &scn, &cam);
+                mjv_moveCamera(mj_c.m, mjMOUSE_ROTATE_H, 5 * sign(drag_delta_left.x)/height, 5 * sign(drag_delta_left.y)/height, &mj_c.scn, &mj_c.cam);
 
                 float wheel = ImGui::GetIO().MouseWheel;
                 if (wheel) {
-                    mjv_moveCamera(m, mjMOUSE_ZOOM, 0, wheel/10.0, &scn, &cam);
+                    mjv_moveCamera(mj_c.m, mjMOUSE_ZOOM, 0, wheel/10.0, &mj_c.scn, &mj_c.cam);
                 }
             }
 
@@ -250,10 +205,7 @@ int main(int argc, const char** argv)
 
             if (ImGui::SliderInt("Curriculum", &ramp_object.state, 0, curriculum_ramp_loc.size()-1)) {
 
-                mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
-                vec3 rig2mujoco_tv = {0, 0, 457.468};
                 vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, curriculum_ramp_loc[ramp_object.state]);
-
                 mjtNum z_axis[3] = {0, 0, 1};
 
                 // set mocap wedge
@@ -268,11 +220,29 @@ int main(int argc, const char** argv)
                 
                 // set physics wedge
                 mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
-                mju_copy(&d->qpos[wedge_grab_id], pose_new_wedge, 7);
+                mju_copy(&mj_c.d->qpos[wedge_grab_id], pose_new_wedge, 7);
 
                 if (robot_rig->robots[1].robot_state.activate) {
                     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[1], &robot_tcp[1]);
                     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[1], &robot_tcp[1]);
+                    robot_rig->robots[1].queue->push(UpdateRampTcp);
+                }
+            }
+
+            if (ImGui::Button("On shelf")) {
+                
+                mjtNum new_wedge_pos[3] = {569.983826 / 1000.0f, 1423.485229 / 1000.0f, 1192.865234 / 1000.0f};
+                mjtNum new_wedge_quat[4];
+                
+                mjtNum z_axis[3] = {0, 0, 1};
+                mju_axisAngle2Quat(new_wedge_quat, z_axis, 0.0f);
+                
+                // set physics wedge
+                mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
+                mju_copy(&mj_c.d->qpos[wedge_grab_id], pose_new_wedge, 7);
+
+                if (robot_rig->robots[1].robot_state.activate) {
+                    set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[1], &robot_tcp[1]);
                     robot_rig->robots[1].queue->push(UpdateRampTcp);
                 }
             }
@@ -289,12 +259,12 @@ int main(int argc, const char** argv)
             vec3 rig2mujoco_tv = {0, 0, 457.468};
             vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, ramp_object.pos);
             
-            d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
-            d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
-            d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
+            mj_c.d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
+            mj_c.d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
+            mj_c.d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
 
             mjtNum z_axis[3] = {0, 0, 1};
-            mju_axisAngle2Quat(d->mocap_quat, z_axis, ramp_object.orien - 3.14159);
+            mju_axisAngle2Quat(mj_c.d->mocap_quat, z_axis, ramp_object.orien - 3.14159);
         }
 
         {
@@ -334,7 +304,7 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue = new TSQueue<int>;
                     u32 joint_start_pos = i * 7;
                     u32 actuator_velocity_pos = 6 + i*7;
-                    robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i]);
+                    robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i]);
                 } else {
                     robot_rig->robots[i].thread->join();
                 }
@@ -359,6 +329,7 @@ int main(int argc, const char** argv)
             {
                 robot_rig->robots[i].queue->push(GrabRampShelf);
             }
+            
 
             if (ImGui::Button("Place ramp at"))
             {
@@ -377,6 +348,17 @@ int main(int argc, const char** argv)
                 set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
                 set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
                 robot_rig->robots[i].queue->push(ReplaceObject);
+            }
+
+               
+            if (ImGui::Button("Put ramp shelf"))
+            {
+                robot_rig->robots[i].queue->push(PutRampShelf);
+            } 
+
+            if (ImGui::Button("Get pose")) 
+            {
+                robot_rig->robots[i].queue->push(GetPose);
             }
 
             ImGui::End();
