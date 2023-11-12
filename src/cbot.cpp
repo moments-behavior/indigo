@@ -231,7 +231,7 @@ int main(int argc, const char** argv)
 
             if (ImGui::Button("On shelf")) {
                 
-                mjtNum new_wedge_pos[3] = {569.983826 / 1000.0f, 1423.485229 / 1000.0f, 1192.865234 / 1000.0f};
+                mjtNum new_wedge_pos[3] = {569.98 / 1000.0f, 1508.0 / 1000.0f, 1102.9 / 1000.0f};
                 mjtNum new_wedge_quat[4];
                 
                 mjtNum z_axis[3] = {0, 0, 1};
