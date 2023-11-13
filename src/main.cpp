@@ -118,7 +118,7 @@ int main(int argc, const char** argv)
     RobotTCP robot_tcp[3];
 
     // load curriculum
-    std::string curriculum_file = "config/exp_rig_mm_radian.json";
+    std::string curriculum_file = "config/exp_rig_mm_degree1.json";
     std::vector<vec3> curriculum_ramp_loc;
     std::vector<f32> curriculum_ramp_rz;
     load_exp_rig_mm_degree(curriculum_file, curriculum_ramp_loc, curriculum_ramp_rz);
