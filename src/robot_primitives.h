@@ -175,7 +175,7 @@ void put_ramp_shelf(RTDEControlInterface* robot_control, RobotGripper* gripper, 
 
     double above_ramp_shelf[6];
     memcpy(above_ramp_shelf, ramp_shelf, sizeof(above_ramp_shelf));
-    above_ramp_shelf[2] += 0.03; // need test with real robot
+    above_ramp_shelf[2] += 0.035; // need test with real robot
 
     PathPoint p5 = {above_ramp_shelf, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
     PathPoint p6 = {out_of_camera_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
