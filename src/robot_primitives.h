@@ -100,6 +100,48 @@ void grab_ramp_shelf(RTDEControlInterface* robot_control, RobotGripper* gripper,
     }
 }
 
+
+void pick_up_ramp(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state,
+    double* above_arena_j, double* current_ramp_tcp, f32 robot_speed, f32 robot_acc)
+{
+    // grab ramp from old location 
+    if (!control_state->stop) {
+        gripper->open_sync(control_state, 140);
+    }
+    double pick_tcp[6];
+    memcpy(pick_tcp, current_ramp_tcp, 6 * sizeof(double));
+    pick_tcp[2] = 0.50148;
+
+    double pick_tcp2[6];
+    memcpy(pick_tcp2, pick_tcp, 6 * sizeof(double));
+    pick_tcp2[2] = 0.329047;
+
+    PathPoint p1 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p2 = {pick_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p3 = {pick_tcp2, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    
+    std::vector<PathPoint> path0_pts = {p1, p2, p3};
+    Path path0 = create_a_path(path0_pts);
+
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path0);
+    }
+
+    // grabbing 
+    if (!control_state->stop) {
+        gripper->close_async(control_state);
+    }
+ 
+    PathPoint p4 = {pick_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p5 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+
+    std::vector<PathPoint> path1_pts = {p4, p5};
+    Path path1 = create_a_path(path1_pts);
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path1);
+    }
+}
+
 void put_ramp_shelf(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
     double* out_of_camera_j, double* ramp_shelf, double* clear_off_shelf_j, double* above_arena_j,
     f32 robot_speed, f32 robot_acc)
@@ -110,7 +152,11 @@ void put_ramp_shelf(RTDEControlInterface* robot_control, RobotGripper* gripper, 
 
     double ramp_shelf_slight_up[6];
     memcpy(ramp_shelf_slight_up, ramp_shelf, sizeof(ramp_shelf_slight_up));
-    ramp_shelf_slight_up[2] += 0.005;
+    if (control_state->offline_mode) {
+        ramp_shelf_slight_up[2] -= 0.01;
+    } else {
+        ramp_shelf_slight_up[2] += 0.005;
+    }
 
     PathPoint p1 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
     PathPoint p2 = {clear_off_shelf_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
@@ -129,7 +175,7 @@ void put_ramp_shelf(RTDEControlInterface* robot_control, RobotGripper* gripper, 
 
     double above_ramp_shelf[6];
     memcpy(above_ramp_shelf, ramp_shelf, sizeof(above_ramp_shelf));
-    above_ramp_shelf[2] += 0.1;
+    above_ramp_shelf[2] += 0.03; // need test with real robot
 
     PathPoint p5 = {above_ramp_shelf, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
     PathPoint p6 = {out_of_camera_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
@@ -278,6 +324,33 @@ void replace_object(RTDEControlInterface* robot_control, RobotGripper* gripper, 
         move_path_async(robot_control, control_state, path2);
     }
 
+}
+
+
+void get_pose(RTDEReceiveInterface* robot_receive, mat3 rotation_matrix, vec3 tvec)
+{
+    std::vector<double> actual_tcp_pose = robot_receive->getActualTCPPose();
+    std::vector<double> actual_joint_q = robot_receive->getActualQ();
+    std::cout << "actual_tcp_pose: " << std::endl;
+    for(int i=0; i < actual_tcp_pose.size(); i++)
+        std::cout << actual_tcp_pose.at(i) << ' ';
+    std::cout << std::endl;
+
+    std::cout << "actual_joint_q: " << std::endl;
+    for(int i=0; i < actual_joint_q.size(); i++)
+        std::cout << actual_joint_q.at(i) << ' ';
+    std::cout << std::endl;
+
+    vec3 tcp_pos = {actual_tcp_pose[0] * 1000.0f, actual_tcp_pose[1] * 1000.0f, actual_tcp_pose[2] * 1000.0f};
+    vec3 rig_tcp_pos = inverse_coordinate_transfer(rotation_matrix, tvec, tcp_pos);
+    printf("rig space: ");
+    print_vec(rig_tcp_pos);
+    printf("\n");
+
+    vec3 mujoco_tcp_pos = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, rig_tcp_pos);
+    printf("mujoco space: ");
+    print_vec(mujoco_tcp_pos);
+    printf("\n");
 }
 
 #endif

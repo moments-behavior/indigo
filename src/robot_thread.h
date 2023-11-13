@@ -76,6 +76,13 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 tcp_from(&robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
                 current_ramp_tcp[2] = 0.329047;
             }
+            if (action == PutRampShelf) {
+                pick_up_ramp(&robot_control, &gripper, &robot->robot_state, above_arena_j, current_ramp_tcp, robot_speed, robot_acc);
+                put_ramp_shelf(&robot_control, &gripper, &robot->robot_state, out_of_camera_j, ramp_shelf_tcp[robot_idx], clear_off_shelf_j, above_arena_j, robot_speed, robot_acc);
+            }
+            if (action == GetPose) {
+                get_pose(&robot_receive, robot->rotation_matrix, robot->tvec);
+            }
         }
     }
     robot_control.stopScript();
