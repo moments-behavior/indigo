@@ -152,7 +152,11 @@ void put_ramp_shelf(RTDEControlInterface* robot_control, RobotGripper* gripper, 
 
     double ramp_shelf_slight_up[6];
     memcpy(ramp_shelf_slight_up, ramp_shelf, sizeof(ramp_shelf_slight_up));
-    ramp_shelf_slight_up[2] += 0.005;
+    if (control_state->offline_mode) {
+        ramp_shelf_slight_up[2] -= 0.01;
+    } else {
+        ramp_shelf_slight_up[2] += 0.005;
+    }
 
     PathPoint p1 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
     PathPoint p2 = {clear_off_shelf_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
@@ -171,7 +175,7 @@ void put_ramp_shelf(RTDEControlInterface* robot_control, RobotGripper* gripper, 
 
     double above_ramp_shelf[6];
     memcpy(above_ramp_shelf, ramp_shelf, sizeof(above_ramp_shelf));
-    above_ramp_shelf[2] += 0.1;
+    above_ramp_shelf[2] += 0.03; // need test with real robot
 
     PathPoint p5 = {above_ramp_shelf, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
     PathPoint p6 = {out_of_camera_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
