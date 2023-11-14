@@ -17,12 +17,19 @@ static double ramp_shelf_tcp[3][6] = {
 };
 
 static double ball_tcp[3][6] = {
-    {-0.09703697741133352, 0.2800309524622899, 1.0346778081705243, -2.522254245935718, 0.18379531249136685, -0.16701885830780475},
+    {-0.781477772372435, 0.4169685114219249, 0.8497053704825309, -2.2395057195846095, 0.011826534513307826, 0.049843992935664945},
     {-0.09592771218895824, 0.2806866730425414, 1.0315239613763585, -2.5221402329340226, 0.1838843948071184, -0.16709947329660702},
     {-0.09515541835134515, 0.28330447055535884, 1.0206619055003239, -2.5222536864981753, 0.18381825968080992, -0.16709431889891618}
 };
 
 static double ball_to_dispenser_tcp[6] = {0.0, -0.01206919,  0.05445303, 0.0, 0.0, 0.0};
+
+// todo, make this part of curriculum, recalibrate grimlock 
+static double drop_ball_tcp[3][6] = {
+    {-0.24649784220928028, -0.6780627286027529, 0.155, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655},
+    {-0.24649784220928028, -0.6780627286027529, 0.155, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655},
+    {0.14012911977911227, -0.5821583612758228, 0.39649682575856534, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655}
+};
 
 static f32 robot_speed = 1.1;
 static f32 robot_acc = 1.1; 
@@ -62,6 +69,15 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
             }
             if (action == GrabBall) {
                 grab_ball(&robot_control, &gripper, &robot->robot_state, out_of_camera_left_j, ball_to_dispenser_tcp, ball_tcp[robot_idx], above_arena_j, robot_speed, robot_acc);
+            }
+            if (action == GiveBall) {
+                give_ball(&robot_control, &gripper, &robot->robot_state, drop_ball_tcp[robot_idx], robot_speed, robot_acc);
+            }
+            if (action == DropBall) {
+                std::vector<double> current_tcp_pos = robot_receive.getActualTCPPose();
+                double current_tcp_array[6];
+                std::copy(current_tcp_pos.begin(), current_tcp_pos.end(), current_tcp_array);
+                drop_ball(&robot_control, &gripper, &robot->robot_state, current_tcp_array, above_arena_j, robot_speed, robot_acc);
             }
             if (action == GrabRampShelf) {
                 grab_ramp_shelf(&robot_control, &gripper, &robot->robot_state, out_of_camera_j, ramp_shelf_tcp[robot_idx], clear_off_shelf_tcp, above_arena_j, robot_speed, robot_acc);

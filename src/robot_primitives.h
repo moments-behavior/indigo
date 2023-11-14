@@ -22,7 +22,6 @@ void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, RobotGripper
     }
 }
 
-
 void grab_ball(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
     double* out_of_camera_j_left, double* ball_to_dispenser_tcp, double* ball_tcp, double* above_arena_j, 
     f32 robot_speed, f32 robot_acc) 
@@ -55,6 +54,44 @@ void grab_ball(RTDEControlInterface* robot_control, RobotGripper* gripper, Contr
 
     if (!control_state->stop) {
         move_path_async(robot_control, control_state, path1);
+    }
+}
+
+void give_ball(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, double* drop_ball_tcp, f32 robot_speed, f32 robot_acc)
+{
+    double drop_ball_tcp_up[6];
+    memcpy(drop_ball_tcp_up, drop_ball_tcp, sizeof(drop_ball_tcp_up));
+    drop_ball_tcp_up[2] += 0.1;
+
+    PathPoint p1 = {drop_ball_tcp_up, PathEntry::MoveJ, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 
+    PathPoint p2 = {drop_ball_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 
+
+    std::vector<PathPoint> path0_pts = {p1, p2};
+    Path path0 = create_a_path(path0_pts);
+
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path0);
+    }
+}
+
+void drop_ball(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, double* current_tcp, double* above_arena_j, f32 robot_speed, f32 robot_acc)
+{
+    double drop_ball_tcp_up[6];
+    memcpy(drop_ball_tcp_up, current_tcp, sizeof(drop_ball_tcp_up));
+    drop_ball_tcp_up[2] = drop_ball_tcp_up[2] + 0.1;
+
+    PathPoint p1 = {drop_ball_tcp_up, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 
+    PathPoint p2 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0}; 
+    
+    std::vector<PathPoint> path0_pts = {p1, p2};
+    Path path0 = create_a_path(path0_pts); 
+
+    if (!control_state->stop) {
+        gripper->open_sync(control_state, 140);
+    }
+
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path0);
     }
 }
 

@@ -325,6 +325,16 @@ int main(int argc, const char** argv)
                 robot_rig->robots[i].queue->push(GrabBall);
             }
 
+            if (ImGui::Button("Give ball"))
+            {
+                robot_rig->robots[i].queue->push(GiveBall);
+            }
+
+            if (ImGui::Button("Drop ball"))
+            {
+                robot_rig->robots[i].queue->push(DropBall);
+            }
+
             if (ImGui::Button("Grab ramp shelf"))
             {
                 robot_rig->robots[i].queue->push(GrabRampShelf);

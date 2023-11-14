@@ -30,8 +30,5 @@
     <body name="arena" pos="0.0 0.0 0.174625" quat="1.0 0.0 0.0 0.0">
       <geom type="box" size="0.762 0.762 0.174625" material="wood"/>
     </body>
-    <body name="optimus_ws" pos="0.339 1.531 1.016" quat="1.0 0.0 0.0 0.0">
-      <geom type="box" size="0.339 0.14 0.01" material="creamy"/>
-    </body>
   </worldbody>
 </mujoco>

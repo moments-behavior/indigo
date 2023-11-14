@@ -23,7 +23,7 @@ void print_status(int status) {
 void moveJ_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<double>& joint_psn, double speed, double acceleration)
 {
 
-    std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+    // std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
     grimlock_control->moveJ(joint_psn, speed, acceleration, true);  
 
 
@@ -32,7 +32,7 @@ void moveJ_async(RTDEControlInterface* grimlock_control, ControlState* control_s
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    std::cout << "Async movej started.. " << std::endl;
+    // std::cout << "Async movej started.. " << std::endl;
 
     while (grimlock_control->getAsyncOperationProgress() >= 0)
     {
@@ -41,7 +41,7 @@ void moveJ_async(RTDEControlInterface* grimlock_control, ControlState* control_s
         }
         else {
             grimlock_control->stopJ(1.0);
-            std::cout << "Async path interrupted" << std::endl;
+            // std::cout << "Async path interrupted" << std::endl;
             return;
         }
     }
@@ -51,7 +51,7 @@ void moveJ_async(RTDEControlInterface* grimlock_control, ControlState* control_s
 void moveL_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<double>& tcp, double speed, double acceleration)
 {
 
-    std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+    // std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
     grimlock_control->moveL(tcp, speed, acceleration, true);  
 
 
@@ -60,7 +60,7 @@ void moveL_async(RTDEControlInterface* grimlock_control, ControlState* control_s
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    std::cout << "Async movej started.. " << std::endl;
+    // std::cout << "Async movej started.. " << std::endl;
 
     while (grimlock_control->getAsyncOperationProgress() >= 0)
     {
@@ -69,18 +69,18 @@ void moveL_async(RTDEControlInterface* grimlock_control, ControlState* control_s
         }
         else {
             grimlock_control->stopL(1.0);
-            std::cout << "Async path interrupted" << std::endl;
+            // std::cout << "Async path interrupted" << std::endl;
             return;
         }
     }
-    std::cout << "end: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+    // std::cout << "end: " << grimlock_control->getAsyncOperationProgress() << std::endl;
 }
 
 
 void moveJ_path_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<std::vector<double>>& path)
 {
 
-    std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+    // std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
     grimlock_control->moveJ(path, true);  
 
 
@@ -89,7 +89,7 @@ void moveJ_path_async(RTDEControlInterface* grimlock_control, ControlState* cont
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    std::cout << "Async movej started.. " << std::endl;
+    // std::cout << "Async movej started.. " << std::endl;
 
     while (grimlock_control->getAsyncOperationProgress() >= 0)
     {
@@ -98,28 +98,28 @@ void moveJ_path_async(RTDEControlInterface* grimlock_control, ControlState* cont
         }
         else {
             grimlock_control->stopJ(1.0);
-            std::cout << "Async path interrupted" << std::endl;
+            // std::cout << "Async path interrupted" << std::endl;
             return;
         }
     }
-    std::cout << "end: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+    // std::cout << "end: " << grimlock_control->getAsyncOperationProgress() << std::endl;
 }
 
 void move_path_async(RTDEControlInterface* grimlock_control, ControlState* control_state, ur_rtde::Path& path)
 {
-    std::cout << "Move path asynchronously with progress feedback..." << std::endl;
-    std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+    // std::cout << "Move path asynchronously with progress feedback..." << std::endl;
+    // std::cout << "before start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
     grimlock_control->movePath(path, true);
-    std::cout << "after start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+    // std::cout << "after start: " << grimlock_control->getAsyncOperationProgress() << std::endl;
     // Wait for start of asynchronous operation
     while (grimlock_control->getAsyncOperationProgress() < 0)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    std::cout << "Async path started.. " << std::endl;
+    // std::cout << "Async path started.. " << std::endl;
     // Wait for end of asynchronous operation
     int waypoint = -1;
-    std::cout << "at beginning: " << grimlock_control->getAsyncOperationProgress() << std::endl;
+    // std::cout << "at beginning: " << grimlock_control->getAsyncOperationProgress() << std::endl;
     while (grimlock_control->getAsyncOperationProgress() >= 0)
     {
         if (!control_state->stop) {
@@ -128,15 +128,15 @@ void move_path_async(RTDEControlInterface* grimlock_control, ControlState* contr
             if (new_waypoint != waypoint)
             {
                 waypoint = new_waypoint;
-                std::cout << "Moving to path waypoint " << waypoint << std::endl;
+                // std::cout << "Moving to path waypoint " << waypoint << std::endl;
             }
         } else {
             grimlock_control->stopJ(1.0);
-            std::cout << "Async path interrupted" << std::endl;
+            // std::cout << "Async path interrupted" << std::endl;
             return;
         }
     }
-    std::cout << "Async path finished...\n\n" << std::endl;
+    // std::cout << "Async path finished...\n\n" << std::endl;
 }
 
 void gripper_close_async(RobotiqGripper* gripper, ControlState* control_state)
@@ -146,10 +146,10 @@ void gripper_close_async(RobotiqGripper* gripper, ControlState* control_state)
     while (gripper->objectDetectionStatus() == RobotiqGripper::MOVING)
     {
         if (!control_state->stop) {
-            std::cout << "waiting..." << std::endl;
+            // std::cout << "waiting..." << std::endl;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         } else {
-            std::cout << "Gripper interrupted" << std::endl;
+            // std::cout << "Gripper interrupted" << std::endl;
             return;
         }
     }
