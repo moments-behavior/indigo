@@ -385,42 +385,42 @@ int main(int argc, const char** argv)
                 ImGui::PopStyleColor(1);
             }
 
-            if (ImGui::Button("Grab ramp shelf"))
-            {
-                robot_rig->robots[i].queue->push(GrabRampShelf);
-            }
+            // if (ImGui::Button("Grab ramp shelf"))
+            // {
+            //     robot_rig->robots[i].queue->push(GrabRampShelf);
+            // }
             
-            if (ImGui::Button("Place ramp at"))
-            {
-                set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                robot_rig->robots[i].queue->push(PlaceRampAt);
-            }
+            // if (ImGui::Button("Place ramp at"))
+            // {
+            //     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
+            //     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
+            //     robot_rig->robots[i].queue->push(PlaceRampAt);
+            // }
 
-            if (ImGui::Button("Replace ramp"))
-            {
-                if (ramp_object.state == curriculum_ramp_loc.size() - 1) {
-                    ramp_object.state = 0;
-                } else {
-                    ramp_object.state++;
-                }
-                set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                robot_rig->robots[i].queue->push(ReplaceObject);
-            }
+            // if (ImGui::Button("Replace ramp"))
+            // {
+            //     if (ramp_object.state == curriculum_ramp_loc.size() - 1) {
+            //         ramp_object.state = 0;
+            //     } else {
+            //         ramp_object.state++;
+            //     }
+            //     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
+            //     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
+            //     robot_rig->robots[i].queue->push(ReplaceObject);
+            // }
 
                
-            if (ImGui::Button("Put ramp shelf"))
-            {
-                robot_rig->robots[i].queue->push(PutRampShelf);
-            } 
+            // if (ImGui::Button("Put ramp shelf"))
+            // {
+            //     robot_rig->robots[i].queue->push(PutRampShelf);
+            // } 
 
-            if (ImGui::Button("Get pose")) 
-            {
-                robot_rig->robots[i].queue->push(GetPose);
-            }
+            // if (ImGui::Button("Get pose")) 
+            // {
+            //     robot_rig->robots[i].queue->push(GetPose);
+            // }
 
-            ImGui::End();
+            // ImGui::End();
         }
 
         {
