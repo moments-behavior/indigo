@@ -65,8 +65,8 @@ void initialize_robot(RobotData* robot, const char* name , const char* ip, const
     robot->robot_state.offline_mode = false;
     robot->robot_state.stop = false;
     robot->robot_state.jogging = false;
-    
     robot->sync_virtual_robot = true;
+    robot->robot_state.state = 0;
 } 
 
 
