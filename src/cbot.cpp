@@ -31,6 +31,12 @@ std::string CurrentTimeStr()
 #define CURRENT_TIME_STR CurrentTimeStr().c_str()
 
 
+struct ShelterContext {
+    bool network_on = false;
+    bool entry_open = true;
+    ENetPeer *peer;
+};
+
 // Main code
 int main(int argc, const char** argv)
 {
@@ -40,13 +46,19 @@ int main(int argc, const char** argv)
         printf("Network innitialize failed.");
     }
 
-    ENetPeer *server_connection;
+    ENetPeer *orange_connection;
+
+
+
+
     EnetContext client;
-    if (enet_initialize(&client, 0, 1))
+    if (enet_initialize(&client, 0, 2))
     {
         printf("Network Initialized!\n");
-        server_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
     }
+
+    // for simple shelter
+    ShelterContext shelter_context;
 
     mj_context mj_c;
     initialize_mujoco_data(&mj_c);
@@ -115,10 +127,14 @@ int main(int argc, const char** argv)
                 //New connection request or an existing peer accepted our connection request
                 case ENET_EVENT_TYPE_CONNECT:
                     {
-                        if (evnt.peer == server_connection)
+                        if (evnt.peer == orange_connection)
                         {
-                            printf("Network: Successfully connected to server! \n");
-                        }	
+                            printf("Network: Successfully connected to Orange! \n");
+                        }
+                        if (evnt.peer == shelter_context.peer)
+                        {
+                            printf("Network: Successfully connected to SimpleShelter! \n");
+                        }
                     }
                     break;
 
@@ -247,6 +263,10 @@ int main(int argc, const char** argv)
                 }
             }
 
+            if (ImGui::Button("Connect to Orange")) {
+                orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
+            }
+
             if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start mocap")) {
                 ramp_object.mocap = !ramp_object.mocap;
             }
@@ -373,6 +393,81 @@ int main(int argc, const char** argv)
 
             ImGui::End();
         }
+
+        {
+            ImGui::Begin("Simpleshelter");
+            if (ImGui::Button(shelter_context.network_on ? "Connected": "Connect"))
+            {
+                shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
+                std::cout << shelter_context.peer << std::endl;
+                if (shelter_context.peer) {
+                    shelter_context.network_on = true;
+                }
+            }
+
+            if (ImGui::Button("Reward"))
+            {
+                ENetPacket *packet = enet_packet_create("reward",
+                                                        strlen("reward") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                /* Send the packet to the peer over channel id 0. */
+                /* One could also broadcast the packet by         */
+                /* enet_host_broadcast (host, 0, packet);         */
+                enet_peer_send(shelter_context.peer, 0, packet);
+
+            }
+
+            if (ImGui::Button(shelter_context.entry_open ? "Close Door" : "Open Door"))
+            {
+                if (shelter_context.entry_open)
+                {
+                    ENetPacket *packet = enet_packet_create("Close Door",
+                                                            strlen("Close Door") + 1,
+                                                            ENET_PACKET_FLAG_RELIABLE);
+                    /* Send the packet to the peer over channel id 0. */
+                    /* One could also broadcast the packet by         */
+                    /* enet_host_broadcast (host, 0, packet);         */
+                    enet_peer_send(shelter_context.peer, 0, packet);
+                }
+                else
+                {
+                    ENetPacket *packet = enet_packet_create("Open Door",
+                                                            strlen("Open Door") + 1,
+                                                            ENET_PACKET_FLAG_RELIABLE);
+                    /* Send the packet to the peer over channel id 0. */
+                    /* One could also broadcast the packet by         */
+                    /* enet_host_broadcast (host, 0, packet);         */
+                    enet_peer_send(shelter_context.peer, 0, packet);
+                }
+                shelter_context.entry_open = !shelter_context.entry_open;
+            }
+
+            if (ImGui::Button("Ball Door Toggle"))
+            {
+               
+                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+                                                        strlen("Ball Door Toggle") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                /* Send the packet to the peer over channel id 0. */
+                /* One could also broadcast the packet by         */
+                /* enet_host_broadcast (host, 0, packet);         */
+                enet_peer_send(shelter_context.peer, 0, packet);
+            }
+
+            if (ImGui::Button("Restart Motors")) {
+                ENetPacket *packet = enet_packet_create("Restart Motors",
+                                                        strlen("Restart Motors") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                /* Send the packet to the peer over channel id 0. */
+                /* One could also broadcast the packet by         */
+                /* enet_host_broadcast (host, 0, packet);         */
+                enet_peer_send(shelter_context.peer, 0, packet);
+            }
+
+            ImGui::End();
+        }
+
+
 
         render_a_frame(window);
     }

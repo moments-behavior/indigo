@@ -15,7 +15,7 @@ RobotGripper::RobotGripper(const char* ip, int port_num, bool verbose, double* m
         open_pos = 140.0f;
         close_pos = 0.0f;
     } else {
-        gripper = new RobotiqGripper(ip, 63352, true);
+        gripper = new RobotiqGripper(ip, 63352);
         gripper->connect();
         // Test emergency release functionality
         if (!gripper->isActive())
