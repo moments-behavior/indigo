@@ -420,7 +420,7 @@ int main(int argc, const char** argv)
             //     robot_rig->robots[i].queue->push(GetPose);
             // }
 
-            // ImGui::End();
+            ImGui::End();
         }
 
         {
