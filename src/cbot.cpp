@@ -341,64 +341,137 @@ int main(int argc, const char** argv)
                 robot_rig->robots[i].queue->push(CloseGripper);
             }
 
+
+            if (i != wedge_robot_id)
             {
-                if (robot_rig->robots[i].robot_state.state == 1) {
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-                } else {
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-                }
-
-                if (ImGui::Button("Grab ball"))
                 {
-                    robot_rig->robots[i].queue->push(GrabBall);
-                    robot_rig->robots[i].robot_state.state++;
-                }
-                ImGui::PopStyleColor(1);
-            }
+                    if (robot_rig->robots[i].robot_state.state == 1) {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+                    } else {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+                    }
 
+                    if (ImGui::Button("Grab ball"))
+                    {
+                        robot_rig->robots[i].queue->push(GrabBall);
+                        robot_rig->robots[i].robot_state.state++;
+                    }
+                    ImGui::PopStyleColor(1);
+                }
+
+                {
+                    if (robot_rig->robots[i].robot_state.state == 2) {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+                        
+                    } else {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+                    }
+
+                    if (ImGui::Button("Give ball"))
+                    {
+                        robot_rig->robots[i].queue->push(GiveBall);
+                        robot_rig->robots[i].robot_state.state++;
+                    }
+                    ImGui::PopStyleColor(1);
+                }
+
+                {
+                    if (robot_rig->robots[i].robot_state.state == 3) {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+                    } else {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+                    }
+
+                    if (ImGui::Button("Drop ball"))
+                    {
+                        robot_rig->robots[i].queue->push(DropBall);
+                        robot_rig->robots[i].robot_state.state = 1;
+                    }
+                    ImGui::PopStyleColor(1);
+                }
+            }
+        
+            if (i == wedge_robot_id) 
             {
-                if (robot_rig->robots[i].robot_state.state == 2) {
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-                    
-                } else {
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-                }
-
-                if (ImGui::Button("Give ball"))
                 {
-                    robot_rig->robots[i].queue->push(GiveBall);
-                    robot_rig->robots[i].robot_state.state++;
-                }
-                ImGui::PopStyleColor(1);
-            }
+                    if (robot_rig->robots[i].robot_state.state == 1) {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+                    } else {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+                    }
 
-            {
-                if (robot_rig->robots[i].robot_state.state == 3) {
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-                } else {
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+                    if (ImGui::Button("Grab ramp floor"))
+                    {
+                        robot_rig->robots[i].queue->push(GrabRampFloor);
+                        robot_rig->robots[i].robot_state.state++;
+                    }
+
+                    ImGui::PopStyleColor(1);
                 }
 
-                if (ImGui::Button("Drop ball"))
                 {
-                    robot_rig->robots[i].queue->push(DropBall);
-                    robot_rig->robots[i].robot_state.state = 1;
-                }
-                ImGui::PopStyleColor(1);
-            }
+                    if (robot_rig->robots[i].robot_state.state == 2) {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+                    } else {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+                    }
 
-            if (i == wedge_robot_id) {
+                    if (ImGui::Button("Place ramp at"))
+                    {
+                        set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
+                        set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
+                        robot_rig->robots[i].queue->push(PlaceRampAt);
+                        robot_rig->robots[i].robot_state.state++;
+                    }
 
-                if (ImGui::Button("Grab ramp floor"))
-                {
-                    robot_rig->robots[i].queue->push(GrabRampFloor);
+                    ImGui::PopStyleColor(1);
+
                 }
-                
-                if (ImGui::Button("Place ramp at"))
+
                 {
-                    set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                    set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                    robot_rig->robots[i].queue->push(PlaceRampAt);
+                    if (robot_rig->robots[i].robot_state.state == 3) {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+                    } else {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+                    }
+
+                    if (ImGui::Button("Grab ball"))
+                    {
+                        robot_rig->robots[i].queue->push(GrabBall);
+                        robot_rig->robots[i].robot_state.state++;
+                    }
+                    ImGui::PopStyleColor(1);
+                }
+
+
+                {
+                    if (robot_rig->robots[i].robot_state.state == 4) {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+                    } else {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+                    }
+
+                    if (ImGui::Button("Place ball ramp"))
+                    {
+                        robot_rig->robots[i].queue->push(PlaceBallRamp);
+                        robot_rig->robots[i].robot_state.state++;
+                    }
+                    ImGui::PopStyleColor(1);
+                }
+
+                {
+                    if (robot_rig->robots[i].robot_state.state == 5) {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+                    } else {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+                    }
+
+                    if (ImGui::Button("Drop ball"))
+                    {
+                        robot_rig->robots[i].queue->push(DropBall);
+                        robot_rig->robots[i].robot_state.state = 3;
+                    }
+                    ImGui::PopStyleColor(1);
                 }
 
                 if (ImGui::Button("Replace ramp"))
@@ -411,6 +484,7 @@ int main(int argc, const char** argv)
                     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
                     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
                     robot_rig->robots[i].queue->push(ReplaceObject);
+                    robot_rig->robots[i].robot_state.state = 3;
                 }
 
                 if (ImGui::Button("Put ramp floor"))

@@ -83,6 +83,9 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
             if (action == PlaceRampAt) {
                 place_ramp_at(&robot_control, &gripper, &robot->robot_state, robot_tcp, current_ramp_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, robot_speed, robot_acc);
             }
+            if (action == PlaceBallRamp) {
+                place_ball_ramp(&robot_control, &gripper, &robot->robot_state, robot_tcp, current_ramp_tcp, robot_speed, robot_acc);
+            }
             if (action == ReplaceObject) {
                 replace_object(&robot_control, &gripper, &robot->robot_state, robot_tcp, current_ramp_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, robot_speed, robot_acc);
             }
