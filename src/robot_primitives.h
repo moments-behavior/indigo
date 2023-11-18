@@ -180,13 +180,14 @@ void pick_up_ramp(RTDEControlInterface* robot_control, RobotGripper* gripper, Co
     if (!control_state->stop) {
         gripper->open_sync(control_state, 140);
     }
-    double pick_tcp[6];
-    memcpy(pick_tcp, current_ramp_tcp, 6 * sizeof(double));
-    pick_tcp[2] = 0.25648;
 
     double pick_tcp2[6];
-    memcpy(pick_tcp2, pick_tcp, 6 * sizeof(double));
-    pick_tcp2[2] = 0.084047;
+    memcpy(pick_tcp2, current_ramp_tcp, 6 * sizeof(double));
+    pick_tcp2[2] = 0.0883;
+
+    double pick_tcp[6];
+    memcpy(pick_tcp, pick_tcp2, 6 * sizeof(double));
+    pick_tcp[2] += 0.15;
 
     PathPoint p1 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
     PathPoint p2 = {pick_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
@@ -240,11 +241,11 @@ void place_ramp_at(RTDEControlInterface* robot_control, RobotGripper* gripper, C
 {
 
     tcp_from(robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
-    current_ramp_tcp[2] = 0.084047;
+    current_ramp_tcp[2] = 0.0883;
 
     double pick_tcp[6];
     memcpy(pick_tcp, current_ramp_tcp, 6 * sizeof(double));
-    pick_tcp[2] += 0.17;
+    pick_tcp[2] += 0.15;
 
     PathPoint p1 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
     PathPoint p2 = {pick_tcp, PathEntry::MoveJ, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
@@ -307,13 +308,14 @@ void replace_object(RTDEControlInterface* robot_control, RobotGripper* gripper, 
     if (!control_state->stop) {
         gripper->open_sync(control_state, 140);
     }
-    double pick_tcp[6];
-    memcpy(pick_tcp, current_ramp_tcp, 6 * sizeof(double));
-    pick_tcp[2] = 0.25648;
 
     double pick_tcp2[6];
-    memcpy(pick_tcp2, pick_tcp, 6 * sizeof(double));
-    pick_tcp2[2] = 0.084047;
+    memcpy(pick_tcp2, current_ramp_tcp, 6 * sizeof(double));
+    pick_tcp2[2] = 0.0883;
+
+    double pick_tcp[6];
+    memcpy(pick_tcp, pick_tcp2, 6 * sizeof(double));
+    pick_tcp[2] += 0.15;
 
     PathPoint p1 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
     PathPoint p2 = {pick_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
@@ -333,9 +335,9 @@ void replace_object(RTDEControlInterface* robot_control, RobotGripper* gripper, 
 
     // put ramp in new location  
     double pick_tcp_path_zero_orien[6];
-    pick_tcp_path_zero_orien[0] = pick_tcp[0];
-    pick_tcp_path_zero_orien[1] = pick_tcp[1];
-    pick_tcp_path_zero_orien[2] = 0.184047;
+    pick_tcp_path_zero_orien[0] = pick_tcp2[0];
+    pick_tcp_path_zero_orien[1] = pick_tcp2[1];
+    pick_tcp_path_zero_orien[2] = pick_tcp2[2] + 0.08;
     pick_tcp_path_zero_orien[3] = 0;
     pick_tcp_path_zero_orien[4] = -3.1415415898433214;
     pick_tcp_path_zero_orien[5] = 0;
@@ -347,7 +349,7 @@ void replace_object(RTDEControlInterface* robot_control, RobotGripper* gripper, 
     // slowly move down 
     double place_tcp2[6];
     memcpy(place_tcp2, place_tcp, 6 * sizeof(double));
-    place_tcp2[2] = 0.084047;
+    place_tcp2[2] = 0.0883;
     memcpy(current_ramp_tcp, place_tcp2, 6 * sizeof(double));
 
     PathPoint p4 = {pick_tcp_path_zero_orien, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
