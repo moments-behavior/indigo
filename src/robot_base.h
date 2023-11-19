@@ -53,6 +53,27 @@ struct RobotRig
     RobotData* robots;
 };
 
+
+struct Trial 
+{
+    int robot_id;
+    vec3 ramp_xyz;
+    f32 ramp_rz;
+};
+
+struct Curriculum
+{
+    char* name;
+    Trial* trials;
+    int num_trials;
+};
+
+vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
+{
+    return (rotation_matrix * coord + tv);
+}
+
+
 void initialize_robot(RobotData* robot, const char* name , const char* ip, const char* offline_ip) 
 {
     robot->name = (char*) malloc(32 * sizeof(char));
@@ -81,6 +102,75 @@ void initialize_robot_rig_2c349(RobotRig* robot_rig)
     initialize_robot(&robot_rig->robots[1], "optimus", "192.168.20.31", "192.168.56.102");
     initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.20.32", "192.168.56.103");
 }
+
+void initialize_one_ramp(Ramp* ramp, mj_context* mj_c, int robot_id, int ramp_offset) 
+{
+    ramp->state = 0;
+    ramp->mocap = false;
+    ramp->mju_id =  robot_id* 7 + ramp_offset;
+    ramp->robot_id = robot_id;
+    for (int i = 0; i < 7; i++) {
+        ramp->initial_pose[i] = mj_c->d->qpos[ramp->mju_id + i];
+    }
+}
+
+int get_ramp_mj_offset(mj_context* mj_c, std::string start_ramp_name)
+{
+    return mj_name2id(mj_c->m, mjOBJ_JOINT, start_ramp_name.c_str());
+}
+
+void initialize_three_ramps(Ramp* ramps, mj_context* mj_c)
+{
+    int ramp_offset = get_ramp_mj_offset(mj_c, "wedge_jnt_b");
+
+    initialize_one_ramp(&ramps[0], mj_c, 0, ramp_offset);
+    initialize_one_ramp(&ramps[1], mj_c, 1, ramp_offset);
+    initialize_one_ramp(&ramps[2], mj_c, 2, ramp_offset);       
+}
+
+// TODO: consider loading with binary using flatbuffer, rather than json, one less dependency
+void load_exp_three_robots(std::string file_name, Curriculum* curr)
+{
+    std::ifstream f(file_name);
+    json curriculum_json = json::parse(f);
+    curr->num_trials = curriculum_json["trials"].size();
+
+    // allocate memory to hold trials 
+    curr->name = (char*) malloc(100 * sizeof(char));
+    strncpy(curr->name, file_name.c_str(), 100);
+    curr->trials = (Trial*)malloc(sizeof(Trial) * curr->num_trials);
+
+    for (int i = 0; i < curr->num_trials; i++) {
+        curr->trials[i].robot_id = curriculum_json["trials"][i]["robot_id"];
+        curr->trials[i].ramp_xyz.x = curriculum_json["trials"][i]["ramp_xyz"][0];
+        curr->trials[i].ramp_xyz.y = curriculum_json["trials"][i]["ramp_xyz"][1];
+        curr->trials[i].ramp_xyz.z = curriculum_json["trials"][i]["ramp_xyz"][2];
+        curr->trials[i].ramp_rz = radians(curriculum_json["trials"][i]["ramp_rz"]);
+    }
+}
+
+
+void trial_update_mj_ramps(Ramp* ramps, Trial* trial, mj_context* mj_c) 
+{
+    for (int i=0; i < 3; i++) {
+        if (i == trial->robot_id) {
+            vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, trial->ramp_xyz);
+            mjtNum z_axis[3] = {0, 0, 1};
+            mjtNum new_wedge_pos[3] = {mujoco_ramp_loc.x / 1000, mujoco_ramp_loc.y / 1000, mujoco_ramp_loc.z / 1000};
+            mjtNum new_wedge_quat[4];
+            mju_axisAngle2Quat(new_wedge_quat, z_axis, trial->ramp_rz - 3.14159);
+            mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
+            mju_copy(&mj_c->d->qpos[ramps[i].mju_id], pose_new_wedge, 7);
+        } else {
+            mjtNum pose_new_wedge[7];
+            for (int j = 0; j < 7; j++) {
+                pose_new_wedge[j] = ramps[i].initial_pose[j];
+            }
+            mju_copy(&mj_c->d->qpos[ramps[i].mju_id], pose_new_wedge, 7);
+        }
+    }
+}
+
 
 std::vector<std::string> string_split(std::string s, std::string delimiter) {
     size_t pos_start = 0, pos_end, delim_len = delimiter.length();
@@ -193,10 +283,6 @@ vec3 get_ball_drop_pos(f32 fx, vec3 ramp_xyz, f32 ramp_angle)
     return ramp_drop_xyz;
 }
 
-vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
-{
-    return (rotation_matrix * coord + tv);
-}
 
 vec3 inverse_coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
 {

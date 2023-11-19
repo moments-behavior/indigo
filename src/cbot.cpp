@@ -88,24 +88,17 @@ int main(int argc, const char** argv)
 
     // initialize ramp
     RobotTCP robot_tcp[3];
-    std::string curriculum_file = "config/exp_rig_mm_degree1.json";
-    std::vector<vec3> curriculum_ramp_loc;
-    std::vector<f32> curriculum_ramp_rz;
-    load_exp_rig_mm_degree(curriculum_file, curriculum_ramp_loc, curriculum_ramp_rz);
+    
+    Curriculum exp_curr;
+    std::string curriculum_file = "config/exp_three_robots.json";
+    load_exp_three_robots(curriculum_file, &exp_curr);
  
+    Ramp ramps[3];
+    initialize_three_ramps(ramps, &mj_c);
 
-    Ramp ramp_object; 
-    ramp_object.state = 0;
-    ramp_object.mocap = false;
-    ramp_object.mju_id = mj_name2id(mj_c.m, mjOBJ_JOINT, "wedge_jnt_g");
-    ramp_object.robot_id = 2;
-    for (int i = 0; i++; i < 7) {
-        ramp_object.initial_pose[i] = mj_c.d->qpos[ramp_object.mju_id];
-    }
-
-    // TODO: maybe need three wedge
-    set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
-    set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
+    // TODO: better gui to match the initial ramp location
+    // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
+    // set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
 
     f32 last_time = tick();
     f32 current_time = tick();
@@ -113,8 +106,6 @@ int main(int argc, const char** argv)
 
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
-
-
 
     while (!glfwWindowShouldClose(window->render_target))
     {
@@ -152,14 +143,12 @@ int main(int argc, const char** argv)
                         uint8_t* buffer_pointer = evnt.packet->data;
                         auto enet_scene = FetchGame::GetScene(buffer_pointer);
                         auto enet_ramp = enet_scene->ramp();
-
-                        ramp_object.pos.x  = enet_ramp->position()->x();
-                        ramp_object.pos.y  = enet_ramp->position()->y();
-                        ramp_object.pos.z  = enet_ramp->position()->z();
-                        ramp_object.orien = enet_ramp->orientation();
-                        f32 ramp_angle_degree = degrees(ramp_object.orien);
-                        std::cout << "Ramp: " << ramp_object.pos.x << ", "  << ramp_object.pos.y << ", " << ramp_object.pos.z << "," << "at angle (degrees):" << ramp_angle_degree << std::endl;
-
+                        // ramp_object.pos.x  = enet_ramp->position()->x();
+                        // ramp_object.pos.y  = enet_ramp->position()->y();
+                        // ramp_object.pos.z  = enet_ramp->position()->z();
+                        // ramp_object.orien = enet_ramp->orientation();
+                        // f32 ramp_angle_degree = degrees(ramp_object.orien);
+                        // std::cout << "Ramp: " << ramp_object.pos.x << ", "  << ramp_object.pos.y << ", " << ramp_object.pos.z << "," << "at angle (degrees):" << ramp_angle_degree << std::endl;
                         enet_packet_destroy(evnt.packet);
                     }
                     break;
@@ -219,14 +208,12 @@ int main(int argc, const char** argv)
         }
 
         {
+
+            static int which_trial;
             ImGui::Begin("Curriculum");
-
-            if (ImGui::SliderInt("Curriculum", &ramp_object.state, 0, curriculum_ramp_loc.size()-1)) {
-
-                vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, curriculum_ramp_loc[ramp_object.state]);
-                mjtNum z_axis[3] = {0, 0, 1};
-
-                std::cout << mujoco_ramp_loc.z << std::endl;
+            if (ImGui::SliderInt("Curriculum", &which_trial, 0, exp_curr.num_trials-1)) 
+            {
+                trial_update_mj_ramps(ramps, &exp_curr.trials[which_trial], &mj_c);
 
                 // set mocap wedge
                 // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
@@ -234,48 +221,41 @@ int main(int argc, const char** argv)
                 // d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
                 // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
 
-                mjtNum new_wedge_pos[3] = {mujoco_ramp_loc.x / 1000, mujoco_ramp_loc.y / 1000, mujoco_ramp_loc.z / 1000};
-                mjtNum new_wedge_quat[4];
-                mju_axisAngle2Quat(new_wedge_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
                 
-                // set physics wedge
-                mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
-                mju_copy(&mj_c.d->qpos[ramp_object.mju_id], pose_new_wedge, 7);
-
-                if (robot_rig->robots[ramp_object.robot_id].robot_state.activate) {
-                    set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
-                    set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
-                    robot_rig->robots[ramp_object.robot_id].queue->push(UpdateRampTcp);
-                }
+                // if (robot_rig->robots[ramp_object.robot_id].robot_state.activate) {
+                //     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
+                //     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
+                //     robot_rig->robots[ramp_object.robot_id].queue->push(UpdateRampTcp);
+                // }
             }
 
-            if (ImGui::Button("Get ramp pose")) {   
-                mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1, 7);
-            } 
+            // if (ImGui::Button("Get ramp pose")) {   
+            //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1, 7);
+            // } 
 
             if (ImGui::Button("Connect to Orange")) {
                 orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
             }
 
-            if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start mocap")) {
-                ramp_object.mocap = !ramp_object.mocap;
-            }
+            // if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start mocap")) {
+            //     ramp_object.mocap = !ramp_object.mocap;
+            // }
 
             ImGui::End();
         }
 
-        if (ramp_object.mocap) {
-            mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
-            vec3 rig2mujoco_tv = {0, 0, 457.468};
-            vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, ramp_object.pos);
+        // if (ramp_object.mocap) {
+        //     mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
+        //     vec3 rig2mujoco_tv = {0, 0, 457.468};
+        //     vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, ramp_object.pos);
             
-            mj_c.d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
-            mj_c.d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
-            mj_c.d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
+        //     mj_c.d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
+        //     mj_c.d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
+        //     mj_c.d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
 
-            mjtNum z_axis[3] = {0, 0, 1};
-            mju_axisAngle2Quat(mj_c.d->mocap_quat, z_axis, ramp_object.orien - 3.14159);
-        }
+        //     mjtNum z_axis[3] = {0, 0, 1};
+        //     mju_axisAngle2Quat(mj_c.d->mocap_quat, z_axis, ramp_object.orien - 3.14159);
+        // }
 
         {
             if (ImGui::Begin("Robot Control")){
@@ -332,56 +312,55 @@ int main(int argc, const char** argv)
             }
 
 
-            if (i != ramp_object.robot_id)
-            {
-                {
-                    if (robot_rig->robots[i].robot_state.state == 1) {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-                    } else {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-                    }
+            // if (i != ramp_object.robot_id)
+            // {
+            //     {
+            //         if (robot_rig->robots[i].robot_state.state == 1) {
+            //             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+            //         } else {
+            //             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+            //         }
 
-                    if (ImGui::Button("Grab ball"))
-                    {
-                        robot_rig->robots[i].queue->push(GrabBall);
-                        robot_rig->robots[i].robot_state.state++;
-                    }
-                    ImGui::PopStyleColor(1);
-                }
+            //         if (ImGui::Button("Grab ball"))
+            //         {
+            //             robot_rig->robots[i].queue->push(GrabBall);
+            //             robot_rig->robots[i].robot_state.state++;
+            //         }
+            //         ImGui::PopStyleColor(1);
+            //     }
 
-                {
-                    if (robot_rig->robots[i].robot_state.state == 2) {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+            //     {
+            //         if (robot_rig->robots[i].robot_state.state == 2) {
+            //             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
                         
-                    } else {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-                    }
+            //         } else {
+            //             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+            //         }
 
-                    if (ImGui::Button("Give ball"))
-                    {
-                        robot_rig->robots[i].queue->push(GiveBall);
-                        robot_rig->robots[i].robot_state.state++;
-                    }
-                    ImGui::PopStyleColor(1);
-                }
+            //         if (ImGui::Button("Give ball"))
+            //         {
+            //             robot_rig->robots[i].queue->push(GiveBall);
+            //             robot_rig->robots[i].robot_state.state++;
+            //         }
+            //         ImGui::PopStyleColor(1);
+            //     }
 
-                {
-                    if (robot_rig->robots[i].robot_state.state == 3) {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-                    } else {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-                    }
+            //     {
+            //         if (robot_rig->robots[i].robot_state.state == 3) {
+            //             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+            //         } else {
+            //             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+            //         }
 
-                    if (ImGui::Button("Drop ball"))
-                    {
-                        robot_rig->robots[i].queue->push(DropBall);
-                        robot_rig->robots[i].robot_state.state = 1;
-                    }
-                    ImGui::PopStyleColor(1);
-                }
-            }
+            //         if (ImGui::Button("Drop ball"))
+            //         {
+            //             robot_rig->robots[i].queue->push(DropBall);
+            //             robot_rig->robots[i].robot_state.state = 1;
+            //         }
+            //         ImGui::PopStyleColor(1);
+            //     }
+            // }
         
-            if (i == ramp_object.robot_id) 
             {
                 {
                     if (robot_rig->robots[i].robot_state.state == 1) {
@@ -406,13 +385,13 @@ int main(int argc, const char** argv)
                         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
                     }
 
-                    if (ImGui::Button("Place ramp at"))
-                    {
-                        set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                        set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                        robot_rig->robots[i].queue->push(PlaceRampAt);
-                        robot_rig->robots[i].robot_state.state++;
-                    }
+                    // if (ImGui::Button("Place ramp at"))
+                    // {
+                    //     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
+                    //     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
+                    //     robot_rig->robots[i].queue->push(PlaceRampAt);
+                    //     robot_rig->robots[i].robot_state.state++;
+                    // }
 
                     ImGui::PopStyleColor(1);
 
@@ -464,18 +443,18 @@ int main(int argc, const char** argv)
                     ImGui::PopStyleColor(1);
                 }
 
-                if (ImGui::Button("Replace ramp"))
-                {
-                    if (ramp_object.state == curriculum_ramp_loc.size() - 1) {
-                        ramp_object.state = 0;
-                    } else {
-                        ramp_object.state++;
-                    }
-                    set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                    set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                    robot_rig->robots[i].queue->push(ReplaceObject);
-                    robot_rig->robots[i].robot_state.state = 3;
-                }
+                // if (ImGui::Button("Replace ramp"))
+                // {
+                //     if (ramp_object.state == curriculum_ramp_loc.size() - 1) {
+                //         ramp_object.state = 0;
+                //     } else {
+                //         ramp_object.state++;
+                //     }
+                //     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
+                //     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
+                //     robot_rig->robots[i].queue->push(ReplaceObject);
+                //     robot_rig->robots[i].robot_state.state = 3;
+                // }
 
                 if (ImGui::Button("Put ramp floor"))
                 {
