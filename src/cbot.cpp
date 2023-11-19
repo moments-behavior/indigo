@@ -86,22 +86,26 @@ int main(int argc, const char** argv)
     initialize_robot_rig_2c349(robot_rig);
     load_robot_configs(robot_rig, "config/2c349_robots");
 
-    Ramp ramp_object;
-    ramp_object.state = 0;
-    ramp_object.mocap = false;
-    int wedge_robot_id = 0;
-
-
+    // initialize ramp
     RobotTCP robot_tcp[3];
-
     std::string curriculum_file = "config/exp_rig_mm_degree1.json";
     std::vector<vec3> curriculum_ramp_loc;
     std::vector<f32> curriculum_ramp_rz;
     load_exp_rig_mm_degree(curriculum_file, curriculum_ramp_loc, curriculum_ramp_rz);
  
+
+    Ramp ramp_object; 
+    ramp_object.state = 0;
+    ramp_object.mocap = false;
+    ramp_object.mju_id = mj_name2id(mj_c.m, mjOBJ_JOINT, "wedge_jnt_g");
+    ramp_object.robot_id = 2;
+    for (int i = 0; i++; i < 7) {
+        ramp_object.initial_pose[i] = mj_c.d->qpos[ramp_object.mju_id];
+    }
+
     // TODO: maybe need three wedge
-    set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[wedge_robot_id], &robot_tcp[wedge_robot_id]);
-    set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[wedge_robot_id], &robot_tcp[wedge_robot_id]);
+    set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
+    set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
 
     f32 last_time = tick();
     f32 current_time = tick();
@@ -110,8 +114,6 @@ int main(int argc, const char** argv)
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
 
-    int wedge_grab_id = mj_name2id(mj_c.m, mjOBJ_JOINT, "wedge_jnt");
-    std::cout << wedge_grab_id << std::endl;
 
 
     while (!glfwWindowShouldClose(window->render_target))
@@ -224,6 +226,8 @@ int main(int argc, const char** argv)
                 vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, curriculum_ramp_loc[ramp_object.state]);
                 mjtNum z_axis[3] = {0, 0, 1};
 
+                std::cout << mujoco_ramp_loc.z << std::endl;
+
                 // set mocap wedge
                 // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
                 // d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
@@ -236,32 +240,18 @@ int main(int argc, const char** argv)
                 
                 // set physics wedge
                 mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
-                mju_copy(&mj_c.d->qpos[wedge_grab_id], pose_new_wedge, 7);
+                mju_copy(&mj_c.d->qpos[ramp_object.mju_id], pose_new_wedge, 7);
 
-                if (robot_rig->robots[wedge_robot_id].robot_state.activate) {
-                    set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[wedge_robot_id], &robot_tcp[wedge_robot_id]);
-                    set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[wedge_robot_id], &robot_tcp[wedge_robot_id]);
-                    robot_rig->robots[wedge_robot_id].queue->push(UpdateRampTcp);
+                if (robot_rig->robots[ramp_object.robot_id].robot_state.activate) {
+                    set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
+                    set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
+                    robot_rig->robots[ramp_object.robot_id].queue->push(UpdateRampTcp);
                 }
             }
 
-            if (ImGui::Button("On floor")) {
-                
-                mjtNum new_wedge_pos[3] = {569.98 / 1000.0f, 1508.0 / 1000.0f, 1102.9 / 1000.0f};
-                mjtNum new_wedge_quat[4];
-                
-                mjtNum z_axis[3] = {0, 0, 1};
-                mju_axisAngle2Quat(new_wedge_quat, z_axis, 0.0f);
-                
-                // set physics wedge
-                mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
-                mju_copy(&mj_c.d->qpos[wedge_grab_id], pose_new_wedge, 7);
-
-                if (robot_rig->robots[wedge_robot_id].robot_state.activate) {
-                    set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[wedge_robot_id], &robot_tcp[wedge_robot_id]);
-                    robot_rig->robots[wedge_robot_id].queue->push(UpdateRampTcp);
-                }
-            }
+            if (ImGui::Button("Get ramp pose")) {   
+                mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1, 7);
+            } 
 
             if (ImGui::Button("Connect to Orange")) {
                 orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
@@ -342,7 +332,7 @@ int main(int argc, const char** argv)
             }
 
 
-            if (i != wedge_robot_id)
+            if (i != ramp_object.robot_id)
             {
                 {
                     if (robot_rig->robots[i].robot_state.state == 1) {
@@ -391,7 +381,7 @@ int main(int argc, const char** argv)
                 }
             }
         
-            if (i == wedge_robot_id) 
+            if (i == ramp_object.robot_id) 
             {
                 {
                     if (robot_rig->robots[i].robot_state.state == 1) {

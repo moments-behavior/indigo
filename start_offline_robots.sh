@@ -1,3 +1,7 @@
-docker run --rm -it --net ursim_net --ip 192.168.56.103 -e ROBOT_MODEL=UR10 universalrobots/ursim_e-series
-docker run --rm -it --net ursim_net --ip 192.168.56.102 -e ROBOT_MODEL=UR10 universalrobots/ursim_e-series
-docker run --rm -it --net ursim_net --ip 192.168.56.101 -e ROBOT_MODEL=UR10 universalrobots/ursim_e-series
+# create network container
+docker network create --subnet=192.168.56.0/24 ursim_net
+
+
+docker run --rm -it -v "${HOME}/programs:/ursim/programs" --net ursim_net --ip 192.168.56.103 -e ROBOT_MODEL=UR10 universalrobots/ursim_e-series
+docker run --rm -it -v "${HOME}/programs:/ursim/programs" --net ursim_net --ip 192.168.56.102 -e ROBOT_MODEL=UR10 universalrobots/ursim_e-series
+docker run --rm -it -v "${HOME}/programs:/ursim/programs" --net ursim_net --ip 192.168.56.101 -e ROBOT_MODEL=UR10 universalrobots/ursim_e-series

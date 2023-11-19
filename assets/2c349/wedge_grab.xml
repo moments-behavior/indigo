@@ -1,8 +1,7 @@
 <mujoco>
   <compiler meshdir="assets"/>
   <worldbody>
-    <!-- <body name="wedge_aruco" pos="0.509 0.453 0.42375" quat="-0.382682 0 0 -0.92388"> -->
-    <body name="wedge_aruco" pos="-0.75 1.2 0.0745" euler="0 0 -1.570795">
+    <body name="wedge_grab" pos="-1.36801407 -0.38220983 0.07489225" quat= "0.72959645 0.0 0.0 -0.68387793">
         <freejoint name="wedge_jnt"/>
         <geom type="mesh" name="w0" mesh="w0" />
         <geom type="mesh" name="w1" mesh="w1" />
@@ -11,15 +10,9 @@
     </body>
   </worldbody>
 <asset>
-    <mesh name="w0" file="w0.stl"/>
-</asset>
-<asset>
     <mesh name="w1" file="w1.stl"/>
-</asset>
-<asset>
+    <mesh name="w0" file="w0.stl"/>
     <mesh name="w2" file="w2.stl"/>
-</asset>
-<asset>
     <mesh name="w3" file="w3.stl"/>
 </asset>
 </mujoco>

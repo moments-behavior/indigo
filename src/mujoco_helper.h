@@ -2,7 +2,7 @@
 
 double joint_position[21]{0};  // last dimension for the gripper 
 mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
-vec3 rig2mujoco_tv = {0, 0, 457.468};
+vec3 rig2mujoco_tv = {0, 0, 350};
 
 
 void my_controller(const mjModel* m, mjData* d)
@@ -53,7 +53,7 @@ void set_mujoco_scene(mj_context* mj_c)
     mjv_defaultOption(&mj_c->opt);
     mjv_defaultScene(&mj_c->scn);
     mjr_defaultContext(&mj_c->con);
-    mjv_makeScene(mj_c->m, &mj_c->scn, 1000);    // space for 1000 objects
+    mjv_makeScene(mj_c->m, &mj_c->scn, 2000);    // space for 1000 objects
     mjr_makeContext(mj_c->m, &mj_c->con, mjFONTSCALE_150);   // model-specific context
 }
 

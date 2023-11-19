@@ -35,6 +35,9 @@ struct Ramp
     f32 orien = 0.0f; // radian  
     vec3 pos = {0.0, 0.0, 0.0}; // mm
     bool mocap=false;
+    int robot_id;
+    int mju_id;
+    float initial_pose[7];
 };
 
 
