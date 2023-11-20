@@ -333,6 +333,13 @@ int main(int argc, const char** argv)
                 }
             }
 
+            if (ImGui::Button("Robot Jnts")) {
+                u32 joint_start_pos = i * 7;
+                for (int j=0; j < 6; j++) {
+                    std::cout << joint_position[joint_start_pos + j] << std::endl;
+                }
+            }
+
             if (ImGui::Button("Open gripper"))
             {
                 robot_rig->robots[i].queue->push(OpenGripper);

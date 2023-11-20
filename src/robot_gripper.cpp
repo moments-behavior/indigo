@@ -10,10 +10,10 @@ int RobotGripper::gripper_unnormalized(f32 x)
 RobotGripper::RobotGripper(const char* ip, int port_num, bool verbose, double* mujoco_actuator, double* mujoco_actuator_velocity, bool offline_mode): m_offline_mode(offline_mode), virtual_gripper(mujoco_actuator), virtual_gripper_velocity(mujoco_actuator_velocity)
 {
     if (m_offline_mode) {
+        this->open_pos = 140.0f;
+        this->close_pos = 0.0f;
         f32 new_pos = gripper_unnormalized(70);
         *virtual_gripper = new_pos;
-        open_pos = 140.0f;
-        close_pos = 0.0f;
     } else {
         gripper = new RobotiqGripper(ip, 63352);
         gripper->connect();
