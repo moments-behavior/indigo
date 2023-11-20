@@ -24,7 +24,7 @@ RobotGripper::RobotGripper(const char* ip, int port_num, bool verbose, double* m
         }
         std::cout << "Fault status: 0x" << std::hex << gripper->faultStatus() << std::dec << std::endl;
         std::cout << "activating gripper" << std::endl;
-        gripper->activate();
+        gripper->activate(true);
         gripper->setUnit(RobotiqGripper::POSITION, RobotiqGripper::UNIT_MM);
         gripper->setUnit(RobotiqGripper::SPEED, RobotiqGripper::UNIT_NORMALIZED);
         gripper->setUnit(RobotiqGripper::FORCE, RobotiqGripper::UNIT_NORMALIZED);

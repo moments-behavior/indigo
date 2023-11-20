@@ -11,9 +11,11 @@ static double out_of_camera_low_tcp[6] = {-0.1936711173817483, 0.097534912227391
 // for floor ramp
 static double above_ramp_high_j[6] = {-3.356523577366964, -1.252788857822754, -2.401075839996338, -1.090951756840088, 1.5763905048370361, -1.8488777319537562};
 static double above_ramp_high_tcp[6] = {-0.36829747467523344, 0.25725994087971105, 0.11788926912773004, -0.09791205513363772, 3.10996285969568, -0.019268017557725576};
-static double ramp_floor_j[6] = {-3.3521013895617884, -2.227917333642477, -2.6246933937072754, 0.1399342256733398, 1.571462869644165, -1.8435452620135706};
-static double ramp_floor_tcp[6] = {-0.3682879396141603, 0.25727281198074253, -0.2609432346796412, -0.09795307260257677, 3.1400548461526236, 3.9332539017258435e-05};
-
+static double ramp_floor_tcp[3][6] = {
+        {-0.3682879396141603, 0.25727281198074253, -0.2609432346796412, -0.09795307260257677, 3.1400548461526236, 3.9332539017258435e-05},
+        {-0.3682879396141603, 0.25727281198074253, -0.2609432346796412, -0.09795307260257677, 3.1400548461526236, 3.9332539017258435e-05},
+        {-0.3682879396141603, 0.25727281198074253, -0.2629432346796412, -0.09795307260257677, 3.1400548461526236, 3.9332539017258435e-05}
+    };
 // for ball dispensor
 static double ball_tcp[6] = {-0.7815296667776098, 0.41696434802263094, 0.8526616110694687, 0.08484427498306694, -2.817563239109248, -1.3660432991591152};
 static double ball_to_dispenser_tcp[6] = {0.0, -0.01206919,  0.05445303, 0.0, 0.0, 0.0};
@@ -24,6 +26,9 @@ static double drop_ball_tcp[3][6] = {
     {-0.24649784220928028, -0.6780627286027529, 0.155, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655},
     {0.14012911977911227, -0.5821583612758228, 0.155, 0.00014979447332055936, -3.14157138791493, -0.00012628180956507655}
 };
+
+// height difference, deal with it later
+static float arena_height= 0.0883;
 
 static f32 robot_speed = 1.1;
 static f32 robot_acc = 1.1; 
@@ -44,7 +49,7 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
 
     double current_ramp_tcp[6];
     tcp_from(&robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
-    current_ramp_tcp[2] = 0.084047;
+    current_ramp_tcp[2] = arena_height;
 
     std::thread virtual_robot_thread = std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper, joint_position, robot);
     while (robot->robot_state.activate) {
@@ -87,18 +92,18 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 }
                 case GrabRampFloor:
                 {
-                    grab_ramp_floor(&robot_control, &gripper, &robot->robot_state, out_of_camera_low_j, above_ramp_high_j, ramp_floor_tcp, above_arena_j, robot_speed, robot_acc);
+                    grab_ramp_floor(&robot_control, &gripper, &robot->robot_state, out_of_camera_low_j, above_ramp_high_j, ramp_floor_tcp[robot_idx], above_arena_j, robot_speed, robot_acc);
                     break;
                 }
                 case PutRampFloor:
                 {
-                    pick_up_ramp(&robot_control, &gripper, &robot->robot_state, above_arena_j, current_ramp_tcp, robot_speed, robot_acc);
-                    put_ramp_floor(&robot_control, &gripper, &robot->robot_state, out_of_camera_low_j, above_ramp_high_j, ramp_floor_tcp, above_arena_j, robot_speed, robot_acc);
+                    pick_up_ramp(&robot_control, &gripper, &robot->robot_state, above_arena_j, current_ramp_tcp, arena_height, robot_speed, robot_acc);
+                    put_ramp_floor(&robot_control, &gripper, &robot->robot_state, out_of_camera_low_j, above_ramp_high_j, ramp_floor_tcp[robot_idx], above_arena_j, robot_speed, robot_acc);
                     break;
                 }
                 case PlaceRampAt:
                 {
-                    place_ramp_at(&robot_control, &gripper, &robot->robot_state, robot_tcp, current_ramp_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, robot_speed, robot_acc);
+                    place_ramp_at(&robot_control, &gripper, &robot->robot_state, robot_tcp, current_ramp_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
                     break;
                 }
                 case PlaceBallRamp:
@@ -108,13 +113,13 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 }
                 case ReplaceObject:
                 {
-                    replace_object(&robot_control, &gripper, &robot->robot_state, robot_tcp, current_ramp_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, robot_speed, robot_acc);
+                    replace_object(&robot_control, &gripper, &robot->robot_state, robot_tcp, current_ramp_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
                     break;
                 }
                 case UpdateRampTcp:
                 {
                     tcp_from(&robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
-                    current_ramp_tcp[2] = 0.084047;
+                    current_ramp_tcp[2] = arena_height;
                     break;
                 }
                 case GetPose:
