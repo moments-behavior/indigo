@@ -7,6 +7,14 @@
 using json = nlohmann::json;
 #include <pthread.h> 
 
+
+struct ShelterContext {
+    bool network_on = false;
+    bool entry_open = true;
+    ENetPeer *peer;
+};
+
+
 struct RobotData 
 {
     char* name;
@@ -29,9 +37,15 @@ struct RobotTCP
     vec3 ball_tcp;
 };
 
+enum RampState 
+{ 
+    OnFloor = 0, 
+    OnAreana = 1
+};
+
 struct Ramp 
 {
-    int state;
+    RampState state;
     f32 orien = 0.0f; // radian  
     vec3 pos = {0.0, 0.0, 0.0}; // mm
     bool mocap=false;
@@ -105,7 +119,7 @@ void initialize_robot_rig_2c349(RobotRig* robot_rig)
 
 void initialize_one_ramp(Ramp* ramp, mj_context* mj_c, int robot_id, int ramp_offset) 
 {
-    ramp->state = 0;
+    ramp->state = OnFloor;
     ramp->mocap = false;
     ramp->mju_id =  robot_id* 7 + ramp_offset;
     ramp->robot_id = robot_id;
@@ -128,7 +142,7 @@ void initialize_three_ramps(Ramp* ramps, mj_context* mj_c)
     initialize_one_ramp(&ramps[2], mj_c, 2, ramp_offset);       
 }
 
-// TODO: consider loading with binary using flatbuffer, rather than json, one less dependency
+// TODO: consider loading with binary using flatbuffer, rather than json
 void load_exp_three_robots(std::string file_name, Curriculum* curr)
 {
     std::ifstream f(file_name);
@@ -161,12 +175,14 @@ void trial_update_mj_ramps(Ramp* ramps, Trial* trial, mj_context* mj_c)
             mju_axisAngle2Quat(new_wedge_quat, z_axis, trial->ramp_rz - 3.14159);
             mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
             mju_copy(&mj_c->d->qpos[ramps[i].mju_id], pose_new_wedge, 7);
+            ramps[i].state = OnAreana;
         } else {
             mjtNum pose_new_wedge[7];
             for (int j = 0; j < 7; j++) {
                 pose_new_wedge[j] = ramps[i].initial_pose[j];
             }
             mju_copy(&mj_c->d->qpos[ramps[i].mju_id], pose_new_wedge, 7);
+            ramps[i].state = OnFloor;
         }
     }
 }
@@ -224,34 +240,6 @@ void load_robot_configs(RobotRig* robot_rig, const char* folder_name)
             robot_rig->robots[i].tvec.y = robot_json["tvec"][1];
             robot_rig->robots[i].tvec.z = robot_json["tvec"][2];
         }
-    }
-}
-
-
-
-void load_exp_rig_mm_degree(std::string file_name, std::vector<vec3>& curriculum_ramp_loc, std::vector<f32>& curriculum_ramp_rz)
-{
-    std::ifstream f(file_name);
-    json curriculum_json = json::parse(f);
-    
-    for (int i = 0; i < curriculum_json["ramp_xyz"].size(); i++) {
-        vec3 ramp_loc = {curriculum_json["ramp_xyz"][i][0], curriculum_json["ramp_xyz"][i][1], curriculum_json["ramp_xyz"][i][2]};
-        curriculum_ramp_loc.push_back(ramp_loc);
-    }
-
-    std::vector<f32> curriculum_ramp_rz_degree;
-    for (int i = 0; i < curriculum_json["ramp_rz"].size(); i++) {
-        curriculum_ramp_rz_degree.push_back(curriculum_json["ramp_rz"][i]);
-    }
-
-    for (int i = 0; i < curriculum_json["ramp_rz"].size(); i++) {
-        curriculum_ramp_rz.push_back(radians(curriculum_ramp_rz_degree.at(i)));
-    }
-
-    for (int i = 0; i < curriculum_ramp_loc.size(); i++) {
-        printf("ramp at (mm): ");
-        print_vec(curriculum_ramp_loc[i]);
-        printf(", orientation: (radian): %f \n", curriculum_ramp_rz[i]);
     }
 }
 

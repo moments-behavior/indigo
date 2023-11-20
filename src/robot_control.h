@@ -23,10 +23,21 @@ struct PathPoint {
 };
 
 enum ActionPrimitives {
-    GrabRampFloor, UpdateRampTcp, SyncRTDE, ButtonBallRetract, ButtonBallPrepare, ButtonBallDrop, GetNewBall, ReplaceObject, PickUpRampAt, PlaceRampAt, GoHome, GiveBall, PickUpRamp, PickUpBall, PlaceRampArena, PutRampFloor, GoHomeLeft, GoAboveArena, PlaceBallArena, GoWorksurface, OpenGripper, CloseGripper, StopJ, StopL, GrabBall, PlaceBallRamp, DropBall, InitiateJogging, JogUp, StopJogging, GetPose, PoseTrans, ObstacleMoveRight, ObstacleMoveLeft, ObstacleMoveForward, ObstacleMoveBack, InitialObstacleLocation, EndOfIdentification, MoveRampLeft, MoveRampRight, PlaceBallRampRight, PlaceBallRampLeft
+    OpenGripper,
+    CloseGripper,
+    StopJ,
+    GrabBall,
+    GiveBall,
+    DropBall,
+    GrabRampFloor,
+    PutRampFloor,
+    PlaceRampAt,
+    PlaceBallRamp,
+    ReplaceObject,
+    UpdateRampTcp,
+    GetPose
 };
 
-static const char *ActionPrimitivesStr[] = {"GrabRampFloor", "UpdateRampTcp", "SyncRTDE", "ButtonBallRetract", "ButtonBallPrepare", "ButtonBallDrop", "GetNewBall", "ReplaceObject", "PickUpRampAt", "PlaceRampAt", "GoHome", "GiveBall", "PickUpRamp", "PickUpBall", "PlaceRampArena", "PutRampFloor", "GoHomeLeft", "GoAboveArena", "PlaceBallArena", "GoWorksurface", "OpenGripper", "CloseGripper", "StopJ", "StopL", "GrabBall", "PlaceBallRamp", "DropBall", "InitiateJogging", "JogUp", "StopJogging", "GetPose", "PoseTrans", "ObstacleMoveRight", "ObstacleMoveLeft", "ObstacleMoveForward", "ObstacleMoveBack", "InitialObstacleLocation", "EndOfIdentification", "MoveRampLeft", "MoveRampRight", "PlaceBallRampRight", "PlaceBallRampLeft"};
 
 struct ControlState {
     bool activate;

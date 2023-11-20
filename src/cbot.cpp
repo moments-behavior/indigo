@@ -31,12 +31,6 @@ std::string CurrentTimeStr()
 #define CURRENT_TIME_STR CurrentTimeStr().c_str()
 
 
-struct ShelterContext {
-    bool network_on = false;
-    bool entry_open = true;
-    ENetPeer *peer;
-};
-
 // Main code
 int main(int argc, const char** argv)
 {
@@ -100,12 +94,15 @@ int main(int argc, const char** argv)
     // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
     // set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
 
-    f32 last_time = tick();
-    f32 current_time = tick();
 
+    int which_trial = -1;
 
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
+
+
+    f32 last_time = tick();
+    f32 current_time = tick();
 
     while (!glfwWindowShouldClose(window->render_target))
     {
@@ -113,8 +110,7 @@ int main(int argc, const char** argv)
         //networking 
         current_time = tick();
         // Handle All Incoming Packets and Send any enqued packets, does this need to be on another thread?
-        service_network(&client, current_time - last_time, [&](const ENetEvent &evnt)
-                        {
+        service_network(&client, current_time - last_time, [&](const ENetEvent &evnt) {
             switch (evnt.type)
                 {
                 //New connection request or an existing peer accepted our connection request
@@ -209,7 +205,6 @@ int main(int argc, const char** argv)
 
         {
 
-            static int which_trial;
             ImGui::Begin("Curriculum");
             if (ImGui::SliderInt("Curriculum", &which_trial, 0, exp_curr.num_trials-1)) 
             {
@@ -233,14 +228,51 @@ int main(int argc, const char** argv)
             //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1, 7);
             // } 
 
-            if (ImGui::Button("Connect to Orange")) {
-                orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
-            }
-
             // if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start mocap")) {
             //     ramp_object.mocap = !ramp_object.mocap;
             // }
 
+
+            if (ImGui::Button("Connect to Orange")) {
+                orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
+            }
+
+            ImGui::End();
+        }
+
+
+        {
+            ImGui::Begin("Trial");
+
+            if (ImGui::Button("Start New Trial")) {    
+                if (which_trial < exp_curr.num_trials-1) {
+                    which_trial++;
+                } else {
+                    which_trial = 0;
+                }
+                for (int i = 0; i < 3; i++) {
+                    if (i == exp_curr.trials[which_trial].robot_id) {
+                        // ramps should be on the arena
+                        if (ramps[i].state == OnFloor) {
+                            robot_rig->robots[i].queue->push(GrabRampFloor);
+                            set_robot_ramp_tcp(exp_curr.trials[which_trial].ramp_xyz, exp_curr.trials[which_trial].ramp_rz, &robot_rig->robots[i], &robot_tcp[i]);
+                            set_ramp_ball_drop_tcp(-74.5, exp_curr.trials[which_trial].ramp_xyz, exp_curr.trials[which_trial].ramp_rz, &robot_rig->robots[i], &robot_tcp[i]); 
+                            robot_rig->robots[i].queue->push(PlaceRampAt);
+                            // block other gui, and set ramp state after the place ramp at is done, the thread should send back information when it is done
+                            ramps[i].state = OnAreana;
+                        } else {
+                            set_robot_ramp_tcp(exp_curr.trials[which_trial].ramp_xyz, exp_curr.trials[which_trial].ramp_rz, &robot_rig->robots[i], &robot_tcp[i]);
+                            set_ramp_ball_drop_tcp(-74.5, exp_curr.trials[which_trial].ramp_xyz, exp_curr.trials[which_trial].ramp_rz, &robot_rig->robots[i], &robot_tcp[i]); 
+                            robot_rig->robots[i].queue->push(ReplaceObject);
+                        }
+                    } else {
+                        if (ramps[i].state == OnAreana) {
+                            robot_rig->robots[i].queue->push(PutRampFloor);
+                            ramps[i].state = OnFloor;
+                        }
+                    }
+                }
+            }
             ImGui::End();
         }
 
@@ -312,161 +344,52 @@ int main(int argc, const char** argv)
             }
 
 
-            // if (i != ramp_object.robot_id)
-            // {
-            //     {
-            //         if (robot_rig->robots[i].robot_state.state == 1) {
-            //             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-            //         } else {
-            //             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-            //         }
-
-            //         if (ImGui::Button("Grab ball"))
-            //         {
-            //             robot_rig->robots[i].queue->push(GrabBall);
-            //             robot_rig->robots[i].robot_state.state++;
-            //         }
-            //         ImGui::PopStyleColor(1);
-            //     }
-
-            //     {
-            //         if (robot_rig->robots[i].robot_state.state == 2) {
-            //             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-                        
-            //         } else {
-            //             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-            //         }
-
-            //         if (ImGui::Button("Give ball"))
-            //         {
-            //             robot_rig->robots[i].queue->push(GiveBall);
-            //             robot_rig->robots[i].robot_state.state++;
-            //         }
-            //         ImGui::PopStyleColor(1);
-            //     }
-
-            //     {
-            //         if (robot_rig->robots[i].robot_state.state == 3) {
-            //             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-            //         } else {
-            //             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-            //         }
-
-            //         if (ImGui::Button("Drop ball"))
-            //         {
-            //             robot_rig->robots[i].queue->push(DropBall);
-            //             robot_rig->robots[i].robot_state.state = 1;
-            //         }
-            //         ImGui::PopStyleColor(1);
-            //     }
-            // }
-        
+            if (ImGui::Button("Grab ball"))
             {
-                {
-                    if (robot_rig->robots[i].robot_state.state == 1) {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-                    } else {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-                    }
+                robot_rig->robots[i].queue->push(GrabBall);
+            }
+                
 
-                    if (ImGui::Button("Grab ramp floor"))
-                    {
-                        robot_rig->robots[i].queue->push(GrabRampFloor);
-                        robot_rig->robots[i].robot_state.state++;
-                    }
+            if (ImGui::Button("Give ball"))
+            {
+                robot_rig->robots[i].queue->push(GiveBall);
+            }
+                
 
-                    ImGui::PopStyleColor(1);
-                }
+            if (ImGui::Button("Drop ball"))
+            {
+                robot_rig->robots[i].queue->push(DropBall);
+            }
 
-                {
-                    if (robot_rig->robots[i].robot_state.state == 2) {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-                    } else {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-                    }
+            if (ImGui::Button("Grab ramp floor"))
+            {
+                robot_rig->robots[i].queue->push(GrabRampFloor);
+            }
 
-                    // if (ImGui::Button("Place ramp at"))
-                    // {
-                    //     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                    //     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                    //     robot_rig->robots[i].queue->push(PlaceRampAt);
-                    //     robot_rig->robots[i].robot_state.state++;
-                    // }
+            if (ImGui::Button("Grab ball"))
+            {
+                robot_rig->robots[i].queue->push(GrabBall);
+            }
+        
+            if (ImGui::Button("Place ball ramp"))
+            {
+                robot_rig->robots[i].queue->push(PlaceBallRamp);
+            }
 
-                    ImGui::PopStyleColor(1);
+            if (ImGui::Button("Drop ball"))
+            {
+                robot_rig->robots[i].queue->push(DropBall);
+            }
 
-                }
+            if (ImGui::Button("Put ramp floor"))
+            {
+                robot_rig->robots[i].queue->push(PutRampFloor);
+            } 
 
-                {
-                    if (robot_rig->robots[i].robot_state.state == 3) {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-                    } else {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-                    }
-
-                    if (ImGui::Button("Grab ball"))
-                    {
-                        robot_rig->robots[i].queue->push(GrabBall);
-                        robot_rig->robots[i].robot_state.state++;
-                    }
-                    ImGui::PopStyleColor(1);
-                }
-
-
-                {
-                    if (robot_rig->robots[i].robot_state.state == 4) {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-                    } else {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-                    }
-
-                    if (ImGui::Button("Place ball ramp"))
-                    {
-                        robot_rig->robots[i].queue->push(PlaceBallRamp);
-                        robot_rig->robots[i].robot_state.state++;
-                    }
-                    ImGui::PopStyleColor(1);
-                }
-
-                {
-                    if (robot_rig->robots[i].robot_state.state == 5) {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
-                    } else {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-                    }
-
-                    if (ImGui::Button("Drop ball"))
-                    {
-                        robot_rig->robots[i].queue->push(DropBall);
-                        robot_rig->robots[i].robot_state.state = 3;
-                    }
-                    ImGui::PopStyleColor(1);
-                }
-
-                // if (ImGui::Button("Replace ramp"))
-                // {
-                //     if (ramp_object.state == curriculum_ramp_loc.size() - 1) {
-                //         ramp_object.state = 0;
-                //     } else {
-                //         ramp_object.state++;
-                //     }
-                //     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                //     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[i], &robot_tcp[i]);
-                //     robot_rig->robots[i].queue->push(ReplaceObject);
-                //     robot_rig->robots[i].robot_state.state = 3;
-                // }
-
-                if (ImGui::Button("Put ramp floor"))
-                {
-                    robot_rig->robots[i].queue->push(PutRampFloor);
-                } 
-
-            }   
-
-            // if (ImGui::Button("Get pose")) 
-            // {
-            //     robot_rig->robots[i].queue->push(GetPose);
-            // }
+            if (ImGui::Button("Get pose")) 
+            {
+                robot_rig->robots[i].queue->push(GetPose);
+            } 
 
             ImGui::End();
         }
@@ -487,9 +410,6 @@ int main(int argc, const char** argv)
                 ENetPacket *packet = enet_packet_create("reward",
                                                         strlen("reward") + 1,
                                                         ENET_PACKET_FLAG_RELIABLE);
-                /* Send the packet to the peer over channel id 0. */
-                /* One could also broadcast the packet by         */
-                /* enet_host_broadcast (host, 0, packet);         */
                 enet_peer_send(shelter_context.peer, 0, packet);
 
             }
@@ -501,9 +421,6 @@ int main(int argc, const char** argv)
                     ENetPacket *packet = enet_packet_create("Close Door",
                                                             strlen("Close Door") + 1,
                                                             ENET_PACKET_FLAG_RELIABLE);
-                    /* Send the packet to the peer over channel id 0. */
-                    /* One could also broadcast the packet by         */
-                    /* enet_host_broadcast (host, 0, packet);         */
                     enet_peer_send(shelter_context.peer, 0, packet);
                 }
                 else
@@ -511,9 +428,6 @@ int main(int argc, const char** argv)
                     ENetPacket *packet = enet_packet_create("Open Door",
                                                             strlen("Open Door") + 1,
                                                             ENET_PACKET_FLAG_RELIABLE);
-                    /* Send the packet to the peer over channel id 0. */
-                    /* One could also broadcast the packet by         */
-                    /* enet_host_broadcast (host, 0, packet);         */
                     enet_peer_send(shelter_context.peer, 0, packet);
                 }
                 shelter_context.entry_open = !shelter_context.entry_open;
@@ -525,9 +439,6 @@ int main(int argc, const char** argv)
                 ENetPacket *packet = enet_packet_create("Ball Door Toggle",
                                                         strlen("Ball Door Toggle") + 1,
                                                         ENET_PACKET_FLAG_RELIABLE);
-                /* Send the packet to the peer over channel id 0. */
-                /* One could also broadcast the packet by         */
-                /* enet_host_broadcast (host, 0, packet);         */
                 enet_peer_send(shelter_context.peer, 0, packet);
             }
 
@@ -535,9 +446,6 @@ int main(int argc, const char** argv)
                 ENetPacket *packet = enet_packet_create("Restart Motors",
                                                         strlen("Restart Motors") + 1,
                                                         ENET_PACKET_FLAG_RELIABLE);
-                /* Send the packet to the peer over channel id 0. */
-                /* One could also broadcast the packet by         */
-                /* enet_host_broadcast (host, 0, packet);         */
                 enet_peer_send(shelter_context.peer, 0, packet);
             }
 
