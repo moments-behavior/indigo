@@ -289,7 +289,7 @@ void place_ball_ramp(RTDEControlInterface* robot_control, RobotGripper* gripper,
     above_drop_ball_tcp[2] = above_drop_ball_tcp[2] + 0.15;
 
     PathPoint p1 = {above_drop_ball_tcp, PathEntry::MoveJ, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
-    PathPoint p2 = {drop_ball_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, 0.5, 0.5, 0};    
+    PathPoint p2 = {drop_ball_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, 0.7, 0.7, 0};    
 
     std::vector<PathPoint> path0_pts = {p1, p2};
     Path path0 = create_a_path(path0_pts);
