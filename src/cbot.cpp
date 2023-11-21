@@ -94,12 +94,11 @@ int main(int argc, const char** argv)
     // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
     // set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
 
+    TrialData trial_data; 
 
-    int which_trial = -1;
 
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
-
 
     f32 last_time = tick();
     f32 current_time = tick();
@@ -206,9 +205,9 @@ int main(int argc, const char** argv)
         {
 
             ImGui::Begin("Curriculum");
-            if (ImGui::SliderInt("Curriculum", &which_trial, 0, exp_curr.num_trials-1)) 
+            if (ImGui::SliderInt("Curriculum", &trial_data.which_trial, 0, exp_curr.num_trials-1)) 
             {
-                trial_update_mj_ramps(ramps, &exp_curr.trials[which_trial], &mj_c);
+                trial_update_mj_ramps(ramps, &exp_curr.trials[trial_data.which_trial], &mj_c);
 
                 // set mocap wedge
                 // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
@@ -217,7 +216,7 @@ int main(int argc, const char** argv)
                 // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
 
                 
-                // if (robot_rig->robots[ramp_object.robot_id].robot_state.activate) {
+                // if (robot_rig->robots[ramp_object.robot_id].control_state.activate) {
                 //     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
                 //     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
                 //     robot_rig->robots[ramp_object.robot_id].queue->push(UpdateRampTcp);
@@ -243,39 +242,47 @@ int main(int argc, const char** argv)
 
         {
             ImGui::Begin("Trial");
+            if (ImGui::Button("Initiate Trial Manager")) {
+                trial_data.activate = true;
+                trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp);
+            }
 
-            if (ImGui::Button("Start New Trial")) {    
-                if (which_trial < exp_curr.num_trials-1) {
-                    which_trial++;
-                } else {
-                    which_trial = 0;
-                }
-                for (int i = 0; i < 3; i++) {
-                    if (i == exp_curr.trials[which_trial].robot_id) {
-                        // ramps should be on the arena
-                        if (ramps[i].state == OnFloor) {
-                            robot_rig->robots[i].queue->push(GrabRampFloor);
-                            set_robot_ramp_tcp(exp_curr.trials[which_trial].ramp_xyz, exp_curr.trials[which_trial].ramp_rz, &robot_rig->robots[i], &robot_tcp[i]);
-                            set_ramp_ball_drop_tcp(-74.5, exp_curr.trials[which_trial].ramp_xyz, exp_curr.trials[which_trial].ramp_rz, &robot_rig->robots[i], &robot_tcp[i]); 
-                            robot_rig->robots[i].queue->push(PlaceRampAt);
-                            // block other gui, and set ramp state after the place ramp at is done, the thread should send back information when it is done
-                            ramps[i].state = OnAreana;
-                        } else {
-                            set_robot_ramp_tcp(exp_curr.trials[which_trial].ramp_xyz, exp_curr.trials[which_trial].ramp_rz, &robot_rig->robots[i], &robot_tcp[i]);
-                            set_ramp_ball_drop_tcp(-74.5, exp_curr.trials[which_trial].ramp_xyz, exp_curr.trials[which_trial].ramp_rz, &robot_rig->robots[i], &robot_tcp[i]); 
-                            robot_rig->robots[i].queue->push(ReplaceObject);
-                        }
+            if (trial_data.activate)
+            {
+                {
+                    if (trial_data.state == TR_IDLE) {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
                     } else {
-                        if (ramps[i].state == OnAreana) {
-                            robot_rig->robots[i].queue->push(PutRampFloor);
-                            ramps[i].state = OnFloor;
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+                    }
+
+                    if (ImGui::Button("Start New Trial")) {
+                        if (trial_data.state == TR_IDLE) {
+                            trial_data.state = TR_START_NEW;
                         }
                     }
+                    ImGui::PopStyleColor(1);
+                }
+                
+                {
+                    if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
+                    } else {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
+                    }
+
+                    if (ImGui::Button("Drop Ball")) {
+                        if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
+                            trial_data.state = TR_BALL_DROP;
+                        }
+                    }
+                    ImGui::PopStyleColor(1);
                 }
             }
+           
             ImGui::End();
         }
-
+        
         // if (ramp_object.mocap) {
         //     mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
         //     vec3 rig2mujoco_tv = {0, 0, 457.468};
@@ -297,8 +304,8 @@ int main(int argc, const char** argv)
 
             if (ImGui::Button("Stop All Robots")) {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                    if (robot_rig->robots[i].robot_state.activate) {
-                        robot_rig->robots[i].robot_state.stop = true;
+                    if (robot_rig->robots[i].control_state.activate) {
+                        robot_rig->robots[i].control_state.stop = true;
                         robot_rig->robots[i].queue->push(StopJ);
                     }                    
                 }
@@ -308,8 +315,8 @@ int main(int argc, const char** argv)
 
             if (ImGui::Button("Start All Robots")) {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                    if (robot_rig->robots[i].robot_state.activate) {
-                        robot_rig->robots[i].robot_state.stop = false;
+                    if (robot_rig->robots[i].control_state.activate) {
+                        robot_rig->robots[i].control_state.stop = false;
                     }                    
                 }
             }
@@ -318,16 +325,15 @@ int main(int argc, const char** argv)
 
         for (u32 i = 0; i < robot_rig->num_robots; i++) {
             ImGui::Begin(robot_rig->robots[i].name);
-            ImGui::Checkbox("Offline", &robot_rig->robots[i].robot_state.offline_mode);
-            if (ImGui::Button(robot_rig->robots[i].robot_state.activate ? "Deactivate": "Activate"))
+            ImGui::Checkbox("Offline", &robot_rig->robots[i].control_state.offline_mode);
+            if (ImGui::Button(robot_rig->robots[i].control_state.activate ? "Deactivate": "Activate"))
             {
-                robot_rig->robots[i].robot_state.activate = !robot_rig->robots[i].robot_state.activate;
-                if (robot_rig->robots[i].robot_state.activate) {
-                    robot_rig->robots[i].robot_state.state = 1;
+                robot_rig->robots[i].control_state.activate = !robot_rig->robots[i].control_state.activate;
+                if (robot_rig->robots[i].control_state.activate) {
                     robot_rig->robots[i].queue = new TSQueue<int>;
                     u32 joint_start_pos = i * 7;
                     u32 actuator_velocity_pos = 6 + i*7;
-                    robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i]);
+                    robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
                 } else {
                     robot_rig->robots[i].thread->join();
                 }
@@ -465,10 +471,15 @@ int main(int argc, const char** argv)
     }
 
     for (u32 i = 0; i < robot_rig->num_robots; i++) {
-        if (robot_rig->robots[i].robot_state.activate) {
-            robot_rig->robots[i].robot_state.activate = false;
+        if (robot_rig->robots[i].control_state.activate) {
+            robot_rig->robots[i].control_state.activate = false;
             robot_rig->robots[i].thread->join();
         }
+    }
+
+    if (trial_data.activate) {
+        trial_data.activate = false;
+        trial_data.thread->join();
     }
 
     gx_cleanup(window);

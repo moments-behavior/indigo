@@ -44,7 +44,6 @@ struct ControlState {
     bool offline_mode;
     bool stop;
     bool jogging;
-    int state;
 };
 
 void print_status(int status);

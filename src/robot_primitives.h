@@ -7,14 +7,14 @@
 
 void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, RobotGripper* robot_gripper,  double* joint_position, RobotData* robot)
 {
-    while(robot->robot_state.activate) {
+    while(robot->control_state.activate) {
         if (robot->sync_virtual_robot) {
             std::vector<double> current_pos = robot_receive->getActualQ();
             for (int i=0; i < current_pos.size(); i++) {
                 joint_position[i] = current_pos[i];
             }
 
-            if (!robot->robot_state.offline_mode) {
+            if (!robot->control_state.offline_mode) {
                 joint_position[6] = robot_gripper->getCurrentPosition();
             }
         }

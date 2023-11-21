@@ -22,11 +22,10 @@ struct RobotData
     char* offline_ip;
     mat3 rotation_matrix;
     vec3 tvec;
-    ControlState robot_state;
+    ControlState control_state;
     bool sync_virtual_robot;
     TSQueue<int>* queue;
     std::thread* thread;
-
 };
 
 // contain all the object tcp states
@@ -40,7 +39,7 @@ struct RobotTCP
 enum RampState 
 { 
     OnFloor = 0, 
-    OnAreana = 1
+    OnArena = 1
 };
 
 struct Ramp 
@@ -75,6 +74,27 @@ struct Trial
     f32 ramp_rz;
 };
 
+
+enum TrialState
+{
+    TR_IDLE = 0,
+    TR_START_NEW = 1,
+    TR_WAIT_SETUP = 2,
+    TR_GET_BALL = 3,
+    TR_WAIT_GET_BALL = 4,
+    TR_WAIT_BALL_TRIGGER = 5,
+    TR_BALL_DROP = 6,
+    TR_WAIT_BALL_DROP = 7
+};
+
+struct TrialData
+{
+    bool activate = false;
+    TrialState state = TR_IDLE;
+    int which_trial = -1;
+    std::thread* thread;
+};
+
 struct Curriculum
 {
     char* name;
@@ -99,12 +119,11 @@ void initialize_robot(RobotData* robot, const char* name , const char* ip, const
     robot->offline_ip = (char*) malloc(64 * sizeof(char));
     strncpy(robot->offline_ip, offline_ip, 64);
 
-    robot->robot_state.activate = false;
-    robot->robot_state.offline_mode = false;
-    robot->robot_state.stop = false;
-    robot->robot_state.jogging = false;
+    robot->control_state.activate = false;
+    robot->control_state.offline_mode = false;
+    robot->control_state.stop = false;
+    robot->control_state.jogging = false;
     robot->sync_virtual_robot = true;
-    robot->robot_state.state = 0;
 } 
 
 
@@ -175,7 +194,7 @@ void trial_update_mj_ramps(Ramp* ramps, Trial* trial, mj_context* mj_c)
             mju_axisAngle2Quat(new_wedge_quat, z_axis, trial->ramp_rz - 3.14159);
             mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
             mju_copy(&mj_c->d->qpos[ramps[i].mju_id], pose_new_wedge, 7);
-            ramps[i].state = OnAreana;
+            ramps[i].state = OnArena;
         } else {
             mjtNum pose_new_wedge[7];
             for (int j = 0; j < 7; j++) {
