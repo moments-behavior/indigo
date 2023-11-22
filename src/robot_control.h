@@ -35,7 +35,8 @@ enum ActionPrimitives {
     PlaceBallRamp,
     ReplaceObject,
     UpdateRampTcp,
-    GetPose
+    GetPose,
+    GoHome
 };
 
 

@@ -95,7 +95,9 @@ int main(int argc, const char** argv)
     // set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
 
     TrialData trial_data; 
-
+    bool show_debug_window = false;
+    bool robot_offline = false;
+    bool robot_activate = false;
 
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
@@ -203,6 +205,16 @@ int main(int argc, const char** argv)
         }
 
         {
+            if (ImGui::Begin("Robot Control")){
+                ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
+            }
+
+            ImGui::Checkbox("Debug Window", &show_debug_window);      // Edit bools storing our window open/close state            
+            ImGui::End();
+        }
+
+
+        {
 
             ImGui::Begin("Curriculum");
             if (ImGui::SliderInt("Curriculum", &trial_data.which_trial, 0, exp_curr.num_trials-1)) 
@@ -242,11 +254,61 @@ int main(int argc, const char** argv)
 
         {
             ImGui::Begin("Trial");
-            if (ImGui::Button("Initiate Trial Manager")) {
-                trial_data.activate = true;
-                trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp);
+
+            if (ImGui::Checkbox("Offline", &robot_offline))
+            {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                    robot_rig->robots[i].control_state.offline_mode = robot_offline;
+                }
+            }
+            ImGui::SameLine();
+
+            if (ImGui::Button(robot_activate ? "Deactivate": "Activate All Robots")) {
+                robot_activate = !robot_activate;
+                if (robot_activate) {
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                        robot_rig->robots[i].control_state.activate = true;
+                        robot_rig->robots[i].queue = new TSQueue<int>;
+                        u32 joint_start_pos = i * 7;
+                        u32 actuator_velocity_pos = 6 + i*7;
+                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
+                    }
+                } else {
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                        robot_rig->robots[i].control_state.activate = false;
+                        robot_rig->robots[i].thread->join();
+                    }
+                }
             }
 
+            ImGui::SameLine();
+
+            if (ImGui::Button("Stop All Robots")) {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                    if (robot_rig->robots[i].control_state.activate) {
+                        robot_rig->robots[i].control_state.stop = true;
+                        robot_rig->robots[i].queue->push(StopJ);
+                    }                    
+                }
+            }
+
+            ImGui::SameLine();
+
+            if (ImGui::Button("Start All Robots")) {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                    if (robot_rig->robots[i].control_state.activate) {
+                        robot_rig->robots[i].control_state.stop = false;
+                    }                    
+                }
+            }
+
+            if (robot_activate) {
+                if (ImGui::Button("Initiate Trial Manager")) {
+                    trial_data.activate = true;
+                    trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp);
+                }
+            }
+            
             if (trial_data.activate)
             {
                 {
@@ -278,6 +340,25 @@ int main(int argc, const char** argv)
                     }
                     ImGui::PopStyleColor(1);
                 }
+
+                {
+                    if (trial_data.state = TR_WAIT_BALL_DROP) {
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
+                        if (ImGui::Button("Reward/CloseDoor")) {
+
+                        }
+                        ImGui::PopStyleColor(1);
+                        ImGui::SameLine();
+
+                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
+                        if (ImGui::Button("Give Ball")) {
+
+                        }
+                        ImGui::PopStyleColor(1);
+                        
+                    }
+
+                }
             }
            
             ImGui::End();
@@ -296,118 +377,81 @@ int main(int argc, const char** argv)
         //     mju_axisAngle2Quat(mj_c.d->mocap_quat, z_axis, ramp_object.orien - 3.14159);
         // }
 
-        {
-            if (ImGui::Begin("Robot Control")){
-                ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
-            }
 
-
-            if (ImGui::Button("Stop All Robots")) {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                    if (robot_rig->robots[i].control_state.activate) {
-                        robot_rig->robots[i].control_state.stop = true;
-                        robot_rig->robots[i].queue->push(StopJ);
-                    }                    
-                }
-            }
-
-            ImGui::SameLine();
-
-            if (ImGui::Button("Start All Robots")) {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                    if (robot_rig->robots[i].control_state.activate) {
-                        robot_rig->robots[i].control_state.stop = false;
-                    }                    
-                }
-            }
-            ImGui::End();
-        }
-
-        for (u32 i = 0; i < robot_rig->num_robots; i++) {
-            ImGui::Begin(robot_rig->robots[i].name);
-            ImGui::Checkbox("Offline", &robot_rig->robots[i].control_state.offline_mode);
-            if (ImGui::Button(robot_rig->robots[i].control_state.activate ? "Deactivate": "Activate"))
-            {
-                robot_rig->robots[i].control_state.activate = !robot_rig->robots[i].control_state.activate;
-                if (robot_rig->robots[i].control_state.activate) {
-                    robot_rig->robots[i].queue = new TSQueue<int>;
+        if (show_debug_window) {    
+            for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                ImGui::Begin(robot_rig->robots[i].name);
+                
+                if (ImGui::Button("Robot Jnts")) {
                     u32 joint_start_pos = i * 7;
-                    u32 actuator_velocity_pos = 6 + i*7;
-                    robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
-                } else {
-                    robot_rig->robots[i].thread->join();
+                    for (int j=0; j < 6; j++) {
+                        std::cout << joint_position[joint_start_pos + j] << std::endl;
+                    }
                 }
-            }
 
-            if (ImGui::Button("Robot Jnts")) {
-                u32 joint_start_pos = i * 7;
-                for (int j=0; j < 6; j++) {
-                    std::cout << joint_position[joint_start_pos + j] << std::endl;
+                if (ImGui::Button("Open gripper"))
+                {
+                    robot_rig->robots[i].queue->push(OpenGripper);
                 }
+
+                if (ImGui::Button("Close gripper"))
+                {
+                    robot_rig->robots[i].queue->push(CloseGripper);
+                }
+
+                if (ImGui::Button("Go home")) {
+                    robot_rig->robots[i].queue->push(GoHome);
+                }
+
+                if (ImGui::Button("Grab ball"))
+                {
+                    robot_rig->robots[i].queue->push(GrabBall);
+                }
+                    
+                if (ImGui::Button("Give ball"))
+                {
+                    robot_rig->robots[i].queue->push(GiveBall);
+                }
+                    
+                if (ImGui::Button("Drop ball"))
+                {
+                    robot_rig->robots[i].queue->push(DropBall);
+                }
+
+                if (ImGui::Button("Grab ramp floor"))
+                {
+                    robot_rig->robots[i].queue->push(GrabRampFloor);
+                }
+
+                if (ImGui::Button("Grab ball"))
+                {
+                    robot_rig->robots[i].queue->push(GrabBall);
+                }
+            
+                if (ImGui::Button("Place ball ramp"))
+                {
+                    robot_rig->robots[i].queue->push(PlaceBallRamp);
+                }
+
+                if (ImGui::Button("Drop ball"))
+                {
+                    robot_rig->robots[i].queue->push(DropBall);
+                }
+
+                if (ImGui::Button("Put ramp floor"))
+                {
+                    robot_rig->robots[i].queue->push(PutRampFloor);
+                } 
+
+                if (ImGui::Button("Get pose")) 
+                {
+                    robot_rig->robots[i].queue->push(GetPose);
+                } 
+
+                ImGui::End();
             }
 
-            if (ImGui::Button("Open gripper"))
-            {
-                robot_rig->robots[i].queue->push(OpenGripper);
-            }
-
-            if (ImGui::Button("Close gripper"))
-            {
-                robot_rig->robots[i].queue->push(CloseGripper);
-            }
-
-
-            if (ImGui::Button("Grab ball"))
-            {
-                robot_rig->robots[i].queue->push(GrabBall);
-            }
-                
-
-            if (ImGui::Button("Give ball"))
-            {
-                robot_rig->robots[i].queue->push(GiveBall);
-            }
-                
-
-            if (ImGui::Button("Drop ball"))
-            {
-                robot_rig->robots[i].queue->push(DropBall);
-            }
-
-            if (ImGui::Button("Grab ramp floor"))
-            {
-                robot_rig->robots[i].queue->push(GrabRampFloor);
-            }
-
-            if (ImGui::Button("Grab ball"))
-            {
-                robot_rig->robots[i].queue->push(GrabBall);
-            }
         
-            if (ImGui::Button("Place ball ramp"))
-            {
-                robot_rig->robots[i].queue->push(PlaceBallRamp);
-            }
-
-            if (ImGui::Button("Drop ball"))
-            {
-                robot_rig->robots[i].queue->push(DropBall);
-            }
-
-            if (ImGui::Button("Put ramp floor"))
-            {
-                robot_rig->robots[i].queue->push(PutRampFloor);
-            } 
-
-            if (ImGui::Button("Get pose")) 
-            {
-                robot_rig->robots[i].queue->push(GetPose);
-            } 
-
-            ImGui::End();
-        }
-
-        {
             ImGui::Begin("Simpleshelter");
             if (ImGui::Button(shelter_context.network_on ? "Connected": "Connect"))
             {
@@ -463,9 +507,8 @@ int main(int argc, const char** argv)
             }
 
             ImGui::End();
+        
         }
-
-
 
         render_a_frame(window);
     }

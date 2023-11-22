@@ -72,6 +72,8 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                                 const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
                                 robot_rig->robots[i].queue->push(GrabRampFloor);
                                 robot_rig->robots[i].queue->push(PlaceRampAt);
+                                robot_rig->robots[i].queue->push(GrabBall);
+                                robot_rig->robots[i].queue->push(PlaceBallRamp);
                                 g_robot_state[i] = RobotBusy;
                             }
                         } else {
@@ -80,6 +82,8 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                             {
                                 const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
                                 robot_rig->robots[i].queue->push(ReplaceObject);
+                                robot_rig->robots[i].queue->push(GrabBall);
+                                robot_rig->robots[i].queue->push(PlaceBallRamp);
                                 g_robot_state[i] = RobotBusy;
                             }                            
                         }
@@ -102,27 +106,6 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                     while(g_robot_state[i] != RobotIdle) {
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
-                }
-                trial_data->state = TR_GET_BALL;
-                break;
-            }
-            case TR_GET_BALL:
-            {
-                Trial* trial = &exp_curr->trials[trial_data->which_trial];
-                {
-                    const std::lock_guard<std::mutex> lock(g_robot_mutex[trial->robot_id]);
-                    robot_rig->robots[trial->robot_id].queue->push(GrabBall);
-                    robot_rig->robots[trial->robot_id].queue->push(PlaceBallRamp);
-                    g_robot_state[trial->robot_id] = RobotBusy;
-                }
-                trial_data->state = TR_WAIT_GET_BALL;
-                break;
-            }
-            case TR_WAIT_GET_BALL:
-            {
-                Trial* trial = &exp_curr->trials[trial_data->which_trial];
-                while(g_robot_state[trial->robot_id] != RobotIdle) {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
                 }
                 trial_data->state = TR_WAIT_BALL_TRIGGER;
                 break;
@@ -193,6 +176,11 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 case StopJ:
                 {
                     robot_control.stopJ(1.0);
+                    break;
+                }
+                case GoHome:
+                {
+                    go_home(&robot_control, &robot_receive, &robot->control_state, out_of_camera_low_j, robot_speed, robot_acc);
                     break;
                 }
                 case GrabBall:

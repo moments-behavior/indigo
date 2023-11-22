@@ -80,11 +80,9 @@ enum TrialState
     TR_IDLE = 0,
     TR_START_NEW = 1,
     TR_WAIT_SETUP = 2,
-    TR_GET_BALL = 3,
-    TR_WAIT_GET_BALL = 4,
-    TR_WAIT_BALL_TRIGGER = 5,
-    TR_BALL_DROP = 6,
-    TR_WAIT_BALL_DROP = 7
+    TR_WAIT_BALL_TRIGGER = 3,
+    TR_BALL_DROP = 4,
+    TR_WAIT_BALL_DROP = 5
 };
 
 struct TrialData
