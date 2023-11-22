@@ -311,56 +311,40 @@ int main(int argc, const char** argv)
             
             if (trial_data.activate)
             {
-                {
-                    if (trial_data.state == TR_IDLE) {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
-                    } else {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-                    }
-
+                
+                if (trial_data.state == TR_IDLE) {
                     if (ImGui::Button("Start New Trial")) {
                         if (trial_data.state == TR_IDLE) {
                             trial_data.state = TR_START_NEW;
                         }
                     }
-                    ImGui::PopStyleColor(1);
                 }
-                
-                {
-                    if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
-                    } else {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.2f, 0.3f, 0.4f, 1.0f});
-                    }
-
+                            
+                if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
                     if (ImGui::Button("Drop Ball")) {
                         if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
                             trial_data.state = TR_BALL_DROP;
                         }
                     }
+                }
+                
+                if (trial_data.state == TR_WAIT_BALL_DROP) {
+                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
+                    if (ImGui::Button("Reward/CloseDoor/BallDoorToggle")) {
+                        // condition for start new trial is to close the door
+                        // TODO: make sure get the state from the door using enet 
+                        trial_data.state = TR_IDLE;
+                    }
+                    ImGui::PopStyleColor(1);
+                    ImGui::SameLine();
+
+                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
+                    if (ImGui::Button("Give Ball")) {
+                        trial_data.state = TR_GIVE_BALL;
+                    }
                     ImGui::PopStyleColor(1);
                 }
 
-                {
-                    if (trial_data.state == TR_WAIT_BALL_DROP) {
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
-                        if (ImGui::Button("Reward/CloseDoor/BallDoorToggle")) {
-                            // condition for start new trial is to close the door
-                            // TODO: make sure get the state from the door using enet 
-                            trial_data.state = TR_IDLE;
-                        }
-                        ImGui::PopStyleColor(1);
-                        ImGui::SameLine();
-
-                        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
-                        if (ImGui::Button("Give Ball")) {
-                            trial_data.state = TR_GIVE_BALL;
-                        }
-                        ImGui::PopStyleColor(1);
-                        
-                    }
-
-                }
             }
            
             ImGui::End();
