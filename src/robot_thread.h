@@ -46,6 +46,7 @@ std::mutex g_robot_mutex[3];
 void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, Ramp* ramps, RobotTCP* robot_tcp)
 {
     trial_data->state = TR_IDLE;
+    std::cout << trial_data->state << std::endl;
 
     while(trial_data->activate) {
         std::cout << trial_data->state << std::endl;
@@ -121,13 +122,25 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                 trial_data->state = TR_WAIT_BALL_DROP;
                 break;
             }
-            case TR_WAIT_BALL_DROP:
+            case TR_GIVE_BALL:
             {
                 Trial* trial = &exp_curr->trials[trial_data->which_trial];
-                while(g_robot_state[trial->robot_id] != RobotIdle) {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                // get the idle robot to drop a ball
+                std::vector<int> idle_robot;
+                for (uint i = 0; i<3; i++) {
+                    if (i != trial->robot_id) {
+                        idle_robot.push_back(i);
+                    }
                 }
-                trial_data->state = TR_IDLE;
+                int select_idx = rand() % 2;
+                int which_robot = idle_robot[select_idx];
+                {
+                    const std::lock_guard<std::mutex> lock(g_robot_mutex[trial->robot_id]);
+                    robot_rig->robots[which_robot].queue->push(GrabBall);
+                    robot_rig->robots[which_robot].queue->push(GiveBall);
+                    robot_rig->robots[which_robot].queue->push(DropBall);
+                }
+                trial_data->state = TR_WAIT_BALL_DROP;
                 break;
             }
         }
