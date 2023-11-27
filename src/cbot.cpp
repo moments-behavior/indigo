@@ -283,6 +283,32 @@ int main(int argc, const char** argv)
 
             ImGui::SameLine();
 
+            if (ImGui::Button(shelter_context.network_on ? "Connected": "Connect"))
+            {
+                shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
+                std::cout << shelter_context.peer << std::endl;
+                if (shelter_context.peer) {
+                    shelter_context.network_on = true;
+                }
+            }
+            
+            ImGui::SameLine();
+            if (ImGui::Button("Robot Starting Position")) {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) {                    
+                    robot_rig->robots[i].queue->push(GoHome);
+                    robot_rig->robots[i].queue->push(OpenGripper);
+                }
+            }
+
+
+            ImGui::SameLine();
+            if (ImGui::Button("Initiate Trial Manager")) {
+                if (robot_activate) {
+                    trial_data.activate = true;
+                    trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp, &shelter_context);
+                }
+            }
+
             if (ImGui::Button("Stop All Robots")) {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {
                     if (robot_rig->robots[i].control_state.activate) {
@@ -302,12 +328,6 @@ int main(int argc, const char** argv)
                 }
             }
 
-            if (robot_activate) {
-                if (ImGui::Button("Initiate Trial Manager")) {
-                    trial_data.activate = true;
-                    trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp);
-                }
-            }
             
             if (trial_data.activate)
             {
@@ -319,7 +339,8 @@ int main(int argc, const char** argv)
                         }
                     }
                 }
-                            
+
+
                 if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
                     if (ImGui::Button("Drop Ball")) {
                         if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
@@ -333,6 +354,28 @@ int main(int argc, const char** argv)
                     if (ImGui::Button("Reward/CloseDoor/BallDoorToggle")) {
                         // condition for start new trial is to close the door
                         // TODO: make sure get the state from the door using enet 
+                        {
+                            ENetPacket *packet = enet_packet_create("reward",
+                                                                    strlen("reward") + 1,
+                                                                    ENET_PACKET_FLAG_RELIABLE);
+                            enet_peer_send(shelter_context.peer, 0, packet);
+                        }
+
+                        if (shelter_context.entry_open)
+                        {
+                            ENetPacket *packet = enet_packet_create("Close Door",
+                                                                    strlen("Close Door") + 1,
+                                                                    ENET_PACKET_FLAG_RELIABLE);
+                            enet_peer_send(shelter_context.peer, 0, packet);
+                        }
+
+                        {
+                            ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+                                                                    strlen("Ball Door Toggle") + 1,
+                                                                    ENET_PACKET_FLAG_RELIABLE);
+                            enet_peer_send(shelter_context.peer, 0, packet);
+                        }
+
                         trial_data.state = TR_IDLE;
                     }
                     ImGui::PopStyleColor(1);
@@ -368,6 +411,20 @@ int main(int argc, const char** argv)
             for (u32 i = 0; i < robot_rig->num_robots; i++) {
                 ImGui::Begin(robot_rig->robots[i].name);
                 
+                ImGui::Checkbox("Offline", &robot_rig->robots[i].control_state.offline_mode);
+                if (ImGui::Button(robot_rig->robots[i].control_state.activate ? "Deactivate": "Activate"))
+                {
+                    robot_rig->robots[i].control_state.activate = !robot_rig->robots[i].control_state.activate;
+                    if (robot_rig->robots[i].control_state.activate) {
+                        robot_rig->robots[i].queue = new TSQueue<int>;
+                        u32 joint_start_pos = i * 7;
+                        u32 actuator_velocity_pos = 6 + i*7;
+                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
+                    } else {
+                        robot_rig->robots[i].thread->join();
+                    }
+                }
+
                 if (ImGui::Button("Robot Jnts")) {
                     u32 joint_start_pos = i * 7;
                     for (int j=0; j < 6; j++) {
