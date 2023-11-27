@@ -82,7 +82,8 @@ enum TrialState
     TR_WAIT_SETUP,
     TR_WAIT_BALL_TRIGGER,
     TR_BALL_DROP,
-    TR_WAIT_BALL_DROP,
+    TR_WAIT_RAT_FETCH_S,
+    TR_WAIT_RAT_FETCH_F,
     TR_GIVE_BALL
 };
 

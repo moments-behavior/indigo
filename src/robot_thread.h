@@ -125,7 +125,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                     robot_rig->robots[trial->robot_id].queue->push(DropBall);
                     g_robot_state[trial->robot_id] = RobotBusy;
                 }
-                trial_data->state = TR_WAIT_BALL_DROP;
+                trial_data->state = TR_WAIT_RAT_FETCH_S;
                 break;
             }
             case TR_GIVE_BALL:
@@ -146,7 +146,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                     robot_rig->robots[which_robot].queue->push(GiveBall);
                     robot_rig->robots[which_robot].queue->push(DropBall);
                 }
-                trial_data->state = TR_WAIT_BALL_DROP;
+                trial_data->state = TR_WAIT_RAT_FETCH_F;
                 break;
             }
         }

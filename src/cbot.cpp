@@ -349,7 +349,7 @@ int main(int argc, const char** argv)
                     }
                 }
                 
-                if (trial_data.state == TR_WAIT_BALL_DROP) {
+                if (trial_data.state == TR_WAIT_RAT_FETCH_S) {
                     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
                     if (ImGui::Button("Reward/CloseDoor/BallDoorToggle")) {
                         // condition for start new trial is to close the door
@@ -357,6 +357,45 @@ int main(int argc, const char** argv)
                         {
                             ENetPacket *packet = enet_packet_create("reward",
                                                                     strlen("reward") + 1,
+                                                                    ENET_PACKET_FLAG_RELIABLE);
+                            enet_peer_send(shelter_context.peer, 0, packet);
+                        }
+
+                        if (shelter_context.entry_open)
+                        {
+                            ENetPacket *packet = enet_packet_create("Close Door",
+                                                                    strlen("Close Door") + 1,
+                                                                    ENET_PACKET_FLAG_RELIABLE);
+                            enet_peer_send(shelter_context.peer, 0, packet);
+                        }
+
+                        {
+                            ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+                                                                    strlen("Ball Door Toggle") + 1,
+                                                                    ENET_PACKET_FLAG_RELIABLE);
+                            enet_peer_send(shelter_context.peer, 0, packet);
+                        }
+
+                        trial_data.state = TR_IDLE;
+                    }
+                    ImGui::PopStyleColor(1);
+                    ImGui::SameLine();
+
+                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
+                    if (ImGui::Button("Give Ball")) {
+                        trial_data.state = TR_GIVE_BALL;
+                    }
+                    ImGui::PopStyleColor(1);
+                }
+
+                if (trial_data.state == TR_WAIT_RAT_FETCH_F) {
+                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
+                    if (ImGui::Button("RewardLittle/CloseDoor/BallDoorToggle")) {
+                        // condition for start new trial is to close the door
+                        // TODO: make sure get the state from the door using enet 
+                        {
+                            ENetPacket *packet = enet_packet_create("reward lit",
+                                                                    strlen("reward lit") + 1,
                                                                     ENET_PACKET_FLAG_RELIABLE);
                             enet_peer_send(shelter_context.peer, 0, packet);
                         }
