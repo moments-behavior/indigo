@@ -263,9 +263,9 @@ int main(int argc, const char** argv)
             }
             ImGui::SameLine();
 
-            if (ImGui::Button(robot_activate ? "Deactivate": "Activate All Robots")) {
-                robot_activate = !robot_activate;
-                if (robot_activate) {
+            if (ImGui::Button("Session Initiation")) {
+                if (!robot_activate) {
+                    robot_activate = true;
                     for (u32 i = 0; i < robot_rig->num_robots; i++) {
                         robot_rig->robots[i].control_state.activate = true;
                         robot_rig->robots[i].queue = new TSQueue<int>;
@@ -273,36 +273,23 @@ int main(int argc, const char** argv)
                         u32 actuator_velocity_pos = 6 + i*7;
                         robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
                     }
-                } else {
-                    for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                        robot_rig->robots[i].control_state.activate = false;
-                        robot_rig->robots[i].thread->join();
-                    }
                 }
-            }
 
-            ImGui::SameLine();
-
-            if (ImGui::Button(shelter_context.network_on ? "Connected": "Connect"))
-            {
-                shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
-                std::cout << shelter_context.peer << std::endl;
-                if (shelter_context.peer) {
-                    shelter_context.network_on = true;
-                }
-            }
-            
-            ImGui::SameLine();
-            if (ImGui::Button("Robot Starting Position")) {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {                    
                     robot_rig->robots[i].queue->push(GoHome);
                     robot_rig->robots[i].queue->push(OpenGripper);
                 }
-            }
 
+                if (!robot_offline) {
+                    if (!shelter_context.network_on) {
+                        shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
+                        std::cout << shelter_context.peer << std::endl;
+                        if (shelter_context.peer) {
+                            shelter_context.network_on = true;
+                        }
+                    }
+                }
 
-            ImGui::SameLine();
-            if (ImGui::Button("Initiate Trial Manager")) {
                 if (robot_activate) {
                     trial_data.activate = true;
                     trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp, &shelter_context);
@@ -333,9 +320,9 @@ int main(int argc, const char** argv)
             {
                 
                 if (trial_data.state == TR_IDLE) {
-                    if (ImGui::Button("Start New Trial")) {
+                    if (ImGui::Button("Start New Session")) {
                         if (trial_data.state == TR_IDLE) {
-                            trial_data.state = TR_START_NEW;
+                            trial_data.state = TR_WAIT_RAT_FETCH_S;
                         }
                     }
                 }
@@ -376,7 +363,7 @@ int main(int argc, const char** argv)
                             enet_peer_send(shelter_context.peer, 0, packet);
                         }
 
-                        trial_data.state = TR_IDLE;
+                        trial_data.state = TR_START_NEW;
                     }
                     ImGui::PopStyleColor(1);
                     ImGui::SameLine();
@@ -415,7 +402,7 @@ int main(int argc, const char** argv)
                             enet_peer_send(shelter_context.peer, 0, packet);
                         }
 
-                        trial_data.state = TR_IDLE;
+                        trial_data.state = TR_START_NEW;
                     }
                     ImGui::PopStyleColor(1);
                     ImGui::SameLine();
