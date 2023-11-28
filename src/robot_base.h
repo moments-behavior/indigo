@@ -84,7 +84,8 @@ enum TrialState
     TR_BALL_DROP,
     TR_WAIT_RAT_FETCH_S,
     TR_WAIT_RAT_FETCH_F,
-    TR_GIVE_BALL
+    TR_GIVE_BALL,
+    TR_EXIT
 };
 
 struct TrialData
@@ -92,6 +93,8 @@ struct TrialData
     bool activate = false;
     TrialState state = TR_IDLE;
     int which_trial = -1;
+    int count_succ = 0;
+    int count_fail = 0;
     std::thread* thread;
 };
 

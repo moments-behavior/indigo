@@ -94,7 +94,7 @@ int main(int argc, const char** argv)
     // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
     // set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
 
-    TrialData trial_data; 
+    TrialData trial_data;
     bool show_debug_window = false;
     bool robot_offline = false;
     bool robot_activate = false;
@@ -253,7 +253,7 @@ int main(int argc, const char** argv)
 
 
         {
-            ImGui::Begin("Trial");
+            ImGui::Begin("Experiment");
 
             if (ImGui::Checkbox("Offline", &robot_offline))
             {
@@ -263,7 +263,7 @@ int main(int argc, const char** argv)
             }
             ImGui::SameLine();
 
-            if (ImGui::Button("Session Initiation")) {
+            if (ImGui::Button("Hardware Initiation")) {
                 if (!robot_activate) {
                     robot_activate = true;
                     for (u32 i = 0; i < robot_rig->num_robots; i++) {
@@ -289,11 +289,6 @@ int main(int argc, const char** argv)
                         }
                     }
                 }
-
-                if (robot_activate) {
-                    trial_data.activate = true;
-                    trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp, &shelter_context);
-                }
             }
 
             if (ImGui::Button("Stop All Robots")) {
@@ -314,20 +309,39 @@ int main(int argc, const char** argv)
                     }                    
                 }
             }
+        
+            if (robot_activate && shelter_context.network_on) {
 
-            
-            if (trial_data.activate)
-            {
-                
-                if (trial_data.state == TR_IDLE) {
-                    if (ImGui::Button("Start New Session")) {
-                        if (trial_data.state == TR_IDLE) {
-                            trial_data.state = TR_WAIT_RAT_FETCH_S;
-                        }
+                if (ImGui::Button(trial_data.activate ? "End Session": "Start New Session")) {
+                    if (!trial_data.activate) {
+                        trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp, &shelter_context);
+                        trial_data.activate = true;
+                        trial_data.which_trial = -1;                        
+                    } else {
+                        // end session
+                        // put the ramp away
+                        trial_data.state = TR_EXIT;
+                        trial_data.thread->join();                        
+                        trial_data.activate = false;
+                        trial_data.count_succ = 0;
+                        trial_data.count_fail = 0;
+                        trial_data.which_trial = -1;
+                        trial_data.state = TR_IDLE;
                     }
                 }
+            }
 
+            if (trial_data.activate)
+            {
 
+                ImGui::Text("Success: %d, Fail: %d", trial_data.count_succ, trial_data.count_fail);
+                
+                if (trial_data.state == TR_IDLE) {
+                    if (ImGui::Button("Start")) {
+                        trial_data.state = TR_WAIT_RAT_FETCH_S;
+                    }
+                }
+            
                 if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
                     if (ImGui::Button("Drop Ball")) {
                         if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
@@ -362,7 +376,9 @@ int main(int argc, const char** argv)
                                                                     ENET_PACKET_FLAG_RELIABLE);
                             enet_peer_send(shelter_context.peer, 0, packet);
                         }
-
+                        if (trial_data.which_trial != -1) {
+                            trial_data.count_succ++;
+                        }
                         trial_data.state = TR_START_NEW;
                     }
                     ImGui::PopStyleColor(1);
@@ -381,8 +397,8 @@ int main(int argc, const char** argv)
                         // condition for start new trial is to close the door
                         // TODO: make sure get the state from the door using enet 
                         {
-                            ENetPacket *packet = enet_packet_create("reward lit",
-                                                                    strlen("reward lit") + 1,
+                            ENetPacket *packet = enet_packet_create("reward_lit",
+                                                                    strlen("reward_lit") + 1,
                                                                     ENET_PACKET_FLAG_RELIABLE);
                             enet_peer_send(shelter_context.peer, 0, packet);
                         }
@@ -402,6 +418,9 @@ int main(int argc, const char** argv)
                             enet_peer_send(shelter_context.peer, 0, packet);
                         }
 
+                        if (trial_data.which_trial != -1) {
+                            trial_data.count_fail++;
+                        }
                         trial_data.state = TR_START_NEW;
                     }
                     ImGui::PopStyleColor(1);
@@ -539,6 +558,17 @@ int main(int argc, const char** argv)
                 enet_peer_send(shelter_context.peer, 0, packet);
 
             }
+
+
+            if (ImGui::Button("Reward Little"))
+            {
+                ENetPacket *packet = enet_packet_create("reward_lit",
+                                                        strlen("reward_lit") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+
+            }
+
 
             if (ImGui::Button(shelter_context.entry_open ? "Close Door" : "Open Door"))
             {

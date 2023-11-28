@@ -46,7 +46,7 @@ std::mutex g_robot_mutex[3];
 void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, Ramp* ramps, RobotTCP* robot_tcp, ShelterContext* shelter_context)
 {
     trial_data->state = TR_IDLE;
-    std::cout << trial_data->state << std::endl;
+    printf("Trial manager started.\n");
 
     while(trial_data->activate) {
         std::cout << trial_data->state << std::endl;
@@ -148,6 +148,26 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                 }
                 trial_data->state = TR_WAIT_RAT_FETCH_F;
                 break;
+            }
+            case TR_EXIT: 
+            {
+                printf("Exit trial manager.\n");
+                for (int i=0; i<3; i++) {
+                    while(g_robot_state[i] != RobotIdle) {
+                        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                    }
+                }
+                for (int i = 0; i < 3; i++) {
+                    if (ramps[i].state == OnArena) {
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+                            robot_rig->robots[i].queue->push(PutRampFloor);
+                            g_robot_state[i] = RobotBusy;
+                        } 
+                    }
+                }
+                trial_data->state = TR_IDLE;
+                return;
             }
         }
     }
