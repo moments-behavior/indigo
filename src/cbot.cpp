@@ -21,6 +21,7 @@
 #include "robot_base.h"
 #include "robot_thread.h"
 #include "network.h"
+#include "shelter.h"
 
 // A nice way of printing out the system time
 std::string CurrentTimeStr()
@@ -50,7 +51,12 @@ int main(int argc, const char** argv)
     }
 
     // for simple shelter
-    ShelterContext shelter_context;
+    char shelter_port[] = "/dev/ttyACM0";
+    int shelter_baud = 115200;
+    ShelterState shelter_state;
+    std::thread shelter_thread;
+    TSQueue<int> shelter_queue;
+    std::string toggle_btn_text = "Toggle door";
 
     mj_context mj_c;
     initialize_mujoco_data(&mj_c);
@@ -452,7 +458,8 @@ int main(int argc, const char** argv)
         // }
 
 
-        if (show_debug_window) {    
+        if (show_debug_window) {
+            // robot debug windows    
             for (u32 i = 0; i < robot_rig->num_robots; i++) {
                 ImGui::Begin(robot_rig->robots[i].name);
                 
@@ -539,8 +546,8 @@ int main(int argc, const char** argv)
                 ImGui::End();
             }
 
-        
-            ImGui::Begin("Simpleshelter");
+            // shelter debug
+            ImGui::Begin("shelter");
             if (ImGui::Button(shelter_context.network_on ? "Connected": "Connect"))
             {
                 shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
