@@ -10,11 +10,9 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
     const char ch_CLOSE_DOOR    = 'c';
     const char ch_TOGGLE_DOOR   = 'd';
     const char ch_FLUSH_PORTS   = 'e';
-
-    const char ch_OPEN_PORTS    = 'f';
-    const char ch_CLOSE_PORTS   = 'g';
-    const char ch_CALIB_MODE    = 'h';
-    const char ch_UPDATE_VALVE_DELAY  = 'i';
+    const char ch_CALIB_MODE    = 'f';
+    const char ch_OPEN_PORT    = 'g';
+    const char ch_CLOSE_PORT    = 'h';
 
 
 
@@ -66,14 +64,14 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
             if (action == OpenPorts)
             {
                 if (!shelter_state->stop) {
-                    ssize_t bytesWritten = write(serialPort, &ch_OPEN_PORTS, 1);
+                    ssize_t bytesWritten = write(serialPort, &ch_OPEN_PORT, 1);
                 }
             }
 
             if (action == ClosePorts)
             {
                 if (!shelter_state->stop) {
-                    ssize_t bytesWritten = write(serialPort, &ch_CLOSE_PORTS, 1);
+                    ssize_t bytesWritten = write(serialPort, &ch_CLOSE_PORT, 1);
                 }
             }
 
@@ -100,47 +98,47 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
             }
 
 
-            if (action == Calibrate)
-            {
-                if (!shelter_state->stop) {
-                    ssize_t bytesWritten = write(serialPort, &ch_CALIB_MODE, 1);
-                }
-                std::this_thread::sleep_for(std::chrono::milliseconds(500));
-                std::cout << "entering calibration mode" << std::endl;
-            }
-            if (action == EndCalib)
-            {
+            // if (action == Calibrate)
+            // {
+            //     if (!shelter_state->stop) {
+            //         ssize_t bytesWritten = write(serialPort, &ch_CALIB_MODE, 1);
+            //     }
+            //     std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            //     std::cout << "entering calibration mode" << std::endl;
+            // }
+            // if (action == EndCalib)
+            // {
 
-                std::ofstream teensy;
-	            teensy.open( "/dev/ttyACM0");
-	            teensy << 6666 << "\n";
-	            teensy.close();   
-                std::cout << "exiting calibration mode" << std::endl;             
-            }
-            if (action == TestDelayValue)
-            {
+            //     std::ofstream teensy;
+	        //     teensy.open( "/dev/ttyACM0");
+	        //     teensy << 6666 << "\n";
+	        //     teensy.close();   
+            //     std::cout << "exiting calibration mode" << std::endl;             
+            // }
+            // if (action == TestDelayValue)
+            // {
                
-                    std::ofstream teensy;
-                    teensy.open( "/dev/ttyACM0");
-                    std::cout << " testing delay : " << shelter_state->calib_delay_input_ms << std::endl;
-                    teensy << shelter_state->calib_delay_input_ms << "\n";
-                    teensy.close();
-            }
-            if (action == UpdateDelayValue)
-            {
+            //         std::ofstream teensy;
+            //         teensy.open( "/dev/ttyACM0");
+            //         std::cout << " testing delay : " << shelter_state->calib_delay_input_ms << std::endl;
+            //         teensy << shelter_state->calib_delay_input_ms << "\n";
+            //         teensy.close();
+            // }
+            // if (action == UpdateDelayValue)
+            // {
 
-                if (!shelter_state->stop) {
-                    ssize_t bytesWritten = write(serialPort, &ch_UPDATE_VALVE_DELAY, 1);
-                }
-                std::this_thread::sleep_for(std::chrono::milliseconds(500));
-                std::cout << "about to update calibration value" << std::endl;
+            //     if (!shelter_state->stop) {
+            //         ssize_t bytesWritten = write(serialPort, &ch_UPDATE_VALVE_DELAY, 1);
+            //     }
+            //     std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            //     std::cout << "about to update calibration value" << std::endl;
 
-                std::ofstream teensy;
-	            teensy.open( "/dev/ttyACM0");
-                std::cout << " updating permanent delay to : " << shelter_state->updated_calib_value << std::endl;
-	            teensy << shelter_state->updated_calib_value << "\n";
-	            teensy.close();                
-            }
+            //     std::ofstream teensy;
+	        //     teensy.open( "/dev/ttyACM0");
+            //     std::cout << " updating permanent delay to : " << shelter_state->updated_calib_value << std::endl;
+	        //     teensy << shelter_state->updated_calib_value << "\n";
+	        //     teensy.close();                
+            // }
 
 
         }

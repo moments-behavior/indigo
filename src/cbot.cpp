@@ -553,17 +553,52 @@ int main(int argc, const char** argv)
             }
 
             // shelter debug
-            // ImGui::Begin("shelter");
-            // if (ImGui::Button(shelter_state.activate ? "deactivate": "activate"))
-            // {
-            //     shelter_state.activate = !shelter_state.activate;
-            //     if (shelter_state.activate) {
-            //         shelter_thread = std::thread(&shelter_process, &shelter_state, &shelter_queue);
-            //     } 
-            //     else {
-            //         shelter_thread.join();
-            //     }
-            // }
+            ImGui::Begin("Shelter");
+            if (ImGui::Button(shelter_state.activate ? "deactivate": "activate"))
+            {
+                shelter_state.activate = !shelter_state.activate;
+                if (shelter_state.activate) {
+                    shelter_thread = std::thread(&shelter_process, &shelter_state, &shelter_queue);
+                } 
+                else {
+                    shelter_thread.join();
+                }
+            }
+
+            // should move this to experiment
+            if (ImGui::Button("Give Reward"))
+            {
+                shelter_queue.push(GiveReward);                
+            }
+            ImGui::SameLine(0.0f,10.0f);
+            ImGui::Text("%d rewards given ", shelter_state.num_rewards);
+            ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
+
+
+            // toggle button TODO: show dynamically state of the door
+            //one way would be to always open at the start of shelter activation and u
+            if (ImGui::Button("toggle door"))
+            {
+                shelter_queue.push(ToggleDoor);                
+            }
+
+            if (ImGui::Button("Flush Ports"))
+            {
+                shelter_queue.push(FlushPorts);
+            }
+
+            if (ImGui::Button("Open Ports"))
+            {
+                shelter_queue.push(OpenPorts);
+            }
+
+            if (ImGui::Button("Close Ports"))
+            {
+                shelter_queue.push(ClosePorts);
+            }
+            
+
+
 
             // if (ImGui::Button("Reward"))
             // {
@@ -620,7 +655,7 @@ int main(int argc, const char** argv)
             //     enet_peer_send(shelter_context.peer, 0, packet);
             // }
 
-            // ImGui::End();
+            ImGui::End();
         
         }
 
