@@ -1,5 +1,5 @@
-#ifndef SHELTERCONTROLLER
-#define SHELTERCONTROLLER
+#ifndef SHELTERBASE
+#define SHELTERBASE
 #include "utility.h"
 #include <iostream>
 #include <string>
@@ -9,6 +9,12 @@
 #include <termios.h>
 #include <unistd.h>
 
+#include <linux/joystick.h>
+
+// joystick events
+#define JS_EVENT_BUTTON         0x01    /* button pressed/released */
+#define JS_EVENT_AXIS           0x02    /* joystick moved */
+#define JS_EVENT_INIT           0x80    /* initial state of device */
 
 using namespace std::chrono;
 

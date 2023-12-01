@@ -1,4 +1,4 @@
-#include "shelter_control.h"
+#include "shelter_base.h"
 #include <thread>
 void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
 {
@@ -56,8 +56,6 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
                 }
             }
 
-
-
             if (action == FlushPorts)
             {
                 if (!shelter_state->stop) {
@@ -94,13 +92,11 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
                     shelter_state->door_open = false;
                 }
             }
-
             
-
             if (action == ToggleDoor)
             {
                 ssize_t bytesWritten = write(serialPort, &ch_TOGGLE_DOOR, 1);
-                
+              
             }
 
 

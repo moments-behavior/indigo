@@ -21,7 +21,8 @@
 #include "robot_base.h"
 #include "robot_thread.h"
 #include "network.h"
-#include "shelter.h"
+#include "shelter_thread.h"
+
 
 // A nice way of printing out the system time
 std::string CurrentTimeStr()
@@ -56,7 +57,12 @@ int main(int argc, const char** argv)
     ShelterState shelter_state;
     std::thread shelter_thread;
     TSQueue<int> shelter_queue;
-    std::string toggle_btn_text = "Toggle door";
+
+    char js_port[] = "/dev/input/js0";  
+    bool is_js_connected = false;
+    int joystick_fd = open(js_port, O_NONBLOCK);
+    struct js_event js_evt;
+    std::string js_event_string = "no event";
 
     mj_context mj_c;
     initialize_mujoco_data(&mj_c);
@@ -548,12 +554,14 @@ int main(int argc, const char** argv)
 
             // shelter debug
             ImGui::Begin("shelter");
-            if (ImGui::Button(shelter_context.network_on ? "Connected": "Connect"))
+            if (ImGui::Button(shelter_state.activate ? "deactivate": "activate"))
             {
-                shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
-                std::cout << shelter_context.peer << std::endl;
-                if (shelter_context.peer) {
-                    shelter_context.network_on = true;
+                shelter_state.activate = !shelter_state.activate;
+                if (shelter_state.activate) {
+                    shelter_thread = std::thread(&shelter_process, &shelter_state, &shelter_queue);
+                } 
+                else {
+                    shelter_thread.join();
                 }
             }
 
