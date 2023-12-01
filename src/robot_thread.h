@@ -43,7 +43,7 @@ enum ArmRobotState {
 volatile ArmRobotState g_robot_state[3];
 std::mutex g_robot_mutex[3];
 
-void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, Ramp* ramps, RobotTCP* robot_tcp, ShelterContext* shelter_context)
+void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, Ramp* ramps, RobotTCP* robot_tcp)
 {
     trial_data->state = TR_IDLE;
     printf("Trial manager started.\n");
@@ -108,11 +108,11 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
                 }
-                // open door 
-                {
-                    ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context->peer, 0, packet);
-                }
+                // // open door 
+                // {
+                //     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
+                //     enet_peer_send(shelter_context->peer, 0, packet);
+                // }clear
                 
                 trial_data->state = TR_WAIT_BALL_TRIGGER;
                 break;

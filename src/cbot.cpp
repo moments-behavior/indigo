@@ -133,10 +133,10 @@ int main(int argc, const char** argv)
                         {
                             printf("Network: Successfully connected to Orange! \n");
                         }
-                        if (evnt.peer == shelter_context.peer)
-                        {
-                            printf("Network: Successfully connected to SimpleShelter! \n");
-                        }
+                        // if (evnt.peer == shelter_context.peer)
+                        // {
+                        //     printf("Network: Successfully connected to SimpleShelter! \n");
+                        // }
                     }
                     break;
 
@@ -293,13 +293,13 @@ int main(int argc, const char** argv)
                 }
 
                 if (!robot_offline) {
-                    if (!shelter_context.network_on) {
-                        shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
-                        std::cout << shelter_context.peer << std::endl;
-                        if (shelter_context.peer) {
-                            shelter_context.network_on = true;
-                        }
-                    }
+                    // if (!shelter_context.network_on) {
+                    //     shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
+                    //     std::cout << shelter_context.peer << std::endl;
+                    //     if (shelter_context.peer) {
+                    //         shelter_context.network_on = true;
+                    //     }
+                    // }
                 }
             }
 
@@ -314,138 +314,138 @@ int main(int argc, const char** argv)
 
             ImGui::SameLine();
 
-            if (ImGui::Button("Start All Robots")) {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                    if (robot_rig->robots[i].control_state.activate) {
-                        robot_rig->robots[i].control_state.stop = false;
-                    }                    
-                }
-            }
+            // if (ImGui::Button("Start All Robots")) {
+            //     for (u32 i = 0; i < robot_rig->num_robots; i++) {
+            //         if (robot_rig->robots[i].control_state.activate) {
+            //             robot_rig->robots[i].control_state.stop = false;
+            //         }                    
+            //     }
+            // }
         
-            if (robot_activate && shelter_context.network_on) {
+            // if (robot_activate && shelter_context.network_on) {
 
-                if (ImGui::Button(trial_data.activate ? "End Session": "Start New Session")) {
-                    if (!trial_data.activate) {
-                        trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp, &shelter_context);
-                        trial_data.activate = true;
-                        trial_data.which_trial = -1;                        
-                    } else {
-                        // end session
-                        // put the ramp away
-                        trial_data.state = TR_EXIT;
-                        trial_data.thread->join();                        
-                        trial_data.activate = false;
-                        trial_data.count_succ = 0;
-                        trial_data.count_fail = 0;
-                        trial_data.which_trial = -1;
-                        trial_data.state = TR_IDLE;
-                    }
-                }
-            }
+            //     if (ImGui::Button(trial_data.activate ? "End Session": "Start New Session")) {
+            //         if (!trial_data.activate) {
+            //             trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp, &shelter_context);
+            //             trial_data.activate = true;
+            //             trial_data.which_trial = -1;                        
+            //         } else {
+            //             // end session
+            //             // put the ramp away
+            //             trial_data.state = TR_EXIT;
+            //             trial_data.thread->join();                        
+            //             trial_data.activate = false;
+            //             trial_data.count_succ = 0;
+            //             trial_data.count_fail = 0;
+            //             trial_data.which_trial = -1;
+            //             trial_data.state = TR_IDLE;
+            //         }
+            //     }
+            // }
 
-            if (trial_data.activate)
-            {
+            // if (trial_data.activate)
+            // {
 
-                ImGui::Text("Success: %d, Fail: %d", trial_data.count_succ, trial_data.count_fail);
+            //     ImGui::Text("Success: %d, Fail: %d", trial_data.count_succ, trial_data.count_fail);
                 
-                if (trial_data.state == TR_IDLE) {
-                    if (ImGui::Button("Start")) {
-                        trial_data.state = TR_WAIT_RAT_FETCH_S;
-                    }
-                }
+            //     if (trial_data.state == TR_IDLE) {
+            //         if (ImGui::Button("Start")) {
+            //             trial_data.state = TR_WAIT_RAT_FETCH_S;
+            //         }
+            //     }
             
-                if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
-                    if (ImGui::Button("Drop Ball")) {
-                        if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
-                            trial_data.state = TR_BALL_DROP;
-                        }
-                    }
-                }
+            //     if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
+            //         if (ImGui::Button("Drop Ball")) {
+            //             if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
+            //                 trial_data.state = TR_BALL_DROP;
+            //             }
+            //         }
+            //     }
                 
-                if (trial_data.state == TR_WAIT_RAT_FETCH_S) {
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
-                    if (ImGui::Button("Reward/CloseDoor/BallDoorToggle")) {
-                        // condition for start new trial is to close the door
-                        // TODO: make sure get the state from the door using enet 
-                        {
-                            ENetPacket *packet = enet_packet_create("reward",
-                                                                    strlen("reward") + 1,
-                                                                    ENET_PACKET_FLAG_RELIABLE);
-                            enet_peer_send(shelter_context.peer, 0, packet);
-                        }
+            //     if (trial_data.state == TR_WAIT_RAT_FETCH_S) {
+            //         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
+            //         if (ImGui::Button("Reward/CloseDoor/BallDoorToggle")) {
+            //             // condition for start new trial is to close the door
+            //             // TODO: make sure get the state from the door using enet 
+            //             {
+            //                 ENetPacket *packet = enet_packet_create("reward",
+            //                                                         strlen("reward") + 1,
+            //                                                         ENET_PACKET_FLAG_RELIABLE);
+            //                 enet_peer_send(shelter_context.peer, 0, packet);
+            //             }
 
-                        if (shelter_context.entry_open)
-                        {
-                            ENetPacket *packet = enet_packet_create("Close Door",
-                                                                    strlen("Close Door") + 1,
-                                                                    ENET_PACKET_FLAG_RELIABLE);
-                            enet_peer_send(shelter_context.peer, 0, packet);
-                        }
+            //             if (shelter_context.entry_open)
+            //             {
+            //                 ENetPacket *packet = enet_packet_create("Close Door",
+            //                                                         strlen("Close Door") + 1,
+            //                                                         ENET_PACKET_FLAG_RELIABLE);
+            //                 enet_peer_send(shelter_context.peer, 0, packet);
+            //             }
 
-                        {
-                            ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-                                                                    strlen("Ball Door Toggle") + 1,
-                                                                    ENET_PACKET_FLAG_RELIABLE);
-                            enet_peer_send(shelter_context.peer, 0, packet);
-                        }
-                        if (trial_data.which_trial != -1) {
-                            trial_data.count_succ++;
-                        }
-                        trial_data.state = TR_START_NEW;
-                    }
-                    ImGui::PopStyleColor(1);
-                    ImGui::SameLine();
+            //             {
+            //                 ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+            //                                                         strlen("Ball Door Toggle") + 1,
+            //                                                         ENET_PACKET_FLAG_RELIABLE);
+            //                 enet_peer_send(shelter_context.peer, 0, packet);
+            //             }
+            //             if (trial_data.which_trial != -1) {
+            //                 trial_data.count_succ++;
+            //             }
+            //             trial_data.state = TR_START_NEW;
+            //         }
+            //         ImGui::PopStyleColor(1);
+            //         ImGui::SameLine();
 
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
-                    if (ImGui::Button("Give Ball")) {
-                        trial_data.state = TR_GIVE_BALL;
-                    }
-                    ImGui::PopStyleColor(1);
-                }
+            //         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
+            //         if (ImGui::Button("Give Ball")) {
+            //             trial_data.state = TR_GIVE_BALL;
+            //         }
+            //         ImGui::PopStyleColor(1);
+            //     }
 
-                if (trial_data.state == TR_WAIT_RAT_FETCH_F) {
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
-                    if (ImGui::Button("RewardLittle/CloseDoor/BallDoorToggle")) {
-                        // condition for start new trial is to close the door
-                        // TODO: make sure get the state from the door using enet 
-                        {
-                            ENetPacket *packet = enet_packet_create("reward_lit",
-                                                                    strlen("reward_lit") + 1,
-                                                                    ENET_PACKET_FLAG_RELIABLE);
-                            enet_peer_send(shelter_context.peer, 0, packet);
-                        }
+            //     if (trial_data.state == TR_WAIT_RAT_FETCH_F) {
+            //         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
+            //         if (ImGui::Button("RewardLittle/CloseDoor/BallDoorToggle")) {
+            //             // condition for start new trial is to close the door
+            //             // TODO: make sure get the state from the door using enet 
+            //             {
+            //                 ENetPacket *packet = enet_packet_create("reward_lit",
+            //                                                         strlen("reward_lit") + 1,
+            //                                                         ENET_PACKET_FLAG_RELIABLE);
+            //                 enet_peer_send(shelter_context.peer, 0, packet);
+            //             }
 
-                        if (shelter_context.entry_open)
-                        {
-                            ENetPacket *packet = enet_packet_create("Close Door",
-                                                                    strlen("Close Door") + 1,
-                                                                    ENET_PACKET_FLAG_RELIABLE);
-                            enet_peer_send(shelter_context.peer, 0, packet);
-                        }
+            //             if (shelter_context.entry_open)
+            //             {
+            //                 ENetPacket *packet = enet_packet_create("Close Door",
+            //                                                         strlen("Close Door") + 1,
+            //                                                         ENET_PACKET_FLAG_RELIABLE);
+            //                 enet_peer_send(shelter_context.peer, 0, packet);
+            //             }
 
-                        {
-                            ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-                                                                    strlen("Ball Door Toggle") + 1,
-                                                                    ENET_PACKET_FLAG_RELIABLE);
-                            enet_peer_send(shelter_context.peer, 0, packet);
-                        }
+            //             {
+            //                 ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+            //                                                         strlen("Ball Door Toggle") + 1,
+            //                                                         ENET_PACKET_FLAG_RELIABLE);
+            //                 enet_peer_send(shelter_context.peer, 0, packet);
+            //             }
 
-                        if (trial_data.which_trial != -1) {
-                            trial_data.count_fail++;
-                        }
-                        trial_data.state = TR_START_NEW;
-                    }
-                    ImGui::PopStyleColor(1);
-                    ImGui::SameLine();
+            //             if (trial_data.which_trial != -1) {
+            //                 trial_data.count_fail++;
+            //             }
+            //             trial_data.state = TR_START_NEW;
+            //         }
+            //         ImGui::PopStyleColor(1);
+            //         ImGui::SameLine();
 
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
-                    if (ImGui::Button("Give Ball")) {
-                        trial_data.state = TR_GIVE_BALL;
-                    }
-                    ImGui::PopStyleColor(1);
-                }
+            //         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
+            //         if (ImGui::Button("Give Ball")) {
+            //             trial_data.state = TR_GIVE_BALL;
+            //         }
+            //         ImGui::PopStyleColor(1);
+            //     }
 
-            }
+            // }
            
             ImGui::End();
         }
@@ -553,74 +553,74 @@ int main(int argc, const char** argv)
             }
 
             // shelter debug
-            ImGui::Begin("shelter");
-            if (ImGui::Button(shelter_state.activate ? "deactivate": "activate"))
-            {
-                shelter_state.activate = !shelter_state.activate;
-                if (shelter_state.activate) {
-                    shelter_thread = std::thread(&shelter_process, &shelter_state, &shelter_queue);
-                } 
-                else {
-                    shelter_thread.join();
-                }
-            }
+            // ImGui::Begin("shelter");
+            // if (ImGui::Button(shelter_state.activate ? "deactivate": "activate"))
+            // {
+            //     shelter_state.activate = !shelter_state.activate;
+            //     if (shelter_state.activate) {
+            //         shelter_thread = std::thread(&shelter_process, &shelter_state, &shelter_queue);
+            //     } 
+            //     else {
+            //         shelter_thread.join();
+            //     }
+            // }
 
-            if (ImGui::Button("Reward"))
-            {
-                ENetPacket *packet = enet_packet_create("reward",
-                                                        strlen("reward") + 1,
-                                                        ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
+            // if (ImGui::Button("Reward"))
+            // {
+            //     ENetPacket *packet = enet_packet_create("reward",
+            //                                             strlen("reward") + 1,
+            //                                             ENET_PACKET_FLAG_RELIABLE);
+            //     enet_peer_send(shelter_context.peer, 0, packet);
 
-            }
-
-
-            if (ImGui::Button("Reward Little"))
-            {
-                ENetPacket *packet = enet_packet_create("reward_lit",
-                                                        strlen("reward_lit") + 1,
-                                                        ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-
-            }
+            // }
 
 
-            if (ImGui::Button(shelter_context.entry_open ? "Close Door" : "Open Door"))
-            {
-                if (shelter_context.entry_open)
-                {
-                    ENetPacket *packet = enet_packet_create("Close Door",
-                                                            strlen("Close Door") + 1,
-                                                            ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
-                }
-                else
-                {
-                    ENetPacket *packet = enet_packet_create("Open Door",
-                                                            strlen("Open Door") + 1,
-                                                            ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
-                }
-                shelter_context.entry_open = !shelter_context.entry_open;
-            }
+            // if (ImGui::Button("Reward Little"))
+            // {
+            //     ENetPacket *packet = enet_packet_create("reward_lit",
+            //                                             strlen("reward_lit") + 1,
+            //                                             ENET_PACKET_FLAG_RELIABLE);
+            //     enet_peer_send(shelter_context.peer, 0, packet);
 
-            if (ImGui::Button("Ball Door Toggle"))
-            {
+            // }
+
+
+            // if (ImGui::Button(shelter_context.entry_open ? "Close Door" : "Open Door"))
+            // {
+            //     if (shelter_context.entry_open)
+            //     {
+            //         ENetPacket *packet = enet_packet_create("Close Door",
+            //                                                 strlen("Close Door") + 1,
+            //                                                 ENET_PACKET_FLAG_RELIABLE);
+            //         enet_peer_send(shelter_context.peer, 0, packet);
+            //     }
+            //     else
+            //     {
+            //         ENetPacket *packet = enet_packet_create("Open Door",
+            //                                                 strlen("Open Door") + 1,
+            //                                                 ENET_PACKET_FLAG_RELIABLE);
+            //         enet_peer_send(shelter_context.peer, 0, packet);
+            //     }
+            //     shelter_context.entry_open = !shelter_context.entry_open;
+            // }
+
+            // if (ImGui::Button("Ball Door Toggle"))
+            // {
                
-                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-                                                        strlen("Ball Door Toggle") + 1,
-                                                        ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
+            //     ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+            //                                             strlen("Ball Door Toggle") + 1,
+            //                                             ENET_PACKET_FLAG_RELIABLE);
+            //     enet_peer_send(shelter_context.peer, 0, packet);
+            // }
 
-            if (ImGui::Button("Restart Motors")) {
-                ENetPacket *packet = enet_packet_create("Restart Motors",
-                                                        strlen("Restart Motors") + 1,
-                                                        ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
+            // if (ImGui::Button("Restart Motors")) {
+            //     ENetPacket *packet = enet_packet_create("Restart Motors",
+            //                                             strlen("Restart Motors") + 1,
+            //                                             ENET_PACKET_FLAG_RELIABLE);
+            //     enet_peer_send(shelter_context.peer, 0, packet);
+            // }
 
-            ImGui::End();
+            // ImGui::End();
         
         }
 
