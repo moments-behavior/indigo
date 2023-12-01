@@ -24,6 +24,12 @@ enum State {
 
 State current_state = IDLE;
 
+bool calib_mode = false;
+
+const byte numChars = 32;
+char receivedChars[numChars];   // an array to store the received data
+boolean newData = false;
+int dataNumber = 0;  
 
 // char place holders for functions
 const char ch_NULL          = '0';
@@ -32,12 +38,16 @@ const char ch_OPEN_DOOR     = 'b';
 const char ch_CLOSE_DOOR    = 'c';
 const char ch_TOGGLE_DOOR   = 'd';
 const char ch_FLUSH_PORTS   = 'e';
-const char ch_OPEN_PORTS   = 'f';
+
+const char ch_OPEN_PORTS    = 'f';
 const char ch_CLOSE_PORTS   = 'g';
+const char ch_CALIB_MODE    = 'h';
+const char ch_UPDATE_VALVE_DELAY  = 'i';
+
 
 const int delay_ms_sound_to_reward = 500;
-const int delay_ms_valve_open = 125;
-const int delay_ms_flush_ports = 2000;
+int delay_ms_valve_open = 125;
+int delay_ms_flush_ports = 2000;
 
 //State variables
 int sensor_state = 0;
@@ -76,48 +86,17 @@ void setup() {
 void loop() {
 
   
-  // Serial.print(wait_for_ir_trigger);
-  // Serial.print("\t");
-  // Serial.println(sensor_state);
-
-
-  // Serial.println(sensor_state);
-  
   // read serial character
   if(Serial.available())
   {
     
     char receivedChar = Serial.read();
-    // wait_for_ir_trigger = false;
-    // Serial.println(receivedChar);
     
-
     switch (receivedChar)
     {
       case ch_GIVE_REWARD:
         // Serial.println("giving reward");
         deliver_reward();
-        // wait_for_ir_trigger = true;
-        // Serial.println(wait_for_ir_trigger);
-        // while(1)
-        // {
-
-        //   // read the IR sensor
-        //   sensor_state = digitalRead(IRLED_PIN);
-        //   Serial.println(sensor_state);
-
-        //   if(sensor_state==BEAM_BROKEN)
-        //   { 
-        //     Serial.println("giving reward");
-        //     break;
-        //   }
-        //   if(Serial.available())
-        //   {
-        //     receivedChar = Serial.read();
-        //     break;
-        //   }
-
-        // }
         break;
       
       case ch_OPEN_DOOR:        
@@ -139,48 +118,31 @@ void loop() {
         flush_ports();
         wait_for_ir_trigger = false;
         break;
-      case ch_OPEN_PORTS:
-        open_ports();
-        wait_for_ir_trigger = false;
+      
+      case ch_CALIB_MODE:
+        calib_mode = true;
+        calibration_mode();
         break;
-      case ch_CLOSE_PORTS:
-        close_ports();
-        wait_for_ir_trigger = false;
-        break;  
+      
+      case ch_UPDATE_VALVE_DELAY:
+        update_valve_delay();
+        break;
     }
 
   }
-  // else if(wait_for_ir_trigger)
-  // {
-  //   sensor_state = digitalRead(IRLED_PIN);
-  //   digitalWrite(LED_PIN,HIGH);
-  //   // Serial.println(sensor_state);
-  //   if(sensor_state==BEAM_BROKEN)
-  //   {
-  //     close_door();
-  //     digitalWrite(LED_PIN,LOW);
-  //     wait_for_ir_trigger = false;
-  //   }
-  // }
+
   else
   {
     digitalWrite(LED_PIN,LOW);
   }
   
-
-  
-  
-
-  
-
-
-    
-  delay(1);
+      delay(1);
 
 }
 
 // delivers reward and publishes 
-void deliver_reward(){
+void deliver_reward()
+{
 
   // make sound and delay a bit
   digitalWrite(SPKR_PIN,HIGH);
@@ -198,10 +160,8 @@ void deliver_reward(){
 }
 
 // flush_ports
-void flush_ports(){
-
-  
-
+void flush_ports()
+{
   // make sound and delay a bit
   digitalWrite(SPKR_PIN,HIGH);
   digitalWrite(VALVE_PIN,HIGH);
@@ -210,32 +170,12 @@ void flush_ports(){
   digitalWrite(SPKR_PIN,LOW);
 
   current_state = FLUSHING_PORTS;
-  delay(10);
-    
+  delay(10);    
 }
-
-
-void open_ports(){
-
-  // make sound and delay a bit
-  digitalWrite(VALVE_PIN,HIGH);
-  current_state = FLUSHING_PORTS;
-  delay(10);
-    
-}
-
-void close_ports(){
-
-  // make sound and delay a bit
-  digitalWrite(VALVE_PIN,LOW);
-  current_state = FLUSHING_PORTS;
-  delay(10);
-    
-}
-
 
 // closes door and publishes 
-void close_door(){  
+void close_door()
+{  
   door.write(DOOR_CLOSE_PWM);
   door_state = false;
   current_state = CLOSING_DOOR;
@@ -243,16 +183,163 @@ void close_door(){
 }
 
 // opens door and publishes 
-void open_door(){  
+void open_door()
+{  
   door.write(DOOR_OPEN_PWM);  
   door_state = true;
   current_state = OPENING_DOOR;
   delay(10);
 }
 
-void toggle_door(){
+void toggle_door()
+{
   if(door_state)
     close_door();
   else
     open_door();
+}
+
+
+void calibration_mode()
+{
+  dataNumber = 0;
+
+  receivedChars[numChars] = {'0'};
+  calib_mode=true;
+  bool run_calib = false;
+  bool update_valve_delay = false;
+  Serial.println("in calib mode");
+  
+  while(calib_mode==true)
+  {
+    recvWithEndMarker();
+    
+    if(newData)
+    {
+      dataNumber = atoi(receivedChars);  
+      
+      if(int(dataNumber)>100)
+      {
+        // int calib_delay_ms_open = v;
+
+        Serial.print("Calib: delay = ");
+        Serial.print(dataNumber);
+        Serial.println();
+        // make sound and delay a bit
+        
+        for(int i=0; i<5; i++ )
+        {
+
+          digitalWrite(SPKR_PIN,HIGH);
+          delay(50);  
+          digitalWrite(SPKR_PIN,LOW);
+          delay(50);  
+          
+        }
+
+        //run 50 iterations
+        for(int i=0; i<50; i++ )
+        {
+          
+          // open and close valve
+          digitalWrite(VALVE_PIN,HIGH);
+          delay(dataNumber);
+          digitalWrite(VALVE_PIN,LOW);
+          delay(500);
+          Serial.print(i);
+          Serial.print(", ");
+        }
+        Serial.println();
+
+        break;
+        
+
+      }
+
+      
+      
+       
+    }
+    else
+    {
+      dataNumber = 0;
+    }
+    
+
+
+    
+    
+
+    delay(1);
+  }
+  Serial.println("exiting calib mode");
+} 
+
+
+void update_valve_delay()
+{
+  dataNumber = 0;
+  receivedChars[numChars] = {'0'}; 
+  int temp_delay;
+  while(true)
+  {
+    recvWithEndMarker();
+
+    if(newData)
+    {
+      dataNumber = atoi(receivedChars);  
+      
+      if(int(dataNumber)>100)
+      {
+          delay_ms_valve_open = dataNumber;
+          Serial.print("updating valve delay to ");
+          Serial.print(dataNumber);
+          Serial.print(" ms");
+          Serial.println();
+          break;
+      }
+      newData = false;  
+      
+    }
+    else
+    {
+      dataNumber = 0;
+    }
+    
+    delay(1);
+  }
+  Serial.print("updated valve delay");
+} 
+
+
+
+
+void recvWithEndMarker() 
+{
+
+    static byte ndx = 0;
+    char endMarker = '\n';
+    char rc;
+    
+    if (Serial.available() > 0) {
+        rc = Serial.read();
+
+        if (rc != endMarker) {
+            receivedChars[ndx] = rc;
+            ndx++;
+            if (ndx >= numChars) {
+                ndx = numChars - 1;
+            }
+        }
+        else {
+            receivedChars[ndx] = '\0'; // terminate the string
+            ndx = 0;
+            newData = true;
+        }
+
+      
+    }
+
+    
+
 }
