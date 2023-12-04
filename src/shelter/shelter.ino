@@ -13,23 +13,14 @@
 #define DOOR_OPEN_PWM 80
 #define DOOR_CLOSE_PWM 5
 
-// states
-enum State {
-  IDLE,
-  GIVING_REWARD,
-  OPENING_DOOR,
-  CLOSING_DOOR,
-  FLUSHING_PORTS
-};
-
-State current_state = IDLE;
 
 bool calib_mode = false;
-
+ 
+// serial communication
 const byte numChars = 32;
 char receivedChars[numChars];   // an array to store the received data
 boolean newData = false;
-int dataNumber = 0;  
+// int dataNumber = 0;  
 
 // char place holders for functions
 const char ch_NULL          = '0';
@@ -38,7 +29,6 @@ const char ch_OPEN_DOOR     = 'b';
 const char ch_CLOSE_DOOR    = 'c';
 const char ch_TOGGLE_DOOR   = 'd';
 const char ch_FLUSH_PORTS   = 'e';
-
 const char ch_OPEN_PORTS    = 'f';
 const char ch_CLOSE_PORTS   = 'g';
 const char ch_CALIB_MODE    = 'h';
@@ -46,7 +36,7 @@ const char ch_UPDATE_VALVE_DELAY  = 'i';
 
 
 const int delay_ms_sound_to_reward = 500;
-int delay_ms_valve_open = 125;
+volatile int delay_ms_valve_open = 125;
 int delay_ms_flush_ports = 2000;
 
 //State variables
@@ -101,27 +91,23 @@ void loop() {
       
       case ch_OPEN_DOOR:        
         open_door();
-        wait_for_ir_trigger = false;
         break;
       
       case ch_CLOSE_DOOR:
         close_door();
-        wait_for_ir_trigger = false;
         break;
       
       case ch_TOGGLE_DOOR:
         toggle_door();
-        wait_for_ir_trigger = false;
         break;
       
       case ch_FLUSH_PORTS:
         flush_ports();
-        wait_for_ir_trigger = false;
         break;
       
       case ch_CALIB_MODE:
         calib_mode = true;
-        calibration_mode();
+        test_valve_delay();
         break;
       
       case ch_UPDATE_VALVE_DELAY:
@@ -151,10 +137,11 @@ void deliver_reward()
 
   // open and close valve
   digitalWrite(VALVE_PIN,HIGH);
+  digitalWrite(LED_PIN,HIGH);       //remove for deploy  
   delay(delay_ms_valve_open);
   digitalWrite(VALVE_PIN,LOW);
+  digitalWrite(LED_PIN,LOW);        //remove for deploy
 
-  current_state = GIVING_REWARD;
   delay(10);
     
 }
@@ -169,7 +156,6 @@ void flush_ports()
   digitalWrite(VALVE_PIN,LOW);
   digitalWrite(SPKR_PIN,LOW);
 
-  current_state = FLUSHING_PORTS;
   delay(10);    
 }
 
@@ -178,7 +164,6 @@ void close_door()
 {  
   door.write(DOOR_CLOSE_PWM);
   door_state = false;
-  current_state = CLOSING_DOOR;
   delay(10);
 }
 
@@ -187,7 +172,6 @@ void open_door()
 {  
   door.write(DOOR_OPEN_PWM);  
   door_state = true;
-  current_state = OPENING_DOOR;
   delay(10);
 }
 
@@ -200,16 +184,15 @@ void toggle_door()
 }
 
 
-void calibration_mode()
+void test_valve_delay()
 {
-  dataNumber = 0;
+  int dataNumber = 0;
 
   receivedChars[numChars] = {'0'};
   calib_mode=true;
-  bool run_calib = false;
-  bool update_valve_delay = false;
-  Serial.println("in calib mode");
-  
+  Serial.println("mode: test valve delay");
+
+
   while(calib_mode==true)
   {
     recvWithEndMarker();
@@ -225,61 +208,47 @@ void calibration_mode()
         Serial.print("Calib: delay = ");
         Serial.print(dataNumber);
         Serial.println();
-        // make sound and delay a bit
         
-        for(int i=0; i<5; i++ )
-        {
-
-          digitalWrite(SPKR_PIN,HIGH);
-          delay(50);  
-          digitalWrite(SPKR_PIN,LOW);
-          delay(50);  
-          
-        }
-
-        //run 50 iterations
+        // make sound and delay a bit
+        sound_alert_short();
+  
+        //run 50 iterations of valve open/close
         for(int i=0; i<50; i++ )
-        {
-          
+        {          
           // open and close valve
           digitalWrite(VALVE_PIN,HIGH);
+          digitalWrite(LED_PIN,HIGH);     //remove for deploy          
           delay(dataNumber);
           digitalWrite(VALVE_PIN,LOW);
+          digitalWrite(LED_PIN,LOW);     //remove for deploy
           delay(500);
           Serial.print(i);
           Serial.print(", ");
         }
+
+        newData = false;
         Serial.println();
-
-        break;
-        
-
+        break;        
       }
-
-      
-      
-       
+ 
     }
     else
     {
       dataNumber = 0;
     }
     
-
-
-    
-    
-
     delay(1);
   }
+  
   Serial.println("exiting calib mode");
 } 
 
 
 void update_valve_delay()
 {
-  dataNumber = 0;
+  int dataNumber = 0;
   receivedChars[numChars] = {'0'}; 
+  Serial.println("mode: update valve delay");
   int temp_delay;
   while(true)
   {
@@ -308,7 +277,10 @@ void update_valve_delay()
     
     delay(1);
   }
-  Serial.print("updated valve delay");
+  Serial.print("updated valve delay to ");
+  Serial.print(delay_ms_valve_open);
+  Serial.print(" ms");
+  Serial.println();
 } 
 
 
@@ -341,5 +313,34 @@ void recvWithEndMarker()
     }
 
     
+
+}
+
+
+void sound_alert_short()
+{
+  for(int i=0; i<10; i++ )
+  {
+
+    digitalWrite(SPKR_PIN,HIGH);
+    delay(10);  
+    digitalWrite(SPKR_PIN,LOW);
+    delay(10);  
+    
+  }
+
+}
+
+void sound_alert_long()
+{
+  for(int i=0; i<5; i++ )
+  {
+
+    digitalWrite(SPKR_PIN,HIGH);
+    delay(50);  
+    digitalWrite(SPKR_PIN,LOW);
+    delay(50);  
+    
+  }
 
 }

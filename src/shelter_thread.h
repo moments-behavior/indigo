@@ -11,11 +11,11 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
     const char ch_CLOSE_DOOR    = 'c';
     const char ch_TOGGLE_DOOR   = 'd';
     const char ch_FLUSH_PORTS   = 'e';
-    const char ch_CALIB_MODE    = 'f';
-    const char ch_OPEN_PORT    = 'g';
-    const char ch_CLOSE_PORT    = 'h';
+    const char ch_OPEN_PORTS    = 'f';
+    const char ch_CLOSE_PORTS   = 'g';
+    const char ch_CALIB_MODE    = 'h';
+    const char ch_UPDATE_VALVE_DELAY  = 'i';
 
-    // int serialPort;
 
 
     int serialPort = open(TEENSY_PORT, O_WRONLY);

@@ -558,16 +558,21 @@ int main(int argc, const char** argv)
             if (ImGui::Button(shelter_state.activate ? "deactivate": "activate"))
             {
                 
-                // shelter_state.activate = !shelter_state.activate;
-                // std::cout << "shelter_state before click: " << shelter_state.activate << std::endl;
                 if (!shelter_state.activate) 
                 {
                     shelter_thread = std::thread(&shelter_process, &shelter_state, &shelter_queue);
-                    //if shelter was not connected, cleanup
                     sleep(1);
+  
+                    //if shelter was not connected, cleanup
                     if(shelter_state.activate==false)
                     {
                         shelter_thread.join();    
+                    }
+                    else
+                    {
+                        //initialization sequece for shelter
+                        shelter_queue.push(OpenDoor); 
+                        shelter_state.door_open=true;  
                     }
 
                 } 
@@ -575,9 +580,6 @@ int main(int argc, const char** argv)
                 {
                     shelter_state.activate = false;
                     shelter_thread.join();
-                    // std::cout << "closed shelter thread" << std::endl;
-                    
-
                 }
             }
 
@@ -594,7 +596,7 @@ int main(int argc, const char** argv)
 
 
             // toggle button TODO: show dynamically state of the door
-            //one way would be to always open at the start of shelter activation and u
+            // one way would be to always open at the start of shelter activation and u
             if (ImGui::Button("toggle door"))
             {
                 shelter_queue.push(ToggleDoor);                
@@ -616,62 +618,6 @@ int main(int argc, const char** argv)
             }
             
 
-
-
-            // if (ImGui::Button("Reward"))
-            // {
-            //     ENetPacket *packet = enet_packet_create("reward",
-            //                                             strlen("reward") + 1,
-            //                                             ENET_PACKET_FLAG_RELIABLE);
-            //     enet_peer_send(shelter_context.peer, 0, packet);
-
-            // }
-
-
-            // if (ImGui::Button("Reward Little"))
-            // {
-            //     ENetPacket *packet = enet_packet_create("reward_lit",
-            //                                             strlen("reward_lit") + 1,
-            //                                             ENET_PACKET_FLAG_RELIABLE);
-            //     enet_peer_send(shelter_context.peer, 0, packet);
-
-            // }
-
-
-            // if (ImGui::Button(shelter_context.entry_open ? "Close Door" : "Open Door"))
-            // {
-            //     if (shelter_context.entry_open)
-            //     {
-            //         ENetPacket *packet = enet_packet_create("Close Door",
-            //                                                 strlen("Close Door") + 1,
-            //                                                 ENET_PACKET_FLAG_RELIABLE);
-            //         enet_peer_send(shelter_context.peer, 0, packet);
-            //     }
-            //     else
-            //     {
-            //         ENetPacket *packet = enet_packet_create("Open Door",
-            //                                                 strlen("Open Door") + 1,
-            //                                                 ENET_PACKET_FLAG_RELIABLE);
-            //         enet_peer_send(shelter_context.peer, 0, packet);
-            //     }
-            //     shelter_context.entry_open = !shelter_context.entry_open;
-            // }
-
-            // if (ImGui::Button("Ball Door Toggle"))
-            // {
-               
-            //     ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-            //                                             strlen("Ball Door Toggle") + 1,
-            //                                             ENET_PACKET_FLAG_RELIABLE);
-            //     enet_peer_send(shelter_context.peer, 0, packet);
-            // }
-
-            // if (ImGui::Button("Restart Motors")) {
-            //     ENetPacket *packet = enet_packet_create("Restart Motors",
-            //                                             strlen("Restart Motors") + 1,
-            //                                             ENET_PACKET_FLAG_RELIABLE);
-            //     enet_peer_send(shelter_context.peer, 0, packet);
-            // }
 
             ImGui::End();
         
