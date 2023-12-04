@@ -554,16 +554,34 @@ int main(int argc, const char** argv)
 
             // shelter debug
             ImGui::Begin("Shelter");
+            
             if (ImGui::Button(shelter_state.activate ? "deactivate": "activate"))
             {
-                shelter_state.activate = !shelter_state.activate;
-                if (shelter_state.activate) {
+                
+                // shelter_state.activate = !shelter_state.activate;
+                // std::cout << "shelter_state before click: " << shelter_state.activate << std::endl;
+                if (!shelter_state.activate) 
+                {
                     shelter_thread = std::thread(&shelter_process, &shelter_state, &shelter_queue);
+                    //if shelter was not connected, cleanup
+                    sleep(1);
+                    if(shelter_state.activate==false)
+                    {
+                        shelter_thread.join();    
+                    }
+
                 } 
-                else {
+                else 
+                {
+                    shelter_state.activate = false;
                     shelter_thread.join();
+                    // std::cout << "closed shelter thread" << std::endl;
+                    
+
                 }
             }
+
+            ImGui::Text("Shelter State: %d", shelter_state.activate);
 
             // should move this to experiment
             if (ImGui::Button("Give Reward"))

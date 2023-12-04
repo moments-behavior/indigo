@@ -16,7 +16,9 @@
 #define JS_EVENT_AXIS           0x02    /* joystick moved */
 #define JS_EVENT_INIT           0x80    /* initial state of device */
 
+#define TEENSY_PORT "/dev/ttyACM0"
 using namespace std::chrono;
+
 
 struct ShelterState {
     bool activate = false;

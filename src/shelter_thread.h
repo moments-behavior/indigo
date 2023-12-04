@@ -1,5 +1,6 @@
 #include "shelter_base.h"
 #include <thread>
+
 void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
 {
 
@@ -14,16 +15,26 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
     const char ch_OPEN_PORT    = 'g';
     const char ch_CLOSE_PORT    = 'h';
 
+    // int serialPort;
 
 
-    int serialPort = open("/dev/ttyACM0", O_WRONLY);
-    
-    if (serialPort < 0) {
+    int serialPort = open(TEENSY_PORT, O_WRONLY);
+    if (serialPort < 0) 
+    {
         std::cerr << "Error opening serial port\n";                                
+        shelter_state->activate = false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        return;
     }   
-    else {
+    else 
+    {
         std::cout << "Serial port opened\n";
-    } 
+        shelter_state->activate = true;
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));        
+    }
+
+    
+     
 
     // Configure the serial port
     struct termios serialParams;
@@ -146,6 +157,8 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
     }
 
     close(serialPort);
+    
+    shelter_state->activate = false;
     std::cout << "Shelter process stopped" << std::endl;
 
     
