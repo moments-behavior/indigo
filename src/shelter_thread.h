@@ -75,14 +75,14 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
             if (action == OpenPorts)
             {
                 if (!shelter_state->stop) {
-                    ssize_t bytesWritten = write(serialPort, &ch_OPEN_PORT, 1);
+                    ssize_t bytesWritten = write(serialPort, &ch_OPEN_PORTS, 1);
                 }
             }
 
             if (action == ClosePorts)
             {
                 if (!shelter_state->stop) {
-                    ssize_t bytesWritten = write(serialPort, &ch_CLOSE_PORT, 1);
+                    ssize_t bytesWritten = write(serialPort, &ch_CLOSE_PORTS, 1);
                 }
             }
 
