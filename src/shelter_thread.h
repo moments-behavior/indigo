@@ -126,8 +126,8 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
                     std::this_thread::sleep_for(std::chrono::milliseconds(500));
                     std::ofstream teensy;
                     teensy.open(TEENSY_PORT);
-                    std::cout << " testing delay : " << shelter_state->calib_delay_input_ms << std::endl;
-                    teensy << shelter_state->calib_delay_input_ms << "\n";
+                    std::cout << " testing delay : " << shelter_state->test_delay_input_ms << std::endl;
+                    teensy << shelter_state->test_delay_input_ms << "\n";
                     teensy.close();
             }
             
@@ -142,8 +142,8 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
 
                 std::ofstream teensy;
 	            teensy.open(TEENSY_PORT);
-                std::cout << " updating permanent delay to : " << shelter_state->updated_calib_value << std::endl;
-	            teensy << shelter_state->updated_calib_value << "\n";
+                std::cout << "updating permanent delay to : " << shelter_state->calibrated_delay_input_ms << std::endl;
+	            teensy << shelter_state->calibrated_delay_input_ms << "\n";
 	            teensy.close();                
             }
 

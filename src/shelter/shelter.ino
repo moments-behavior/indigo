@@ -14,7 +14,6 @@
 #define DOOR_CLOSE_PWM 5
 
 
-bool calib_mode = false;
  
 // serial communication
 const byte numChars = 32;
@@ -106,7 +105,6 @@ void loop() {
         break;
       
       case ch_TEST_VALVE_DELAY:
-        calib_mode = true;
         test_valve_delay();
         break;
       
@@ -189,7 +187,7 @@ void test_valve_delay()
   Serial.println("mode: test valve delay");
 
   int dataNumber = 0;
-  receivedChars[numChars] = {'0'};
+  receivedChars[numChars] = {'\0'};
   
 
   while(true)
@@ -248,8 +246,7 @@ void update_valve_delay()
   Serial.println("mode: update valve delay");
   
   int dataNumber = 0;
-  receivedChars[numChars] = {'0'}; 
-  int temp_delay;
+  receivedChars[numChars] = {'\0'}; 
   while(true)
   {
     recvWithEndMarker();
@@ -265,6 +262,7 @@ void update_valve_delay()
           Serial.print(dataNumber);
           Serial.print(" ms");
           Serial.println();
+          newData=false;
           break;
       }
       newData = false;  

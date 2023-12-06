@@ -27,8 +27,8 @@ struct ShelterState {
     bool door_open = true;
     bool is_calib_mode = false;
     int num_rewards = 0;
-    int calib_delay_input_ms = 100;
-    int updated_calib_value = 125;
+    int test_delay_input_ms = 120;
+    int calibrated_delay_input_ms = 150;
 };
 
 

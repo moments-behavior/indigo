@@ -60,6 +60,7 @@ int main(int argc, const char** argv)
     std::vector<float> calib_water_output;
     int temp_calib_delay_input = 110;
     int desired_delay_ms = 125;
+    int suggested_delay_ms=125;
     int desired_reward_ul = 4;
     float temp_calib_water_output = 1.25;
     float temp_desired_reward;
@@ -643,32 +644,32 @@ int main(int argc, const char** argv)
 
                 ImGui::Text("");
                 ImGui::Text("calibration controls");
+                
                 ImGui::Text("");
-
                 ImGui::Text("(1): input: valve delay");
                 ImGui::SameLine();
                 ImGui::PushItemWidth(120);
                 ImGui::InputInt("(ms)", &temp_calib_delay_input );
-                ImGui::Text("");
 
+                ImGui::Text("");
                 ImGui::Text("(2): test valve delay");
                 ImGui::SameLine();
                 if(ImGui::Button("test delay"))
                 {
                     if(temp_calib_delay_input > 100)
                     {
-                        shelter_state.calib_delay_input_ms = temp_calib_delay_input;
+                        shelter_state.test_delay_input_ms = temp_calib_delay_input;
                         shelter_queue.push(TestDelayValue);
                     }
                 }
-                ImGui::Text("");
 
+                ImGui::Text("");
                 ImGui::Text("(3): record water dispensed");                               
                 ImGui::SameLine();
                 ImGui::PushItemWidth(120);
                 ImGui::InputFloat("(ml)", &temp_calib_water_output  );
-                ImGui::Text("");
                 
+                ImGui::Text("");                
                 ImGui::Text("(4): log data point for calib");
                 ImGui::SameLine();
                 if(ImGui::Button("log data"))
@@ -678,23 +679,27 @@ int main(int argc, const char** argv)
                     calib_water_output.push_back(temp_calib_water_output);
                     std::cout<< "Added values to calibration data" << std::endl;
                 }
+                
                 ImGui::Text("");
-
-                
-
-
-                ImGui::Text("(5): for ");                               
+                ImGui::Text("(5): desired reward (ul)");                               
                 ImGui::SameLine();
-                ImGui::PushItemWidth(60);
-                ImGui::InputInt("ul reward, delay is ", &desired_reward_ul);
-                ImGui::SameLine();
-                ImGui::Text("%d ms",int(desired_delay_ms));
+                ImGui::PushItemWidth(100);
+                ImGui::InputInt(" ", &desired_reward_ul);
                 
+                ImGui::Text("");
+                ImGui::Text("(6): suggested delay is %d ms", suggested_delay_ms);
 
-
-                if(ImGui::Button("calibrate"))
+                ImGui::Text("");
+                ImGui::Text("(6): update delay to (ms)");
+                ImGui::InputInt(" (ms) ", &desired_delay_ms);                               
+                ImGui::SameLine();  
+                if(ImGui::Button("update delay"))
                 {
-
+                    if(desired_delay_ms > 100)
+                    {
+                        shelter_state.calibrated_delay_input_ms = desired_delay_ms;
+                        shelter_queue.push(UpdateDelayValue);
+                    }
                 }
                 ImGui::Text("");
 
@@ -729,7 +734,7 @@ int main(int argc, const char** argv)
 
                     for (size_t i = 0; i < calib_delay_input.size(); ++i) {
                         meanX += calib_delay_input[i];
-                        meanY += calib_water_output[i];
+                        meanY += (calib_water_output[i])/50.0;
                     }
 
                     meanX /= calib_delay_input.size();
@@ -764,9 +769,8 @@ int main(int argc, const char** argv)
                     ImGui::Text("delay = %f * water + %f;", 1.0/m, b/m);
 
                     
-                    // ImGui::InputFloat("reward(uL)", &temp_desired_reward );
-                    desired_delay_ms = (desired_reward_ul*0.001 - b)/m;
-                    // ImGui::Text("use delay %f ms", (desired_reward_ul*0.001 - b)/m);
+                    suggested_delay_ms = (desired_reward_ul*0.001 - b)/m;
+
                 }
 
             }
