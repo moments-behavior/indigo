@@ -23,15 +23,15 @@ boolean newData = false;
 // int dataNumber = 0;  
 
 // char place holders for functions
-const char ch_NULL          = '0';
-const char ch_GIVE_REWARD   = 'a';
-const char ch_OPEN_DOOR     = 'b';
-const char ch_CLOSE_DOOR    = 'c';
-const char ch_TOGGLE_DOOR   = 'd';
-const char ch_FLUSH_PORTS   = 'e';
-const char ch_OPEN_PORTS    = 'f';
-const char ch_CLOSE_PORTS   = 'g';
-const char ch_CALIB_MODE    = 'h';
+const char ch_NULL                = '0';
+const char ch_GIVE_REWARD         = 'a';
+const char ch_OPEN_DOOR           = 'b';
+const char ch_CLOSE_DOOR          = 'c';
+const char ch_TOGGLE_DOOR         = 'd';
+const char ch_FLUSH_PORTS         = 'e';
+const char ch_OPEN_PORTS          = 'f';
+const char ch_CLOSE_PORTS         = 'g';
+const char ch_TEST_VALVE_DELAY    = 'h';
 const char ch_UPDATE_VALVE_DELAY  = 'i';
 
 
@@ -105,7 +105,7 @@ void loop() {
         flush_ports();
         break;
       
-      case ch_CALIB_MODE:
+      case ch_TEST_VALVE_DELAY:
         calib_mode = true;
         test_valve_delay();
         break;
@@ -186,14 +186,13 @@ void toggle_door()
 
 void test_valve_delay()
 {
-  int dataNumber = 0;
-
-  receivedChars[numChars] = {'0'};
-  calib_mode=true;
   Serial.println("mode: test valve delay");
 
+  int dataNumber = 0;
+  receivedChars[numChars] = {'0'};
+  
 
-  while(calib_mode==true)
+  while(true)
   {
     recvWithEndMarker();
     
@@ -246,9 +245,10 @@ void test_valve_delay()
 
 void update_valve_delay()
 {
+  Serial.println("mode: update valve delay");
+  
   int dataNumber = 0;
   receivedChars[numChars] = {'0'}; 
-  Serial.println("mode: update valve delay");
   int temp_delay;
   while(true)
   {

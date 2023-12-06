@@ -51,12 +51,18 @@ int main(int argc, const char** argv)
         printf("Network Initialized!\n");
     }
 
-    // for simple shelter
-    char shelter_port[] = "/dev/ttyACM0";
-    int shelter_baud = 115200;
+    // for shelter
     ShelterState shelter_state;
     std::thread shelter_thread;
     TSQueue<int> shelter_queue;
+    bool show_shelter_calib_controls = false;
+    std::vector<int> calib_delay_input;
+    std::vector<float> calib_water_output;
+    int temp_calib_delay_input = 110;
+    int desired_delay_ms = 125;
+    int desired_reward_ul = 4;
+    float temp_calib_water_output = 1.25;
+    float temp_desired_reward;
 
     char js_port[] = "/dev/input/js0";  
     bool is_js_connected = false;
@@ -574,7 +580,6 @@ int main(int argc, const char** argv)
                         shelter_queue.push(OpenDoor); 
                         shelter_state.door_open=true;  
                     }
-
                 } 
                 else 
                 {
@@ -583,41 +588,190 @@ int main(int argc, const char** argv)
                 }
             }
 
-            ImGui::Text("Shelter State: %d", shelter_state.activate);
-
-            // should move this to experiment
-            if (ImGui::Button("Give Reward"))
-            {
-                shelter_queue.push(GiveReward);                
-            }
             ImGui::SameLine(0.0f,10.0f);
-            ImGui::Text("%d rewards given ", shelter_state.num_rewards);
-            ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
-
-
-            // toggle button TODO: show dynamically state of the door
-            // one way would be to always open at the start of shelter activation and u
-            if (ImGui::Button("toggle door"))
-            {
-                shelter_queue.push(ToggleDoor);                
+            if(ImGui::Checkbox("show calib controls", &show_shelter_calib_controls)){
+                calib_delay_input.clear();
+                calib_water_output.clear();
+                std::cout<< "cleared calibration data" << std::endl;
             }
 
-            if (ImGui::Button("Flush Ports"))
+            // show shelter controls if the shelter is connected
+            if(shelter_state.activate){
+                ImGui::Text("shelter activated");
+        
+                // should move this to experiment
+                if (ImGui::Button("Give Reward"))
+                {
+                    shelter_queue.push(GiveReward);                
+                }
+                ImGui::SameLine(0.0f,10.0f);
+                ImGui::Text("%d rewards given ", shelter_state.num_rewards);
+                ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
+
+
+                // toggle button TODO: show dynamically state of the door
+                // one way would be to always open at the start of shelter activation and u
+                if (ImGui::Button("toggle door"))
+                {
+                    shelter_queue.push(ToggleDoor);                
+                }
+
+                if (ImGui::Button("Flush Ports"))
+                {
+                    shelter_queue.push(FlushPorts);
+                }
+
+                if (ImGui::Button("Open Ports"))
+                {
+                    shelter_queue.push(OpenPorts);
+                }
+
+                if (ImGui::Button("Close Ports"))
+                {
+                    shelter_queue.push(ClosePorts);
+                }
+
+            }
+            else
             {
-                shelter_queue.push(FlushPorts);
+                ImGui::Text("shelter not connected");
             }
 
-            if (ImGui::Button("Open Ports"))
+            // calibration controls
+            if(shelter_state.activate && show_shelter_calib_controls)
             {
-                shelter_queue.push(OpenPorts);
+
+                ImGui::Text("");
+                ImGui::Text("calibration controls");
+                ImGui::Text("");
+
+                ImGui::Text("(1): input: valve delay");
+                ImGui::SameLine();
+                ImGui::PushItemWidth(120);
+                ImGui::InputInt("(ms)", &temp_calib_delay_input );
+                ImGui::Text("");
+
+                ImGui::Text("(2): test valve delay");
+                ImGui::SameLine();
+                if(ImGui::Button("test delay"))
+                {
+                    if(temp_calib_delay_input > 100)
+                    {
+                        shelter_state.calib_delay_input_ms = temp_calib_delay_input;
+                        shelter_queue.push(TestDelayValue);
+                    }
+                }
+                ImGui::Text("");
+
+                ImGui::Text("(3): record water dispensed");                               
+                ImGui::SameLine();
+                ImGui::PushItemWidth(120);
+                ImGui::InputFloat("(ml)", &temp_calib_water_output  );
+                ImGui::Text("");
+                
+                ImGui::Text("(4): log data point for calib");
+                ImGui::SameLine();
+                if(ImGui::Button("log data"))
+                {
+
+                    calib_delay_input.push_back(temp_calib_delay_input);
+                    calib_water_output.push_back(temp_calib_water_output);
+                    std::cout<< "Added values to calibration data" << std::endl;
+                }
+                ImGui::Text("");
+
+                
+
+
+                ImGui::Text("(5): for ");                               
+                ImGui::SameLine();
+                ImGui::PushItemWidth(60);
+                ImGui::InputInt("ul reward, delay is ", &desired_reward_ul);
+                ImGui::SameLine();
+                ImGui::Text("%d ms",int(desired_delay_ms));
+                
+
+
+                if(ImGui::Button("calibrate"))
+                {
+
+                }
+                ImGui::Text("");
+
+
+                // calibration table
+                if (ImGui::BeginTable("MyTable", 3)) 
+                {
+                    ImGui::TableNextRow();
+                    ImGui::TableSetColumnIndex(0);
+                    ImGui::Text("delay (ms)");
+                    ImGui::TableSetColumnIndex(1);  
+                    ImGui::Text("water (ml)");  
+                    for (int row = 0; row < calib_delay_input.size(); ++row) 
+                    {
+                        ImGui::TableNextRow();
+                        ImGui::TableSetColumnIndex(0);
+                        ImGui::Text("%d", calib_delay_input.at(row));
+                        ImGui::TableSetColumnIndex(1);
+                        ImGui::Text("%f", calib_water_output.at(row));
+                    
+                    }
+                }
+                ImGui::EndTable();
+
+                // calibration routine
+                if(calib_delay_input.size() > 1)
+                {
+
+                    // Calculate means of x and y
+                    double meanX = 0.0;
+                    double meanY = 0.0;
+
+                    for (size_t i = 0; i < calib_delay_input.size(); ++i) {
+                        meanX += calib_delay_input[i];
+                        meanY += calib_water_output[i];
+                    }
+
+                    meanX /= calib_delay_input.size();
+                    meanY /= calib_water_output.size();
+
+                    // Calculate slope (m) and intercept (b)
+                    double numerator = 0.0;
+                    double denominator = 0.0;
+
+                    for (size_t i = 0; i < calib_delay_input.size(); ++i) {
+                        numerator += (calib_delay_input[i] - meanX) * (calib_water_output[i] - meanY);
+                        denominator += (calib_delay_input[i] - meanX) * (calib_delay_input[i] - meanX);
+                    }
+
+                    double m = numerator / denominator;
+                    double b = meanY - m * meanX;
+
+                    // Calculate R-squared value
+                    double tss = 0.0; // Total sum of squares
+                    double rss = 0.0; // Residual sum of squares
+
+                    for (size_t i = 0; i < calib_delay_input.size(); ++i) {
+                        double yFit = m * calib_delay_input[i] + b;
+                        tss += (calib_water_output[i] - meanY) * (calib_water_output[i] - meanY);
+                        rss += (calib_water_output[i] - yFit) * (calib_water_output[i] - yFit);
+                    }
+
+                    double rSquared = 1.0 - (rss / tss);
+
+                    // Print the line equation and R-squared value
+                    ImGui::Text("water = %f * delay + %f; (r2= %f)", m, b,rSquared);
+                    ImGui::Text("delay = %f * water + %f;", 1.0/m, b/m);
+
+                    
+                    // ImGui::InputFloat("reward(uL)", &temp_desired_reward );
+                    desired_delay_ms = (desired_reward_ul*0.001 - b)/m;
+                    // ImGui::Text("use delay %f ms", (desired_reward_ul*0.001 - b)/m);
+                }
+
             }
 
-            if (ImGui::Button("Close Ports"))
-            {
-                shelter_queue.push(ClosePorts);
-            }
             
-
             ImGui::End();
         
         }

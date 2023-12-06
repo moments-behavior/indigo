@@ -17,6 +17,7 @@
 #define JS_EVENT_INIT           0x80    /* initial state of device */
 
 #define TEENSY_PORT "/dev/ttyACM0"
+#define TEENSY_BAUD 115200
 using namespace std::chrono;
 
 

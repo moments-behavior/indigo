@@ -5,15 +5,15 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
 {
 
     // char place holders for functions
-    const char ch_NULL          = '0';
-    const char ch_GIVE_REWARD   = 'a';
-    const char ch_OPEN_DOOR     = 'b';
-    const char ch_CLOSE_DOOR    = 'c';
-    const char ch_TOGGLE_DOOR   = 'd';
-    const char ch_FLUSH_PORTS   = 'e';
-    const char ch_OPEN_PORTS    = 'f';
-    const char ch_CLOSE_PORTS   = 'g';
-    const char ch_CALIB_MODE    = 'h';
+    const char ch_NULL                = '0';
+    const char ch_GIVE_REWARD         = 'a';
+    const char ch_OPEN_DOOR           = 'b';
+    const char ch_CLOSE_DOOR          = 'c';
+    const char ch_TOGGLE_DOOR         = 'd';
+    const char ch_FLUSH_PORTS         = 'e';
+    const char ch_OPEN_PORTS          = 'f';
+    const char ch_CLOSE_PORTS         = 'g';
+    const char ch_TEST_VALVE_DELAY    = 'h';
     const char ch_UPDATE_VALVE_DELAY  = 'i';
 
 
@@ -39,8 +39,8 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
     // Configure the serial port
     struct termios serialParams;
     tcgetattr(serialPort, &serialParams);
-    cfsetispeed(&serialParams, 115200); // Set input baud rate
-    cfsetospeed(&serialParams, 115200); // Set output baud rate
+    cfsetispeed(&serialParams, TEENSY_BAUD); // Set input baud rate
+    cfsetospeed(&serialParams, TEENSY_BAUD); // Set output baud rate
     serialParams.c_cflag &= ~CSIZE;
     serialParams.c_cflag |= CS8;
     serialParams.c_cflag &= ~PARENB;
@@ -117,39 +117,35 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
             //     std::this_thread::sleep_for(std::chrono::milliseconds(500));
             //     std::cout << "entering calibration mode" << std::endl;
             // }
-            // if (action == EndCalib)
-            // {
+            
+            if (action == TestDelayValue)
+            {
+                    if (!shelter_state->stop) {
+                        ssize_t bytesWritten = write(serialPort, &ch_TEST_VALVE_DELAY, 1);
+                    }
+                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                    std::ofstream teensy;
+                    teensy.open(TEENSY_PORT);
+                    std::cout << " testing delay : " << shelter_state->calib_delay_input_ms << std::endl;
+                    teensy << shelter_state->calib_delay_input_ms << "\n";
+                    teensy.close();
+            }
+            
+            if (action == UpdateDelayValue)
+            {
 
-            //     std::ofstream teensy;
-	        //     teensy.open( "/dev/ttyACM0");
-	        //     teensy << 6666 << "\n";
-	        //     teensy.close();   
-            //     std::cout << "exiting calibration mode" << std::endl;             
-            // }
-            // if (action == TestDelayValue)
-            // {
-               
-            //         std::ofstream teensy;
-            //         teensy.open( "/dev/ttyACM0");
-            //         std::cout << " testing delay : " << shelter_state->calib_delay_input_ms << std::endl;
-            //         teensy << shelter_state->calib_delay_input_ms << "\n";
-            //         teensy.close();
-            // }
-            // if (action == UpdateDelayValue)
-            // {
+                if (!shelter_state->stop) {
+                    ssize_t bytesWritten = write(serialPort, &ch_UPDATE_VALVE_DELAY, 1);
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                std::cout << "about to update calibration value" << std::endl;
 
-            //     if (!shelter_state->stop) {
-            //         ssize_t bytesWritten = write(serialPort, &ch_UPDATE_VALVE_DELAY, 1);
-            //     }
-            //     std::this_thread::sleep_for(std::chrono::milliseconds(500));
-            //     std::cout << "about to update calibration value" << std::endl;
-
-            //     std::ofstream teensy;
-	        //     teensy.open( "/dev/ttyACM0");
-            //     std::cout << " updating permanent delay to : " << shelter_state->updated_calib_value << std::endl;
-	        //     teensy << shelter_state->updated_calib_value << "\n";
-	        //     teensy.close();                
-            // }
+                std::ofstream teensy;
+	            teensy.open(TEENSY_PORT);
+                std::cout << " updating permanent delay to : " << shelter_state->updated_calib_value << std::endl;
+	            teensy << shelter_state->updated_calib_value << "\n";
+	            teensy.close();                
+            }
 
 
         }
