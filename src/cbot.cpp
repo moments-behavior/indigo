@@ -668,7 +668,7 @@ int main(int argc, const char** argv)
                 ImGui::Text("");
                 ImGui::Text("(1): input: valve delay");
                 ImGui::SameLine();
-                ImGui::PushItemWidth(120);
+                ImGui::PushItemWidth(150);
                 ImGui::InputInt("(ms)", &temp_calib_delay_input );
 
                 ImGui::Text("");
@@ -686,7 +686,7 @@ int main(int argc, const char** argv)
                 ImGui::Text("");
                 ImGui::Text("(3): record water dispensed");                               
                 ImGui::SameLine();
-                ImGui::PushItemWidth(120);
+                ImGui::PushItemWidth(150);
                 ImGui::InputFloat("(ml)", &temp_calib_water_output  );
                 
                 ImGui::Text("");                
@@ -703,7 +703,7 @@ int main(int argc, const char** argv)
                 ImGui::Text("");
                 ImGui::Text("(5): enter desired reward (ul)");                               
                 ImGui::SameLine();
-                ImGui::PushItemWidth(100);
+                ImGui::PushItemWidth(150);
                 ImGui::InputInt(" ", &desired_reward_ul);
                 
                 ImGui::Text("");
