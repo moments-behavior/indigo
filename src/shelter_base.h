@@ -27,6 +27,7 @@ struct ShelterState {
     bool door_open = true;
     bool is_calib_mode = false;
     int num_rewards = 0;
+    int reward_multipliers[3] = {2, 3, 5};
     int test_delay_input_ms = 120;
     int calibrated_delay_input_ms = 150;
 };
@@ -34,6 +35,9 @@ struct ShelterState {
 
 enum ShelterPrimitives {
     GiveReward,
+    GiveReward_Mult1,
+    GiveReward_Mult2,
+    GiveReward_Mult3,
     OpenDoor,
     CloseDoor,
     ToggleDoor,
@@ -43,10 +47,17 @@ enum ShelterPrimitives {
     Calibrate, 
     EndCalib, 
     UpdateDelayValue, 
-    TestDelayValue
+    TestDelayValue,
+    UpdateRewardMult1,
+    UpdateRewardMult2,
+    UpdateRewardMult3
+
 };
 
 static const char *ShelterPrimitivesStr[] = {   "GiveReward",
+                                                "GiveReward_Mult1", 
+                                                "GiveReward_Mult2",
+                                                "GiveReward_Mult3",
                                                 "OpenDoor",
                                                 "CloseDoor",
                                                 "ToggleDoor",
@@ -56,7 +67,11 @@ static const char *ShelterPrimitivesStr[] = {   "GiveReward",
                                                 "Calibrate", 
                                                 "EndCalib", 
                                                 "UpdateDelayValue", 
-                                                "TestDelayValue"};
+                                                "TestDelayValue",
+                                                "UpdateRewardMult1",
+                                                "UpdateRewardMult2",
+                                                "UpdateRewardMult3"
+                                            };
 
 
 

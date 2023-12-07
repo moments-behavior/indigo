@@ -6,6 +6,9 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
 
     // char place holders for functions
     const char ch_NULL                = '0';
+    const char ch_GIVE_REWARD_MULT_1  = '1';
+    const char ch_GIVE_REWARD_MULT_2  = '2';
+    const char ch_GIVE_REWARD_MULT_3  = '3';
     const char ch_GIVE_REWARD         = 'a';
     const char ch_OPEN_DOOR           = 'b';
     const char ch_CLOSE_DOOR          = 'c';
@@ -15,6 +18,9 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
     const char ch_CLOSE_PORTS         = 'g';
     const char ch_TEST_VALVE_DELAY    = 'h';
     const char ch_UPDATE_VALVE_DELAY  = 'i';
+    const char ch_UPDATE_REW_MULT_1   = 'j';
+    const char ch_UPDATE_REW_MULT_2   = 'k';
+    const char ch_UPDATE_REW_MULT_3   = 'l';
 
 
 
@@ -65,6 +71,30 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
                 }
             }
 
+            if (action == GiveReward_Mult1)
+            {
+                if (!shelter_state->stop) {                                        
+                    ssize_t bytesWritten = write(serialPort, &ch_GIVE_REWARD_MULT_1, 1);
+                    shelter_state->num_rewards += shelter_state->reward_multipliers[0]; ;
+                }
+            }
+
+            if (action == GiveReward_Mult2)
+            {
+                if (!shelter_state->stop) {                                        
+                    ssize_t bytesWritten = write(serialPort, &ch_GIVE_REWARD_MULT_2, 1);
+                    shelter_state->num_rewards += shelter_state->reward_multipliers[1];
+                }
+            }
+
+            if (action == GiveReward_Mult3)
+            {
+                if (!shelter_state->stop) {                                        
+                    ssize_t bytesWritten = write(serialPort, &ch_GIVE_REWARD_MULT_3, 1);
+                    shelter_state->num_rewards += shelter_state->reward_multipliers[2];
+                }
+            }
+
             if (action == FlushPorts)
             {
                 if (!shelter_state->stop) {
@@ -107,17 +137,7 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
                 ssize_t bytesWritten = write(serialPort, &ch_TOGGLE_DOOR, 1);
               
             }
-
-
-            // if (action == Calibrate)
-            // {
-            //     if (!shelter_state->stop) {
-            //         ssize_t bytesWritten = write(serialPort, &ch_CALIB_MODE, 1);
-            //     }
-            //     std::this_thread::sleep_for(std::chrono::milliseconds(500));
-            //     std::cout << "entering calibration mode" << std::endl;
-            // }
-            
+                       
             if (action == TestDelayValue)
             {
                     if (!shelter_state->stop) {

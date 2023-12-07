@@ -601,13 +601,33 @@ int main(int argc, const char** argv)
                 ImGui::Text("shelter activated");
         
                 // should move this to experiment
-                if (ImGui::Button("Give Reward"))
+                ImGui::Text("REWARDS : %d given already", shelter_state.num_rewards);
+                ImGui::PushItemWidth(80);
+                if (ImGui::Button("Default"))
                 {
                     shelter_queue.push(GiveReward);                
                 }
                 ImGui::SameLine(0.0f,10.0f);
-                ImGui::Text("%d rewards given ", shelter_state.num_rewards);
-                ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
+                ImGui::PushItemWidth(80);  
+                std::string rew_mul1 = std::to_string(shelter_state.reward_multipliers[0]) + " X";              
+                if (ImGui::Button(rew_mul1.c_str()))
+                {
+                    shelter_queue.push(GiveReward_Mult1);                
+                }
+                ImGui::SameLine(0.0f,10.0f);
+                ImGui::PushItemWidth(80);        
+                std::string rew_mul2 = std::to_string(shelter_state.reward_multipliers[1]) + " X";                      
+                if (ImGui::Button(rew_mul2.c_str()))
+                {
+                    shelter_queue.push(GiveReward_Mult2);                
+                }
+                ImGui::SameLine(0.0f,10.0f);
+                ImGui::PushItemWidth(80);         
+                std::string rew_mul3 = std::to_string(shelter_state.reward_multipliers[2]) + " X";       
+                if (ImGui::Button(rew_mul3.c_str()))
+                {
+                    shelter_queue.push(GiveReward_Mult3);                
+                }
 
 
                 // toggle button TODO: show dynamically state of the door
@@ -774,6 +794,8 @@ int main(int argc, const char** argv)
                     suggested_delay_ms = (50.0*desired_reward_ul*0.001 - b)/m;
 
                 }
+
+                //set reward multipliers
 
             }
 

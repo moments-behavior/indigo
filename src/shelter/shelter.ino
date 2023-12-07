@@ -19,10 +19,13 @@
 const byte numChars = 32;
 char receivedChars[numChars];   // an array to store the received data
 boolean newData = false;
-// int dataNumber = 0;  
+int reward_multipliers[3]  = {2,3,5};
 
 // char place holders for functions
-const char ch_NULL                = '0';
+const char ch_NULL                = '0';    
+const char ch_GIVE_REWARD_MULT_1  = '1';
+const char ch_GIVE_REWARD_MULT_2  = '2';
+const char ch_GIVE_REWARD_MULT_3  = '3';
 const char ch_GIVE_REWARD         = 'a';
 const char ch_OPEN_DOOR           = 'b';
 const char ch_CLOSE_DOOR          = 'c';
@@ -32,6 +35,9 @@ const char ch_OPEN_PORTS          = 'f';
 const char ch_CLOSE_PORTS         = 'g';
 const char ch_TEST_VALVE_DELAY    = 'h';
 const char ch_UPDATE_VALVE_DELAY  = 'i';
+const char ch_UPDATE_REW_MULT_1   = 'j';
+const char ch_UPDATE_REW_MULT_2   = 'k';
+const char ch_UPDATE_REW_MULT_3   = 'l';
 
 
 const int delay_ms_sound_to_reward = 500;
@@ -62,7 +68,7 @@ void setup() {
 
   //  Initial Conditions
   digitalWrite(VALVE_PIN,LOW);  
-  deliver_reward();
+  deliver_reward(1);
   delay(100);
   open_door();
   delay(100);
@@ -84,10 +90,22 @@ void loop() {
     switch (receivedChar)
     {
       case ch_GIVE_REWARD:
-        // Serial.println("giving reward");
-        deliver_reward();
+        deliver_reward(1);
         break;
       
+      case ch_GIVE_REWARD_MULT_1:
+        deliver_reward(reward_multipliers[0]);
+        break;
+      
+      case ch_GIVE_REWARD_MULT_2:
+        deliver_reward(reward_multipliers[1]);
+        break;
+      
+      case ch_GIVE_REWARD_MULT_3:
+        deliver_reward(reward_multipliers[2]);
+        break;
+      
+
       case ch_OPEN_DOOR:        
         open_door();
         break;
@@ -111,6 +129,19 @@ void loop() {
       case ch_UPDATE_VALVE_DELAY:
         update_valve_delay();
         break;
+
+      case ch_UPDATE_REW_MULT_1:
+        update_reward_multiplier(1);
+        break;
+      
+      case ch_UPDATE_REW_MULT_2:
+        update_reward_multiplier(2);
+        break;
+      
+      case ch_UPDATE_REW_MULT_3:
+        update_reward_multiplier(3);
+        break;
+
     }
 
   }
@@ -125,7 +156,7 @@ void loop() {
 }
 
 // delivers reward and publishes 
-void deliver_reward()
+void deliver_reward(int reward_multiplier)
 {
 
   // make sound and delay a bit
@@ -136,7 +167,7 @@ void deliver_reward()
   // open and close valve
   digitalWrite(VALVE_PIN,HIGH);
   digitalWrite(LED_PIN,HIGH);       //remove for deploy  
-  delay(delay_ms_valve_open);
+  delay(delay_ms_valve_open*reward_multiplier);
   digitalWrite(VALVE_PIN,LOW);
   digitalWrite(LED_PIN,LOW);        //remove for deploy
 
@@ -262,6 +293,53 @@ void update_valve_delay()
           Serial.print(dataNumber);
           Serial.print(" ms");
           Serial.println();
+          newData=false;
+          break;
+      }
+      newData = false;  
+      
+    }
+    else
+    {
+      dataNumber = 0;
+    }
+    
+    delay(1);
+  }
+  Serial.print("updated valve delay to ");
+  Serial.print(delay_ms_valve_open);
+  Serial.print(" ms");
+  Serial.println();
+} 
+
+void update_reward_multiplier(int multiplier_idx)
+{
+  Serial.print("mode: update reward multiplier " );
+  Serial.print(multiplier_idx);
+  Serial.println();
+  
+  int dataNumber = 0;
+  receivedChars[numChars] = {'\0'}; 
+  while(true)
+  {
+    recvWithEndMarker();
+
+    if(newData)
+    {
+      dataNumber = atoi(receivedChars);  
+      
+      if(int(dataNumber)<50)
+      {
+          reward_multipliers[multiplier_idx] = dataNumber;
+          Serial.print("multiplier ");
+          Serial.print(multiplier_idx);
+          Serial.print(" updated to ");
+          Serial.print(dataNumber);          
+          Serial.println();
+          Serial.print("multipliers are now :");
+          Serial.print(reward_multipliers[0]);Serial.print(", ");
+          Serial.print(reward_multipliers[1]);Serial.print(", ");          
+          Serial.print(reward_multipliers[2]);Serial.println();
           newData=false;
           break;
       }
