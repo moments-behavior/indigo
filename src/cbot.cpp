@@ -681,7 +681,7 @@ int main(int argc, const char** argv)
                 }
                 
                 ImGui::Text("");
-                ImGui::Text("(5): desired reward (ul)");                               
+                ImGui::Text("(5): enter desired reward (ul)");                               
                 ImGui::SameLine();
                 ImGui::PushItemWidth(100);
                 ImGui::InputInt(" ", &desired_reward_ul);
@@ -690,9 +690,10 @@ int main(int argc, const char** argv)
                 ImGui::Text("(6): suggested delay is %d ms", suggested_delay_ms);
 
                 ImGui::Text("");
-                ImGui::Text("(6): update delay to (ms)");
+                ImGui::Text("(7): update delay to (ms)");
+                ImGui::SameLine();
                 ImGui::InputInt(" (ms) ", &desired_delay_ms);                               
-                ImGui::SameLine();  
+                  
                 if(ImGui::Button("update delay"))
                 {
                     if(desired_delay_ms > 100)
@@ -734,8 +735,9 @@ int main(int argc, const char** argv)
 
                     for (size_t i = 0; i < calib_delay_input.size(); ++i) {
                         meanX += calib_delay_input[i];
-                        meanY += (calib_water_output[i])/50.0;
+                        meanY += (calib_water_output[i]);
                     }
+
 
                     meanX /= calib_delay_input.size();
                     meanY /= calib_water_output.size();
@@ -769,7 +771,7 @@ int main(int argc, const char** argv)
                     ImGui::Text("delay = %f * water + %f;", 1.0/m, b/m);
 
                     
-                    suggested_delay_ms = (desired_reward_ul*0.001 - b)/m;
+                    suggested_delay_ms = (50.0*desired_reward_ul*0.001 - b)/m;
 
                 }
 
