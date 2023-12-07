@@ -1,0 +1,502 @@
+<mujoco model="two_ur5e">
+  <compiler autolimits="true" meshdir="assets" angle="radian"/>
+  <default>
+    <default class="/"/>
+    <default class="ur5e/">
+      <joint axis="0 1 0" range="-6.2831900000000003 6.2831900000000003"/>
+      <site group="4" rgba="0.5 0.5 0.5 0.29999999999999999" size="0.001"/>
+      <position ctrlrange="-6.2831000000000001 6.2831000000000001"/>
+      <default class="ur5e/visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+      </default>
+      <default class="ur5e/collision">
+        <geom type="capsule" group="3"/>
+        <default class="ur5e/eef_collision">
+          <geom type="cylinder"/>
+        </default>
+      </default>
+      <default class="ur5e/size3">
+        <joint armature="0.10000000000000001" damping="200"/>
+        <position forcerange="-150 150" kp="3500"/>
+        <default class="ur5e/size3_limited">
+          <joint range="-3.1415000000000002 3.1415000000000002"/>
+          <position ctrlrange="-3.1415000000000002 3.1415000000000002"/>
+        </default>
+      </default>
+      <default class="ur5e/size1">
+        <joint armature="0.10000000000000001" damping="15"/>
+        <position forcerange="-28 28" kp="3000"/>
+      </default>
+      <default class="ur5e/2f140">
+        <mesh scale="0.001 0.001 0.001"/>
+        <joint axis="0 1 0"/>
+        <general biastype="affine"/>
+        <default class="ur5e/driver">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="0 0.80000000000000004" armature="0.0050000000000000001" damping="0.10000000000000001"/>
+        </default>
+        <default class="ur5e/follower">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="-0.872664 0.872664"/>
+        </default>
+        <default class="ur5e/spring_link">
+          <joint stiffness="0.050000000000000003" range="-0.29670597283 0.80000000000000004" springref="2.7999999999999998" damping="0.125"/>
+        </default>
+        <default class="ur5e/coupler">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="-1.5700000000000001 1.5700000000000001"/>
+        </default>
+        <default class="ur5e/visual_gripper">
+          <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+        </default>
+        <default class="ur5e/collision_gripper">
+          <geom type="mesh" group="3"/>
+          <default class="ur5e/pad_box1">
+            <geom type="box" priority="1" size="0.010999999999999999 0.0040000000000000001 0.0093749999999999997" rgba="0.55000000000000004 0.55000000000000004 0.55000000000000004 1" friction="0.69999999999999996" mass="0" solref="0.0040000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" pos="0 -0.0025999999999999999 0.028125000000000001"/>
+          </default>
+          <default class="ur5e/pad_box2">
+            <geom type="box" priority="1" size="0.010999999999999999 0.0040000000000000001 0.0093749999999999997" rgba="0.45000000000000001 0.45000000000000001 0.45000000000000001 1" friction="0.59999999999999998" mass="0" solref="0.0040000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" pos="0 -0.0025999999999999999 0.0093749999999999997"/>
+          </default>
+        </default>
+      </default>
+    </default>
+    <default class="ur5e_1/">
+      <joint axis="0 1 0" range="-6.2831900000000003 6.2831900000000003"/>
+      <site group="4" rgba="0.5 0.5 0.5 0.29999999999999999" size="0.001"/>
+      <position ctrlrange="-6.2831000000000001 6.2831000000000001"/>
+      <default class="ur5e_1/visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+      </default>
+      <default class="ur5e_1/collision">
+        <geom type="capsule" group="3"/>
+        <default class="ur5e_1/eef_collision">
+          <geom type="cylinder"/>
+        </default>
+      </default>
+      <default class="ur5e_1/size3">
+        <joint armature="0.10000000000000001" damping="200"/>
+        <position forcerange="-150 150" kp="3500"/>
+        <default class="ur5e_1/size3_limited">
+          <joint range="-3.1415000000000002 3.1415000000000002"/>
+          <position ctrlrange="-3.1415000000000002 3.1415000000000002"/>
+        </default>
+      </default>
+      <default class="ur5e_1/size1">
+        <joint armature="0.10000000000000001" damping="15"/>
+        <position forcerange="-28 28" kp="3000"/>
+      </default>
+      <default class="ur5e_1/2f140">
+        <mesh scale="0.001 0.001 0.001"/>
+        <joint axis="0 1 0"/>
+        <general biastype="affine"/>
+        <default class="ur5e_1/driver">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="0 0.80000000000000004" armature="0.0050000000000000001" damping="0.10000000000000001"/>
+        </default>
+        <default class="ur5e_1/follower">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="-0.872664 0.872664"/>
+        </default>
+        <default class="ur5e_1/spring_link">
+          <joint stiffness="0.050000000000000003" range="-0.29670597283 0.80000000000000004" springref="2.7999999999999998" damping="0.125"/>
+        </default>
+        <default class="ur5e_1/coupler">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="-1.5700000000000001 1.5700000000000001"/>
+        </default>
+        <default class="ur5e_1/visual_gripper">
+          <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+        </default>
+        <default class="ur5e_1/collision_gripper">
+          <geom type="mesh" group="3"/>
+          <default class="ur5e_1/pad_box1">
+            <geom type="box" priority="1" size="0.010999999999999999 0.0040000000000000001 0.0093749999999999997" rgba="0.55000000000000004 0.55000000000000004 0.55000000000000004 1" friction="0.69999999999999996" mass="0" solref="0.0040000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" pos="0 -0.0025999999999999999 0.028125000000000001"/>
+          </default>
+          <default class="ur5e_1/pad_box2">
+            <geom type="box" priority="1" size="0.010999999999999999 0.0040000000000000001 0.0093749999999999997" rgba="0.45000000000000001 0.45000000000000001 0.45000000000000001 1" friction="0.59999999999999998" mass="0" solref="0.0040000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" pos="0 -0.0025999999999999999 0.0093749999999999997"/>
+          </default>
+        </default>
+      </default>
+    </default>
+  </default>
+  <asset>
+    <material name="ur5e/red" class="ur5e/" specular="0.5" shininess="0.25" rgba="1 0.033000000000000002 0.033000000000000002 1"/>
+    <material name="ur5e/black" class="ur5e/" specular="0.5" shininess="0.25" rgba="0.033000000000000002 0.033000000000000002 0.033000000000000002 1"/>
+    <material name="ur5e/jointgray" class="ur5e/" specular="0.5" shininess="0.25" rgba="0.27800000000000002 0.27800000000000002 0.27800000000000002 1"/>
+    <material name="ur5e/linkgray" class="ur5e/" specular="0.5" shininess="0.25" rgba="0.81999999999999995 0.81999999999999995 0.81999999999999995 1"/>
+    <material name="ur5e/urblue" class="ur5e/" specular="0.5" shininess="0.25" rgba="0.48999999999999999 0.67800000000000005 0.80000000000000004 1"/>
+    <material name="ur5e/hivis" class="ur5e/" specular="0.5" shininess="0.25" rgba="0 1 0 1"/>
+    <mesh name="ur5e/tall_base_ur5e" class="ur5e/" file="tall_base_ur5e.stl" scale="0.001 0.001 0.001" refpos="0 457.19999999999999 0" refquat="0 0 -0.70709999999999995 -0.70709999999999995"/>
+    <mesh name="ur5e/base_0" class="ur5e/" file="base_0.obj"/>
+    <mesh name="ur5e/base_1" class="ur5e/" file="base_1.obj"/>
+    <mesh name="ur5e/shoulder_0" class="ur5e/" file="shoulder_0.obj"/>
+    <mesh name="ur5e/shoulder_1" class="ur5e/" file="shoulder_1.obj"/>
+    <mesh name="ur5e/shoulder_2" class="ur5e/" file="shoulder_2.obj"/>
+    <mesh name="ur5e/upperarm_0" class="ur5e/" file="upperarm_0.obj"/>
+    <mesh name="ur5e/upperarm_1" class="ur5e/" file="upperarm_1.obj"/>
+    <mesh name="ur5e/upperarm_2" class="ur5e/" file="upperarm_2.obj"/>
+    <mesh name="ur5e/upperarm_3" class="ur5e/" file="upperarm_3.obj"/>
+    <mesh name="ur5e/forearm_0" class="ur5e/" file="forearm_0.obj"/>
+    <mesh name="ur5e/forearm_1" class="ur5e/" file="forearm_1.obj"/>
+    <mesh name="ur5e/forearm_2" class="ur5e/" file="forearm_2.obj"/>
+    <mesh name="ur5e/forearm_3" class="ur5e/" file="forearm_3.obj"/>
+    <mesh name="ur5e/wrist1_0" class="ur5e/" file="wrist1_0.obj"/>
+    <mesh name="ur5e/wrist1_1" class="ur5e/" file="wrist1_1.obj"/>
+    <mesh name="ur5e/wrist1_2" class="ur5e/" file="wrist1_2.obj"/>
+    <mesh name="ur5e/wrist2_0" class="ur5e/" file="wrist2_0.obj"/>
+    <mesh name="ur5e/wrist2_1" class="ur5e/" file="wrist2_1.obj"/>
+    <mesh name="ur5e/wrist2_2" class="ur5e/" file="wrist2_2.obj"/>
+    <mesh name="ur5e/wrist3" class="ur5e/" file="wrist3.obj"/>
+    <material name="ur5e/metal" class="ur5e/" specular="0.5" shininess="0.25" rgba="0.57999999999999996 0.57999999999999996 0.57999999999999996 1"/>
+    <material name="ur5e/silicone" class="ur5e/" specular="0.5" shininess="0.25" rgba="0.18820000000000001 0.18820000000000001 0.18820000000000001 1"/>
+    <material name="ur5e/gray" class="ur5e/" specular="0.5" shininess="0.25" rgba="0.4627 0.4627 0.4627 1"/>
+    <mesh name="ur5e/base_mount" class="ur5e/2f140" file="base_mount_zeroed.obj"/>
+    <mesh name="ur5e/base" class="ur5e/2f140" file="base_zeroed.obj"/>
+    <mesh name="ur5e/driver" class="ur5e/2f140" file="driver_zeroed.obj"/>
+    <mesh name="ur5e/coupler" class="ur5e/2f140" file="coupler_zeroed.obj"/>
+    <mesh name="ur5e/follower" class="ur5e/2f140" file="follower_zeroed.obj"/>
+    <mesh name="ur5e/pad" class="ur5e/2f140" file="pad_zeroed.obj"/>
+    <mesh name="ur5e/spring_link" class="ur5e/2f140" file="spring_link_zeroed.obj"/>
+    <material name="ur5e_1/blue" class="ur5e_1/" specular="0.5" shininess="0.25" rgba="0.033000000000000002 0.033000000000000002 1 1"/>
+    <material name="ur5e_1/black" class="ur5e_1/" specular="0.5" shininess="0.25" rgba="0.033000000000000002 0.033000000000000002 0.033000000000000002 1"/>
+    <material name="ur5e_1/jointgray" class="ur5e_1/" specular="0.5" shininess="0.25" rgba="0.27800000000000002 0.27800000000000002 0.27800000000000002 1"/>
+    <material name="ur5e_1/linkgray" class="ur5e_1/" specular="0.5" shininess="0.25" rgba="0.81999999999999995 0.81999999999999995 0.81999999999999995 1"/>
+    <material name="ur5e_1/urblue" class="ur5e_1/" specular="0.5" shininess="0.25" rgba="0.48999999999999999 0.67800000000000005 0.80000000000000004 1"/>
+    <material name="ur5e_1/hivis" class="ur5e_1/" specular="0.5" shininess="0.25" rgba="0 1 0 1"/>
+    <mesh name="ur5e_1/tall_base_ur5e" class="ur5e_1/" file="tall_base_ur5e.stl" scale="0.001 0.001 0.001" refpos="0 457.19999999999999 0" refquat="0 0 -0.70709999999999995 -0.70709999999999995"/>
+    <mesh name="ur5e_1/base_0" class="ur5e_1/" file="base_0.obj"/>
+    <mesh name="ur5e_1/base_1" class="ur5e_1/" file="base_1.obj"/>
+    <mesh name="ur5e_1/shoulder_0" class="ur5e_1/" file="shoulder_0.obj"/>
+    <mesh name="ur5e_1/shoulder_1" class="ur5e_1/" file="shoulder_1.obj"/>
+    <mesh name="ur5e_1/shoulder_2" class="ur5e_1/" file="shoulder_2.obj"/>
+    <mesh name="ur5e_1/upperarm_0" class="ur5e_1/" file="upperarm_0.obj"/>
+    <mesh name="ur5e_1/upperarm_1" class="ur5e_1/" file="upperarm_1.obj"/>
+    <mesh name="ur5e_1/upperarm_2" class="ur5e_1/" file="upperarm_2.obj"/>
+    <mesh name="ur5e_1/upperarm_3" class="ur5e_1/" file="upperarm_3.obj"/>
+    <mesh name="ur5e_1/forearm_0" class="ur5e_1/" file="forearm_0.obj"/>
+    <mesh name="ur5e_1/forearm_1" class="ur5e_1/" file="forearm_1.obj"/>
+    <mesh name="ur5e_1/forearm_2" class="ur5e_1/" file="forearm_2.obj"/>
+    <mesh name="ur5e_1/forearm_3" class="ur5e_1/" file="forearm_3.obj"/>
+    <mesh name="ur5e_1/wrist1_0" class="ur5e_1/" file="wrist1_0.obj"/>
+    <mesh name="ur5e_1/wrist1_1" class="ur5e_1/" file="wrist1_1.obj"/>
+    <mesh name="ur5e_1/wrist1_2" class="ur5e_1/" file="wrist1_2.obj"/>
+    <mesh name="ur5e_1/wrist2_0" class="ur5e_1/" file="wrist2_0.obj"/>
+    <mesh name="ur5e_1/wrist2_1" class="ur5e_1/" file="wrist2_1.obj"/>
+    <mesh name="ur5e_1/wrist2_2" class="ur5e_1/" file="wrist2_2.obj"/>
+    <mesh name="ur5e_1/wrist3" class="ur5e_1/" file="wrist3.obj"/>
+    <material name="ur5e_1/metal" class="ur5e_1/" specular="0.5" shininess="0.25" rgba="0.57999999999999996 0.57999999999999996 0.57999999999999996 1"/>
+    <material name="ur5e_1/silicone" class="ur5e_1/" specular="0.5" shininess="0.25" rgba="0.18820000000000001 0.18820000000000001 0.18820000000000001 1"/>
+    <material name="ur5e_1/gray" class="ur5e_1/" specular="0.5" shininess="0.25" rgba="0.4627 0.4627 0.4627 1"/>
+    <mesh name="ur5e_1/base_mount" class="ur5e_1/2f140" file="base_mount_zeroed.obj"/>
+    <mesh name="ur5e_1/base" class="ur5e_1/2f140" file="base_zeroed.obj"/>
+    <mesh name="ur5e_1/driver" class="ur5e_1/2f140" file="driver_zeroed.obj"/>
+    <mesh name="ur5e_1/coupler" class="ur5e_1/2f140" file="coupler_zeroed.obj"/>
+    <mesh name="ur5e_1/follower" class="ur5e_1/2f140" file="follower_zeroed.obj"/>
+    <mesh name="ur5e_1/pad" class="ur5e_1/2f140" file="pad_zeroed.obj"/>
+    <mesh name="ur5e_1/spring_link" class="ur5e_1/2f140" file="spring_link_zeroed.obj"/>
+  </asset>
+  <worldbody>
+    <site name="dan_site" class="/" size="9.9999999999999995e-07 9.9999999999999995e-07 9.9999999999999995e-07" pos="0 -1.3080999999999998 0.34925" axisangle="0 0 1 3.1415926535897931"/>
+    <body pos="0 -1.3080999999999998 0.34925" axisangle="0 0 1 3.1415926535897931" name="ur5e/">
+      <light name="ur5e/spotlight" class="ur5e/" mode="targetbodycom" target="ur5e/wrist_2_link" pos="0 -1 2"/>
+      <body name="ur5e/base" quat="1 0 0 1">
+        <inertial pos="0 0 0" mass="4" diaginertia="0.0044333315599999999 0.0044333315599999999 0.0071999999999999998"/>
+        <geom name="ur5e//unnamed_geom_0" class="ur5e/visual" material="ur5e/red" mesh="ur5e/tall_base_ur5e"/>
+        <geom name="ur5e//unnamed_geom_1" class="ur5e/visual" material="ur5e/black" mesh="ur5e/base_0"/>
+        <geom name="ur5e//unnamed_geom_2" class="ur5e/visual" material="ur5e/jointgray" mesh="ur5e/base_1"/>
+        <body name="ur5e/shoulder_link" pos="0 0 0.16300000000000001">
+          <inertial pos="0 0 0" mass="3.7000000000000002" diaginertia="0.010267500000000001 0.010267500000000001 0.0066600000000000001"/>
+          <joint name="ur5e/shoulder_pan_joint" class="ur5e/size3" axis="0 0 1"/>
+          <geom name="ur5e//unnamed_geom_3" class="ur5e/visual" material="ur5e/urblue" mesh="ur5e/shoulder_0"/>
+          <geom name="ur5e//unnamed_geom_4" class="ur5e/visual" material="ur5e/black" mesh="ur5e/shoulder_1"/>
+          <geom name="ur5e//unnamed_geom_5" class="ur5e/visual" material="ur5e/jointgray" mesh="ur5e/shoulder_2"/>
+          <geom name="ur5e//unnamed_geom_6" class="ur5e/collision" size="0.059999999999999998 0.059999999999999998" pos="0 0 -0.040000000000000001"/>
+          <body name="ur5e/upper_arm_link" pos="0 0.13800000000000001 0" quat="1 0 1 0">
+            <inertial pos="0 0 0.21249999999999999" mass="8.3930000000000007" diaginertia="0.13388600000000001 0.13388600000000001 0.0151074"/>
+            <joint name="ur5e/shoulder_lift_joint" class="ur5e/size3"/>
+            <geom name="ur5e//unnamed_geom_7" class="ur5e/visual" material="ur5e/linkgray" mesh="ur5e/upperarm_0"/>
+            <geom name="ur5e//unnamed_geom_8" class="ur5e/visual" material="ur5e/black" mesh="ur5e/upperarm_1"/>
+            <geom name="ur5e//unnamed_geom_9" class="ur5e/visual" material="ur5e/jointgray" mesh="ur5e/upperarm_2"/>
+            <geom name="ur5e//unnamed_geom_10" class="ur5e/visual" material="ur5e/urblue" mesh="ur5e/upperarm_3"/>
+            <geom name="ur5e//unnamed_geom_11" class="ur5e/collision" size="0.059999999999999998 0.059999999999999998" pos="0 -0.040000000000000001 0" quat="1 1 0 0"/>
+            <geom name="ur5e//unnamed_geom_12" class="ur5e/collision" size="0.050000000000000003 0.20000000000000001" pos="0 0 0.20000000000000001"/>
+            <body name="ur5e/forearm_link" pos="0 -0.13100000000000001 0.42499999999999999">
+              <inertial pos="0 0 0.19600000000000001" mass="2.2749999999999999" diaginertia="0.031179599999999998 0.031179599999999998 0.0040949999999999997"/>
+              <joint name="ur5e/elbow_joint" class="ur5e/size3_limited"/>
+              <geom name="ur5e//unnamed_geom_13" class="ur5e/visual" material="ur5e/urblue" mesh="ur5e/forearm_0"/>
+              <geom name="ur5e//unnamed_geom_14" class="ur5e/visual" material="ur5e/linkgray" mesh="ur5e/forearm_1"/>
+              <geom name="ur5e//unnamed_geom_15" class="ur5e/visual" material="ur5e/black" mesh="ur5e/forearm_2"/>
+              <geom name="ur5e//unnamed_geom_16" class="ur5e/visual" material="ur5e/jointgray" mesh="ur5e/forearm_3"/>
+              <geom name="ur5e//unnamed_geom_17" class="ur5e/collision" size="0.055 0.059999999999999998" pos="0 0.080000000000000002 0" quat="1 1 0 0"/>
+              <geom name="ur5e//unnamed_geom_18" class="ur5e/collision" size="0.037999999999999999 0.19" pos="0 0 0.20000000000000001"/>
+              <body name="ur5e/wrist_1_link" pos="0 0 0.39200000000000002" quat="1 0 1 0">
+                <inertial pos="0 0.127 0" mass="1.2190000000000001" diaginertia="0.0025598999999999999 0.0025598999999999999 0.0021941999999999999"/>
+                <joint name="ur5e/wrist_1_joint" class="ur5e/size1"/>
+                <geom name="ur5e//unnamed_geom_19" class="ur5e/visual" material="ur5e/black" mesh="ur5e/wrist1_0"/>
+                <geom name="ur5e//unnamed_geom_20" class="ur5e/visual" material="ur5e/urblue" mesh="ur5e/wrist1_1"/>
+                <geom name="ur5e//unnamed_geom_21" class="ur5e/visual" material="ur5e/jointgray" mesh="ur5e/wrist1_2"/>
+                <geom name="ur5e//unnamed_geom_22" class="ur5e/collision" size="0.040000000000000001 0.070000000000000007" pos="0 0.050000000000000003 0" quat="1 1 0 0"/>
+                <body name="ur5e/wrist_2_link" pos="0 0.127 0">
+                  <inertial pos="0 0 0.10000000000000001" mass="1.2190000000000001" diaginertia="0.0025598999999999999 0.0025598999999999999 0.0021941999999999999"/>
+                  <joint name="ur5e/wrist_2_joint" class="ur5e/size1" axis="0 0 1"/>
+                  <geom name="ur5e//unnamed_geom_23" class="ur5e/visual" material="ur5e/black" mesh="ur5e/wrist2_0"/>
+                  <geom name="ur5e//unnamed_geom_24" class="ur5e/visual" material="ur5e/urblue" mesh="ur5e/wrist2_1"/>
+                  <geom name="ur5e//unnamed_geom_25" class="ur5e/visual" material="ur5e/jointgray" mesh="ur5e/wrist2_2"/>
+                  <geom name="ur5e//unnamed_geom_26" class="ur5e/collision" size="0.040000000000000001 0.059999999999999998" pos="0 0 0.040000000000000001"/>
+                  <geom name="ur5e//unnamed_geom_27" class="ur5e/collision" size="0.040000000000000001 0.040000000000000001" pos="0 0.02 0.10000000000000001" quat="1 1 0 0"/>
+                  <body name="ur5e/wrist_3_link" pos="0 0 0.10000000000000001">
+                    <inertial pos="0 0.077168299999999995 0" quat="1 0 0 1" mass="0.18890000000000001" diaginertia="0.00013213400000000001 9.90863e-05 9.90863e-05"/>
+                    <joint name="ur5e/wrist_3_joint" class="ur5e/size1"/>
+                    <geom name="ur5e//unnamed_geom_28" class="ur5e/visual" material="ur5e/linkgray" mesh="ur5e/wrist3"/>
+                    <geom name="ur5e//unnamed_geom_29" class="ur5e/eef_collision" size="0.040000000000000001 0.02" pos="0 0.080000000000000002 0" quat="1 1 0 0"/>
+                    <site name="ur5e/attachment_site" class="ur5e/" pos="0 0.10000000000000001 0" quat="-1 1 0 0"/>
+                    <body name="ur5e/base_mount" childclass="ur5e/2f140" pos="0 0.10000000000000001 0" quat="0.70709999999999995 -0.70709999999999995 0 0">
+                      <geom name="ur5e//unnamed_geom_30" class="ur5e/visual_gripper" material="ur5e/black" mesh="ur5e/base_mount"/>
+                      <body name="ur5e/base_gripper" pos="0 0 0.0038" quat="1 0 0 0">
+                        <geom name="ur5e//unnamed_geom_31" class="ur5e/visual_gripper" material="ur5e/black" mesh="ur5e/base"/>
+                        <geom name="ur5e//unnamed_geom_32" class="ur5e/collision_gripper" mesh="ur5e/base"/>
+                        <site name="ur5e/pinch" type="sphere" group="5" rgba="0.90000000000000002 0.90000000000000002 0.90000000000000002 1" size="0.0050000000000000001" pos="0 0 0.14499999999999999"/>
+                        <body name="ur5e/right_driver" pos="-0.030601 0 0.054905000000000002">
+                          <joint name="ur5e/right_driver_joint" class="ur5e/driver" pos="0 0 0"/>
+                          <geom name="ur5e/right_driver" class="ur5e/visual" material="ur5e/gray" mesh="ur5e/driver"/>
+                          <geom name="ur5e//unnamed_geom_34" class="ur5e/collision_gripper" mesh="ur5e/driver"/>
+                          <body name="ur5e/right_coupler" pos="-0.031530000000000002 0 -0.0037330000000000002">
+                            <geom name="ur5e/right_coupler" class="ur5e/visual_gripper" material="ur5e/black" mesh="ur5e/coupler"/>
+                            <geom name="ur5e//unnamed_geom_36" class="ur5e/collision_gripper" mesh="ur5e/coupler"/>
+                            <body name="ur5e/right_follower" pos="-0.015514 0 0.086289000000000005">
+                              <joint name="ur5e/right_follower_joint" class="ur5e/follower" pos="-0.017901 0 -0.006515"/>
+                              <geom name="ur5e/right_follower" class="ur5e/visual_gripper" material="ur5e/black" mesh="ur5e/follower"/>
+                              <geom name="ur5e//unnamed_geom_38" class="ur5e/collision_gripper" mesh="ur5e/follower"/>
+                              <body name="ur5e/right_pad" pos="-0.0066 0 0.0062500000000000003">
+                                <geom name="ur5e/right_pad" class="ur5e/visual_gripper" mesh="ur5e/pad"/>
+                                <geom name="ur5e//unnamed_geom_40" class="ur5e/collision_gripper" mesh="ur5e/pad"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                        <body name="ur5e/right_spring_link" pos="-0.012699999999999999 0 0.061420000000000002">
+                          <joint name="ur5e/right_spring_link_joint" class="ur5e/spring_link" pos="0 0 0"/>
+                          <geom name="ur5e/right_spring_link" class="ur5e/visual_gripper" material="ur5e/black" mesh="ur5e/spring_link"/>
+                          <geom name="ur5e//unnamed_geom_42" class="ur5e/collision_gripper" mesh="ur5e/spring_link"/>
+                        </body>
+                        <body name="ur5e/left_driver" pos="0.030601 0 0.054905000000000002" quat="0 0 0 1">
+                          <joint name="ur5e/left_driver_joint" class="ur5e/driver" pos="0 0 0" axis="0 1 0"/>
+                          <geom name="ur5e/left_driver" class="ur5e/visual_gripper" material="ur5e/gray" quat="1 0 0 0" mesh="ur5e/driver"/>
+                          <geom name="ur5e//unnamed_geom_44" class="ur5e/collision_gripper" mesh="ur5e/driver"/>
+                          <body name="ur5e/left_coupler" pos="-0.031530000000000002 0 -0.0037330000000000002" quat="1 0 0 0">
+                            <geom name="ur5e/left_coupler" class="ur5e/visual_gripper" material="ur5e/black" quat="1 0 0 0" mesh="ur5e/coupler"/>
+                            <geom name="ur5e//unnamed_geom_46" class="ur5e/collision_gripper" mesh="ur5e/coupler"/>
+                            <body name="ur5e/left_follower" pos="-0.015514 0 0.086289000000000005" quat="1 0 0 0">
+                              <joint name="ur5e/left_follower_joint" class="ur5e/follower" pos="-0.017901 0 -0.006515" axis="0 1 0"/>
+                              <geom name="ur5e/left_follower" class="ur5e/visual_gripper" material="ur5e/black" quat="1 0 0 0" mesh="ur5e/follower"/>
+                              <geom name="ur5e//unnamed_geom_48" class="ur5e/collision_gripper" mesh="ur5e/follower"/>
+                              <body name="ur5e/left_pad" pos="-0.0066 0 0.0062500000000000003" quat="1 0 0 0">
+                                <geom name="ur5e/left_pad" class="ur5e/visual_gripper" quat="1 0 0 0" mesh="ur5e/pad"/>
+                                <geom name="ur5e//unnamed_geom_50" class="ur5e/collision_gripper" mesh="ur5e/pad"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                        <body name="ur5e/left_spring_link" pos="0.012699999999999999 0 0.061420000000000002" quat="0 0 0 1">
+                          <joint name="ur5e/left_spring_link_joint" class="ur5e/spring_link" pos="0 0 0" axis="0 1 0"/>
+                          <geom name="ur5e/left_spring_link" class="ur5e/visual_gripper" material="ur5e/black" quat="1 0 0 0" mesh="ur5e/spring_link"/>
+                          <geom name="ur5e//unnamed_geom_52" class="ur5e/collision_gripper" mesh="ur5e/spring_link"/>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <site name="ima_site" class="/" size="9.9999999999999995e-07 9.9999999999999995e-07 9.9999999999999995e-07" pos="0 1.3080000000000001 0.34925" axisangle="0 0 1 1.5707963267948966"/>
+    <body pos="0 1.3080000000000001 0.34925" axisangle="0 0 1 1.5707963267948966" name="ur5e_1/">
+      <light name="ur5e_1/spotlight" class="ur5e_1/" mode="targetbodycom" target="ur5e_1/wrist_2_link" pos="0 -1 2"/>
+      <body name="ur5e_1/base" quat="1 0 0 1">
+        <inertial pos="0 0 0" mass="4" diaginertia="0.0044333315599999999 0.0044333315599999999 0.0071999999999999998"/>
+        <geom name="ur5e_1//unnamed_geom_0" class="ur5e_1/visual" material="ur5e_1/blue" mesh="ur5e_1/tall_base_ur5e"/>
+        <geom name="ur5e_1//unnamed_geom_1" class="ur5e_1/visual" material="ur5e_1/black" mesh="ur5e_1/base_0"/>
+        <geom name="ur5e_1//unnamed_geom_2" class="ur5e_1/visual" material="ur5e_1/jointgray" mesh="ur5e_1/base_1"/>
+        <body name="ur5e_1/shoulder_link" pos="0 0 0.16300000000000001">
+          <inertial pos="0 0 0" mass="3.7000000000000002" diaginertia="0.010267500000000001 0.010267500000000001 0.0066600000000000001"/>
+          <joint name="ur5e_1/shoulder_pan_joint" class="ur5e_1/size3" axis="0 0 1"/>
+          <geom name="ur5e_1//unnamed_geom_3" class="ur5e_1/visual" material="ur5e_1/urblue" mesh="ur5e_1/shoulder_0"/>
+          <geom name="ur5e_1//unnamed_geom_4" class="ur5e_1/visual" material="ur5e_1/black" mesh="ur5e_1/shoulder_1"/>
+          <geom name="ur5e_1//unnamed_geom_5" class="ur5e_1/visual" material="ur5e_1/jointgray" mesh="ur5e_1/shoulder_2"/>
+          <geom name="ur5e_1//unnamed_geom_6" class="ur5e_1/collision" size="0.059999999999999998 0.059999999999999998" pos="0 0 -0.040000000000000001"/>
+          <body name="ur5e_1/upper_arm_link" pos="0 0.13800000000000001 0" quat="1 0 1 0">
+            <inertial pos="0 0 0.21249999999999999" mass="8.3930000000000007" diaginertia="0.13388600000000001 0.13388600000000001 0.0151074"/>
+            <joint name="ur5e_1/shoulder_lift_joint" class="ur5e_1/size3"/>
+            <geom name="ur5e_1//unnamed_geom_7" class="ur5e_1/visual" material="ur5e_1/linkgray" mesh="ur5e_1/upperarm_0"/>
+            <geom name="ur5e_1//unnamed_geom_8" class="ur5e_1/visual" material="ur5e_1/black" mesh="ur5e_1/upperarm_1"/>
+            <geom name="ur5e_1//unnamed_geom_9" class="ur5e_1/visual" material="ur5e_1/jointgray" mesh="ur5e_1/upperarm_2"/>
+            <geom name="ur5e_1//unnamed_geom_10" class="ur5e_1/visual" material="ur5e_1/urblue" mesh="ur5e_1/upperarm_3"/>
+            <geom name="ur5e_1//unnamed_geom_11" class="ur5e_1/collision" size="0.059999999999999998 0.059999999999999998" pos="0 -0.040000000000000001 0" quat="1 1 0 0"/>
+            <geom name="ur5e_1//unnamed_geom_12" class="ur5e_1/collision" size="0.050000000000000003 0.20000000000000001" pos="0 0 0.20000000000000001"/>
+            <body name="ur5e_1/forearm_link" pos="0 -0.13100000000000001 0.42499999999999999">
+              <inertial pos="0 0 0.19600000000000001" mass="2.2749999999999999" diaginertia="0.031179599999999998 0.031179599999999998 0.0040949999999999997"/>
+              <joint name="ur5e_1/elbow_joint" class="ur5e_1/size3_limited"/>
+              <geom name="ur5e_1//unnamed_geom_13" class="ur5e_1/visual" material="ur5e_1/urblue" mesh="ur5e_1/forearm_0"/>
+              <geom name="ur5e_1//unnamed_geom_14" class="ur5e_1/visual" material="ur5e_1/linkgray" mesh="ur5e_1/forearm_1"/>
+              <geom name="ur5e_1//unnamed_geom_15" class="ur5e_1/visual" material="ur5e_1/black" mesh="ur5e_1/forearm_2"/>
+              <geom name="ur5e_1//unnamed_geom_16" class="ur5e_1/visual" material="ur5e_1/jointgray" mesh="ur5e_1/forearm_3"/>
+              <geom name="ur5e_1//unnamed_geom_17" class="ur5e_1/collision" size="0.055 0.059999999999999998" pos="0 0.080000000000000002 0" quat="1 1 0 0"/>
+              <geom name="ur5e_1//unnamed_geom_18" class="ur5e_1/collision" size="0.037999999999999999 0.19" pos="0 0 0.20000000000000001"/>
+              <body name="ur5e_1/wrist_1_link" pos="0 0 0.39200000000000002" quat="1 0 1 0">
+                <inertial pos="0 0.127 0" mass="1.2190000000000001" diaginertia="0.0025598999999999999 0.0025598999999999999 0.0021941999999999999"/>
+                <joint name="ur5e_1/wrist_1_joint" class="ur5e_1/size1"/>
+                <geom name="ur5e_1//unnamed_geom_19" class="ur5e_1/visual" material="ur5e_1/black" mesh="ur5e_1/wrist1_0"/>
+                <geom name="ur5e_1//unnamed_geom_20" class="ur5e_1/visual" material="ur5e_1/urblue" mesh="ur5e_1/wrist1_1"/>
+                <geom name="ur5e_1//unnamed_geom_21" class="ur5e_1/visual" material="ur5e_1/jointgray" mesh="ur5e_1/wrist1_2"/>
+                <geom name="ur5e_1//unnamed_geom_22" class="ur5e_1/collision" size="0.040000000000000001 0.070000000000000007" pos="0 0.050000000000000003 0" quat="1 1 0 0"/>
+                <body name="ur5e_1/wrist_2_link" pos="0 0.127 0">
+                  <inertial pos="0 0 0.10000000000000001" mass="1.2190000000000001" diaginertia="0.0025598999999999999 0.0025598999999999999 0.0021941999999999999"/>
+                  <joint name="ur5e_1/wrist_2_joint" class="ur5e_1/size1" axis="0 0 1"/>
+                  <geom name="ur5e_1//unnamed_geom_23" class="ur5e_1/visual" material="ur5e_1/black" mesh="ur5e_1/wrist2_0"/>
+                  <geom name="ur5e_1//unnamed_geom_24" class="ur5e_1/visual" material="ur5e_1/urblue" mesh="ur5e_1/wrist2_1"/>
+                  <geom name="ur5e_1//unnamed_geom_25" class="ur5e_1/visual" material="ur5e_1/jointgray" mesh="ur5e_1/wrist2_2"/>
+                  <geom name="ur5e_1//unnamed_geom_26" class="ur5e_1/collision" size="0.040000000000000001 0.059999999999999998" pos="0 0 0.040000000000000001"/>
+                  <geom name="ur5e_1//unnamed_geom_27" class="ur5e_1/collision" size="0.040000000000000001 0.040000000000000001" pos="0 0.02 0.10000000000000001" quat="1 1 0 0"/>
+                  <body name="ur5e_1/wrist_3_link" pos="0 0 0.10000000000000001">
+                    <inertial pos="0 0.077168299999999995 0" quat="1 0 0 1" mass="0.18890000000000001" diaginertia="0.00013213400000000001 9.90863e-05 9.90863e-05"/>
+                    <joint name="ur5e_1/wrist_3_joint" class="ur5e_1/size1"/>
+                    <geom name="ur5e_1//unnamed_geom_28" class="ur5e_1/visual" material="ur5e_1/linkgray" mesh="ur5e_1/wrist3"/>
+                    <geom name="ur5e_1//unnamed_geom_29" class="ur5e_1/eef_collision" size="0.040000000000000001 0.02" pos="0 0.080000000000000002 0" quat="1 1 0 0"/>
+                    <site name="ur5e_1/attachment_site" class="ur5e_1/" pos="0 0.10000000000000001 0" quat="-1 1 0 0"/>
+                    <body name="ur5e_1/base_mount" childclass="ur5e_1/2f140" pos="0 0.10000000000000001 0" quat="0.70709999999999995 -0.70709999999999995 0 0">
+                      <geom name="ur5e_1//unnamed_geom_30" class="ur5e_1/visual_gripper" material="ur5e_1/black" mesh="ur5e_1/base_mount"/>
+                      <body name="ur5e_1/base_gripper" pos="0 0 0.0038" quat="1 0 0 0">
+                        <geom name="ur5e_1//unnamed_geom_31" class="ur5e_1/visual_gripper" material="ur5e_1/black" mesh="ur5e_1/base"/>
+                        <geom name="ur5e_1//unnamed_geom_32" class="ur5e_1/collision_gripper" mesh="ur5e_1/base"/>
+                        <site name="ur5e_1/pinch" type="sphere" group="5" rgba="0.90000000000000002 0.90000000000000002 0.90000000000000002 1" size="0.0050000000000000001" pos="0 0 0.14499999999999999"/>
+                        <body name="ur5e_1/right_driver" pos="-0.030601 0 0.054905000000000002">
+                          <joint name="ur5e_1/right_driver_joint" class="ur5e_1/driver" pos="0 0 0"/>
+                          <geom name="ur5e_1/right_driver" class="ur5e_1/visual" material="ur5e_1/gray" mesh="ur5e_1/driver"/>
+                          <geom name="ur5e_1//unnamed_geom_34" class="ur5e_1/collision_gripper" mesh="ur5e_1/driver"/>
+                          <body name="ur5e_1/right_coupler" pos="-0.031530000000000002 0 -0.0037330000000000002">
+                            <geom name="ur5e_1/right_coupler" class="ur5e_1/visual_gripper" material="ur5e_1/black" mesh="ur5e_1/coupler"/>
+                            <geom name="ur5e_1//unnamed_geom_36" class="ur5e_1/collision_gripper" mesh="ur5e_1/coupler"/>
+                            <body name="ur5e_1/right_follower" pos="-0.015514 0 0.086289000000000005">
+                              <joint name="ur5e_1/right_follower_joint" class="ur5e_1/follower" pos="-0.017901 0 -0.006515"/>
+                              <geom name="ur5e_1/right_follower" class="ur5e_1/visual_gripper" material="ur5e_1/black" mesh="ur5e_1/follower"/>
+                              <geom name="ur5e_1//unnamed_geom_38" class="ur5e_1/collision_gripper" mesh="ur5e_1/follower"/>
+                              <body name="ur5e_1/right_pad" pos="-0.0066 0 0.0062500000000000003">
+                                <geom name="ur5e_1/right_pad" class="ur5e_1/visual_gripper" mesh="ur5e_1/pad"/>
+                                <geom name="ur5e_1//unnamed_geom_40" class="ur5e_1/collision_gripper" mesh="ur5e_1/pad"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                        <body name="ur5e_1/right_spring_link" pos="-0.012699999999999999 0 0.061420000000000002">
+                          <joint name="ur5e_1/right_spring_link_joint" class="ur5e_1/spring_link" pos="0 0 0"/>
+                          <geom name="ur5e_1/right_spring_link" class="ur5e_1/visual_gripper" material="ur5e_1/black" mesh="ur5e_1/spring_link"/>
+                          <geom name="ur5e_1//unnamed_geom_42" class="ur5e_1/collision_gripper" mesh="ur5e_1/spring_link"/>
+                        </body>
+                        <body name="ur5e_1/left_driver" pos="0.030601 0 0.054905000000000002" quat="0 0 0 1">
+                          <joint name="ur5e_1/left_driver_joint" class="ur5e_1/driver" pos="0 0 0" axis="0 1 0"/>
+                          <geom name="ur5e_1/left_driver" class="ur5e_1/visual_gripper" material="ur5e_1/gray" quat="1 0 0 0" mesh="ur5e_1/driver"/>
+                          <geom name="ur5e_1//unnamed_geom_44" class="ur5e_1/collision_gripper" mesh="ur5e_1/driver"/>
+                          <body name="ur5e_1/left_coupler" pos="-0.031530000000000002 0 -0.0037330000000000002" quat="1 0 0 0">
+                            <geom name="ur5e_1/left_coupler" class="ur5e_1/visual_gripper" material="ur5e_1/black" quat="1 0 0 0" mesh="ur5e_1/coupler"/>
+                            <geom name="ur5e_1//unnamed_geom_46" class="ur5e_1/collision_gripper" mesh="ur5e_1/coupler"/>
+                            <body name="ur5e_1/left_follower" pos="-0.015514 0 0.086289000000000005" quat="1 0 0 0">
+                              <joint name="ur5e_1/left_follower_joint" class="ur5e_1/follower" pos="-0.017901 0 -0.006515" axis="0 1 0"/>
+                              <geom name="ur5e_1/left_follower" class="ur5e_1/visual_gripper" material="ur5e_1/black" quat="1 0 0 0" mesh="ur5e_1/follower"/>
+                              <geom name="ur5e_1//unnamed_geom_48" class="ur5e_1/collision_gripper" mesh="ur5e_1/follower"/>
+                              <body name="ur5e_1/left_pad" pos="-0.0066 0 0.0062500000000000003" quat="1 0 0 0">
+                                <geom name="ur5e_1/left_pad" class="ur5e_1/visual_gripper" quat="1 0 0 0" mesh="ur5e_1/pad"/>
+                                <geom name="ur5e_1//unnamed_geom_50" class="ur5e_1/collision_gripper" mesh="ur5e_1/pad"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                        <body name="ur5e_1/left_spring_link" pos="0.012699999999999999 0 0.061420000000000002" quat="0 0 0 1">
+                          <joint name="ur5e_1/left_spring_link_joint" class="ur5e_1/spring_link" pos="0 0 0" axis="0 1 0"/>
+                          <geom name="ur5e_1/left_spring_link" class="ur5e_1/visual_gripper" material="ur5e_1/black" quat="1 0 0 0" mesh="ur5e_1/spring_link"/>
+                          <geom name="ur5e_1//unnamed_geom_52" class="ur5e_1/collision_gripper" mesh="ur5e_1/spring_link"/>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude name="ur5e//unnamed_contact_0" body1="ur5e/base_gripper" body2="ur5e/left_driver"/>
+    <exclude name="ur5e//unnamed_contact_1" body1="ur5e/base_gripper" body2="ur5e/right_driver"/>
+    <exclude name="ur5e//unnamed_contact_2" body1="ur5e/base_gripper" body2="ur5e/left_spring_link"/>
+    <exclude name="ur5e//unnamed_contact_3" body1="ur5e/base_gripper" body2="ur5e/right_spring_link"/>
+    <exclude name="ur5e//unnamed_contact_4" body1="ur5e/base_gripper" body2="ur5e/left_follower"/>
+    <exclude name="ur5e//unnamed_contact_5" body1="ur5e/base_gripper" body2="ur5e/right_follower"/>
+    <exclude name="ur5e//unnamed_contact_6" body1="ur5e/left_driver" body2="ur5e/left_spring_link"/>
+    <exclude name="ur5e//unnamed_contact_7" body1="ur5e/right_driver" body2="ur5e/right_spring_link"/>
+    <exclude name="ur5e//unnamed_contact_8" body1="ur5e/left_follower" body2="ur5e/left_spring_link"/>
+    <exclude name="ur5e//unnamed_contact_9" body1="ur5e/right_follower" body2="ur5e/right_spring_link"/>
+    <exclude name="ur5e//unnamed_contact_10" body1="ur5e/left_spring_link" body2="ur5e/left_pad"/>
+    <exclude name="ur5e//unnamed_contact_11" body1="ur5e/right_spring_link" body2="ur5e/right_pad"/>
+    <exclude name="ur5e//unnamed_contact_12" body1="ur5e/left_follower" body2="ur5e/left_pad"/>
+    <exclude name="ur5e//unnamed_contact_13" body1="ur5e/right_follower" body2="ur5e/right_pad"/>
+    <exclude name="ur5e//unnamed_contact_14" body1="ur5e/left_coupler" body2="ur5e/left_spring_link"/>
+    <exclude name="ur5e//unnamed_contact_15" body1="ur5e/right_coupler" body2="ur5e/right_spring_link"/>
+    <exclude name="ur5e//unnamed_contact_16" body1="ur5e/left_coupler" body2="ur5e/right_spring_link"/>
+    <exclude name="ur5e//unnamed_contact_17" body1="ur5e/right_coupler" body2="ur5e/left_spring_link"/>
+    <exclude name="ur5e//unnamed_contact_18" body1="ur5e/right_coupler" body2="ur5e/right_follower"/>
+    <exclude name="ur5e//unnamed_contact_19" body1="ur5e/left_coupler" body2="ur5e/left_follower"/>
+    <exclude name="ur5e_1//unnamed_contact_0" body1="ur5e_1/base_gripper" body2="ur5e_1/left_driver"/>
+    <exclude name="ur5e_1//unnamed_contact_1" body1="ur5e_1/base_gripper" body2="ur5e_1/right_driver"/>
+    <exclude name="ur5e_1//unnamed_contact_2" body1="ur5e_1/base_gripper" body2="ur5e_1/left_spring_link"/>
+    <exclude name="ur5e_1//unnamed_contact_3" body1="ur5e_1/base_gripper" body2="ur5e_1/right_spring_link"/>
+    <exclude name="ur5e_1//unnamed_contact_4" body1="ur5e_1/base_gripper" body2="ur5e_1/left_follower"/>
+    <exclude name="ur5e_1//unnamed_contact_5" body1="ur5e_1/base_gripper" body2="ur5e_1/right_follower"/>
+    <exclude name="ur5e_1//unnamed_contact_6" body1="ur5e_1/left_driver" body2="ur5e_1/left_spring_link"/>
+    <exclude name="ur5e_1//unnamed_contact_7" body1="ur5e_1/right_driver" body2="ur5e_1/right_spring_link"/>
+    <exclude name="ur5e_1//unnamed_contact_8" body1="ur5e_1/left_follower" body2="ur5e_1/left_spring_link"/>
+    <exclude name="ur5e_1//unnamed_contact_9" body1="ur5e_1/right_follower" body2="ur5e_1/right_spring_link"/>
+    <exclude name="ur5e_1//unnamed_contact_10" body1="ur5e_1/left_spring_link" body2="ur5e_1/left_pad"/>
+    <exclude name="ur5e_1//unnamed_contact_11" body1="ur5e_1/right_spring_link" body2="ur5e_1/right_pad"/>
+    <exclude name="ur5e_1//unnamed_contact_12" body1="ur5e_1/left_follower" body2="ur5e_1/left_pad"/>
+    <exclude name="ur5e_1//unnamed_contact_13" body1="ur5e_1/right_follower" body2="ur5e_1/right_pad"/>
+    <exclude name="ur5e_1//unnamed_contact_14" body1="ur5e_1/left_coupler" body2="ur5e_1/left_spring_link"/>
+    <exclude name="ur5e_1//unnamed_contact_15" body1="ur5e_1/right_coupler" body2="ur5e_1/right_spring_link"/>
+    <exclude name="ur5e_1//unnamed_contact_16" body1="ur5e_1/left_coupler" body2="ur5e_1/right_spring_link"/>
+    <exclude name="ur5e_1//unnamed_contact_17" body1="ur5e_1/right_coupler" body2="ur5e_1/left_spring_link"/>
+    <exclude name="ur5e_1//unnamed_contact_18" body1="ur5e_1/right_coupler" body2="ur5e_1/right_follower"/>
+    <exclude name="ur5e_1//unnamed_contact_19" body1="ur5e_1/left_coupler" body2="ur5e_1/left_follower"/>
+  </contact>
+  <equality>
+    <connect name="ur5e//unnamed_equality_0" class="ur5e/" active="true" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" body1="ur5e/right_follower" body2="ur5e/right_spring_link" anchor="-0 0 0"/>
+    <connect name="ur5e//unnamed_equality_1" class="ur5e/" active="true" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" body1="ur5e/left_follower" body2="ur5e/left_spring_link" anchor="-0 0 0"/>
+    <joint name="ur5e//unnamed_equality_2" class="ur5e/" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" joint1="ur5e/right_driver_joint" joint2="ur5e/left_driver_joint" polycoef="0 1 0 0 0"/>
+    <connect name="ur5e_1//unnamed_equality_0" class="ur5e_1/" active="true" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" body1="ur5e_1/right_follower" body2="ur5e_1/right_spring_link" anchor="-0 0 0"/>
+    <connect name="ur5e_1//unnamed_equality_1" class="ur5e_1/" active="true" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" body1="ur5e_1/left_follower" body2="ur5e_1/left_spring_link" anchor="-0 0 0"/>
+    <joint name="ur5e_1//unnamed_equality_2" class="ur5e_1/" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" joint1="ur5e_1/right_driver_joint" joint2="ur5e_1/left_driver_joint" polycoef="0 1 0 0 0"/>
+  </equality>
+  <tendon>
+    <fixed name="ur5e/split" class="ur5e/">
+      <joint joint="ur5e/right_driver_joint" coef="0.5"/>
+      <joint joint="ur5e/left_driver_joint" coef="0.5"/>
+    </fixed>
+    <fixed name="ur5e_1/split" class="ur5e_1/">
+      <joint joint="ur5e_1/right_driver_joint" coef="0.5"/>
+      <joint joint="ur5e_1/left_driver_joint" coef="0.5"/>
+    </fixed>
+  </tendon>
+  <actuator>
+    <position name="ur5e/shoulder_pan" class="ur5e/size3" joint="ur5e/shoulder_pan_joint"/>
+    <position name="ur5e/shoulder_lift" class="ur5e/size3" joint="ur5e/shoulder_lift_joint"/>
+    <position name="ur5e/elbow" class="ur5e/size3_limited" joint="ur5e/elbow_joint"/>
+    <position name="ur5e/wrist_1" class="ur5e/size1" joint="ur5e/wrist_1_joint"/>
+    <position name="ur5e/wrist_2" class="ur5e/size1" joint="ur5e/wrist_2_joint"/>
+    <position name="ur5e/wrist_3" class="ur5e/size1" joint="ur5e/wrist_3_joint"/>
+    <general name="ur5e/fingers_actuator" class="ur5e/2f140" ctrlrange="0 255" forcerange="-5 5" tendon="ur5e/split" gainprm="0.31372549999999999 0 0" biasprm="0 -100 -10"/>
+    <position name="ur5e_1/shoulder_pan" class="ur5e_1/size3" joint="ur5e_1/shoulder_pan_joint"/>
+    <position name="ur5e_1/shoulder_lift" class="ur5e_1/size3" joint="ur5e_1/shoulder_lift_joint"/>
+    <position name="ur5e_1/elbow" class="ur5e_1/size3_limited" joint="ur5e_1/elbow_joint"/>
+    <position name="ur5e_1/wrist_1" class="ur5e_1/size1" joint="ur5e_1/wrist_1_joint"/>
+    <position name="ur5e_1/wrist_2" class="ur5e_1/size1" joint="ur5e_1/wrist_2_joint"/>
+    <position name="ur5e_1/wrist_3" class="ur5e_1/size1" joint="ur5e_1/wrist_3_joint"/>
+    <general name="ur5e_1/fingers_actuator" class="ur5e_1/2f140" ctrlrange="0 255" forcerange="-5 5" tendon="ur5e_1/split" gainprm="0.31372549999999999 0 0" biasprm="0 -100 -10"/>
+  </actuator>
+</mujoco>
