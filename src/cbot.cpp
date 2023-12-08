@@ -96,18 +96,18 @@ int main(int argc, const char** argv)
 
     
     RobotRig* robot_rig = (RobotRig *)malloc(sizeof(robot_rig));
-    initialize_robot_rig_2c349(robot_rig);
-    load_robot_configs(robot_rig, "config/2c349_robots");
+    initialize_robot_rig_2w330(robot_rig);
+    load_robot_configs(robot_rig, "config/2w330_robots");
 
     // initialize ramp
-    RobotTCP robot_tcp[3];
+    // RobotTCP robot_tcp[3];
     
-    Curriculum exp_curr;
-    std::string curriculum_file = "config/exp_three_robots.json";
-    load_exp_three_robots(curriculum_file, &exp_curr);
+    // Curriculum exp_curr;
+    // std::string curriculum_file = "config/exp_three_robots.json";
+    // load_exp_three_robots(curriculum_file, &exp_curr);
  
-    Ramp ramps[3];
-    initialize_three_ramps(ramps, &mj_c);
+    // Ramp ramps[3];
+    // initialize_three_ramps(ramps, &mj_c);
 
     // TODO: better gui to match the initial ramp location
     // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
@@ -233,42 +233,43 @@ int main(int argc, const char** argv)
         }
 
 
-        {
+        //curriculum
+        // {
 
-            ImGui::Begin("Curriculum");
-            if (ImGui::SliderInt("Curriculum", &trial_data.which_trial, 0, exp_curr.num_trials-1)) 
-            {
-                trial_update_mj_ramps(ramps, &exp_curr.trials[trial_data.which_trial], &mj_c);
+        //     ImGui::Begin("Curriculum");
+        //     if (ImGui::SliderInt("Curriculum", &trial_data.which_trial, 0, exp_curr.num_trials-1)) 
+        //     {
+        //         trial_update_mj_ramps(ramps, &exp_curr.trials[trial_data.which_trial], &mj_c);
 
-                // set mocap wedge
-                // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
-                // d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
-                // d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
-                // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
+        //         // set mocap wedge
+        //         // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
+        //         // d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
+        //         // d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
+        //         // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
 
                 
-                // if (robot_rig->robots[ramp_object.robot_id].control_state.activate) {
-                //     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
-                //     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
-                //     robot_rig->robots[ramp_object.robot_id].queue->push(UpdateRampTcp);
-                // }
-            }
+        //         // if (robot_rig->robots[ramp_object.robot_id].control_state.activate) {
+        //         //     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
+        //         //     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
+        //         //     robot_rig->robots[ramp_object.robot_id].queue->push(UpdateRampTcp);
+        //         // }
+        //     }
 
-            // if (ImGui::Button("Get ramp pose")) {   
-            //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1, 7);
-            // } 
+        //     // if (ImGui::Button("Get ramp pose")) {   
+        //     //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1, 7);
+        //     // } 
 
-            // if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start mocap")) {
-            //     ramp_object.mocap = !ramp_object.mocap;
-            // }
+        //     // if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start mocap")) {
+        //     //     ramp_object.mocap = !ramp_object.mocap;
+        //     // }
 
 
-            if (ImGui::Button("Connect to Orange")) {
-                orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
-            }
+        //     if (ImGui::Button("Connect to Orange")) {
+        //         orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
+        //     }
 
-            ImGui::End();
-        }
+        //     ImGui::End();
+        // }
 
 
         {
@@ -290,7 +291,7 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
+                        // robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
                     }
                 }
 
@@ -484,7 +485,7 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
+                        // robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
                     } else {
                         robot_rig->robots[i].thread->join();
                     }
