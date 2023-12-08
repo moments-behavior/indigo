@@ -190,8 +190,8 @@
     <mesh name="ur5e_1/spring_link" class="ur5e_1/2f140" file="spring_link_zeroed.obj"/>
   </asset>
   <worldbody>
-    <site name="dan_site" class="/" size="9.9999999999999995e-07 9.9999999999999995e-07 9.9999999999999995e-07" pos="0 -1.3080999999999998 0.34925" axisangle="0 0 1 3.1415926535897931"/>
-    <body pos="0 -1.3080999999999998 0.34925" axisangle="0 0 1 3.1415926535897931" name="ur5e/">
+    <site name="dan_site" class="/" size="9.9999999999999995e-07 9.9999999999999995e-07 9.9999999999999995e-07" pos="0 -0.70484999999999998 -2.7750000000000001e-06" axisangle="0 0 1 -1.5707963267948966"/>
+    <body pos="0 -0.70484999999999998 -2.7750000000000001e-06" axisangle="0 0 1 -1.5707963267948966" name="ur5e/">
       <light name="ur5e/spotlight" class="ur5e/" mode="targetbodycom" target="ur5e/wrist_2_link" pos="0 -1 2"/>
       <body name="ur5e/base" quat="1 0 0 1">
         <inertial pos="0 0 0" mass="4" diaginertia="0.0044333315599999999 0.0044333315599999999 0.0071999999999999998"/>
@@ -306,8 +306,8 @@
         </body>
       </body>
     </body>
-    <site name="ima_site" class="/" size="9.9999999999999995e-07 9.9999999999999995e-07 9.9999999999999995e-07" pos="0 1.3080000000000001 0.34925" axisangle="0 0 1 1.5707963267948966"/>
-    <body pos="0 1.3080000000000001 0.34925" axisangle="0 0 1 1.5707963267948966" name="ur5e_1/">
+    <site name="ima_site" class="/" size="9.9999999999999995e-07 9.9999999999999995e-07 9.9999999999999995e-07" pos="0 0.70484999999999998 -2.7750000000000001e-06" axisangle="0 0 1 1.5707963267948966"/>
+    <body pos="0 0.70484999999999998 -2.7750000000000001e-06" axisangle="0 0 1 1.5707963267948966" name="ur5e_1/">
       <light name="ur5e_1/spotlight" class="ur5e_1/" mode="targetbodycom" target="ur5e_1/wrist_2_link" pos="0 -1 2"/>
       <body name="ur5e_1/base" quat="1 0 0 1">
         <inertial pos="0 0 0" mass="4" diaginertia="0.0044333315599999999 0.0044333315599999999 0.0071999999999999998"/>
