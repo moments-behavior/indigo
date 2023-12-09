@@ -7,13 +7,6 @@
 using json = nlohmann::json;
 #include <pthread.h> 
 
-// will replace this with my usb shelter
-// struct ShelterContext {
-//     bool network_on = false;
-//     bool entry_open = true;
-//     ENetPeer *peer;
-// };
-
 
 struct RobotData 
 {

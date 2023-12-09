@@ -18,6 +18,7 @@
 #include "fetch_generated.h"
 #include "math.h"
 #include "mujoco_helper.h"
+#include "js_helper.h"
 #include "robot_base.h"
 #include "robot_thread.h"
 #include "network.h"
@@ -65,11 +66,21 @@ int main(int argc, const char** argv)
     float temp_calib_water_output = 1.25;
     float temp_desired_reward;
 
-    char js_port[] = "/dev/input/js0";  
-    bool is_js_connected = false;
-    int joystick_fd = open(js_port, O_NONBLOCK);
-    struct js_event js_evt;
-    std::string js_event_string = "no event";
+    // for joystick
+    JoystickState js_state;
+    js_state.port_fd = open(JS_PORT, O_NONBLOCK);
+    if(js_state.port_fd != -1)
+    {
+        js_state.is_connected = true;
+    }
+    else
+    {
+        js_state.is_connected = false;
+    }
+    // bool is_js_connected = false;
+    // int joystick_fd = open(JS_PORT, O_NONBLOCK);
+    // struct js_event js_evt;
+    // std::string js_event_string = "no event";
 
     mj_context mj_c;
     initialize_mujoco_data(&mj_c);
@@ -561,8 +572,7 @@ int main(int argc, const char** argv)
             }
 
             // shelter debug
-            ImGui::Begin("Shelter");
-            
+            ImGui::Begin("Shelter");            
             if (ImGui::Button(shelter_state.activate ? "deactivate": "activate"))
             {
                 
@@ -803,6 +813,39 @@ int main(int argc, const char** argv)
             
             ImGui::End();
         
+
+            // joystick debug
+            ImGui::Begin("Joystick");        
+            if (ImGui::Button(js_state.is_connected ? "joystick : PLUGGED (click to check)" : "joystick : UNPLUGGED (press to connect)")) {
+                
+                ImGui::SameLine(0.0f,10.0f);
+                
+                // probably not the best way to do this
+                js_state.port_fd = open(JS_PORT, O_NONBLOCK);
+                if(js_state.port_fd != -1)
+                {
+                    js_state.is_connected = true;
+                    js_state.evt_name ="last event: connected";
+                }
+                else
+                {
+                    js_state.is_connected = false;
+                    js_state.evt_name ="last event: disconnected";
+                }                    
+
+                
+               
+                // if (js_state.new_evt.type == JS_EVENT_BUTTON) {
+                //     ImGui::Text("Button %u is %s", js_state.new_evt.number, js_state.new_evt.value ? "pressed" : "released");
+                // } else if (js_state.new_evt.type == JS_EVENT_AXIS) {
+                //     ImGui::Text("Axis %u is at position %d", js_state.new_evt.number, js_state.new_evt.value);
+                // } else {
+                //     ImGui::Text("No event");
+                // }
+            } 
+            ImGui::SameLine(0.0f,10.0f);
+            ImGui::Text(js_state.evt_name.c_str());
+            ImGui::End();
         }
 
         render_a_frame(window);
