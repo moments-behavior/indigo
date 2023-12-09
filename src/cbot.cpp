@@ -331,6 +331,44 @@ int main(int argc, const char** argv)
                 }
             }
 
+            if(js_state.is_connected)
+            {
+                
+                while (read (js_state.port_fd, &js_state.evt, sizeof(js_state.evt)) > 0) {
+                    
+                    if(js_state.evt.type == JS_EVENT_BUTTON)
+                    {
+                        switch (js_state.evt.number)
+                        {
+                        case 0:
+                            if(js_state.evt.value == 1)
+                            {
+                                js_state.evt_name = "last event: reward button" ;
+                                if(shelter_state.activate)
+                                {
+                                    shelter_queue.push(GiveReward);
+                                }
+                            } 
+                            break;
+                        
+                        case 1:
+                            if(js_state.evt.value == 1)
+                            {
+                                js_state.evt_name = "last event: door button" ;
+                                if(shelter_state.activate)
+                                {
+                                    shelter_queue.push(ToggleDoor);
+                                }
+                            }
+                            break;
+                        
+                        default:
+                            break;
+                        }
+                    }
+                }
+            }
+
             ImGui::SameLine();
 
             // if (ImGui::Button("Start All Robots")) {

@@ -13,7 +13,7 @@
 struct JoystickState {
     bool is_connected = false;
     int port_fd;
-    struct js_event new_evt;
+    struct js_event evt;
     struct js_event prev_event;
     std::string evt_name ="no_event";
 
