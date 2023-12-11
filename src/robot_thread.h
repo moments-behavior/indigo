@@ -173,7 +173,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
     }
 }
 
-void robot_work(RobotData* robot, int robot_idx, double* joint_position, double* gripper_velocity, RobotTCP* robot_tcp, Ramp* ramp) 
+void robot_work(RobotData* robot, int robot_idx, double* joint_position, double* gripper_velocity) 
 {   
 
     const char* work_ip;
@@ -187,9 +187,9 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
     RTDEReceiveInterface robot_receive(work_ip);
     RobotGripper gripper(work_ip, 63352, true, &joint_position[6], gripper_velocity, robot->control_state.offline_mode);
 
-    double current_ramp_tcp[6];
-    tcp_from(&robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
-    current_ramp_tcp[2] = arena_height;
+    // double current_ramp_tcp[6];
+    // tcp_from(&robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
+    // current_ramp_tcp[2] = arena_height;
 
     std::thread virtual_robot_thread = std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper, joint_position, robot);
         
@@ -222,64 +222,64 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     go_home(&robot_control, &robot_receive, &robot->control_state, out_of_camera_low_j, robot_speed, robot_acc);
                     break;
                 }
-                case GrabBall:
-                {
-                    grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j, ball_to_dispenser_tcp, ball_tcp, above_arena_j, robot_speed, robot_acc);
-                    break;
-                }
-                case GiveBall:
-                {
-                    give_ball(&robot_control, &gripper, &robot->control_state, drop_ball_tcp[robot_idx], robot_speed, robot_acc);
-                    break;
-                }
-                case DropBall:
-                {
-                    std::vector<double> current_tcp_pos = robot_receive.getActualTCPPose();
-                    double current_tcp_array[6];
-                    std::copy(current_tcp_pos.begin(), current_tcp_pos.end(), current_tcp_array);
-                    drop_ball(&robot_control, &gripper, &robot->control_state, current_tcp_array, above_arena_j, out_of_camera_low_j, robot_speed, robot_acc);
-                    break;
-                }
-                case GrabRampFloor:
-                {
-                    grab_ramp_floor(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j, above_ramp_high_j, ramp_floor_tcp[robot_idx], above_arena_j, robot_speed, robot_acc);
-                    break;
-                }
-                case PutRampFloor:
-                {
-                    pick_up_ramp(&robot_control, &gripper, &robot->control_state, above_arena_j, current_ramp_tcp, arena_height, robot_speed, robot_acc);
-                    put_ramp_floor(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j, above_ramp_high_j, ramp_floor_tcp[robot_idx], above_arena_j, robot_speed, robot_acc);
-                    ramp->state = OnFloor;
-                    break;
-                }
-                case PlaceRampAt:
-                {
-                    place_ramp_at(&robot_control, &gripper, &robot->control_state, robot_tcp, current_ramp_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
-                    ramp->state = OnArena;
-                    break;
-                }
-                case PlaceBallRamp:
-                {
-                    place_ball_ramp(&robot_control, &gripper, &robot->control_state, robot_tcp, current_ramp_tcp, robot_speed, robot_acc);
-                    break;
-                }
-                case ReplaceObject:
-                {
-                    replace_object(&robot_control, &gripper, &robot->control_state, robot_tcp, current_ramp_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
-                    ramp->state = OnArena;
-                    break;
-                }
-                case UpdateRampTcp:
-                {
-                    tcp_from(&robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
-                    current_ramp_tcp[2] = arena_height;
-                    break;
-                }
-                case GetPose:
-                {
-                    get_pose(&robot_receive, robot->rotation_matrix, robot->tvec);
-                    break;
-                }   
+                // case GrabBall:
+                // {
+                //     grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j, ball_to_dispenser_tcp, ball_tcp, above_arena_j, robot_speed, robot_acc);
+                //     break;
+                // }
+                // case GiveBall:
+                // {
+                //     give_ball(&robot_control, &gripper, &robot->control_state, drop_ball_tcp[robot_idx], robot_speed, robot_acc);
+                //     break;
+                // }
+                // case DropBall:
+                // {
+                //     std::vector<double> current_tcp_pos = robot_receive.getActualTCPPose();
+                //     double current_tcp_array[6];
+                //     std::copy(current_tcp_pos.begin(), current_tcp_pos.end(), current_tcp_array);
+                //     drop_ball(&robot_control, &gripper, &robot->control_state, current_tcp_array, above_arena_j, out_of_camera_low_j, robot_speed, robot_acc);
+                //     break;
+                // }
+                // case GrabRampFloor:
+                // {
+                //     grab_ramp_floor(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j, above_ramp_high_j, ramp_floor_tcp[robot_idx], above_arena_j, robot_speed, robot_acc);
+                //     break;
+                // }
+                // case PutRampFloor:
+                // {
+                //     pick_up_ramp(&robot_control, &gripper, &robot->control_state, above_arena_j, current_ramp_tcp, arena_height, robot_speed, robot_acc);
+                //     put_ramp_floor(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j, above_ramp_high_j, ramp_floor_tcp[robot_idx], above_arena_j, robot_speed, robot_acc);
+                //     ramp->state = OnFloor;
+                //     break;
+                // }
+                // case PlaceRampAt:
+                // {
+                //     place_ramp_at(&robot_control, &gripper, &robot->control_state, robot_tcp, current_ramp_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
+                //     ramp->state = OnArena;
+                //     break;
+                // }
+                // case PlaceBallRamp:
+                // {
+                //     place_ball_ramp(&robot_control, &gripper, &robot->control_state, robot_tcp, current_ramp_tcp, robot_speed, robot_acc);
+                //     break;
+                // }
+                // case ReplaceObject:
+                // {
+                //     replace_object(&robot_control, &gripper, &robot->control_state, robot_tcp, current_ramp_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
+                //     ramp->state = OnArena;
+                //     break;
+                // }
+                // case UpdateRampTcp:
+                // {
+                //     tcp_from(&robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->ramp_tcp, &robot_tcp->ramp_rz);
+                //     current_ramp_tcp[2] = arena_height;
+                //     break;
+                // }
+                // case GetPose:
+                // {
+                //     get_pose(&robot_receive, robot->rotation_matrix, robot->tvec);
+                //     break;
+                // }   
             }
         }
 

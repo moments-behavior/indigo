@@ -2,6 +2,7 @@
 // (GLFW is a cross-platform general purpose library for handling windows, inputs, OpenGL/Vulkan/Metal graphics context creation, etc.)
 // If you are new to Dear ImGui, read documentation from the docs/ folder + read the top of imgui.cpp.
 // Read online: https://github.com/ocornut/imgui/tree/master/docs
+
 #define ENET_IMPLEMENTATION
 #include "gx_helper.h"
 #include "FrameBuffer.h"
@@ -151,10 +152,6 @@ int main(int argc, const char** argv)
                         {
                             printf("Network: Successfully connected to Orange! \n");
                         }
-                        // if (evnt.peer == shelter_context.peer)
-                        // {
-                        //     printf("Network: Successfully connected to SimpleShelter! \n");
-                        // }
                     }
                     break;
 
@@ -244,13 +241,13 @@ int main(int argc, const char** argv)
         }
 
 
-        //curriculum
+        // //curriculum
         // {
 
         //     ImGui::Begin("Curriculum");
         //     if (ImGui::SliderInt("Curriculum", &trial_data.which_trial, 0, exp_curr.num_trials-1)) 
         //     {
-        //         trial_update_mj_ramps(ramps, &exp_curr.trials[trial_data.which_trial], &mj_c);
+        //         // trial_update_mj_ramps(ramps, &exp_curr.trials[trial_data.which_trial], &mj_c);
 
         //         // set mocap wedge
         //         // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
@@ -302,7 +299,7 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
-                        // robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
+                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos]);
                     }
                 }
 
@@ -311,15 +308,15 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(OpenGripper);
                 }
 
-                if (!robot_offline) {
-                    // if (!shelter_context.network_on) {
-                    //     shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
-                    //     std::cout << shelter_context.peer << std::endl;
-                    //     if (shelter_context.peer) {
-                    //         shelter_context.network_on = true;
-                    //     }
-                    // }
-                }
+                // if (!robot_offline) {
+                //     // if (!shelter_context.network_on) {
+                //     //     shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
+                //     //     std::cout << shelter_context.peer << std::endl;
+                //     //     if (shelter_context.peer) {
+                //     //         shelter_context.network_on = true;
+                //     //     }
+                //     // }
+                // }
             }
 
             if (ImGui::Button("Stop All Robots")) {
@@ -371,13 +368,13 @@ int main(int argc, const char** argv)
 
             ImGui::SameLine();
 
-            // if (ImGui::Button("Start All Robots")) {
-            //     for (u32 i = 0; i < robot_rig->num_robots; i++) {
-            //         if (robot_rig->robots[i].control_state.activate) {
-            //             robot_rig->robots[i].control_state.stop = false;
-            //         }                    
-            //     }
-            // }
+            if (ImGui::Button("Start All Robots")) {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                    if (robot_rig->robots[i].control_state.activate) {
+                        robot_rig->robots[i].control_state.stop = false;
+                    }                    
+                }
+            }
         
             // if (robot_activate && shelter_context.network_on) {
 
@@ -534,7 +531,7 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
-                        // robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
+                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos]);
                     } else {
                         robot_rig->robots[i].thread->join();
                     }
@@ -561,45 +558,45 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(GoHome);
                 }
 
-                if (ImGui::Button("Grab ball"))
-                {
-                    robot_rig->robots[i].queue->push(GrabBall);
-                }
+                // if (ImGui::Button("Grab ball"))
+                // {
+                //     robot_rig->robots[i].queue->push(GrabBall);
+                // }
                     
-                if (ImGui::Button("Give ball"))
-                {
-                    robot_rig->robots[i].queue->push(GiveBall);
-                }
+                // if (ImGui::Button("Give ball"))
+                // {
+                //     robot_rig->robots[i].queue->push(GiveBall);
+                // }
                     
-                if (ImGui::Button("Drop ball"))
-                {
-                    robot_rig->robots[i].queue->push(DropBall);
-                }
+                // if (ImGui::Button("Drop ball"))
+                // {
+                //     robot_rig->robots[i].queue->push(DropBall);
+                // }
 
-                if (ImGui::Button("Grab ramp floor"))
-                {
-                    robot_rig->robots[i].queue->push(GrabRampFloor);
-                }
+                // if (ImGui::Button("Grab ramp floor"))
+                // {
+                //     robot_rig->robots[i].queue->push(GrabRampFloor);
+                // }
 
-                if (ImGui::Button("Grab ball"))
-                {
-                    robot_rig->robots[i].queue->push(GrabBall);
-                }
+                // if (ImGui::Button("Grab ball"))
+                // {
+                //     robot_rig->robots[i].queue->push(GrabBall);
+                // }
             
-                if (ImGui::Button("Place ball ramp"))
-                {
-                    robot_rig->robots[i].queue->push(PlaceBallRamp);
-                }
+                // if (ImGui::Button("Place ball ramp"))
+                // {
+                //     robot_rig->robots[i].queue->push(PlaceBallRamp);
+                // }
 
-                if (ImGui::Button("Drop ball"))
-                {
-                    robot_rig->robots[i].queue->push(DropBall);
-                }
+                // if (ImGui::Button("Drop ball"))
+                // {
+                //     robot_rig->robots[i].queue->push(DropBall);
+                // }
 
-                if (ImGui::Button("Put ramp floor"))
-                {
-                    robot_rig->robots[i].queue->push(PutRampFloor);
-                } 
+                // if (ImGui::Button("Put ramp floor"))
+                // {
+                //     robot_rig->robots[i].queue->push(PutRampFloor);
+                // } 
 
                 if (ImGui::Button("Get pose")) 
                 {
