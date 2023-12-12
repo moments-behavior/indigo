@@ -335,8 +335,8 @@ f32 get_fx_to_marker(f32 fz, f32 offset, f32 marker_height)
 
 void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, RobotTCP* robot_tcp)
 {
-    f32 height_offset = 19.5 + 10;
-    f32 ramp_marker_height = 75;
+    f32 height_offset = 19.5 + 12;
+    f32 ramp_marker_height = 75.05;
     f32 fx_to_marker = get_fx_to_marker(fz, height_offset, ramp_marker_height);
     f32 fz_to_marker = fz - ramp_marker_height;
 
