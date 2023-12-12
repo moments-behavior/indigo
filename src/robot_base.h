@@ -72,6 +72,7 @@ struct Trial
     int robot_id;
     vec3 ramp_xyz;
     f32 ramp_rz;
+    f32 drop_height;
 };
 
 
@@ -182,6 +183,7 @@ void load_exp_three_robots(std::string file_name, Curriculum* curr)
         curr->trials[i].ramp_xyz.y = curriculum_json["trials"][i]["ramp_xyz"][1];
         curr->trials[i].ramp_xyz.z = curriculum_json["trials"][i]["ramp_xyz"][2];
         curr->trials[i].ramp_rz = radians(curriculum_json["trials"][i]["ramp_rz"]);
+        curr->trials[i].drop_height = curriculum_json["trials"][i]["drop_height"];
     }
 }
 
@@ -281,15 +283,18 @@ vec3 get_ramp_grab_pos_from_marker(vec3 ramp_xyz, f32 ramp_angle)
     return ramp_grab_xyz;
 }
 
-vec3 get_ball_drop_pos(f32 fx, vec3 ramp_xyz, f32 ramp_angle)
+vec3 get_ball_drop_pos(f32 fz, f32 fx, vec3 ramp_xyz, f32 ramp_orien)
 {
-    // fx the offset to the marker
-    f32 ramp_angle_in_radian = radians(26.57);
-    f32 fz = -tan(ramp_angle_in_radian) * (fx);
-    fz += 19.05 + 10; // 10 mm for a gap on the ramp, 19.05mm for the height of marker?
+    // (fx, 0, fz) is the offset relative to marker
     vec3 marker_to_drop = {fx, 0.0f, fz};
-    mat3 ramp_rotation_matrix = get_ramp_rotation_matrix(ramp_angle);
+    print_vec(marker_to_drop);
+    printf("\n");
+
+    mat3 ramp_rotation_matrix = get_ramp_rotation_matrix(ramp_orien);
     vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
+
+    print_vec(ramp_drop_xyz);
+    printf("\n");
     return ramp_drop_xyz;
 }
 
@@ -322,11 +327,20 @@ void set_robot_ramp_tcp(vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, Robot
     robot_tcp->ramp_rz = world2robot_rz_transfer_2c349(ramp_rz, robot_data);     
 }
 
-
-void set_ramp_ball_drop_tcp(f32 fx, vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, RobotTCP* robot_tcp)
+f32 get_fx_to_marker(f32 fz, f32 offset, f32 marker_height)
 {
-    
-    vec3 ball_drop_pos = get_ball_drop_pos(fx, ramp_pos, ramp_rz);
+    f32 ramp_angle_in_radian = radians(26.57);
+    return - (fz - offset - marker_height) /  tan(ramp_angle_in_radian);
+}
+
+void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, RobotTCP* robot_tcp)
+{
+    f32 height_offset = 19.5 + 10;
+    f32 ramp_marker_height = 75;
+    f32 fx_to_marker = get_fx_to_marker(fz, height_offset, ramp_marker_height);
+    f32 fz_to_marker = fz - ramp_marker_height;
+
+    vec3 ball_drop_pos = get_ball_drop_pos(fz_to_marker, fx_to_marker, ramp_pos, ramp_rz);
     robot_tcp->ball_tcp = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ball_drop_pos) / 1000.0f;
 }
 

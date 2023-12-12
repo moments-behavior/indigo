@@ -84,7 +84,7 @@ int main(int argc, const char** argv)
     RobotTCP robot_tcp[3];
     
     Curriculum exp_curr;
-    std::string curriculum_file = "config/exp_three_robots.json";
+    std::string curriculum_file = "config/exp_three_robots_drop_height.json";
     load_exp_three_robots(curriculum_file, &exp_curr);
  
     Ramp ramps[3];
@@ -227,12 +227,18 @@ int main(int argc, const char** argv)
                 // d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
                 // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
 
-                
-                // if (robot_rig->robots[ramp_object.robot_id].control_state.activate) {
-                //     set_robot_ramp_tcp(curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
-                //     set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[ramp_object.state], curriculum_ramp_rz[ramp_object.state], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
-                //     robot_rig->robots[ramp_object.robot_id].queue->push(UpdateRampTcp);
-                // }
+                Trial* trial = &exp_curr.trials[trial_data.which_trial];
+
+                for (int i = 0; i < 3; i++) {
+                    if (robot_rig->robots[i].control_state.activate) {
+                        if (i == trial->robot_id) {
+                            // ramps should be on the arena
+                            set_robot_ramp_tcp(trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_tcp[i]);
+                            set_ramp_ball_drop_tcp(trial->drop_height, trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_tcp[i]); 
+                            robot_rig->robots[i].queue->push(UpdateRampTcp);
+                        }
+                    }
+                }
             }
 
             // if (ImGui::Button("Get ramp pose")) {   

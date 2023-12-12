@@ -68,7 +68,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                         // ramps should be on the arena
                         if (ramps[i].state == OnFloor) {
                             set_robot_ramp_tcp(trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_tcp[i]);
-                            set_ramp_ball_drop_tcp(-74.5, trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_tcp[i]); 
+                            set_ramp_ball_drop_tcp(trial->drop_height, trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_tcp[i]); 
                             {
                                 const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
                                 robot_rig->robots[i].queue->push(GrabRampFloor);
@@ -79,7 +79,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                             }
                         } else {
                             set_robot_ramp_tcp(trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_tcp[i]);
-                            set_ramp_ball_drop_tcp(-74.5, trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_tcp[i]); 
+                            set_ramp_ball_drop_tcp(trial->drop_height, trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_tcp[i]); 
                             {
                                 const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
                                 robot_rig->robots[i].queue->push(ReplaceObject);
