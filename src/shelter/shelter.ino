@@ -39,9 +39,10 @@ const char ch_UPDATE_REW_MULT_1   = 'j';
 const char ch_UPDATE_REW_MULT_2   = 'k';
 const char ch_UPDATE_REW_MULT_3   = 'l';
 
-
+// reward constants
+const int NUM_TEST_REWARDS = 200;
 const int delay_ms_sound_to_reward = 500;
-volatile int delay_ms_valve_open = 125;
+volatile int delay_ms_valve_open = 700;
 int delay_ms_flush_ports = 2000;
 
 //State variables
@@ -250,7 +251,7 @@ void test_valve_delay()
         sound_alert_short();
   
         //run 50 iterations of valve open/close
-        for(int i=0; i<50; i++ )
+        for(int i=0; i<NUM_TEST_REWARDS; i++ )
         {          
           // open and close valve
           digitalWrite(VALVE_PIN,HIGH);

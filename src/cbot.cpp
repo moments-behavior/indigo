@@ -65,6 +65,7 @@ int main(int argc, const char** argv)
     int desired_reward_ul = 4;
     float temp_calib_water_output = 1.25;
     float temp_desired_reward;
+    const int NUM_TEST_REWARDS = 200;
 
     // for joystick
     JoystickState js_state;
@@ -662,7 +663,7 @@ int main(int argc, const char** argv)
                 if (ImGui::Button(rew_mul1.c_str()))
                 {
                     shelter_queue.push(GiveReward_Mult1);                
-                }
+                }const int NUM_TEST_REWARDS = 200;
                 ImGui::SameLine(0.0f,10.0f);
                 ImGui::PushItemWidth(80);        
                 std::string rew_mul2 = std::to_string(shelter_state.reward_multipliers[1]) + " X";                      
@@ -840,7 +841,7 @@ int main(int argc, const char** argv)
                     ImGui::Text("delay = %f * water + %f;", 1.0/m, b/m);
 
                     
-                    suggested_delay_ms = (50.0*desired_reward_ul*0.001 - b)/m;
+                    suggested_delay_ms = (NUM_TEST_REWARDS*desired_reward_ul*0.001 - b)/m;
 
                 }
 
