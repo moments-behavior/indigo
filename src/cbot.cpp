@@ -308,15 +308,16 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(OpenGripper);
                 }
 
-                // if (!robot_offline) {
-                //     // if (!shelter_context.network_on) {
-                //     //     shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
-                //     //     std::cout << shelter_context.peer << std::endl;
-                //     //     if (shelter_context.peer) {
-                //     //         shelter_context.network_on = true;
-                //     //     }
-                //     // }
-                // }
+                if (!robot_offline) {
+                    // TODO : add code for shelter start
+                    // if (!shelter_context.network_on) {
+                    //     shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
+                    //     std::cout << shelter_context.peer << std::endl;
+                    //     if (shelter_context.peer) {
+                    //         shelter_context.network_on = true;
+                    //     }
+                    // }
+                }
             }
 
             if (ImGui::Button("Stop All Robots")) {
@@ -556,6 +557,10 @@ int main(int argc, const char** argv)
 
                 if (ImGui::Button("Go home")) {
                     robot_rig->robots[i].queue->push(GoHome);
+                }
+
+                if (ImGui::Button("Go zero")) {
+                    robot_rig->robots[i].queue->push(GoZero);
                 }
 
                 // if (ImGui::Button("Grab ball"))

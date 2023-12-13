@@ -5,6 +5,7 @@ static double above_arena_j[6] = {-1.4784095923053187, -1.4068554204753418, -1.6
 static double above_arena_tcp[6] = {-0.1200158426479981, -0.6039734090245398, 0.455254498850331, 0.029321455246183833, -3.13940177664598, 0.0005868283794434585};
 
 // out of camera 
+static double full_zero_j[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 static double out_of_camera_low_j[6] = {-2.73414117494692, -0.6638696950725098, -2.0104260444641113, -2.061733385125631, 1.5940773487091064, -1.2271245161639612};
 static double out_of_camera_low_tcp[6] = {-0.1936711173817483, 0.09753491222739162, 0.45202619507830255, -0.09796980156964033, 3.1100134771883448, -0.01925119606879251};
 
@@ -220,6 +221,11 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 case GoHome:
                 {
                     go_home(&robot_control, &robot_receive, &robot->control_state, out_of_camera_low_j, robot_speed, robot_acc);
+                    break;
+                }
+                case GoZero:
+                {
+                    go_zero(&robot_control, &robot_receive, &robot->control_state, full_zero_j, robot_speed, robot_acc);
                     break;
                 }
                 // case GrabBall:

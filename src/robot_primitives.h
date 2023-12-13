@@ -81,6 +81,30 @@ void go_home(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_re
     }
 }
 
+void go_zero(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, 
+    double* out_of_camera_j_low, f32 robot_speed, f32 robot_acc)
+{
+    // check if robots is near home 
+    std::vector<double> actual_joint_q = robot_receive->getActualQ();
+    bool at_position = true;
+    for (u32 i=0; i < 6; i++) {
+        if (std::abs(actual_joint_q[i] - out_of_camera_j_low[i]) > 10e-3) {
+            at_position = false;
+            break;
+        }
+    }
+
+    if (!at_position) {
+        PathPoint p1 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0}; 
+        std::vector<PathPoint> path0_pts = {p1};
+        Path path0 = create_a_path(path0_pts);
+
+        if (!control_state->stop) {
+            move_path_async(robot_control, control_state, path0);
+        }
+    }
+}
+
 void give_ball(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, double* drop_ball_tcp, f32 robot_speed, f32 robot_acc)
 {
     double drop_ball_tcp_up[6];
