@@ -575,6 +575,14 @@ int main(int argc, const char** argv)
                 {
                     robot_rig->robots[i].queue->push(GetPose);
                 } 
+                if (ImGui::Button("Go Up")) 
+                {
+                    robot_rig->robots[i].queue->push(GoUp);
+                } 
+                if (ImGui::Button("Go Down")) 
+                {
+                    robot_rig->robots[i].queue->push(GoDown);
+                } 
 
                 ImGui::End();
             }

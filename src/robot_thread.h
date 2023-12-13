@@ -9,6 +9,9 @@ static double full_zero_j[6]    = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 static double home_j[6]         = {-0.857821,-2.03225,1.74297,0.283105,1.03865,0.00598302};
 static double table_mid_j[6]    = {1.04454,-2.03225,1.74297,0.283105,1.03865,0.00598302};        
 static double doorstep_j[6]     = {2.29238,-1.6347,1.45922,0.174618,2.28659,0.00283544};        
+static double delta_z           = 0.02;
+static int    FLAG_UP           = 1;
+static int    FLAG_DOWN         = -1;
 
 // out of camera 
 static double out_of_camera_low_j[6] = {-2.73414117494692, -0.6638696950725098, -2.0104260444641113, -2.061733385125631, 1.5940773487091064, -1.2271245161639612};
@@ -243,7 +246,21 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     go_to_input_j(&robot_control, &robot_receive, &robot->control_state, doorstep_j, robot_speed, robot_acc);
                     break;
                 }
-                
+                case GetPose:
+                {
+                    get_pose(&robot_receive);
+                    break;
+                }
+                case GoUp:
+                {
+                    go_delta_z(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_z, FLAG_UP);
+                    break;
+                }
+                case GoDown:
+                {
+                    go_delta_z(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_z, FLAG_DOWN);
+                    break;
+                }
             }
         }
 
