@@ -558,9 +558,18 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(GoHome);
                 }
 
-                if (ImGui::Button("Go zero")) {
+                if (ImGui::Button("Go Zero")) {
                     robot_rig->robots[i].queue->push(GoZero);
                 }
+                
+                if (ImGui::Button("Go TableMid")) {
+                    robot_rig->robots[i].queue->push(GoTableMid);
+                }
+
+                if (ImGui::Button("Go DoorStep")) {
+                    robot_rig->robots[i].queue->push(GoDoorStep);
+                }
+                
             
                 if (ImGui::Button("Get pose")) 
                 {
