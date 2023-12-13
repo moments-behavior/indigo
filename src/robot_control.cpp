@@ -19,7 +19,6 @@ void print_status(int status) {
     std::cout << std::endl;
 }
 
-
 void moveJ_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<double>& joint_psn, double speed, double acceleration)
 {
 
@@ -75,7 +74,6 @@ void moveL_async(RTDEControlInterface* grimlock_control, ControlState* control_s
     }
     // std::cout << "end: " << grimlock_control->getAsyncOperationProgress() << std::endl;
 }
-
 
 void moveJ_path_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<std::vector<double>>& path)
 {
@@ -172,7 +170,6 @@ std::vector<double> make_path_entry(std::vector<double>& entry_tcp, f32 velocity
     return path_entry;
 }
 
-
 std::vector<double> make_path_entry(double* entry_tcp, f32 velocity, f32 acceleration, f32 blend)
 {   
     std::vector<double> path_entry;
@@ -195,7 +192,6 @@ Path create_a_path(std::vector<PathPoint> path_pts)
     }
     return path;
 }
-
 
 void move_arena_obstacle(RTDEControlInterface* robot_control, RobotiqGripper* gripper, ControlState* control_state, std::vector<double>& above_arena_j, std::vector<double>& obstacle_state_0, std::vector<double>& obstacle_state_1, std::vector<double>& out_of_camera_j) 
 {

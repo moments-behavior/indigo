@@ -309,14 +309,7 @@ int main(int argc, const char** argv)
                 }
 
                 if (!robot_offline) {
-                    // TODO : add code for shelter start
-                    // if (!shelter_context.network_on) {
-                    //     shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
-                    //     std::cout << shelter_context.peer << std::endl;
-                    //     if (shelter_context.peer) {
-                    //         shelter_context.network_on = true;
-                    //     }
-                    // }
+                    // TODO : add code for shelter start if all hardware initiated                    
                 }
             }
 
@@ -329,6 +322,7 @@ int main(int argc, const char** argv)
                 }
             }
 
+            // query for joystick
             if(js_state.is_connected)
             {
                 
@@ -377,8 +371,11 @@ int main(int argc, const char** argv)
                 }
             }
         
-            // if (robot_activate && shelter_context.network_on) {
 
+            // TRIAL ABSTRACTION + STATE MACHINE
+
+            // if (robot_activate && shelter_context.network_on) {
+            //
             //     if (ImGui::Button(trial_data.activate ? "End Session": "Start New Session")) {
             //         if (!trial_data.activate) {
             //             trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp, &shelter_context);
@@ -505,6 +502,7 @@ int main(int argc, const char** argv)
             ImGui::End();
         }
         
+        // // Code for Motion capture
         // if (ramp_object.mocap) {
         //     mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
         //     vec3 rig2mujoco_tv = {0, 0, 457.468};
@@ -562,47 +560,7 @@ int main(int argc, const char** argv)
                 if (ImGui::Button("Go zero")) {
                     robot_rig->robots[i].queue->push(GoZero);
                 }
-
-                // if (ImGui::Button("Grab ball"))
-                // {
-                //     robot_rig->robots[i].queue->push(GrabBall);
-                // }
-                    
-                // if (ImGui::Button("Give ball"))
-                // {
-                //     robot_rig->robots[i].queue->push(GiveBall);
-                // }
-                    
-                // if (ImGui::Button("Drop ball"))
-                // {
-                //     robot_rig->robots[i].queue->push(DropBall);
-                // }
-
-                // if (ImGui::Button("Grab ramp floor"))
-                // {
-                //     robot_rig->robots[i].queue->push(GrabRampFloor);
-                // }
-
-                // if (ImGui::Button("Grab ball"))
-                // {
-                //     robot_rig->robots[i].queue->push(GrabBall);
-                // }
             
-                // if (ImGui::Button("Place ball ramp"))
-                // {
-                //     robot_rig->robots[i].queue->push(PlaceBallRamp);
-                // }
-
-                // if (ImGui::Button("Drop ball"))
-                // {
-                //     robot_rig->robots[i].queue->push(DropBall);
-                // }
-
-                // if (ImGui::Button("Put ramp floor"))
-                // {
-                //     robot_rig->robots[i].queue->push(PutRampFloor);
-                // } 
-
                 if (ImGui::Button("Get pose")) 
                 {
                     robot_rig->robots[i].queue->push(GetPose);
