@@ -36,7 +36,8 @@ enum ActionPrimitives {
     ReplaceObject,
     UpdateRampTcp,
     GetPose,
-    GoHome
+    GoHome,
+    GoZero
 };
 
 

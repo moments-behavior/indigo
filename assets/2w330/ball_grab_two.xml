@@ -1,0 +1,15 @@
+<mujoco>
+  <compiler meshdir="assets"/>
+  <worldbody>
+    <body name="ball_grab_dan" pos="0 0.1 0.5" quat= "0.72959645 0.0 0.0 -0.68387793">
+        <freejoint name="ball_jnt_dan"/>
+        <geom type="sphere" size="0.02" material="ball"/>
+    </body>
+
+    <body name="ball_grab_ima" pos="0 -0.1 0.5" quat="0.02731464 0 0 -0.99962686">
+        <freejoint name="ball_jnt_ima"/>
+        <geom type="sphere" size="0.02" material="ball"/>
+    </body>
+  
+  </worldbody>
+</mujoco>

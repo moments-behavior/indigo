@@ -46,7 +46,6 @@ struct Ramp
     float initial_pose[7];
 };
 
-
 struct Ball
 {
     u32 index = 0; 
@@ -58,7 +57,6 @@ struct RobotRig
     u32 num_robots;
     RobotData* robots;
 };
-
 
 struct Trial 
 {
