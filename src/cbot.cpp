@@ -537,43 +537,35 @@ int main(int argc, const char** argv)
                     }
                 }
 
-                if (ImGui::Button("Robot Jnts")) {
-                    u32 joint_start_pos = i * 7;
-                    for (int j=0; j < 6; j++) {
-                        std::cout << joint_position[joint_start_pos + j] << std::endl;
-                    }
-                }
+                // if (ImGui::Button("Robot Jnts")) {
+                //     u32 joint_start_pos = i * 7;
+                //     for (int j=0; j < 6; j++) {
+                //         std::cout << joint_position[joint_start_pos + j] << std::endl;
+                //     }
+                // }
 
                 if (ImGui::Button("Open gripper"))
                 {
                     robot_rig->robots[i].queue->push(OpenGripper);
                 }
-
                 if (ImGui::Button("Close gripper"))
                 {
                     robot_rig->robots[i].queue->push(CloseGripper);
                 }
-
                 if (ImGui::Button("Go home")) {
                     robot_rig->robots[i].queue->push(GoHome);
                 }
-
+                if (ImGui::Button("Get robot state")) {
+                    robot_rig->robots[i].queue->push(GetRobotState);
+                }
                 if (ImGui::Button("Go Zero")) {
                     robot_rig->robots[i].queue->push(GoZero);
-                }
-                
+                }                
                 if (ImGui::Button("Go TableMid")) {
                     robot_rig->robots[i].queue->push(GoTableMid);
                 }
-
                 if (ImGui::Button("Go DoorStep")) {
                     robot_rig->robots[i].queue->push(GoDoorStep);
-                }
-                
-            
-                if (ImGui::Button("Get pose")) 
-                {
-                    robot_rig->robots[i].queue->push(GetPose);
                 } 
                 if (ImGui::Button("Go Up")) 
                 {

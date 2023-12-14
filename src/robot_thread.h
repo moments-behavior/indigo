@@ -246,9 +246,9 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     go_to_input_j(&robot_control, &robot_receive, &robot->control_state, doorstep_j, robot_speed, robot_acc);
                     break;
                 }
-                case GetPose:
+                case GetRobotState:
                 {
-                    get_pose(&robot_receive);
+                    get_robot_state(&robot_receive,robot->name,&robot->transforms);
                     break;
                 }
                 case GoUp:

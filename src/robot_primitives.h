@@ -137,22 +137,31 @@ void tcp_from(RTDEControlInterface* robot_control, double* to_tcp, double* from_
 }
 
 // TODO: show pose in robot base origin and also mujoco origin
-void get_pose(RTDEReceiveInterface* robot_receive)//, mat3 rotation_matrix, vec3 tvec)
+void get_robot_state(RTDEReceiveInterface* robot_receive, char* robot_name, RobotTransforms* tf)//, mat3 rotation_matrix, vec3 tvec)
 {
-    // std::cout << "get_pose" << std::endl;
-    std::vector<double> actual_tcp_pose = robot_receive->getActualTCPPose();
-    std::vector<double> actual_joint_q = robot_receive->getActualQ();
-    // std::cout << "get_pose_b" << std::endl;
+    std::vector<double> robot_tcp_pose = robot_receive->getActualTCPPose();
+    std::vector<double> robot_joint_q = robot_receive->getActualQ();
 
-    std::cout << "actual_tcp_pose: " << std::endl;
-    for(int i=0; i < actual_tcp_pose.size(); i++)
-        std::cout << actual_tcp_pose.at(i) << ' ';
+    std::cout << robot_name << " robot: joint_q: \t\t"; //<< std::endl;
+    for(int i=0; i < robot_joint_q.size(); i++)
+        std::cout << robot_joint_q.at(i) << ' ';
+    std::cout << std::endl; 
+
+    std::cout << robot_name << " robot: tcp_wrt_base: \t"; // << std::endl;
+    for(int i=0; i < robot_tcp_pose.size(); i++)
+        std::cout << robot_tcp_pose.at(i) << ' ';
     std::cout << std::endl;
 
-    std::cout << "actual_joint_q: " << std::endl;
-    for(int i=0; i < actual_joint_q.size(); i++)
-        std::cout << actual_joint_q.at(i) << ' ';
+    
+    // find the tcp pose in rig coordinates
+    vec3 tcp_wrt_base = {robot_tcp_pose[0], robot_tcp_pose[1], robot_tcp_pose[2]};
+    vec3 tcp_wrt_rig = point_base2rig(tf,tcp_wrt_base);    
+    std::cout << robot_name << " robot: tcp_wrt_rig: \t"; // << std::endl;    
+    std::cout << tcp_wrt_rig.x << ' ' << tcp_wrt_rig.y << ' ' << tcp_wrt_rig.z ;;
     std::cout << std::endl;
+
+    
+    
 
     // vec3 tcp_pos = {actual_tcp_pose[0] * 1000.0f, actual_tcp_pose[1] * 1000.0f, actual_tcp_pose[2] * 1000.0f};
     // vec3 rig_tcp_pos = inverse_coordinate_transfer(rotation_matrix, tvec, tcp_pos);

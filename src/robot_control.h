@@ -26,7 +26,7 @@ enum ActionPrimitives {
     OpenGripper,
     CloseGripper,
     StopJ,
-    GetPose,
+    GetRobotState,
     GoHome,
     GoZero,
     GoTableMid,
