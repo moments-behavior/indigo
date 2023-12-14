@@ -7,6 +7,14 @@
 using json = nlohmann::json;
 #include <pthread.h> 
 
+// DS for coordinate transforms
+struct RobotTransforms
+{
+    mat3 rotmat_base_wrt_rig;
+    vec3 tvec_base_wrt_rig;         // meter
+    mat3 rotmat_rig_wrt_base;
+    vec3 tvec_rig_wrt_base;         // meter
+};
 
 struct RobotData 
 {
@@ -15,11 +23,13 @@ struct RobotData
     char* offline_ip;
     mat3 rotation_matrix;
     vec3 tvec;
+    RobotTransforms transforms;
     ControlState control_state;
     bool sync_virtual_robot;
     TSQueue<int>* queue;
     std::thread* thread;
 };
+
 
 // contain all the object tcp states
 struct RobotTCP
@@ -96,11 +106,29 @@ struct Curriculum
     int num_trials;
 };
 
+
 vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
 {
     return (rotation_matrix * coord + tv);
 }
 
+vec3 inverse_coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
+{
+    // get inverse transfer
+    mat3 inverse_r_matrix = transpose(rotation_matrix);
+    vec3 inverse_tv = inverse_r_matrix * tv * (-1.0f);
+    return (inverse_r_matrix * coord + inverse_tv);
+}
+
+vec3 point_base2rig(RobotTransforms* tf, vec3 point)
+{
+    return (tf->rotmat_base_wrt_rig * point + tf->tvec_base_wrt_rig);
+}
+
+vec3 point_rig2base(RobotTransforms* tf, vec3 point)
+{
+    return (tf->rotmat_rig_wrt_base * point + tf->tvec_rig_wrt_base);
+}
 
 void initialize_robot(RobotData* robot, const char* name , const char* ip, const char* offline_ip) 
 {
@@ -119,7 +147,6 @@ void initialize_robot(RobotData* robot, const char* name , const char* ip, const
     robot->control_state.jogging = false;
     robot->sync_virtual_robot = true;
 } 
-
 
 void initialize_robot_rig_2c349(RobotRig* robot_rig)
 {
@@ -249,17 +276,22 @@ void load_robot_configs(RobotRig* robot_rig, const char* folder_name)
             auto config_idx = std::distance(robot_names.begin(), it);
             std::cout << "Load robot json file: " << robot_config_files[config_idx] << std::endl;
         
+            // read transforms of base w.r.t rig from json
             std::ifstream f(robot_config_files[config_idx]);
             json robot_json = json::parse(f);
             for (u32 j=0; j<3; j++) { // column first
                 for (u32 k=0; k<3; k++) {
-                    robot_rig->robots[i].rotation_matrix.elements[j][k] = robot_json["rotation_matrix"][j][k];
+                    robot_rig->robots[i].transforms.rotmat_base_wrt_rig.elements[j][k] = robot_json["rotmat_base_wrt_rig"][j][k];
                 }
-            }
-            
-            robot_rig->robots[i].tvec.x = robot_json["tvec"][0];
-            robot_rig->robots[i].tvec.y = robot_json["tvec"][1];
-            robot_rig->robots[i].tvec.z = robot_json["tvec"][2];
+            }            
+            robot_rig->robots[i].transforms.tvec_base_wrt_rig.x = robot_json["tvec_base_wrt_rig"][0];
+            robot_rig->robots[i].transforms.tvec_base_wrt_rig.y = robot_json["tvec_base_wrt_rig"][1];
+            robot_rig->robots[i].transforms.tvec_base_wrt_rig.z = robot_json["tvec_base_wrt_rig"][2];
+            robot_rig->robots[i].transforms.tvec_base_wrt_rig   = robot_rig->robots[i].transforms.tvec_base_wrt_rig * 0.001f; // convert to meter
+
+            // compute inverse transforms-- i.e, rig w.r.t base
+            robot_rig->robots[i].transforms.rotmat_rig_wrt_base    =  transpose(robot_rig->robots[i].transforms.rotmat_base_wrt_rig);
+            robot_rig->robots[i].transforms.tvec_rig_wrt_base      =  transpose(robot_rig->robots[i].transforms.rotmat_base_wrt_rig)*robot_rig->robots[i].transforms.tvec_base_wrt_rig*(-1.0f);
         }
     }
 }
@@ -270,7 +302,6 @@ mat3 get_ramp_rotation_matrix(f32 ramp_angle)
     vec3 z_axis = {0.0f, 0.0f, 1.0f};
     return mat3_affine_rotate(z_axis, ramp_angle);
 }
-
 
 vec3 get_ramp_grab_pos_from_marker(vec3 ramp_xyz, f32 ramp_angle)
 {
@@ -292,15 +323,6 @@ vec3 get_ball_drop_pos(f32 fx, vec3 ramp_xyz, f32 ramp_angle)
     return ramp_drop_xyz;
 }
 
-
-vec3 inverse_coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
-{
-    // get inverse transfer
-    mat3 inverse_r_matrix = transpose(rotation_matrix);
-    vec3 inverse_tv = inverse_r_matrix * tv * (-1.0f);
-    return (inverse_r_matrix * coord + inverse_tv);
-}
-
 f32 world2robot_rz_transfer_2c349(f32 world_angle, RobotData* robot_data)
 {
     if(strcmp(robot_data->name, "optimus")==0) {
@@ -320,7 +342,6 @@ void set_robot_ramp_tcp(vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, Robot
     robot_tcp->ramp_tcp = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ramp_grab_pos) / 1000.0f;
     robot_tcp->ramp_rz = world2robot_rz_transfer_2c349(ramp_rz, robot_data);     
 }
-
 
 void set_ramp_ball_drop_tcp(f32 fx, vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, RobotTCP* robot_tcp)
 {

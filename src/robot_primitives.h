@@ -22,8 +22,7 @@ void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, RobotGripper
     }
 }
 
-void go_home(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, 
-    double* out_of_camera_j_low, f32 robot_speed, f32 robot_acc)
+void go_home(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, double* out_of_camera_j_low, f32 robot_speed, f32 robot_acc)
 {
     // check if robots is near home 
     std::vector<double> actual_joint_q = robot_receive->getActualQ();
@@ -46,8 +45,7 @@ void go_home(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_re
     }
 }
 
-void go_zero(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, 
-    double* out_of_camera_j_low, f32 robot_speed, f32 robot_acc)
+void go_zero(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, double* out_of_camera_j_low, f32 robot_speed, f32 robot_acc)
 {
     // check if robots is near home 
     std::vector<double> actual_joint_q = robot_receive->getActualQ();
@@ -61,6 +59,55 @@ void go_zero(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_re
 
     if (!at_position) {
         PathPoint p1 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0}; 
+        std::vector<PathPoint> path0_pts = {p1};
+        Path path0 = create_a_path(path0_pts);
+
+        if (!control_state->stop) {
+            move_path_async(robot_control, control_state, path0);
+        }
+    }
+}
+
+void go_to_input_j(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, double* input_j, f32 robot_speed, f32 robot_acc)
+{
+    // check if robots is near home 
+    std::vector<double> actual_joint_q = robot_receive->getActualQ();
+    bool at_position = true;
+    for (u32 i=0; i < 6; i++) {
+        if (std::abs(actual_joint_q[i] - input_j[i]) > 10e-3) {
+            at_position = false;
+            break;
+        }
+    }
+
+    if (!at_position) {
+        PathPoint p1 = {input_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0}; 
+        std::vector<PathPoint> path0_pts = {p1};
+        Path path0 = create_a_path(path0_pts);
+
+        if (!control_state->stop) {
+            move_path_async(robot_control, control_state, path0);
+        }
+    }
+}
+
+void go_delta_z(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state,  f32 robot_speed, f32 robot_acc, double delta_z, int dir_flag=1)
+{
+    // query the tcp pose
+    std::vector<double>current_tcp_pose = robot_receive->getActualTCPPose();    
+    std::vector<double>target_tcp_pose = current_tcp_pose;
+    target_tcp_pose[2] += delta_z * dir_flag;
+
+    bool at_position = true;
+    for (u32 i=0; i < 6; i++) {
+        if (std::abs(current_tcp_pose[i] - target_tcp_pose[i]) > 1e-3) {
+            at_position = false;
+            break;
+        }
+    }
+
+    if (!at_position) {
+        PathPoint p1 = {&target_tcp_pose[0], PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 
         std::vector<PathPoint> path0_pts = {p1};
         Path path0 = create_a_path(path0_pts);
 
@@ -89,31 +136,45 @@ void tcp_from(RTDEControlInterface* robot_control, double* to_tcp, double* from_
     }
 }
 
-
-void get_pose(RTDEReceiveInterface* robot_receive, mat3 rotation_matrix, vec3 tvec)
+// TODO: show pose in robot base origin and also mujoco origin
+void get_robot_state(RTDEReceiveInterface* robot_receive, char* robot_name, RobotTransforms* tf)//, mat3 rotation_matrix, vec3 tvec)
 {
-    std::vector<double> actual_tcp_pose = robot_receive->getActualTCPPose();
-    std::vector<double> actual_joint_q = robot_receive->getActualQ();
-    std::cout << "actual_tcp_pose: " << std::endl;
-    for(int i=0; i < actual_tcp_pose.size(); i++)
-        std::cout << actual_tcp_pose.at(i) << ' ';
+    std::vector<double> robot_tcp_pose = robot_receive->getActualTCPPose();
+    std::vector<double> robot_joint_q = robot_receive->getActualQ();
+
+    std::cout << robot_name << " robot: joint_q: \t\t"; //<< std::endl;
+    for(int i=0; i < robot_joint_q.size(); i++)
+        std::cout << robot_joint_q.at(i) << ' ';
+    std::cout << std::endl; 
+
+    std::cout << robot_name << " robot: tcp_wrt_base: \t"; // << std::endl;
+    for(int i=0; i < robot_tcp_pose.size(); i++)
+        std::cout << robot_tcp_pose.at(i) << ' ';
     std::cout << std::endl;
 
-    std::cout << "actual_joint_q: " << std::endl;
-    for(int i=0; i < actual_joint_q.size(); i++)
-        std::cout << actual_joint_q.at(i) << ' ';
+    
+    // find the tcp pose in rig coordinates
+    vec3 tcp_wrt_base = {robot_tcp_pose[0], robot_tcp_pose[1], robot_tcp_pose[2]};
+    vec3 tcp_wrt_rig = point_base2rig(tf,tcp_wrt_base);    
+    std::cout << robot_name << " robot: tcp_wrt_rig: \t"; // << std::endl;    
+    std::cout << tcp_wrt_rig.x << ' ' << tcp_wrt_rig.y << ' ' << tcp_wrt_rig.z ;;
     std::cout << std::endl;
 
-    vec3 tcp_pos = {actual_tcp_pose[0] * 1000.0f, actual_tcp_pose[1] * 1000.0f, actual_tcp_pose[2] * 1000.0f};
-    vec3 rig_tcp_pos = inverse_coordinate_transfer(rotation_matrix, tvec, tcp_pos);
-    printf("rig space: ");
-    print_vec(rig_tcp_pos);
-    printf("\n");
+    
+    
 
-    vec3 mujoco_tcp_pos = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, rig_tcp_pos);
-    printf("mujoco space: ");
-    print_vec(mujoco_tcp_pos);
-    printf("\n");
+    // vec3 tcp_pos = {actual_tcp_pose[0] * 1000.0f, actual_tcp_pose[1] * 1000.0f, actual_tcp_pose[2] * 1000.0f};
+    // vec3 rig_tcp_pos = inverse_coordinate_transfer(rotation_matrix, tvec, tcp_pos);
+    // printf("rig space: ");
+    // print_vec(rig_tcp_pos);
+    // printf("\n");
+
+    // vec3 mujoco_tcp_pos = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, rig_tcp_pos);
+    // printf("mujoco space: ");
+    // print_vec(mujoco_tcp_pos);
+    // printf("\n");
 }
+
+
 
 #endif
