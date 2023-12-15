@@ -26,18 +26,15 @@ enum ActionPrimitives {
     OpenGripper,
     CloseGripper,
     StopJ,
-    GrabBall,
-    GiveBall,
-    DropBall,
-    GrabRampFloor,
-    PutRampFloor,
-    PlaceRampAt,
-    PlaceBallRamp,
-    ReplaceObject,
-    UpdateRampTcp,
-    GetPose,
+    GetRobotState,
     GoHome,
-    GoZero
+    GoZero,
+    GoTableMid,
+    GoDoorStep,
+    GoRandNear,
+    GoRandFar,
+    GoUp,
+    GoDown,
 };
 
 
@@ -49,10 +46,10 @@ struct ControlState {
 };
 
 void print_status(int status);
-void moveJ_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<double>& joint_psn, double speed, double acceleration);
-void moveL_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<double>& tcp, double speed, double acceleration);
-void moveJ_path_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<std::vector<double>>& path);
-void move_path_async(RTDEControlInterface* grimlock_control, ControlState* control_state, ur_rtde::Path& path);
+void moveJ_async(RTDEControlInterface* ur_robot_control, ControlState* control_state, std::vector<double>& joint_psn, double speed, double acceleration);
+void moveL_async(RTDEControlInterface* ur_robot_control, ControlState* control_state, std::vector<double>& tcp, double speed, double acceleration);
+void moveJ_path_async(RTDEControlInterface* ur_robot_control, ControlState* control_state, std::vector<std::vector<double>>& path);
+void move_path_async(RTDEControlInterface* ur_robot_control, ControlState* control_state, ur_rtde::Path& path);
 void gripper_close_async(RobotiqGripper* gripper, ControlState* control_state);
 void gripper_open_sync(RobotiqGripper* gripper, ControlState* control_state, int open_mm);
 std::vector<double> make_path_entry(std::vector<double>& entry_tcp, f32 velocity, f32 acceleration, f32 blend);

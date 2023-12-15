@@ -10,7 +10,7 @@ DIR_ENET="third_party/EnetCsharp"
 # g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui_impl_glfw.o ./third_party/imgui/backends/imgui_impl_glfw.cpp
 # g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui_impl_opengl3.o ./third_party/imgui/backends/imgui_impl_opengl3.cpp
 
-g++ -Ofast -ffast-math -std=c++17 \
+g++ -Ofast -ffast-math -std=c++17 -w -fcompare-debug-second \
     -o targets/*.o \
     -o targets/cbot src/cbot.cpp include/glad/gl.cpp src/FrameBuffer.cpp src/robot_gripper.cpp src/robot_control.cpp \
     -I include \
