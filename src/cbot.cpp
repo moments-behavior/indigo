@@ -79,10 +79,6 @@ int main(int argc, const char** argv)
     {
         js_state.is_connected = false;
     }
-    // bool is_js_connected = false;
-    // int joystick_fd = open(JS_PORT, O_NONBLOCK);
-    // struct js_event js_evt;
-    // std::string js_event_string = "no event";
 
     mj_context mj_c;
     initialize_mujoco_data(&mj_c);
@@ -119,8 +115,9 @@ int main(int argc, const char** argv)
     // std::string curriculum_file = "config/exp_three_robots.json";
     // load_exp_three_robots(curriculum_file, &exp_curr);
  
-    // Ramp ramps[3];
-    // initialize_three_ramps(ramps, &mj_c);
+    Ball balls[2];
+    initialize_balls(balls, &mj_c);
+    initialize_three_ramps(ramps, &mj_c);
 
     // TODO: better gui to match the initial ramp location
     // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
@@ -519,6 +516,18 @@ int main(int argc, const char** argv)
 
 
         if (show_debug_window) {
+
+            // experiment debug
+            ImGui::Begin("Debug Experiment");
+            if (ImGui::Button("Respawn ball"))
+            {
+                std::cout <<"respawn ball"  << std::endl;
+            }
+            if (ImGui::Button("Query ball states"))
+            {
+                std::cout <<"respawn ball"  << std::endl;
+            }
+            ImGui::End();
             // robot debug windows    
             for (u32 i = 0; i < robot_rig->num_robots; i++) {
                 ImGui::Begin(robot_rig->robots[i].name);
@@ -537,13 +546,6 @@ int main(int argc, const char** argv)
                     }
                 }
 
-                // if (ImGui::Button("Robot Jnts")) {
-                //     u32 joint_start_pos = i * 7;
-                //     for (int j=0; j < 6; j++) {
-                //         std::cout << joint_position[joint_start_pos + j] << std::endl;
-                //     }
-                // }
-
                 if (ImGui::Button("Open gripper"))
                 {
                     robot_rig->robots[i].queue->push(OpenGripper);
@@ -557,10 +559,7 @@ int main(int argc, const char** argv)
                 }
                 if (ImGui::Button("Get robot state")) {
                     robot_rig->robots[i].queue->push(GetRobotState);
-                }
-                if (ImGui::Button("Go Zero")) {
-                    robot_rig->robots[i].queue->push(GoZero);
-                }                
+                }              
                 if (ImGui::Button("Go TableMid")) {
                     robot_rig->robots[i].queue->push(GoTableMid);
                 }

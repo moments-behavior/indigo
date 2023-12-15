@@ -53,7 +53,7 @@ volatile ArmRobotState g_robot_state[3];
 std::mutex g_robot_mutex[3];
 
 // high-levl thread that manages a state machine that reacts to experiment state and composes primitives
-void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, Ramp* ramps, RobotTCP* robot_tcp)
+void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, RobotTCP* robot_tcp)
 {
     trial_data->state = TR_IDLE;
     printf("Trial manager started.\n");

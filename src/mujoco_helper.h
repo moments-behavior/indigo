@@ -22,6 +22,7 @@ struct mj_context
     mjData *d;
 };
 
+// load model from XML file
 void load_model(mjModel* &model)
 {
 
@@ -39,16 +40,15 @@ void load_model(mjModel* &model)
 
 void initialize_mujoco_data(mj_context* mj_c) 
 {
-    load_model(mj_c->m);
-    mj_c->d = mj_makeData(mj_c->m);
-    mj_resetData(mj_c->m, mj_c->d);
-    mj_forward(mj_c->m, mj_c->d);
+    load_model(mj_c->m);                    // parse XML model file and create mjModel
+    mj_c->d = mj_makeData(mj_c->m);         // allocatte data corresponding to a model
+    mj_resetData(mj_c->m, mj_c->d);         // reset data to defaults
+    mj_forward(mj_c->m, mj_c->d);           // forward dynamics, but do no integrate in time
 }
 
+// initialize visualization data structures
 void set_mujoco_scene(mj_context* mj_c) 
 {   
-
-    // initialize visualization data structures
     mjv_defaultCamera(&mj_c->cam);
     mjv_defaultOption(&mj_c->opt);
     mjv_defaultScene(&mj_c->scn);
@@ -57,6 +57,7 @@ void set_mujoco_scene(mj_context* mj_c)
     mjr_makeContext(mj_c->m, &mj_c->con, mjFONTSCALE_150);   // model-specific context
 }
 
+// initialize abstract camera?
 void set_mujoco_camera(mj_context* mj_c)
 {
     mj_c->cam.distance = 5;
@@ -72,12 +73,14 @@ void mujoco_update_render_scene(mj_context* mj_c, mjrRect& viewport)
     mjr_render(viewport, &mj_c->scn, &mj_c->con);
 }
 
+// advance simulation
 void step_mujoco(mj_context* mj_c)
 {
     mjtNum simstart = mj_c->d->time;
+    // umm,
     while(mj_c->d->time - simstart < 1.0/60.0 )
     {
-        mj_step(mj_c->m, mj_c->d);
+        mj_step(mj_c->m, mj_c->d); // advance simulation at 60 Hz
     }
 }
 
