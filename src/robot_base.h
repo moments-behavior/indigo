@@ -134,7 +134,7 @@ void initialize_robot_rig_2w330(RobotRig* robot_rig)
 {
     robot_rig->num_robots = 2;
     robot_rig->robots = (RobotData *)malloc(sizeof(RobotData) * robot_rig->num_robots);
-    initialize_robot(&robot_rig->robots[0], "dan", "192.168.20.30", "192.168.56.101");
+    initialize_robot(&robot_rig->robots[0], "dan", "192.168.1.50", "192.168.56.101");
     initialize_robot(&robot_rig->robots[1], "ima", "192.168.20.31", "192.168.56.102");
 }
 
