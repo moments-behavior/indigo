@@ -116,8 +116,12 @@ int main(int argc, const char** argv)
     // load_exp_three_robots(curriculum_file, &exp_curr);
  
     Ball balls[2];
+    float ball_pos_x[3] = {-0.1, 0.0, 0.1};
+    int ball_idx = 0;
     initialize_balls(balls, &mj_c);
-    initialize_three_ramps(ramps, &mj_c);
+    balls[0].rig_position.x = ball_pos_x[ball_idx];
+    // balls[0].rig_position.y ;
+    // initialize_three_ramps(ramps, &mj_c);
 
     // TODO: better gui to match the initial ramp location
     // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
@@ -297,7 +301,7 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos]);
+                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &balls);
                     }
                 }
 
@@ -521,11 +525,21 @@ int main(int argc, const char** argv)
             ImGui::Begin("Debug Experiment");
             if (ImGui::Button("Respawn ball"))
             {
-                std::cout <<"respawn ball"  << std::endl;
+                ball_idx = (ball_idx + 1) % 3;
+                std::cout <<"respawning ball at x = " << ball_pos_x[ball_idx] << std::endl;         
+                balls[0].rig_position.x = ball_pos_x[ball_idx];  
+                     
+
             }
-            if (ImGui::Button("Query ball states"))
+            if (ImGui::Button("Dan go look"))
             {
-                std::cout <<"respawn ball"  << std::endl;
+                std::cout <<"robot moving to table mid"  << std::endl;
+                robot_rig->robots[0].queue->push(GoTableMid);
+                vec3 ball_pos_now = {ball_pos_x[ball_idx], 0.0, 0.0};
+                ball_pos_now = point_rig2base(&robot_rig->robots[0].transforms, ball_pos_now);
+                std::cout <<"ball position w.r.t dan's base : {" << ball_pos_now.x << ", " << ball_pos_now.y << ", " << ball_pos_now.z << "}" <<  std::endl;
+                robot_rig->robots[0].queue->push(GoAboveBall);
+            
             }
             ImGui::End();
             // robot debug windows    
@@ -540,7 +554,7 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos]);
+                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos],&balls);
                     } else {
                         robot_rig->robots[i].thread->join();
                     }

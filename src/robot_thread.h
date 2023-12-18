@@ -53,7 +53,7 @@ volatile ArmRobotState g_robot_state[3];
 std::mutex g_robot_mutex[3];
 
 // high-levl thread that manages a state machine that reacts to experiment state and composes primitives
-void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, RobotTCP* robot_tcp)
+void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, RobotTCP* robot_tcp, Ball* balls )
 {
     trial_data->state = TR_IDLE;
     printf("Trial manager started.\n");
@@ -186,11 +186,12 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
 
 // low-level thread that spins up the robot(real/sim) and pushes primitives
 // sequence of primitives are composed by the high-level experiment thread (above) based on a state machine defined above
-void robot_work(RobotData* robot, int robot_idx, double* joint_position, double* gripper_velocity) 
+void robot_work(RobotData* robot, int robot_idx, double* joint_position, double* gripper_velocity, Ball (*balls)[2]) 
 {   
 
     const char* work_ip;
-    if (robot->control_state.offline_mode) {
+    if (robot->control_state.offline_mode) 
+    {
         work_ip = robot->offline_ip;
     } else {
         work_ip = robot->ip;
@@ -199,6 +200,8 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
     RTDEControlInterface robot_control(work_ip);
     RTDEReceiveInterface robot_receive(work_ip);
     RobotGripper gripper(work_ip, 63352, true, &joint_position[6], gripper_velocity, robot->control_state.offline_mode);
+    
+    Ball* ball = &(*balls)[robot_idx];
 
     std::thread virtual_robot_thread = std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper, joint_position, robot);
         
@@ -259,6 +262,11 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 case GoDown:
                 {
                     go_delta_z(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_z, FLAG_DOWN);
+                    break;
+                }
+                case GoAboveBall:
+                {
+                    go_above_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, ball, robot_speed, robot_acc);
                     break;
                 }
             }

@@ -35,6 +35,7 @@ enum ActionPrimitives {
     GoRandFar,
     GoUp,
     GoDown,
+    GoAboveBall
 };
 
 
