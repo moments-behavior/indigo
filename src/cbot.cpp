@@ -104,9 +104,11 @@ int main(int argc, const char** argv)
     mjcb_control = my_controller;
 
     
+    // sets up the rig but DOES NOT connect to anything
     RobotRig* robot_rig = (RobotRig *)malloc(sizeof(robot_rig));
-    initialize_robot_rig_2w330(robot_rig);
+    initialize_robot_rig_2w330(robot_rig);              
     load_robot_configs(robot_rig, "config/2w330_robots");
+    
 
     // initialize ramp
     // RobotTCP robot_tcp[3];
@@ -130,6 +132,7 @@ int main(int argc, const char** argv)
     TrialData trial_data;
     bool show_debug_window = false;
     bool robot_offline = false;
+    bool robot_dashboard_active = false;
     bool robot_activate = false;
 
     ImGuiIO &io = ImGui::GetIO();
@@ -285,15 +288,57 @@ int main(int argc, const char** argv)
         {
             ImGui::Begin("Experiment");
 
+            // check if to connect in offline mode
             if (ImGui::Checkbox("Offline", &robot_offline))
             {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {
                     robot_rig->robots[i].control_state.offline_mode = robot_offline;
+                    robot_rig->dashboards[i].offline_mode = robot_offline;
                 }
             }
             ImGui::SameLine();
 
             if (ImGui::Button("Hardware Initiation")) {
+                
+                //dashboards
+                if(!robot_dashboard_active)
+                {
+                    for(u32 i = 0; i < robot_rig->num_dashboards; i++)
+                    {
+                        // connect to dashboard
+                        robot_rig->dashboards[i].offline_client->connect();
+                        if(robot_rig->dashboards[i].offline_client->isConnected())
+                        {
+                            robot_rig->dashboards[i].is_connected_offline = true;
+                            std::cout << "connected to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;
+                        }
+                        else
+                        {
+                            robot_rig->dashboards[i].is_connected_offline = false;
+                            std::cerr << "cannot connect to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;
+                        }
+                        
+                        // if dash is in remote control mode
+                        if(robot_rig->dashboards[i].offline_client->isInRemoteControl())
+                        {
+                            // reset sequence -- may not need all of this!
+                            std::cout << "for "<< robot_rig->dashboards[i].name << " : close popup's, unlock stops, power on, release brakes" << std::endl;
+                            robot_rig->dashboards[i].offline_client->closeSafetyPopup();
+                            robot_rig->dashboards[i].offline_client->unlockProtectiveStop();
+                            robot_rig->dashboards[i].offline_client->powerOn();
+                            robot_rig->dashboards[i].offline_client->brakeRelease();
+                            std::cout << robot_rig->dashboards[i].name << " is ready to be activated" << std::endl;
+
+                        }
+                        
+                        // repeat above for real robots with conditional check
+                            
+
+                    }
+
+                }
+
+                //robots
                 if (!robot_activate) {
                     robot_activate = true;
                     for (u32 i = 0; i < robot_rig->num_robots; i++) {
@@ -305,9 +350,11 @@ int main(int argc, const char** argv)
                     }
                 }
 
+                // initiation sequence
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {                    
+                    robot_rig->robots[i].queue->push(OpenGripper); 
                     robot_rig->robots[i].queue->push(GoHome);
-                    robot_rig->robots[i].queue->push(OpenGripper);
+                    robot_rig->robots[i].queue->push(CloseGripper);
                 }
 
                 if (!robot_offline) {
@@ -559,7 +606,49 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].thread->join();
                     }
                 }
+                if (ImGui::Button("Connect to dash"))
+                {
+                    
+                    if(!robot_rig->dashboards[i].is_connected_offline)
+                    {
+                        // connect to dashboard
+                        robot_rig->dashboards[i].offline_client->connect();
+                        if(robot_rig->dashboards[i].offline_client->isConnected())
+                        {
+                            robot_rig->dashboards[i].is_connected_offline = true;
+                            std::cout << "connected to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;
+                        }
+                        else
+                        {
+                            robot_rig->dashboards[i].is_connected_offline = false;
+                            std::cerr << "cannot connect to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;                        
+                        }
+                            
+                    }  
+                    else
+                    {
+                        std::cout << "already connected to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;
+                    }                      
+                    // repeat with conditional checks for real robots
+                }
+                if (ImGui::Button("Clear safety stops"))
+                {
+                    // if dash is in remote control mode
+                    if(robot_rig->dashboards[i].offline_client->isInRemoteControl() && robot_rig->dashboards[i].is_connected_offline)
+                    {
+                        // reset sequence -- may not need all of this!
+                        std::cout << "for "<< robot_rig->dashboards[i].name << " (offline): close popup's, unlock stops, power on, release brakes" << std::endl;
+                        robot_rig->dashboards[i].offline_client->closeSafetyPopup();
+                        robot_rig->dashboards[i].offline_client->unlockProtectiveStop();
+                        robot_rig->dashboards[i].offline_client->powerOn();
+                        robot_rig->dashboards[i].offline_client->brakeRelease();
+                        std::cout << robot_rig->dashboards[i].name << " (offline) is ready to be activated" << std::endl;
 
+                    }
+
+                    // repeat with conditional checks for real robots
+                    
+                }
                 if (ImGui::Button("Open gripper"))
                 {
                     robot_rig->robots[i].queue->push(OpenGripper);
