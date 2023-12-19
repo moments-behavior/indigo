@@ -6,9 +6,10 @@ static double above_arena_tcp[6] = {-0.1200158426479981, -0.6039734090245398, 0.
 
 // touch training
 static double full_zero_j[6]    = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-static double home_j[6]         = {-0.857821,-2.03225,1.74297,0.283105,1.03865,0.00598302};
-static double table_mid_j[6]    = {1.04454,-2.03225,1.74297,0.283105,1.03865,0.00598302};        
-static double doorstep_j[6]     = {2.29238,-1.6347,1.45922,0.174618,2.28659,0.00283544};        
+// static double home_j[6]         = {-0.857821,-2.03225,1.74297,0.283105,1.03865,0.00598302};
+static double home_j[6] = {0,-1.5708,1.5708,-1.5708,-1.5708,1.5708};
+static double table_mid_j[6]    = {1.04454,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
+static double doorstep_j[6]     = {2.29238,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
 static double delta_z           = 0.02;
 static int    FLAG_UP           = 1;
 static int    FLAG_DOWN         = -1;
