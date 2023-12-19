@@ -5,6 +5,7 @@
 #include <ur_rtde/rtde_control_interface.h>
 #include <ur_rtde/rtde_receive_interface.h>
 #include <ur_rtde/robotiq_gripper.h>
+#include <ur_rtde/dashboard_client.h>
 #include <iostream>
 #include <string>
 #include "math.h"
@@ -44,6 +45,8 @@ struct ControlState {
     bool offline_mode;
     bool stop;
     bool jogging;
+    bool is_dashboard_connected;
+
 };
 
 void print_status(int status);

@@ -39,22 +39,22 @@ struct RobotTCP
     vec3 ball_tcp;
 };
 
-// enum RampState 
-// { 
-//     OnFloor = 0, 
-//     OnArena = 1
-// };
+struct RobotDashboard
+{
+    bool offline_mode;
+    char* name;
+    char* ip;
+    char* offline_ip;
+    int port;
+    int offline_port;
+    DashboardClient* client;
+    DashboardClient* offline_client;
+    bool is_connected;
+    bool is_connected_offline;
+    bool sync_virtual_robot;
+};
 
-// struct Ramp 
-// {
-//     RampState state;
-//     f32 orien = 0.0f; // radian  
-//     vec3 pos = {0.0, 0.0, 0.0}; // mm
-//     bool mocap=false;
-//     int robot_id;
-//     int mju_id;
-//     float initial_pose[7];
-// };
+
 
 enum BallState
 {
@@ -77,6 +77,8 @@ struct RobotRig
 {
     u32 num_robots;
     RobotData* robots;
+    u32 num_dashboards;
+    RobotDashboard* dashboards;
 };
 
 struct Trial 
@@ -168,14 +170,54 @@ void initialize_robot_rig_2c349(RobotRig* robot_rig)
     initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.20.32", "192.168.56.103");
 }
 
+void initialize_dashboard(RobotDashboard* dashboard, const char* name , const char* ip, const int port, const char* offline_ip, const int offline_port) 
+{
+
+    dashboard->offline_mode = false;
+
+    dashboard->name = (char*) malloc(32 * sizeof(char));
+    strncpy(dashboard->name, name, 32);
+
+    dashboard->port = port;
+    dashboard->offline_port = offline_port;
+
+    dashboard->ip = (char*) malloc(64 * sizeof(char));
+    strncpy(dashboard->ip, ip, 64);
+
+    dashboard->offline_ip = (char*) malloc(64 * sizeof(char));
+    strncpy(dashboard->offline_ip, offline_ip, 64);
+
+    dashboard->is_connected = false;
+    dashboard->is_connected_offline = false;
+
+    dashboard->sync_virtual_robot = true;
+
+    dashboard->client = new DashboardClient(dashboard->ip, dashboard->port, false);
+    dashboard->offline_client = new DashboardClient(dashboard->offline_ip, dashboard->offline_port, false);
+
+} 
+
+
 void initialize_robot_rig_2w330(RobotRig* robot_rig)
 {
+    // setup dashboards
+    robot_rig->num_dashboards = 2;
+    robot_rig->dashboards = (RobotDashboard *)malloc(sizeof(RobotDashboard) * robot_rig->num_dashboards);
+
+    initialize_dashboard(&robot_rig->dashboards[0],"dan", "192.168.1.50",29999, "192.168.56.101",29999);
+    initialize_dashboard(&robot_rig->dashboards[1],"ima", "192.168.20.31",29999, "192.168.56.102", 29999);
+
+    // setup robots
     robot_rig->num_robots = 2;
-    robot_rig->robots = (RobotData *)malloc(sizeof(RobotData) * robot_rig->num_robots);
+    robot_rig->robots     = (RobotData *)malloc(sizeof(RobotData) * robot_rig->num_robots);
+    
     initialize_robot(&robot_rig->robots[0], "dan", "192.168.1.50", "192.168.56.101");
     initialize_robot(&robot_rig->robots[1], "ima", "192.168.20.31", "192.168.56.102");
+
 }
 
+
+    
 // void initialize_one_ramp(Ramp* ramp, mj_context* mj_c, int robot_id, int ramp_offset) 
 // {
 //     ramp->state = OnFloor;
@@ -241,6 +283,23 @@ void load_exp_three_robots(std::string file_name, Curriculum* curr)
     }
 }
 
+void trial_update_mj_balls(Ball* balls, mj_context* mj_c)
+{
+    for (int i=0; i < 3; i++) {
+        if (balls[i].state == OnArena) {
+            mjtNum new_ball_pos[3] = {balls[i].rig_position.x / 1000, balls[i].rig_position.y / 1000, balls[i].rig_position.z / 1000};
+            mjtNum new_ball_quat[4] = {1, 0, 0, 0};
+            mjtNum pose_new_ball[7] = {new_ball_pos[0], new_ball_pos[1], new_ball_pos[2], new_ball_quat[0], new_ball_quat[1], new_ball_quat[2], new_ball_quat[3]};
+            mju_copy(&mj_c->d->qpos[balls[i].mju_id], pose_new_ball, 7);
+        } else {
+            mjtNum pose_new_ball[7];
+            for (int j = 0; j < 7; j++) {
+                pose_new_ball[j] = balls[i].initial_pose[j];
+            }
+            mju_copy(&mj_c->d->qpos[balls[i].mju_id], pose_new_ball, 7);
+        }
+    }
+}
 
 // void trial_update_mj_ramps(Ramp* ramps, Trial* trial, mj_context* mj_c) 
 // {
@@ -264,7 +323,6 @@ void load_exp_three_robots(std::string file_name, Curriculum* curr)
 //         }
 //     }
 // }
-
 
 
 // helper function for json parsing (function below)
