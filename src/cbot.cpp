@@ -79,10 +79,6 @@ int main(int argc, const char** argv)
     {
         js_state.is_connected = false;
     }
-    // bool is_js_connected = false;
-    // int joystick_fd = open(JS_PORT, O_NONBLOCK);
-    // struct js_event js_evt;
-    // std::string js_event_string = "no event";
 
     mj_context mj_c;
     initialize_mujoco_data(&mj_c);
@@ -108,9 +104,11 @@ int main(int argc, const char** argv)
     mjcb_control = my_controller;
 
     
+    // sets up the rig but DOES NOT connect to anything
     RobotRig* robot_rig = (RobotRig *)malloc(sizeof(robot_rig));
-    initialize_robot_rig_2w330(robot_rig);
+    initialize_robot_rig_2w330(robot_rig);              
     load_robot_configs(robot_rig, "config/2w330_robots");
+    
 
     // initialize ramp
     // RobotTCP robot_tcp[3];
@@ -119,7 +117,12 @@ int main(int argc, const char** argv)
     // std::string curriculum_file = "config/exp_three_robots.json";
     // load_exp_three_robots(curriculum_file, &exp_curr);
  
-    // Ramp ramps[3];
+    Ball balls[2];
+    float ball_pos_x[3] = {-0.1, 0.0, 0.1};
+    int ball_idx = 0;
+    initialize_balls(balls, &mj_c);
+    balls[0].rig_position.x = ball_pos_x[ball_idx];
+    // balls[0].rig_position.y ;
     // initialize_three_ramps(ramps, &mj_c);
 
     // TODO: better gui to match the initial ramp location
@@ -129,6 +132,7 @@ int main(int argc, const char** argv)
     TrialData trial_data;
     bool show_debug_window = false;
     bool robot_offline = false;
+    bool robot_dashboard_active = false;
     bool robot_activate = false;
 
     ImGuiIO &io = ImGui::GetIO();
@@ -284,15 +288,57 @@ int main(int argc, const char** argv)
         {
             ImGui::Begin("Experiment");
 
+            // check if to connect in offline mode
             if (ImGui::Checkbox("Offline", &robot_offline))
             {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {
                     robot_rig->robots[i].control_state.offline_mode = robot_offline;
+                    robot_rig->dashboards[i].offline_mode = robot_offline;
                 }
             }
             ImGui::SameLine();
 
             if (ImGui::Button("Hardware Initiation")) {
+                
+                //dashboards
+                if(!robot_dashboard_active)
+                {
+                    for(u32 i = 0; i < robot_rig->num_dashboards; i++)
+                    {
+                        // connect to dashboard
+                        robot_rig->dashboards[i].offline_client->connect();
+                        if(robot_rig->dashboards[i].offline_client->isConnected())
+                        {
+                            robot_rig->dashboards[i].is_connected_offline = true;
+                            std::cout << "connected to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;
+                        }
+                        else
+                        {
+                            robot_rig->dashboards[i].is_connected_offline = false;
+                            std::cerr << "cannot connect to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;
+                        }
+                        
+                        // if dash is in remote control mode
+                        if(robot_rig->dashboards[i].offline_client->isInRemoteControl())
+                        {
+                            // reset sequence -- may not need all of this!
+                            std::cout << "for "<< robot_rig->dashboards[i].name << " : close popup's, unlock stops, power on, release brakes" << std::endl;
+                            robot_rig->dashboards[i].offline_client->closeSafetyPopup();
+                            robot_rig->dashboards[i].offline_client->unlockProtectiveStop();
+                            robot_rig->dashboards[i].offline_client->powerOn();
+                            robot_rig->dashboards[i].offline_client->brakeRelease();
+                            std::cout << robot_rig->dashboards[i].name << " is ready to be activated" << std::endl;
+
+                        }
+                        
+                        // repeat above for real robots with conditional check
+                            
+
+                    }
+
+                }
+
+                //robots
                 if (!robot_activate) {
                     robot_activate = true;
                     for (u32 i = 0; i < robot_rig->num_robots; i++) {
@@ -300,13 +346,15 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos]);
+                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &balls);
                     }
                 }
 
+                // initiation sequence
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {                    
+                    robot_rig->robots[i].queue->push(OpenGripper); 
                     robot_rig->robots[i].queue->push(GoHome);
-                    robot_rig->robots[i].queue->push(OpenGripper);
+                    robot_rig->robots[i].queue->push(CloseGripper);
                 }
 
                 if (!robot_offline) {
@@ -519,6 +567,28 @@ int main(int argc, const char** argv)
 
 
         if (show_debug_window) {
+
+            // experiment debug
+            ImGui::Begin("Debug Experiment");
+            if (ImGui::Button("Respawn ball"))
+            {
+                ball_idx = (ball_idx + 1) % 3;
+                std::cout <<"respawning ball at x = " << ball_pos_x[ball_idx] << std::endl;         
+                balls[0].rig_position.x = ball_pos_x[ball_idx];  
+                     
+
+            }
+            if (ImGui::Button("Dan go look"))
+            {
+                std::cout <<"robot moving to table mid"  << std::endl;
+                robot_rig->robots[0].queue->push(GoTableMid);
+                vec3 ball_pos_now = {ball_pos_x[ball_idx], 0.0, 0.0};
+                ball_pos_now = point_rig2base(&robot_rig->robots[0].transforms, ball_pos_now);
+                std::cout <<"ball position w.r.t dan's base : {" << ball_pos_now.x << ", " << ball_pos_now.y << ", " << ball_pos_now.z << "}" <<  std::endl;
+                robot_rig->robots[0].queue->push(GoAboveBall);
+            
+            }
+            ImGui::End();
             // robot debug windows    
             for (u32 i = 0; i < robot_rig->num_robots; i++) {
                 ImGui::Begin(robot_rig->robots[i].name);
@@ -531,19 +601,54 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos]);
+                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos],&balls);
                     } else {
                         robot_rig->robots[i].thread->join();
                     }
                 }
+                if (ImGui::Button("Connect to dash"))
+                {
+                    
+                    if(!robot_rig->dashboards[i].is_connected_offline)
+                    {
+                        // connect to dashboard
+                        robot_rig->dashboards[i].offline_client->connect();
+                        if(robot_rig->dashboards[i].offline_client->isConnected())
+                        {
+                            robot_rig->dashboards[i].is_connected_offline = true;
+                            std::cout << "connected to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;
+                        }
+                        else
+                        {
+                            robot_rig->dashboards[i].is_connected_offline = false;
+                            std::cerr << "cannot connect to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;                        
+                        }
+                            
+                    }  
+                    else
+                    {
+                        std::cout << "already connected to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;
+                    }                      
+                    // repeat with conditional checks for real robots
+                }
+                if (ImGui::Button("Clear safety stops"))
+                {
+                    // if dash is in remote control mode
+                    if(robot_rig->dashboards[i].offline_client->isInRemoteControl() && robot_rig->dashboards[i].is_connected_offline)
+                    {
+                        // reset sequence -- may not need all of this!
+                        std::cout << "for "<< robot_rig->dashboards[i].name << " (offline): close popup's, unlock stops, power on, release brakes" << std::endl;
+                        robot_rig->dashboards[i].offline_client->closeSafetyPopup();
+                        robot_rig->dashboards[i].offline_client->unlockProtectiveStop();
+                        robot_rig->dashboards[i].offline_client->powerOn();
+                        robot_rig->dashboards[i].offline_client->brakeRelease();
+                        std::cout << robot_rig->dashboards[i].name << " (offline) is ready to be activated" << std::endl;
 
-                // if (ImGui::Button("Robot Jnts")) {
-                //     u32 joint_start_pos = i * 7;
-                //     for (int j=0; j < 6; j++) {
-                //         std::cout << joint_position[joint_start_pos + j] << std::endl;
-                //     }
-                // }
+                    }
 
+                    // repeat with conditional checks for real robots
+                    
+                }
                 if (ImGui::Button("Open gripper"))
                 {
                     robot_rig->robots[i].queue->push(OpenGripper);
@@ -557,10 +662,7 @@ int main(int argc, const char** argv)
                 }
                 if (ImGui::Button("Get robot state")) {
                     robot_rig->robots[i].queue->push(GetRobotState);
-                }
-                if (ImGui::Button("Go Zero")) {
-                    robot_rig->robots[i].queue->push(GoZero);
-                }                
+                }              
                 if (ImGui::Button("Go TableMid")) {
                     robot_rig->robots[i].queue->push(GoTableMid);
                 }
