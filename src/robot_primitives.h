@@ -126,25 +126,31 @@ void go_above_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* ro
 
     // query the tcp pose
     std::vector<double>current_tcp_pose = robot_receive->getActualTCPPose();    
-    std::vector<double>target_tcp_pose = current_tcp_pose;
-    target_tcp_pose[0]  = ball_pos_base.x;
-    target_tcp_pose[1]  = ball_pos_base.y;
-    // target_tcp_pose[3]  = 3.14;
-    // target_tcp_pose[4]  = 0.0;  
-    // target_tcp_pose[5]  = 0.0;
-    // target_tcp_pose[2]  = ball_pos_base.z;
+    // hover above the ball
+    std::vector<double>ball_hover_pose = current_tcp_pose;        
+    ball_hover_pose[0]  = ball_pos_base.x;
+    ball_hover_pose[1]  = ball_pos_base.y;
+    ball_hover_pose[3]  = 3.14;
+    ball_hover_pose[4]  = 0.0;  
+    ball_hover_pose[5]  = 0.0;
+    ball_hover_pose[2]  = ball_pos_base.z + 0.2;
+
+    // descend to the ball and surround it 
+    std::vector<double>ball_surround_pose = ball_hover_pose;
+    ball_surround_pose[2] = 0.008;
 
     bool at_position = true;
     for (u32 i=0; i < 6; i++) {
-        if (std::abs(current_tcp_pose[i] - target_tcp_pose[i]) > 1e-3) {
+        if (std::abs(current_tcp_pose[i] - ball_hover_pose[i]) > 1e-3) {
             at_position = false;
             break;
         }
     }
 
     if (!at_position) {
-        PathPoint p1 = {&target_tcp_pose[0], PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 
-        std::vector<PathPoint> path0_pts = {p1};
+        PathPoint p1 = {&ball_hover_pose[0], PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 
+        PathPoint p2 = {&ball_surround_pose[0], PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 
+        std::vector<PathPoint> path0_pts = {p1,p2};
         Path path0 = create_a_path(path0_pts);
 
         if (!control_state->stop) {

@@ -118,7 +118,7 @@ int main(int argc, const char** argv)
     // load_exp_three_robots(curriculum_file, &exp_curr);
  
     Ball balls[2];
-    float ball_pos_x[3] = {-0.1, 0.0, 0.1};
+    float ball_pos_x[2] = {-0.1, 0.1};
     int ball_idx = 0;
     initialize_balls(balls, &mj_c);
     balls[0].rig_position.x = ball_pos_x[ball_idx];
@@ -572,7 +572,7 @@ int main(int argc, const char** argv)
             ImGui::Begin("Debug Experiment");
             if (ImGui::Button("Respawn ball"))
             {
-                ball_idx = (ball_idx + 1) % 3;
+                ball_idx = (ball_idx + 1)% 2;
                 std::cout <<"respawning ball at x = " << ball_pos_x[ball_idx] << std::endl;         
                 balls[0].rig_position.x = ball_pos_x[ball_idx];  
                      
@@ -580,14 +580,26 @@ int main(int argc, const char** argv)
             }
             if (ImGui::Button("Dan go look"))
             {
-                std::cout <<"robot moving to table mid"  << std::endl;
-                robot_rig->robots[0].queue->push(GoTableMid);
+                // need a check to to makes sure that the robot is above the table before going to get the balls
+                // std::cout <<"robot moving to table mid"  << std::endl;
+                // robot_rig->robots[0].queue->push(GoTableMid);
+                robot_rig->robots[0].queue->push(OpenGripper);
                 vec3 ball_pos_now = {ball_pos_x[ball_idx], 0.0, 0.0};
                 ball_pos_now = point_rig2base(&robot_rig->robots[0].transforms, ball_pos_now);
                 std::cout <<"ball position w.r.t dan's base : {" << ball_pos_now.x << ", " << ball_pos_now.y << ", " << ball_pos_now.z << "}" <<  std::endl;
                 robot_rig->robots[0].queue->push(GoAboveBall);
+               
             
             }
+            // if (ImGui::Button("Dan go pick"))
+            // {
+            //     vec3 ball_pos_now = {ball_pos_x[ball_idx], 0.0, 0.0};
+            //     ball_pos_now = point_rig2base(&robot_rig->robots[0].transforms, ball_pos_now);
+            //     std::cout <<"ball position w.r.t dan's base : {" << ball_pos_now.x << ", " << ball_pos_now.y << ", " << ball_pos_now.z << "}" <<  std::endl;
+            //     robot_rig->robots[0].queue->push(GoAboveBall);
+            //     robot_rig->robots[0].queue->push(PickBall);
+                
+            // }
             ImGui::End();
             // robot debug windows    
             for (u32 i = 0; i < robot_rig->num_robots; i++) {
