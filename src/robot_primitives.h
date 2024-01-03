@@ -117,6 +117,42 @@ void go_delta_z(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot
     }
 }
 
+
+void jog_tcp(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state,  f32 robot_speed, f32 robot_acc, double delta_val, int axis_id=0,int dir_flag=1)
+{
+    // query the tcp pose
+    std::vector<double>current_tcp_pose = robot_receive->getActualTCPPose();    
+    std::vector<double>target_tcp_pose = current_tcp_pose;
+    target_tcp_pose[axis_id] += delta_val * dir_flag;
+
+    //need limit checks
+    PathPoint p1 = {&target_tcp_pose[0], PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0}; 
+    std::vector<PathPoint> path0_pts = {p1};
+    Path path0 = create_a_path(path0_pts);
+
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path0);
+    }
+
+}
+void jog_joints(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state,  f32 robot_speed, f32 robot_acc, double delta_val, int joint_id=0,int dir_flag=1)
+{
+    // query the tcp pose
+    std::vector<double>current_joint_values = robot_receive->getActualQ();    
+    std::vector<double>target_joint_values = current_joint_values;
+    target_joint_values[joint_id] += delta_val * dir_flag;
+
+    //need limit checks
+    PathPoint p1 = {&target_joint_values[0], PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0}; 
+    std::vector<PathPoint> path0_pts = {p1};
+    Path path0 = create_a_path(path0_pts);
+
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path0);
+    }
+
+}
+
 void go_above_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, RobotTransforms *tf, Ball* balls, f32 robot_speed, f32 robot_acc)
 {
 
