@@ -108,7 +108,7 @@ int main(int argc, const char** argv)
     RobotRig* robot_rig = (RobotRig *)malloc(sizeof(robot_rig));
     initialize_robot_rig_2w330(robot_rig);              
     load_robot_configs(robot_rig, "config/2w330_robots");
-    
+    int id_robot_for_jog=0;
 
     // initialize ramp
     // RobotTCP robot_tcp[3];
@@ -1016,9 +1016,7 @@ int main(int argc, const char** argv)
                     js_state.is_connected = false;
                     js_state.evt_name ="last event: disconnected";
                 }                    
-
-                
-               
+                           
                 // if (js_state.new_evt.type == JS_EVENT_BUTTON) {
                 //     ImGui::Text("Button %u is %s", js_state.new_evt.number, js_state.new_evt.value ? "pressed" : "released");
                 // } else if (js_state.new_evt.type == JS_EVENT_AXIS) {
@@ -1030,6 +1028,192 @@ int main(int argc, const char** argv)
             ImGui::SameLine(0.0f,10.0f);
             ImGui::Text(js_state.evt_name.c_str());
             ImGui::End();
+
+
+            // jog control
+            ImGui::Begin("jog control");        
+
+            for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                if(ImGui::RadioButton(robot_rig->robots[i].name, &id_robot_for_jog, i))
+                {
+                        std::cout<<"jogging robot : " << robot_rig->robots[id_robot_for_jog].name << std::endl;                
+                }
+
+            }
+
+            
+            ImGui::Button(" X+ ");
+            if(ImGui::IsItemActive()) 
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogXPlus);
+                usleep(1000*100);
+            }            
+            ImGui::SameLine(0.0f,5.0f);
+            ImGui::Button(" X- ");
+            if(ImGui::IsItemActive())
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogXMinus);
+                usleep(1000*100);            
+            }
+
+            ImGui::Button(" Y+ ");
+            if(ImGui::IsItemActive()) 
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogYPlus);
+                usleep(1000*100);
+            }            
+            ImGui::SameLine(0.0f,5.0f);
+            ImGui::Button(" Y- ");
+            if(ImGui::IsItemActive())
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogYMinus);
+                usleep(1000*100);            
+            }
+
+            ImGui::Button(" Z+ ");
+            if(ImGui::IsItemActive()) 
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogZPlus);
+                usleep(1000*100);
+            }            
+            ImGui::SameLine(0.0f,5.0f);
+            ImGui::Button(" Z- ");
+            if(ImGui::IsItemActive())
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogZMinus);
+                usleep(1000*100);            
+            }
+
+            ImGui::Button(" RX+ ");
+            if(ImGui::IsItemActive()) 
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogRXPlus);
+                usleep(1000*100);
+            }            
+            ImGui::SameLine(0.0f,5.0f);
+            ImGui::Button(" RX- ");
+            if(ImGui::IsItemActive())
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogRXMinus);
+                usleep(1000*100);            
+            }
+
+            ImGui::Button(" RY+ ");
+            if(ImGui::IsItemActive()) 
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogRYPlus);
+                usleep(1000*100);
+            }            
+            ImGui::SameLine(0.0f,5.0f);
+            ImGui::Button(" RY- ");
+            if(ImGui::IsItemActive())
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogRYMinus);
+                usleep(1000*100);            
+            }
+
+            ImGui::Button(" RZ+ ");
+            if(ImGui::IsItemActive()) 
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogRZPlus);
+                usleep(1000*100);
+            }            
+            ImGui::SameLine(0.0f,5.0f);
+            ImGui::Button(" RZ- ");
+            if(ImGui::IsItemActive())
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogRZMinus);
+                usleep(1000*100);            
+            }
+
+            ImGui::NewLine();
+            ImGui::NewLine();
+    
+
+            ImGui::Button(" J1+ ");
+            if(ImGui::IsItemActive()) 
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogJ1Plus);
+                usleep(1000*100);
+            }            
+            ImGui::SameLine(0.0f,5.0f);
+            ImGui::Button(" J1- ");
+            if(ImGui::IsItemActive())
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogJ1Minus);
+                usleep(1000*100);            
+            }
+            
+            ImGui::Button(" J2+ ");
+            if(ImGui::IsItemActive()) 
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogJ2Plus);
+                usleep(1000*100);
+            }
+            ImGui::SameLine(0.0f,5.0f);
+            ImGui::Button(" J2- ");
+            if(ImGui::IsItemActive())
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogJ2Minus);
+                usleep(1000*100);            
+            }
+            ImGui::Button(" J3+ ");
+            if(ImGui::IsItemActive()) 
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogJ3Plus);
+                usleep(1000*100);
+            }
+            ImGui::SameLine(0.0f,5.0f);
+            ImGui::Button(" J3- ");
+            if(ImGui::IsItemActive())
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogJ3Minus);
+                usleep(1000*100);            
+            }
+            ImGui::Button(" J4+ ");
+            if(ImGui::IsItemActive()) 
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogJ4Plus);
+                usleep(1000*100);
+            }
+            ImGui::SameLine(0.0f,5.0f);
+            ImGui::Button(" J4- ");
+            if(ImGui::IsItemActive())
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogJ4Minus);
+                usleep(1000*100);            
+            }
+            ImGui::Button(" J5+ ");
+            if(ImGui::IsItemActive()) 
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogJ5Plus);
+                usleep(1000*100);
+            }
+            ImGui::SameLine(0.0f,5.0f);
+            ImGui::Button(" J5- ");
+            if(ImGui::IsItemActive())
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogJ5Minus);
+                usleep(1000*100);            
+            }
+            ImGui::Button(" J6+ ");
+            if(ImGui::IsItemActive()) 
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogJ6Plus);
+                usleep(1000*100);
+            }
+            ImGui::SameLine(0.0f,5.0f);
+            ImGui::Button(" J6- ");
+            if(ImGui::IsItemActive())
+            {
+                robot_rig->robots[id_robot_for_jog].queue->push(JogJ6Minus);
+                usleep(1000*100);            
+            }
+            
+            
+
+            ImGui::End();
+
         }
 
         render_a_frame(window);

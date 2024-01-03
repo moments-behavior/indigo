@@ -10,9 +10,10 @@ static double full_zero_j[6]    = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 static double home_j[6] = {0,-1.5708,1.5708,-1.5708,-1.5708,1.5708};
 static double table_mid_j[6]    = {1.04454,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
 static double doorstep_j[6]     = {2.29238,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
-static double delta_z           = 0.02;
-static int    FLAG_UP           = 1;
-static int    FLAG_DOWN         = -1;
+static double delta_z           = 0.02; 
+static double delta_jog_tcp_pos         = 0.002;
+static double delta_jog_tcp_rot         = 0.02;
+static double delta_jog_joint           = 0.02;
 
 // out of camera 
 static double out_of_camera_low_j[6] = {-2.73414117494692, -0.6638696950725098, -2.0104260444641113, -2.061733385125631, 1.5940773487091064, -1.2271245161639612};
@@ -270,6 +271,127 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     go_above_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, ball, robot_speed, robot_acc);
                     break;
                 }
+                case JogZPlus:
+                {
+                    jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_pos,ID_AXIS_Z,FLAG_UP);
+                    break;
+                }
+                case JogZMinus:
+                {
+                    jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_pos,ID_AXIS_Z,FLAG_DOWN);
+                    break;
+                }
+                case JogYPlus:
+                {
+                    jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_pos,ID_AXIS_Y,FLAG_UP);
+                    break;
+                }
+                case JogYMinus:
+                {
+                    jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_pos,ID_AXIS_Y,FLAG_DOWN);
+                    break;
+                }
+                case JogXPlus:
+                {
+                    jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_pos,ID_AXIS_X,FLAG_UP);
+                    break;
+                }
+                case JogXMinus:
+                {
+                    jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_pos,ID_AXIS_X,FLAG_DOWN);
+                    break;
+                }
+                case JogRZPlus:
+                {
+                    jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_rot,ID_AXIS_RZ,FLAG_UP);
+                    break;
+                }
+                case JogRZMinus:
+                {
+                    jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_rot,ID_AXIS_RZ,FLAG_DOWN);
+                    break;
+                }
+                case JogRYPlus:
+                {
+                    jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_rot,ID_AXIS_RY,FLAG_UP);
+                    break;
+                }
+                case JogRYMinus:
+                {
+                    jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_rot,ID_AXIS_RY,FLAG_DOWN);
+                    break;
+                }
+                case JogRXPlus:
+                {
+                    jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_rot,ID_AXIS_RX,FLAG_UP);
+                    break;
+                }
+                case JogRXMinus:
+                {
+                    jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_rot,ID_AXIS_RX,FLAG_DOWN);
+                    break;
+                }
+                case JogJ1Plus:
+                {
+                    jog_joints(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_joint,ID_AXIS_J1,FLAG_UP);
+                    break;
+                }
+                case JogJ1Minus:
+                {
+                    jog_joints(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_joint,ID_AXIS_J1,FLAG_DOWN);
+                    break;
+                }
+                case JogJ2Plus:
+                {
+                    jog_joints(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_joint,ID_AXIS_J2,FLAG_UP);
+                    break;
+                }
+                case JogJ2Minus:
+                {
+                    jog_joints(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_joint,ID_AXIS_J2,FLAG_DOWN);
+                    break;
+                }   
+                case JogJ3Plus:
+                {
+                    jog_joints(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_joint,ID_AXIS_J3,FLAG_UP);
+                    break;
+                }   
+                case JogJ3Minus:
+                {
+                    jog_joints(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_joint,ID_AXIS_J3,FLAG_DOWN);
+                    break;
+                }   
+                case JogJ4Plus:
+                {
+                    jog_joints(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_joint,ID_AXIS_J4,FLAG_UP);
+                    break;
+                }
+                case JogJ4Minus:
+                {
+                    jog_joints(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_joint,ID_AXIS_J4,FLAG_DOWN);
+                    break;
+                }
+                case JogJ5Plus:
+                {
+                    jog_joints(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_joint,ID_AXIS_J5,FLAG_UP);
+                    break;
+                }
+                case JogJ5Minus:
+                {
+                    jog_joints(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_joint,ID_AXIS_J5,FLAG_DOWN);
+                    break;
+                }
+                case JogJ6Plus:
+                {
+                    jog_joints(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_joint,ID_AXIS_J6,FLAG_UP);
+                    break;
+                }   
+                case JogJ6Minus:
+                {
+                    jog_joints(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_joint,ID_AXIS_J6,FLAG_DOWN);
+                    break;
+                }
+
             }
         }
 
