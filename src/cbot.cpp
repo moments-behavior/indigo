@@ -113,9 +113,9 @@ int main(int argc, const char** argv)
     // initialize ramp
     // RobotTCP robot_tcp[3];
     
-    // Curriculum exp_curr;
-    // std::string curriculum_file = "config/exp_three_robots.json";
-    // load_exp_three_robots(curriculum_file, &exp_curr);
+    Curriculum exp_curr;
+    std::string curriculum_file = "config/exp_touch_training_one_robot.json";
+    load_touch_training_one_robot(curriculum_file, &exp_curr);
  
     Ball balls[2];
     float ball_pos_x[2] = {-0.1, 0.1};

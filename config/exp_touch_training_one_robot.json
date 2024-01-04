@@ -1,0 +1,21 @@
+{
+    "near_trials": 
+    [
+            { "ball_xy": [0,0]}, 
+            { "ball_xy": [0,0]}
+            
+    ],
+    "mid_trials": 
+    [
+            { "ball_xy": [0,0]}, 
+            { "ball_xy": [0,0]}
+            
+    ],
+    "far_trials": 
+    [
+            { "ball_xy": [0,0]}, 
+            { "ball_xy": [0,0]}
+            
+    ]
+
+}
