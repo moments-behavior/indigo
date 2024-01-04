@@ -5,12 +5,29 @@
 #include <ur_rtde/rtde_control_interface.h>
 #include <ur_rtde/rtde_receive_interface.h>
 #include <ur_rtde/robotiq_gripper.h>
+#include <ur_rtde/dashboard_client.h>
 #include <iostream>
 #include <string>
 #include "math.h"
 
 using namespace ur_rtde;
 using namespace std::chrono;
+
+static int    FLAG_UP           = 1;
+static int    FLAG_DOWN         = -1;
+static int    ID_AXIS_X         = 0;
+static int    ID_AXIS_Y         = 1;
+static int    ID_AXIS_Z         = 2;
+static int    ID_AXIS_RX        = 3;
+static int    ID_AXIS_RY        = 4;
+static int    ID_AXIS_RZ        = 5;
+static int    ID_AXIS_J1        = 0;
+static int    ID_AXIS_J2        = 1;
+static int    ID_AXIS_J3        = 2;
+static int    ID_AXIS_J4        = 3;
+static int    ID_AXIS_J5        = 4;
+static int    ID_AXIS_J6        = 5;
+
 
 
 struct PathPoint {
@@ -35,6 +52,32 @@ enum ActionPrimitives {
     GoRandFar,
     GoUp,
     GoDown,
+    GoAboveBall,
+    GoPickBall,
+    JogZPlus,
+    JogZMinus,
+    JogYPlus,
+    JogYMinus,
+    JogXPlus,
+    JogXMinus,
+    JogRZPlus,
+    JogRZMinus,
+    JogRYPlus,
+    JogRYMinus,
+    JogRXPlus,
+    JogRXMinus,
+    JogJ1Plus,
+    JogJ1Minus,
+    JogJ2Plus,
+    JogJ2Minus,
+    JogJ3Plus,
+    JogJ3Minus,
+    JogJ4Plus,
+    JogJ4Minus,
+    JogJ5Plus,
+    JogJ5Minus,
+    JogJ6Plus,
+    JogJ6Minus,
 };
 
 
@@ -43,6 +86,8 @@ struct ControlState {
     bool offline_mode;
     bool stop;
     bool jogging;
+    bool is_dashboard_connected;
+
 };
 
 void print_status(int status);

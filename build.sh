@@ -1,3 +1,4 @@
+clear
 mkdir -p targets;
 rm -f targets/cbot;
 DIR_ENET="third_party/EnetCsharp"
