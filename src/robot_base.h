@@ -6,6 +6,7 @@
 #include "json.hpp"
 using json = nlohmann::json;
 #include <pthread.h> 
+#include <random>
 
 // DS for coordinate transforms
 struct RobotTransforms
@@ -28,7 +29,8 @@ struct RobotData
     bool sync_virtual_robot;
     TSQueue<int>* queue;
     std::thread* thread;
-    RobotPoseInfo robot_pose_info;
+    RobotPoseInfo current_robot_pose_info;
+    RobotPoseInfo target_robot_pose_info;
 };
 
 
@@ -121,6 +123,13 @@ struct Curriculum
     int num_near_trials;
     int num_mid_trials;
     int num_far_trials;
+    std::default_random_engine generator;
+    std::uniform_int_distribution<int> pdist_near;
+    std::uniform_int_distribution<int> pdist_mid;
+    std::uniform_int_distribution<int> pdist_far;
+    int which_near_trial = -1;
+    int which_mid_trial = -1;
+    int which_far_trial = -1;
 };
 
 
@@ -281,6 +290,10 @@ void load_touch_training_one_robot(std::string file_name, Curriculum* curr)
     curr->near_trials = (Trial*)malloc(sizeof(Trial) * curr->num_near_trials);
     curr->mid_trials = (Trial*)malloc(sizeof(Trial) * curr->num_mid_trials);
     curr->far_trials = (Trial*)malloc(sizeof(Trial) * curr->num_far_trials);
+
+    curr->pdist_near = std::uniform_int_distribution<int>(0, curr->num_near_trials - 1);
+    curr->pdist_mid = std::uniform_int_distribution<int>(0, curr->num_mid_trials - 1);  
+    curr->pdist_far = std::uniform_int_distribution<int>(0, curr->num_far_trials - 1);
 
     for (int i = 0; i < curr->num_near_trials; i++) {
         curr->near_trials[i].ball_xy.x = curriculum_json["near_trials"][i]["ball_xy"][0];

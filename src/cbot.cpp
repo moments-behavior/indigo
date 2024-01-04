@@ -24,6 +24,7 @@
 #include "robot_thread.h"
 #include "network.h"
 #include "shelter_thread.h"
+#include <random>
 
 
 // A nice way of printing out the system time
@@ -258,19 +259,19 @@ int main(int argc, const char** argv)
             ImGui::SameLine(0.0f, 50.0f);
             if (ImGui::Button("_home_"))
             {
-                // .push(GoHome);                
+                robot_rig->robots[0].queue->push(GoHome);                
             }
 
             ImGui::SameLine(0.0f, 50.0f);
             if (ImGui::Button("_center_"))
             {
-                // .push(GoTableMid);
+                robot_rig->robots[0].queue->push(GoTableMid); 
             }
 
             ImGui::SameLine(0.0f, 50.0f);
             if (ImGui::Button("_door_"))
             {
-                // .push(GoDoorStep);
+                robot_rig->robots[0].queue->push(GoDoorStep); 
             }
                     
             
@@ -280,18 +281,30 @@ int main(int argc, const char** argv)
             ImGui::SameLine(0.0f, 50.0f);
             if (ImGui::Button("_near_"))
             {
-                // .push(GoRandNear);
+                exp_curr.which_near_trial = exp_curr.pdist_near(exp_curr.generator);
+                robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[0] = exp_curr.near_trials[exp_curr.which_near_trial].ball_xy.x;
+                robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[1] = exp_curr.near_trials[exp_curr.which_near_trial].ball_xy.y;
+                robot_rig->robots[0].queue->push(GoToTargetPoseWrtRig);
+                std::cout << "going to x = " << robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[0] << ", y = " << robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[1] << std::endl;
             }
 
             ImGui::SameLine(0.0f, 50.0f);
             if (ImGui::Button("_mid_"))
             {
-                // .push(GoRandMid);
+                exp_curr.which_mid_trial = exp_curr.pdist_mid(exp_curr.generator);
+                robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[0] = exp_curr.mid_trials[exp_curr.which_mid_trial].ball_xy.x;
+                robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[1] = exp_curr.mid_trials[exp_curr.which_mid_trial].ball_xy.y;
+                robot_rig->robots[0].queue->push(GoToTargetPoseWrtRig);
+                std::cout << "going to x = " << robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[0] << ", y = " << robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[1] << std::endl;
             }
             ImGui::SameLine(0.0f, 50.0f);
             if (ImGui::Button("_far_"))
             {
-                // .push(GoRandMid);
+                exp_curr.which_far_trial = exp_curr.pdist_far(exp_curr.generator);
+                robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[0] = exp_curr.far_trials[exp_curr.which_far_trial].ball_xy.x;
+                robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[1] = exp_curr.far_trials[exp_curr.which_far_trial].ball_xy.y;
+                robot_rig->robots[0].queue->push(GoToTargetPoseWrtRig);
+                std::cout << "going to x = " << robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[0] << ", y = " << robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[1] << std::endl;
             }
 
              
@@ -1070,7 +1083,7 @@ int main(int argc, const char** argv)
                 robot_rig->robots[id_robot_for_jog].queue->push(JogXMinus);
                 usleep(1000*100);            
             }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f (%1.4f)", robot_rig->robots[id_robot_for_jog].robot_pose_info.tcp_wrt_base[0], robot_rig->robots[id_robot_for_jog].robot_pose_info.tcp_wrt_rig[0]); 
+            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f (%1.4f)", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_base[0], robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_rig[0]); 
             
             ImGui::Button("  Y+ ");
             if(ImGui::IsItemActive()) 
@@ -1085,7 +1098,7 @@ int main(int argc, const char** argv)
                 robot_rig->robots[id_robot_for_jog].queue->push(JogYMinus);
                 usleep(1000*100);            
             }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f (%1.4f)", robot_rig->robots[id_robot_for_jog].robot_pose_info.tcp_wrt_base[1], robot_rig->robots[id_robot_for_jog].robot_pose_info.tcp_wrt_rig[1]); 
+            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f (%1.4f)", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_base[1], robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_rig[1]); 
             
             ImGui::Button("  Z+ ");
             if(ImGui::IsItemActive()) 
@@ -1100,7 +1113,7 @@ int main(int argc, const char** argv)
                 robot_rig->robots[id_robot_for_jog].queue->push(JogZMinus);
                 usleep(1000*100);            
             }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f (%1.4f)", robot_rig->robots[id_robot_for_jog].robot_pose_info.tcp_wrt_base[2], robot_rig->robots[id_robot_for_jog].robot_pose_info.tcp_wrt_rig[2]); 
+            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f (%1.4f)", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_base[2], robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_rig[2]); 
 
             ImGui::Button(" RX+ ");
             if(ImGui::IsItemActive()) 
@@ -1115,7 +1128,7 @@ int main(int argc, const char** argv)
                 robot_rig->robots[id_robot_for_jog].queue->push(JogRXMinus);
                 usleep(1000*100);            
             }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].robot_pose_info.tcp_wrt_base[3]); 
+            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_base[3]); 
             
             ImGui::Button(" RY+ ");
             if(ImGui::IsItemActive()) 
@@ -1130,7 +1143,7 @@ int main(int argc, const char** argv)
                 robot_rig->robots[id_robot_for_jog].queue->push(JogRYMinus);
                 usleep(1000*100);            
             }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].robot_pose_info.tcp_wrt_base[4]); 
+            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_base[4]); 
             
             ImGui::Button(" RZ+ ");
             if(ImGui::IsItemActive()) 
@@ -1145,7 +1158,7 @@ int main(int argc, const char** argv)
                 robot_rig->robots[id_robot_for_jog].queue->push(JogRZMinus);
                 usleep(1000*100);            
             }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].robot_pose_info.tcp_wrt_base[5]); 
+            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_base[5]); 
 
             ImGui::NewLine();
             ImGui::NewLine();
@@ -1164,7 +1177,7 @@ int main(int argc, const char** argv)
                 robot_rig->robots[id_robot_for_jog].queue->push(JogJ1Minus);
                 usleep(1000*100);            
             }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].robot_pose_info.joint_position[0]); 
+            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.joint_position[0]); 
 
             ImGui::Button(" J2+ ");
             if(ImGui::IsItemActive()) 
@@ -1179,7 +1192,7 @@ int main(int argc, const char** argv)
                 robot_rig->robots[id_robot_for_jog].queue->push(JogJ2Minus);
                 usleep(1000*100);            
             }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].robot_pose_info.joint_position[1]); 
+            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.joint_position[1]); 
 
             ImGui::Button(" J3+ ");
             if(ImGui::IsItemActive()) 
@@ -1194,7 +1207,7 @@ int main(int argc, const char** argv)
                 robot_rig->robots[id_robot_for_jog].queue->push(JogJ3Minus);
                 usleep(1000*100);            
             }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].robot_pose_info.joint_position[2]); 
+            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.joint_position[2]); 
 
             ImGui::Button(" J4+ ");
             if(ImGui::IsItemActive()) 
@@ -1209,7 +1222,7 @@ int main(int argc, const char** argv)
                 robot_rig->robots[id_robot_for_jog].queue->push(JogJ4Minus);
                 usleep(1000*100);            
             }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].robot_pose_info.joint_position[3]); 
+            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.joint_position[3]); 
 
             ImGui::Button(" J5+ ");
             if(ImGui::IsItemActive()) 
@@ -1224,7 +1237,7 @@ int main(int argc, const char** argv)
                 robot_rig->robots[id_robot_for_jog].queue->push(JogJ5Minus);
                 usleep(1000*100);            
             }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].robot_pose_info.joint_position[4]); 
+            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.joint_position[4]); 
 
             ImGui::Button(" J6+ ");
             if(ImGui::IsItemActive()) 
@@ -1239,7 +1252,7 @@ int main(int argc, const char** argv)
                 robot_rig->robots[id_robot_for_jog].queue->push(JogJ6Minus);
                 usleep(1000*100);            
             }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].robot_pose_info.joint_position[5]); 
+            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.joint_position[5]); 
             
             ImGui::End();
 

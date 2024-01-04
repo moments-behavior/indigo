@@ -248,6 +248,13 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     go_above_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, ball, robot_speed, robot_acc);
                     break;
                 }
+                case GoToTargetPoseWrtRig:
+                {
+                    std::cout << "GoToTargetPoseWrtRig" << std::endl;
+                    vec3 target_tcp_wrt_rig = {robot->target_robot_pose_info.tcp_wrt_rig[0], robot->target_robot_pose_info.tcp_wrt_rig[1], robot->target_robot_pose_info.tcp_wrt_rig[2]};
+                    go_to_target_pose_wrt_rig(&robot_control, &robot_receive, &robot->transforms, &robot->control_state, target_tcp_wrt_rig, robot_speed, robot_acc);
+                    break;
+                }
                 case JogZPlus:
                 {
                     jog_tcp(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_jog_tcp_pos,ID_AXIS_Z,FLAG_UP);
@@ -371,14 +378,7 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
             
             }
         
-            // obtain tcp_wrt_rig from tcp_wrt_base
-            vec3 tcp_wrt_base = {robot->robot_pose_info.tcp_wrt_base[0],
-                                 robot->robot_pose_info.tcp_wrt_base[1],
-                                 robot->robot_pose_info.tcp_wrt_base[2]};
-            vec3 tcp_wrt_rig = point_base2rig(&robot->transforms,tcp_wrt_base);
-            robot->robot_pose_info.tcp_wrt_rig[0] = tcp_wrt_rig.x;
-            robot->robot_pose_info.tcp_wrt_rig[1] = tcp_wrt_rig.y;
-            robot->robot_pose_info.tcp_wrt_rig[2] = tcp_wrt_rig.z;
+            
             
         }
 
