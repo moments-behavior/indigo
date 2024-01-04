@@ -28,6 +28,7 @@ struct RobotData
     bool sync_virtual_robot;
     TSQueue<int>* queue;
     std::thread* thread;
+    RobotPoseInfo robot_pose_info;
 };
 
 
@@ -300,25 +301,6 @@ void load_touch_training_one_robot(std::string file_name, Curriculum* curr)
     }
 }
 
-// void load_exp_three_robots(std::string file_name, Curriculum* curr)
-// {
-//     std::ifstream f(file_name);
-//     json curriculum_json = json::parse(f);
-//     curr->num_trials = curriculum_json["trials"].size();
-
-//     // allocate memory to hold trials 
-//     curr->name = (char*) malloc(100 * sizeof(char));
-//     strncpy(curr->name, file_name.c_str(), 100);
-//     curr->trials = (Trial*)malloc(sizeof(Trial) * curr->num_trials);
-
-//     for (int i = 0; i < curr->num_trials; i++) {
-//         curr->trials[i].robot_id = curriculum_json["trials"][i]["robot_id"];
-//         curr->trials[i].ramp_xyz.x = curriculum_json["trials"][i]["ramp_xyz"][0];
-//         curr->trials[i].ramp_xyz.y = curriculum_json["trials"][i]["ramp_xyz"][1];
-//         curr->trials[i].ramp_xyz.z = curriculum_json["trials"][i]["ramp_xyz"][2];
-//         curr->trials[i].ramp_rz = radians(curriculum_json["trials"][i]["ramp_rz"]);
-//     }
-// }
 
 void trial_update_mj_balls(Ball* balls, mj_context* mj_c)
 {

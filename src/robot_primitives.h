@@ -9,16 +9,31 @@ void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, RobotGripper
 {
     while(robot->control_state.activate) {
         if (robot->sync_virtual_robot) {
-            std::vector<double> current_pos = robot_receive->getActualQ();
-            for (int i=0; i < current_pos.size(); i++) {
-                joint_position[i] = current_pos[i];
+            std::vector<double> current_joint_pos = robot_receive->getActualQ();
+            for (int i=0; i < current_joint_pos.size(); i++) {
+                joint_position[i] = current_joint_pos[i];
+                robot->robot_pose_info.joint_position[i] = current_joint_pos[i];
             }
 
             if (!robot->control_state.offline_mode) {
                 joint_position[6] = robot_gripper->getCurrentPosition();
+                robot->robot_pose_info.joint_position[6] = joint_position[6];
+            }
+
+            std::vector<double> current_tcp_pose = robot_receive->getActualTCPPose();
+            for (int i=0; i < current_tcp_pose.size(); i++) {
+                robot->robot_pose_info.tcp_wrt_base[i] = current_tcp_pose[i];
             }
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        // obtain tcp_wrt_rig from tcp_wrt_base
+        vec3 tcp_wrt_base = {robot->robot_pose_info.tcp_wrt_base[0],
+                                robot->robot_pose_info.tcp_wrt_base[1],
+                                robot->robot_pose_info.tcp_wrt_base[2]};
+        vec3 tcp_wrt_rig = point_base2rig(&robot->transforms,tcp_wrt_base);
+        robot->robot_pose_info.tcp_wrt_rig[0] = tcp_wrt_rig.x;
+        robot->robot_pose_info.tcp_wrt_rig[1] = tcp_wrt_rig.y;
+        robot->robot_pose_info.tcp_wrt_rig[2] = tcp_wrt_rig.z;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
 }
 
@@ -214,8 +229,8 @@ void tcp_from(RTDEControlInterface* robot_control, double* to_tcp, double* from_
     }
 }
 
-// TODO: show pose in robot base origin and also mujoco origin
-void get_robot_state(RTDEReceiveInterface* robot_receive, char* robot_name, RobotTransforms* tf)//, mat3 rotation_matrix, vec3 tvec)
+
+void get_robot_state(RTDEReceiveInterface* robot_receive, char* robot_name, RobotTransforms* tf,bool do_poll=true)//, mat3 rotation_matrix, vec3 tvec)
 {
     std::vector<double> robot_tcp_pose = robot_receive->getActualTCPPose();
     std::vector<double> robot_joint_q = robot_receive->getActualQ();
