@@ -636,18 +636,13 @@ int main(int argc, const char** argv)
             }
             ImGui::SameLine(0.0f,5.0f);
             ImGui::Text("Ball position: x = %f, y = %f", balls[0].rig_position.x, balls[0].rig_position.y);
-            
+
             for (u32 i = 0; i < robot_rig->num_robots; i++) 
             {                
                 std::string bname = std::string(robot_rig->robots[i].name) + " go pick";
                 if (ImGui::Button(bname.c_str()))
                 {
-                    // need a check to to makes sure that the robot is above the table before going to get the balls                
-                    // debug: position info
-                    // vec3 ball_pos_now = {ball_pos_x[ball_idx], ball_pos_y[ball_idx], 0.0};
-                    // ball_pos_now = point_rig2base(&robot_rig->robots[i].transforms, ball_pos_now);
-                    // std::cout <<"ball position w.r.t " << robot_rig->robots[i].name << " base : {" << ball_pos_now.x << ", " << ball_pos_now.y << ", " << ball_pos_now.z << "}" <<  std::endl;
-                    
+                    // need a check to to makes sure that the robot is above the table before going to get the balls                                    
                     robot_rig->robots[i].queue->push(OpenGripper);                    
                     robot_rig->robots[i].queue->push(GoPick);
                     sleep(0.25);
@@ -658,11 +653,6 @@ int main(int argc, const char** argv)
                 if (ImGui::Button(bname.c_str()))
                 {
                     // need a check to to makes sure that the robot is above the table before going to get the balls
-                    // debug: position info
-                    // vec3 ball_pos_target = {ball_pos_x[ball_idx], ball_pos_y[ball_idx], 0.0};
-                    // ball_pos_target = point_rig2base(&robot_rig->robots[i].transforms, ball_pos_target);
-                    // std::cout <<"ball position w.r.t " << robot_rig->robots[i].name << " base : {" << ball_pos_target.x << ", " << ball_pos_target.y << ", " << ball_pos_target.z << "}" <<  std::endl;
-                    
                     robot_rig->robots[i].queue->push(CloseGripper);                    
                     robot_rig->robots[i].queue->push(GoPlace);
                     sleep(0.25);

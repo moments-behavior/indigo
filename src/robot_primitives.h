@@ -173,9 +173,7 @@ void go_to_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot
 
     // calculate the ball position in base space
     vec3 ball_pos_rig = {balls[0].rig_position.x, balls[0].rig_position.y, balls[0].rig_position.z};
-    std::cout<<"ball_pos_rig: "<<ball_pos_rig.x<<" "<<ball_pos_rig.y<<" "<<ball_pos_rig.z<<std::endl;
     vec3 ball_pos_base = point_rig2base(tf,ball_pos_rig);
-    std::cout<<"ball_pos_base: "<<ball_pos_base.x<<" "<<ball_pos_base.y<<" "<<ball_pos_base.z<<std::endl;
     
     // query the tcp pose
     std::vector<double>current_tcp_pose = robot_receive->getActualTCPPose();    
