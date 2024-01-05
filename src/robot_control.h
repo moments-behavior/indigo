@@ -54,6 +54,8 @@ enum ActionPrimitives {
     GoDown,
     GoAboveBall,
     GoPickBall,
+    GoToTargetPoseWrtRig,
+    GoToTargetPoseWrtBase,
     JogZPlus,
     JogZMinus,
     JogYPlus,
@@ -87,6 +89,14 @@ struct ControlState {
     bool stop;
     bool jogging;
     bool is_dashboard_connected;
+
+};
+
+//TODO: add a startup sequence to poll all these values and set them
+struct RobotPoseInfo{
+    f32  joint_position[7]{0}; //last one for the gripper
+    f32  tcp_wrt_base[6]{0};
+    f32  tcp_wrt_rig[6]{0};
 
 };
 

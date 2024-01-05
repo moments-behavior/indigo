@@ -6,6 +6,7 @@
 #include "json.hpp"
 using json = nlohmann::json;
 #include <pthread.h> 
+#include <random>
 
 // DS for coordinate transforms
 struct RobotTransforms
@@ -28,6 +29,8 @@ struct RobotData
     bool sync_virtual_robot;
     TSQueue<int>* queue;
     std::thread* thread;
+    RobotPoseInfo current_robot_pose_info;
+    RobotPoseInfo target_robot_pose_info;
 };
 
 
@@ -84,8 +87,7 @@ struct RobotRig
 struct Trial 
 {
     int robot_id;
-    vec3 ramp_xyz;
-    f32 ramp_rz;
+    vec3 ball_xy;
 };
 
 
@@ -115,8 +117,19 @@ struct TrialData
 struct Curriculum
 {
     char* name;
-    Trial* trials;
-    int num_trials;
+    Trial* near_trials;
+    Trial* mid_trials;
+    Trial* far_trials;
+    int num_near_trials;
+    int num_mid_trials;
+    int num_far_trials;
+    std::default_random_engine generator;
+    std::uniform_int_distribution<int> pdist_near;
+    std::uniform_int_distribution<int> pdist_mid;
+    std::uniform_int_distribution<int> pdist_far;
+    int which_near_trial = -1;
+    int which_mid_trial = -1;
+    int which_far_trial = -1;
 };
 
 
@@ -201,18 +214,18 @@ void initialize_dashboard(RobotDashboard* dashboard, const char* name , const ch
 void initialize_robot_rig_2w330(RobotRig* robot_rig)
 {
     // setup dashboards
-    robot_rig->num_dashboards = 2;
+    robot_rig->num_dashboards = 1;
     robot_rig->dashboards = (RobotDashboard *)malloc(sizeof(RobotDashboard) * robot_rig->num_dashboards);
 
     initialize_dashboard(&robot_rig->dashboards[0],"dan", "192.168.1.50",29999, "192.168.56.101",29999);
-    initialize_dashboard(&robot_rig->dashboards[1],"ima", "192.168.1.51",29999, "192.168.56.102", 29999);
+    // initialize_dashboard(&robot_rig->dashboards[1],"ima", "192.168.1.51",29999, "192.168.56.102", 29999);
 
     // setup robots
-    robot_rig->num_robots = 2;
+    robot_rig->num_robots = 1;
     robot_rig->robots     = (RobotData *)malloc(sizeof(RobotData) * robot_rig->num_robots);
     
     initialize_robot(&robot_rig->robots[0], "dan", "192.168.1.50", "192.168.56.101");
-    initialize_robot(&robot_rig->robots[1], "ima", "192.168.1.51", "192.168.56.102");
+    // initialize_robot(&robot_rig->robots[1], "ima", "192.168.1.51", "192.168.56.102");
 
 }
 
@@ -263,25 +276,44 @@ void initialize_balls(Ball* balls, mj_context* mj_c)
 // }
 
 // TODO: consider loading with binary using flatbuffer, rather than json
-void load_exp_three_robots(std::string file_name, Curriculum* curr)
+void load_touch_training_one_robot(std::string file_name, Curriculum* curr)
 {
     std::ifstream f(file_name);
     json curriculum_json = json::parse(f);
-    curr->num_trials = curriculum_json["trials"].size();
+    curr->num_near_trials = curriculum_json["near_trials"].size();
+    curr->num_mid_trials = curriculum_json["mid_trials"].size();
+    curr->num_far_trials = curriculum_json["far_trials"].size();
 
     // allocate memory to hold trials 
     curr->name = (char*) malloc(100 * sizeof(char));
     strncpy(curr->name, file_name.c_str(), 100);
-    curr->trials = (Trial*)malloc(sizeof(Trial) * curr->num_trials);
+    curr->near_trials = (Trial*)malloc(sizeof(Trial) * curr->num_near_trials);
+    curr->mid_trials = (Trial*)malloc(sizeof(Trial) * curr->num_mid_trials);
+    curr->far_trials = (Trial*)malloc(sizeof(Trial) * curr->num_far_trials);
 
-    for (int i = 0; i < curr->num_trials; i++) {
-        curr->trials[i].robot_id = curriculum_json["trials"][i]["robot_id"];
-        curr->trials[i].ramp_xyz.x = curriculum_json["trials"][i]["ramp_xyz"][0];
-        curr->trials[i].ramp_xyz.y = curriculum_json["trials"][i]["ramp_xyz"][1];
-        curr->trials[i].ramp_xyz.z = curriculum_json["trials"][i]["ramp_xyz"][2];
-        curr->trials[i].ramp_rz = radians(curriculum_json["trials"][i]["ramp_rz"]);
+    curr->pdist_near = std::uniform_int_distribution<int>(0, curr->num_near_trials - 1);
+    curr->pdist_mid = std::uniform_int_distribution<int>(0, curr->num_mid_trials - 1);  
+    curr->pdist_far = std::uniform_int_distribution<int>(0, curr->num_far_trials - 1);
+
+    for (int i = 0; i < curr->num_near_trials; i++) {
+        curr->near_trials[i].ball_xy.x = curriculum_json["near_trials"][i]["ball_xy"][0];
+        curr->near_trials[i].ball_xy.y = curriculum_json["near_trials"][i]["ball_xy"][1];
+        curr->near_trials[i].ball_xy.z = 0;
+    }
+
+    for (int i = 0; i < curr->num_mid_trials; i++) {
+        curr->mid_trials[i].ball_xy.x = curriculum_json["mid_trials"][i]["ball_xy"][0];
+        curr->mid_trials[i].ball_xy.y = curriculum_json["mid_trials"][i]["ball_xy"][1];
+        curr->mid_trials[i].ball_xy.z = 0;
+    }
+
+    for (int i = 0; i < curr->num_far_trials; i++) {
+        curr->far_trials[i].ball_xy.x = curriculum_json["far_trials"][i]["ball_xy"][0];
+        curr->far_trials[i].ball_xy.y = curriculum_json["far_trials"][i]["ball_xy"][1];
+        curr->far_trials[i].ball_xy.z = 0;
     }
 }
+
 
 void trial_update_mj_balls(Ball* balls, mj_context* mj_c)
 {
