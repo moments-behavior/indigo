@@ -180,7 +180,7 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
     RTDEReceiveInterface robot_receive(work_ip);
     RobotGripper gripper(work_ip, 63352, true, &joint_position[6], gripper_velocity, robot->control_state.offline_mode);
     
-    Ball* ball = &(*balls)[robot_idx];
+    Ball* ball = &(*balls)[0];
 
     std::thread virtual_robot_thread = std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper, joint_position, robot);
         
