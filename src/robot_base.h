@@ -69,7 +69,7 @@ struct Ball
 {
     BallState state;
     u32 index = 0; 
-    vec3 rig_position = {0.0, 0.0, 0.0};
+    vec3 rig_position = {0.0, 0.0, 0.02};
     bool mocap = false;
     int robot_id;
     int mju_id;

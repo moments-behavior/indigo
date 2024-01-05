@@ -185,14 +185,10 @@ void go_to_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot
     ball_hover_pose[4]  = 0.0;  
     ball_hover_pose[5]  = 0.0;    
     ball_hover_pose[2]  = ball_pos_base.z + 0.21;
-    if (place_flag)
-    {
-        ball_hover_pose[2]  = ball_pos_base.z + 0.025;
-    }
 
     // descend to the ball and surround it 
     std::vector<double>ball_surround_pose = ball_hover_pose;
-    ball_surround_pose[2] = 0.008;
+    ball_surround_pose[2]  = ball_pos_base.z - 0.01;
 
     bool at_position = true;
     for (u32 i=0; i < 6; i++) {

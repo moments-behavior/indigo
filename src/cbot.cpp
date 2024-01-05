@@ -632,12 +632,12 @@ int main(int argc, const char** argv)
                 ball_idx = (ball_idx + 1)% num_ball_pos;                      
                 balls[0].rig_position.x = ball_pos_x[ball_idx]; 
                 balls[0].rig_position.y = ball_pos_y[ball_idx];  
-                std::cout <<"respawning ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;   
+                std::cout <<"respawning ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << ", z = " <<balls[0].rig_position.z <<std::endl;   
                     
 
             }
             ImGui::SameLine(0.0f,5.0f);
-            ImGui::Text("Ball position: x = %f, y = %f", balls[0].rig_position.x, balls[0].rig_position.y);
+            ImGui::Text("Ball position: x = %1.3f, y = %1.3f z, = %1.3f", balls[0].rig_position.x, balls[0].rig_position.y,balls[0].rig_position.z);
 
             for (u32 i = 0; i < robot_rig->num_robots; i++) 
             {                
