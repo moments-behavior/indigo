@@ -120,8 +120,10 @@ int main(int argc, const char** argv)
  
     Ball balls[2];
     // float ball_pos_x[2] = {-0.1, 0.1};
-    float ball_pos_x[5] = {-0.1,0.2, 0.1732, 0.1, 0};
-    float ball_pos_y[5] = {0.0,0.0, -0.1, -0.1732, 0.2};
+    // float ball_pos_x[5] = {-0.1,0.2, 0.1732, 0.1, 0};
+    // float ball_pos_y[5] = {0.0,0.0, -0.1, -0.1732, 0.2};
+    float ball_pos_x[5] = {-0.2,-0.1, 0, 0.1, 0.2};
+    float ball_pos_y[5] = {0.0,0.0, 0.0, 0.0, 0.0};
     int num_ball_pos = 5;
     int ball_idx = 0;
     // initialize_balls(balls, &mj_c);
