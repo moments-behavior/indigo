@@ -214,18 +214,18 @@ void initialize_dashboard(RobotDashboard* dashboard, const char* name , const ch
 void initialize_robot_rig_2w330(RobotRig* robot_rig)
 {
     // setup dashboards
-    robot_rig->num_dashboards = 1;
+    robot_rig->num_dashboards = 2;
     robot_rig->dashboards = (RobotDashboard *)malloc(sizeof(RobotDashboard) * robot_rig->num_dashboards);
 
     initialize_dashboard(&robot_rig->dashboards[0],"dan", "192.168.1.50",29999, "192.168.56.101",29999);
-    // initialize_dashboard(&robot_rig->dashboards[1],"ima", "192.168.1.51",29999, "192.168.56.102", 29999);
+    initialize_dashboard(&robot_rig->dashboards[1],"ima", "192.168.1.51",29999, "192.168.56.102", 29999);
 
     // setup robots
-    robot_rig->num_robots = 1;
+    robot_rig->num_robots = 2;
     robot_rig->robots     = (RobotData *)malloc(sizeof(RobotData) * robot_rig->num_robots);
     
     initialize_robot(&robot_rig->robots[0], "dan", "192.168.1.50", "192.168.56.101");
-    // initialize_robot(&robot_rig->robots[1], "ima", "192.168.1.51", "192.168.56.102");
+    initialize_robot(&robot_rig->robots[1], "ima", "192.168.1.51", "192.168.56.102");
 
 }
 
