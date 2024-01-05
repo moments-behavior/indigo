@@ -168,7 +168,7 @@ void jog_joints(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot
 
 }
 
-void go_above_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, RobotTransforms *tf, Ball* balls, f32 robot_speed, f32 robot_acc)
+void go_to_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, RobotTransforms *tf, Ball* balls, f32 robot_speed, f32 robot_acc,int place_flag)
 {
 
     // calculate the ball position in base space
@@ -183,8 +183,12 @@ void go_above_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* ro
     ball_hover_pose[1]  = ball_pos_base.y;
     ball_hover_pose[3]  = 3.14;
     ball_hover_pose[4]  = 0.0;  
-    ball_hover_pose[5]  = 0.0;
-    ball_hover_pose[2]  = ball_pos_base.z + 0.2;
+    ball_hover_pose[5]  = 0.0;    
+    ball_hover_pose[2]  = ball_pos_base.z + 0.21;
+    if (place_flag)
+    {
+        ball_hover_pose[2]  = ball_pos_base.z + 0.025;
+    }
 
     // descend to the ball and surround it 
     std::vector<double>ball_surround_pose = ball_hover_pose;

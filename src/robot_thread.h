@@ -6,14 +6,14 @@ static double above_arena_tcp[6] = {-0.1200158426479981, -0.6039734090245398, 0.
 
 // touch training
 static double full_zero_j[6]    = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-// for touch training
-static double home_j[6]         = {-0.857821,-2.03225,1.74297,0.283105,1.03865,0.00598302};
-static double table_mid_j[6]    = {1.04454,-2.03225,1.74297,0.283105,1.03865,0.00598302};        
-static double doorstep_j[6]     = {2.29238,-1.6347,1.45922,0.174618,2.28659,0.00283544};
+// // for touch training
+// static double home_j[6]         = {-0.857821,-2.03225,1.74297,0.283105,1.03865,0.00598302};
+// static double table_mid_j[6]    = {1.04454,-2.03225,1.74297,0.283105,1.03865,0.00598302};        
+// static double doorstep_j[6]     = {2.29238,-1.6347,1.45922,0.174618,2.28659,0.00283544};
 // for pick and place
-// static double home_j[6] = {0,-1.5708,1.5708,-1.5708,-1.5708,1.5708};
-// static double table_mid_j[6]    = {1.04454,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
-// static double doorstep_j[6]     = {2.29238,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
+static double home_j[6] = {0,-1.5708,1.5708,-1.5708,-1.5708,1.5708};
+static double table_mid_j[6]    = {1.04454,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
+static double doorstep_j[6]     = {2.29238,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
 static double delta_z           = 0.02; 
 static double delta_jog_tcp_pos         = 0.002;
 static double delta_jog_tcp_rot         = 0.02;
@@ -243,9 +243,14 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     go_delta_z(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_z, FLAG_DOWN);
                     break;
                 }
-                case GoAboveBall:
+                 case GoPick:
                 {
-                    go_above_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, ball, robot_speed, robot_acc);
+                    go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, ball, robot_speed, robot_acc,0);
+                    break;
+                }                
+                case GoPlace:
+                {
+                    go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, ball, robot_speed, robot_acc,1);
                     break;
                 }
                 case GoToTargetPoseWrtRig:

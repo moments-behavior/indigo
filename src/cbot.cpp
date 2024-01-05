@@ -119,12 +119,13 @@ int main(int argc, const char** argv)
     load_touch_training_one_robot(curriculum_file, &exp_curr);
  
     Ball balls[2];
-    float ball_pos_x[2] = {-0.1, 0.1};
+    // float ball_pos_x[2] = {-0.1, 0.1};
+    float ball_pos_x[5] = {-0.1,0.2, 0.1732, 0.1, 0};
+    float ball_pos_y[5] = {0.0,0.0, -0.1, -0.1732, 0.2};
+    int num_ball_pos = 5;
     int ball_idx = 0;
-    initialize_balls(balls, &mj_c);
+    // initialize_balls(balls, &mj_c);
     balls[0].rig_position.x = ball_pos_x[ball_idx];
-    // balls[0].rig_position.y ;
-    // initialize_three_ramps(ramps, &mj_c);
 
     // TODO: better gui to match the initial ramp location
     // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
@@ -632,28 +633,38 @@ int main(int argc, const char** argv)
                      
 
             }
-            if (ImGui::Button("Dan go look"))
+            if (ImGui::Button("Dan go pick"))
             {
                 // need a check to to makes sure that the robot is above the table before going to get the balls
                 // std::cout <<"robot moving to table mid"  << std::endl;
                 // robot_rig->robots[0].queue->push(GoTableMid);
                 robot_rig->robots[0].queue->push(OpenGripper);
-                vec3 ball_pos_now = {ball_pos_x[ball_idx], 0.0, 0.0};
+                vec3 ball_pos_now = {ball_pos_x[ball_idx], ball_pos_y[ball_idx], 0.0};
                 ball_pos_now = point_rig2base(&robot_rig->robots[0].transforms, ball_pos_now);
                 std::cout <<"ball position w.r.t dan's base : {" << ball_pos_now.x << ", " << ball_pos_now.y << ", " << ball_pos_now.z << "}" <<  std::endl;
-                robot_rig->robots[0].queue->push(GoAboveBall);
+                robot_rig->robots[0].queue->push(GoPick);
+                sleep(0.25);
+                robot_rig->robots[0].queue->push(CloseGripper);
+                
+
                
             
             }
-            // if (ImGui::Button("Dan go pick"))
-            // {
-            //     vec3 ball_pos_now = {ball_pos_x[ball_idx], 0.0, 0.0};
-            //     ball_pos_now = point_rig2base(&robot_rig->robots[0].transforms, ball_pos_now);
-            //     std::cout <<"ball position w.r.t dan's base : {" << ball_pos_now.x << ", " << ball_pos_now.y << ", " << ball_pos_now.z << "}" <<  std::endl;
-            //     robot_rig->robots[0].queue->push(GoAboveBall);
-            //     robot_rig->robots[0].queue->push(PickBall);
-                
-            // }
+            if (ImGui::Button("Dan go place"))
+            {
+                // need a check to to makes sure that the robot is above the table before going to get the balls
+                // std::cout <<"robot moving to table mid"  << std::endl;
+                // robot_rig->robots[0].queue->push(GoTableMid);
+                robot_rig->robots[0].queue->push(CloseGripper);
+                vec3 ball_pos_target = {ball_pos_x[ball_idx], ball_pos_y[ball_idx], 0.0};
+                ball_pos_target = point_rig2base(&robot_rig->robots[0].transforms, ball_pos_target);
+                std::cout <<"ball position w.r.t dan's base : {" << ball_pos_target.x << ", " << ball_pos_target.y << ", " << ball_pos_target.z << "}" <<  std::endl;
+                robot_rig->robots[0].queue->push(GoPlace);
+                sleep(0.25);
+                robot_rig->robots[0].queue->push(OpenGripper);
+               
+            
+            }
             ImGui::End();
             // robot debug windows    
             for (u32 i = 0; i < robot_rig->num_robots; i++) {
