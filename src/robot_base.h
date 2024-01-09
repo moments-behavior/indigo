@@ -8,7 +8,6 @@ using json = nlohmann::json;
 #include <pthread.h> 
 #include <random>
 
-// DS for coordinate transforms
 struct RobotTransforms
 {
     mat3 rotmat_base_wrt_rig;
@@ -31,6 +30,7 @@ struct RobotData
     std::thread* thread;
     RobotPoseInfo current_robot_pose_info;
     RobotPoseInfo target_robot_pose_info;
+
 };
 
 
@@ -132,20 +132,6 @@ struct Curriculum
     int prev_robot_idx = -1;
 };
 
-
-// phase out the coordinate transfer and its inverse
-vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
-{
-    return (rotation_matrix * coord + tv);
-}
-vec3 inverse_coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
-{
-    // get inverse transfer
-    mat3 inverse_r_matrix = transpose(rotation_matrix);
-    vec3 inverse_tv = inverse_r_matrix * tv * (-1.0f);
-    return (inverse_r_matrix * coord + inverse_tv);
-}
-
 vec3 point_base2rig(RobotTransforms* tf, vec3 point)
 {
     return (tf->rotmat_base_wrt_rig * point + tf->tvec_base_wrt_rig);
@@ -173,15 +159,6 @@ void initialize_robot(RobotData* robot, const char* name , const char* ip, const
     robot->control_state.jogging = false;
     robot->sync_virtual_robot = true;
 } 
-
-void initialize_robot_rig_2c349(RobotRig* robot_rig)
-{
-    robot_rig->num_robots = 3;
-    robot_rig->robots = (RobotData *)malloc(sizeof(RobotData) * robot_rig->num_robots);
-    initialize_robot(&robot_rig->robots[0], "bumblebee", "192.168.20.30", "192.168.56.101");
-    initialize_robot(&robot_rig->robots[1], "optimus", "192.168.20.31", "192.168.56.102");
-    initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.20.32", "192.168.56.103");
-}
 
 void initialize_dashboard(RobotDashboard* dashboard, const char* name , const char* ip, const int port, const char* offline_ip, const int offline_port) 
 {
@@ -229,19 +206,6 @@ void initialize_robot_rig_2w330(RobotRig* robot_rig)
 
 }
 
-
-    
-// void initialize_one_ramp(Ramp* ramp, mj_context* mj_c, int robot_id, int ramp_offset) 
-// {
-//     ramp->state = OnFloor;
-//     ramp->mocap = false;
-//     ramp->mju_id =  robot_id* 7 + ramp_offset;
-//     ramp->robot_id = robot_id;
-//     for (int i = 0; i < 7; i++) {
-//         ramp->initial_pose[i] = mj_c->d->qpos[ramp->mju_id + i];
-//     }
-// }
-
 void initialize_one_ball(Ball* ball, mj_context* mj_c, int robot_id, int offset_for_ball_id)
 {
     ball->state = OnArena;
@@ -260,21 +224,6 @@ void initialize_balls(Ball* balls, mj_context* mj_c)
         initialize_one_ball(&balls[i], mj_c, i, offset_for_ball_id);
     }
 }
-
-// int get_ramp_mj_offset(mj_context* mj_c, std::string start_ramp_name)
-// {
-//     return mj_name2id(mj_c->m, mjOBJ_JOINT, start_ramp_name.c_str());
-// }
-
-// void initialize_three_ramps(Ramp* ramps, mj_context* mj_c)
-// {
-//     int ramp_offset = get_ramp_mj_offset(mj_c, "wedge_jnt_b");
-
-//     initialize_one_ramp(&ramps[0], mj_c, 0, ramp_offset);
-//     initialize_one_ramp(&ramps[1], mj_c, 1, ramp_offset);
-//     initialize_one_ramp(&ramps[2], mj_c, 2, ramp_offset);       
-// }
-
 
 void load_run2edge(std::string file_name, Curriculum* curr)
 {
@@ -318,46 +267,6 @@ void load_run2edge(std::string file_name, Curriculum* curr)
 }
 
 
-// // TODO: consider loading with binary using flatbuffer, rather than json
-// void load_touch_training_one_robot(std::string file_name, Curriculum* curr)
-// {
-//     std::ifstream f(file_name);
-//     json curriculum_json = json::parse(f);
-//     curr->num_near_trials = curriculum_json["near_trials"].size();
-//     curr->num_mid_trials = curriculum_json["mid_trials"].size();
-//     curr->num_far_trials = curriculum_json["far_trials"].size();
-
-//     // allocate memory to hold trials 
-//     curr->name = (char*) malloc(100 * sizeof(char));
-//     strncpy(curr->name, file_name.c_str(), 100);
-//     curr->near_trials = (Trial*)malloc(sizeof(Trial) * curr->num_near_trials);
-//     curr->mid_trials = (Trial*)malloc(sizeof(Trial) * curr->num_mid_trials);
-//     curr->far_trials = (Trial*)malloc(sizeof(Trial) * curr->num_far_trials);
-
-//     curr->pdist_near = std::uniform_int_distribution<int>(0, curr->num_near_trials - 1);
-//     curr->pdist_mid = std::uniform_int_distribution<int>(0, curr->num_mid_trials - 1);  
-//     curr->pdist_far = std::uniform_int_distribution<int>(0, curr->num_far_trials - 1);
-
-//     for (int i = 0; i < curr->num_near_trials; i++) {
-//         curr->near_trials[i].ball_xy.x = curriculum_json["near_trials"][i]["ball_xy"][0];
-//         curr->near_trials[i].ball_xy.y = curriculum_json["near_trials"][i]["ball_xy"][1];
-//         curr->near_trials[i].ball_xy.z = 0;
-//     }
-
-//     for (int i = 0; i < curr->num_mid_trials; i++) {
-//         curr->mid_trials[i].ball_xy.x = curriculum_json["mid_trials"][i]["ball_xy"][0];
-//         curr->mid_trials[i].ball_xy.y = curriculum_json["mid_trials"][i]["ball_xy"][1];
-//         curr->mid_trials[i].ball_xy.z = 0;
-//     }
-
-//     for (int i = 0; i < curr->num_far_trials; i++) {
-//         curr->far_trials[i].ball_xy.x = curriculum_json["far_trials"][i]["ball_xy"][0];
-//         curr->far_trials[i].ball_xy.y = curriculum_json["far_trials"][i]["ball_xy"][1];
-//         curr->far_trials[i].ball_xy.z = 0;
-//     }
-// }
-
-
 void trial_update_mj_balls(Ball* balls, mj_context* mj_c)
 {
     for (int i=0; i < 3; i++) {
@@ -375,30 +284,6 @@ void trial_update_mj_balls(Ball* balls, mj_context* mj_c)
         }
     }
 }
-
-// void trial_update_mj_ramps(Ramp* ramps, Trial* trial, mj_context* mj_c) 
-// {
-//     for (int i=0; i < 3; i++) {
-//         if (i == trial->robot_id) {
-//             vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, trial->ramp_xyz);
-//             mjtNum z_axis[3] = {0, 0, 1};
-//             mjtNum new_wedge_pos[3] = {mujoco_ramp_loc.x / 1000, mujoco_ramp_loc.y / 1000, mujoco_ramp_loc.z / 1000};
-//             mjtNum new_wedge_quat[4];
-//             mju_axisAngle2Quat(new_wedge_quat, z_axis, trial->ramp_rz - 3.14159);
-//             mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
-//             mju_copy(&mj_c->d->qpos[ramps[i].mju_id], pose_new_wedge, 7);
-//             ramps[i].state = OnArena;
-//         } else {
-//             mjtNum pose_new_wedge[7];
-//             for (int j = 0; j < 7; j++) {
-//                 pose_new_wedge[j] = ramps[i].initial_pose[j];
-//             }
-//             mju_copy(&mj_c->d->qpos[ramps[i].mju_id], pose_new_wedge, 7);
-//             ramps[i].state = OnFloor;
-//         }
-//     }
-// }
-
 
 // helper function for json parsing (function below)
 std::vector<std::string> string_split(std::string s, std::string delimiter) {
@@ -462,58 +347,5 @@ void load_robot_configs(RobotRig* robot_rig, const char* folder_name)
     }
 }
 
-
-// mat3 get_ramp_rotation_matrix(f32 ramp_angle)
-// {
-//     vec3 z_axis = {0.0f, 0.0f, 1.0f};
-//     return mat3_affine_rotate(z_axis, ramp_angle);
-// }
-
-// vec3 get_ramp_grab_pos_from_marker(vec3 ramp_xyz, f32 ramp_angle)
-// {
-//     mat3 ramp_rotation_matrix = get_ramp_rotation_matrix(ramp_angle);
-//     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f}; // height 13cm
-//     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
-//     return ramp_grab_xyz;
-// }
-
-// vec3 get_ball_drop_pos(f32 fx, vec3 ramp_xyz, f32 ramp_angle)
-// {
-//     // fx the offset to the marker
-//     f32 ramp_angle_in_radian = radians(26.57);
-//     f32 fz = -tan(ramp_angle_in_radian) * (fx);
-//     fz += 19.05 + 10; // 10 mm for a gap on the ramp, 19.05mm for the height of marker?
-//     vec3 marker_to_drop = {fx, 0.0f, fz};
-//     mat3 ramp_rotation_matrix = get_ramp_rotation_matrix(ramp_angle);
-//     vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
-//     return ramp_drop_xyz;
-// }
-
-f32 world2robot_rz_transfer_2c349(f32 world_angle, RobotData* robot_data)
-{
-    if(strcmp(robot_data->name, "optimus")==0) {
-        return -world_angle;
-    } else if(strcmp(robot_data->name, "grimlock")==0) {
-        return -world_angle - M_PI_2;
-    } else if (strcmp(robot_data->name, "bumblebee")==0) {
-        return M_PI_2 -world_angle;
-    } else {
-        throw std::invalid_argument("Robot world2robot_rz_transfer not supported");
-    }
-}
-
-// void set_robot_ramp_tcp(vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, RobotTCP* robot_tcp)
-// {   
-//     vec3 ramp_grab_pos = get_ramp_grab_pos_from_marker(ramp_pos, ramp_rz);
-//     robot_tcp->ramp_tcp = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ramp_grab_pos) / 1000.0f;
-//     robot_tcp->ramp_rz = world2robot_rz_transfer_2c349(ramp_rz, robot_data);     
-// }
-
-// void set_ramp_ball_drop_tcp(f32 fx, vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, RobotTCP* robot_tcp)
-// {
-    
-//     vec3 ball_drop_pos = get_ball_drop_pos(fx, ramp_pos, ramp_rz);
-//     robot_tcp->ball_tcp = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ball_drop_pos) / 1000.0f;
-// }
 
 #endif

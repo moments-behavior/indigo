@@ -230,38 +230,13 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 {
                     go_to_input_j(&robot_control, &robot_receive, &robot->control_state, pick_top_j, robot_speed, robot_acc);
                     break;
-                }
-                case GoZero:
-                {
-                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, full_zero_j, robot_speed, robot_acc);
-                    break;
-                }
-                case GoTableMid:
-                {
-                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, table_mid_j, robot_speed, robot_acc);
-                    break;
-                }
-                case GoDoorStep:
-                {
-                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, doorstep_j, robot_speed, robot_acc);
-                    break;
-                }
+                }                              
                 case GetRobotState:
                 {
                     get_robot_state(&robot_receive,robot->name,&robot->transforms);
                     break;
-                }
-                case GoUp:
-                {
-                    go_delta_z(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_z, FLAG_UP);
-                    break;
-                }
-                case GoDown:
-                {
-                    go_delta_z(&robot_control, &robot_receive, &robot->control_state, robot_speed, robot_acc, delta_z, FLAG_DOWN);
-                    break;
-                }
-                 case GoPick:
+                }                
+                case GoPick:
                 {
 
                     go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, &robot->target_robot_pose_info, robot_speed, robot_acc,0);
