@@ -258,6 +258,21 @@ int main(int argc, const char** argv)
 
             ImGui::Begin("Curriculum");
             
+            if(ImGui::Button("Get balls"))
+            {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                {
+                    //  go to neutral position, open gripper, go to pick top, descend, close gripper, go to pick top, go to neutral
+                    robot_rig->robots[i].queue->push(GoNeutral);                    
+                    robot_rig->robots[i].queue->push(OpenGripper);
+                    robot_rig->robots[i].queue->push(GoPickTop);
+                    robot_rig->robots[i].queue->push(DescendToPick);
+                    robot_rig->robots[i].queue->push(CloseGripper);
+                    robot_rig->robots[i].queue->push(GoPickTop);
+                    robot_rig->robots[i].queue->push(GoNeutral);
+
+                }
+            }
             
 
             // ImGui::                     
@@ -741,6 +756,10 @@ int main(int argc, const char** argv)
                 if (ImGui::Button("Go fold")) 
                 {
                     robot_rig->robots[i].queue->push(GoFold);
+                }
+                if (ImGui::Button("Go pick top")) 
+                {
+                    robot_rig->robots[i].queue->push(GoPickTop);
                 }
                 if (ImGui::Button("Get robot state")) 
                 {

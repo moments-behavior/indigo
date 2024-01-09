@@ -48,6 +48,8 @@ enum ActionPrimitives {
     GoNeutral,
     GoFold,
     GoZero,
+    GoPickTop,
+    DescendToPick,
     GoTableMid,
     GoDoorStep,
     GoRandNear,

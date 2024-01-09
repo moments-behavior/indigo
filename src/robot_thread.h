@@ -14,8 +14,9 @@ static double full_zero_j[6]    = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 static double home_j[6] = {0,-1.5708,1.5708,-1.5708,-1.5708,1.5708};
 static double table_mid_j[6]    = {1.04454,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
 static double doorstep_j[6]     = {2.29238,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
-static double neutral_j[6]      = {1.5708, -1.8326, 1.88496, 0, 1.65806, 0};
-static double folded_j[6]       = {1.5708, -2.46092, 2.51327, 0, -1.46608, 0};
+static double neutral_j[6]      = {1.57080, -1.83260, 1.83260, -1.57080, -1.57080, 0.00000};
+static double folded_j[6]       = {1.57080, -2.09440, 2.49582, -5.58505, -1.57080, 0.00000};
+static double pick_top_j[6]     = {-2.21517, -2.40978, 2.41833, -1.57656, -1.56818, -0.64699};
 static double delta_z           = 0.02; 
 static double delta_jog_tcp_pos         = 0.002;
 static double delta_jog_tcp_rot         = 0.02;
@@ -225,6 +226,11 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     go_to_input_j(&robot_control, &robot_receive, &robot->control_state, folded_j, robot_speed, robot_acc);
                     break;
                 }
+                case GoPickTop:
+                {
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, pick_top_j, robot_speed, robot_acc);
+                    break;
+                }
                 case GoZero:
                 {
                     go_to_input_j(&robot_control, &robot_receive, &robot->control_state, full_zero_j, robot_speed, robot_acc);
@@ -263,6 +269,18 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 case GoPlace:
                 {
                     go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, ball, robot_speed, robot_acc,1);
+                    break;
+                }
+                case DescendToPick:
+                {
+                    double target_tcp[6]{0.0}; 
+                    for (int i = 0; i < 6; i++)
+                    {
+                        target_tcp[i] = robot->current_robot_pose_info.tcp_wrt_base[i];
+                    }
+                    
+                    target_tcp[2] = 0.012;
+                    go_to_input_tcp(&robot_control, &robot_receive, &robot->control_state, target_tcp, robot_speed, robot_acc);
                     break;
                 }
                 case GoToTargetPoseWrtRig:
