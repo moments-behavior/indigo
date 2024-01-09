@@ -115,7 +115,7 @@ int main(int argc, const char** argv)
     // RobotTCP robot_tcp[3];
     
     Curriculum exp_curr;
-    std::string curriculum_file = "config/exp_touch_training_one_robot.json";
+    std::string curriculum_file = "config/experiment_curriculum/exp_run2edge.json";
     load_touch_training_one_robot(curriculum_file, &exp_curr);
  
     Ball balls[2];
@@ -255,63 +255,7 @@ int main(int argc, const char** argv)
 
             ImGui::Begin("Curriculum");
 
-            // robot fixed moves
-            ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing
-            ImGui::TextColored(ImVec4(1,1,0,1), "FIXED : " );
-
-            ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("_home_"))
-            {
-                robot_rig->robots[0].queue->push(GoHome);                
-            }
-
-            ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("_center_"))
-            {
-                robot_rig->robots[0].queue->push(GoTableMid); 
-            }
-
-            ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("_door_"))
-            {
-                robot_rig->robots[0].queue->push(GoDoorStep); 
-            }
-                    
-            
-            ImGui::Dummy(ImVec2(0.0f, 20.0f)); // add some spacing            
-            ImGui::TextColored(ImVec4(1,0,0,1), "RANDM : " );
-            
-            ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("_near_"))
-            {
-                exp_curr.which_near_trial = exp_curr.pdist_near(exp_curr.generator);
-                robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[0] = exp_curr.near_trials[exp_curr.which_near_trial].ball_xy.x;
-                robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[1] = exp_curr.near_trials[exp_curr.which_near_trial].ball_xy.y;
-                robot_rig->robots[0].queue->push(GoToTargetPoseWrtRig);
-                std::cout << "going to x = " << robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[0] << ", y = " << robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[1] << std::endl;
-            }
-
-            ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("_mid_"))
-            {
-                exp_curr.which_mid_trial = exp_curr.pdist_mid(exp_curr.generator);
-                robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[0] = exp_curr.mid_trials[exp_curr.which_mid_trial].ball_xy.x;
-                robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[1] = exp_curr.mid_trials[exp_curr.which_mid_trial].ball_xy.y;
-                robot_rig->robots[0].queue->push(GoToTargetPoseWrtRig);
-                std::cout << "going to x = " << robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[0] << ", y = " << robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[1] << std::endl;
-            }
-            ImGui::SameLine(0.0f, 50.0f);
-            if (ImGui::Button("_far_"))
-            {
-                exp_curr.which_far_trial = exp_curr.pdist_far(exp_curr.generator);
-                robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[0] = exp_curr.far_trials[exp_curr.which_far_trial].ball_xy.x;
-                robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[1] = exp_curr.far_trials[exp_curr.which_far_trial].ball_xy.y;
-                robot_rig->robots[0].queue->push(GoToTargetPoseWrtRig);
-                std::cout << "going to x = " << robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[0] << ", y = " << robot_rig->robots[0].target_robot_pose_info.tcp_wrt_rig[1] << std::endl;
-            }
-
-             
-            
+            // ImGui::                     
             ImGui::End();
         }
 
@@ -413,7 +357,6 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(GoHome);
                     robot_rig->robots[i].queue->push(CloseGripper);
                 }
-
                 if (!robot_offline) {
                     // TODO : add code for shelter start if all hardware initiated                    
                 }
