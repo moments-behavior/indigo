@@ -45,6 +45,8 @@ enum ActionPrimitives {
     StopJ,
     GetRobotState,
     GoHome,
+    GoNeutral,
+    GoFold,
     GoZero,
     GoTableMid,
     GoDoorStep,

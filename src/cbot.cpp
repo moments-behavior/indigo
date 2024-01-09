@@ -352,6 +352,9 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
+                        for (u32 j = 0; j < 6; j++) {
+                            joint_position[joint_start_pos + j] = neutral_j[j];
+                        }
                         robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &balls);
                     }
                 }
@@ -731,26 +734,20 @@ int main(int argc, const char** argv)
                 {
                     robot_rig->robots[i].queue->push(CloseGripper);
                 }
-                if (ImGui::Button("Go home")) {
-                    robot_rig->robots[i].queue->push(GoHome);
+                if (ImGui::Button("Go neutral")) 
+                {
+                    robot_rig->robots[i].queue->push(GoNeutral);
                 }
-                if (ImGui::Button("Get robot state")) {
+                if (ImGui::Button("Go fold")) 
+                {
+                    robot_rig->robots[i].queue->push(GoFold);
+                }
+                if (ImGui::Button("Get robot state")) 
+                {
                     robot_rig->robots[i].queue->push(GetRobotState);
-                }              
-                if (ImGui::Button("Go TableMid")) {
-                    robot_rig->robots[i].queue->push(GoTableMid);
                 }
-                if (ImGui::Button("Go DoorStep")) {
-                    robot_rig->robots[i].queue->push(GoDoorStep);
-                } 
-                if (ImGui::Button("Go Up")) 
-                {
-                    robot_rig->robots[i].queue->push(GoUp);
-                } 
-                if (ImGui::Button("Go Down")) 
-                {
-                    robot_rig->robots[i].queue->push(GoDown);
-                } 
+
+                
 
                 ImGui::End();
             }

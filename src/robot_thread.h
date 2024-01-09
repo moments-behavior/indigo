@@ -14,6 +14,8 @@ static double full_zero_j[6]    = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 static double home_j[6] = {0,-1.5708,1.5708,-1.5708,-1.5708,1.5708};
 static double table_mid_j[6]    = {1.04454,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
 static double doorstep_j[6]     = {2.29238,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
+static double neutral_j[6]      = {1.5708, -1.8326, 1.88496, 0, 1.65806, 0};
+static double folded_j[6]       = {1.5708, -2.46092, 2.51327, 0, -1.46608, 0};
 static double delta_z           = 0.02; 
 static double delta_jog_tcp_pos         = 0.002;
 static double delta_jog_tcp_rot         = 0.02;
@@ -211,6 +213,16 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 case GoHome:
                 {
                     go_to_input_j(&robot_control, &robot_receive, &robot->control_state, home_j, robot_speed, robot_acc);
+                    break;
+                }
+                case GoNeutral:
+                {
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, neutral_j, robot_speed, robot_acc);
+                    break;
+                }
+                case GoFold:
+                {
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, folded_j, robot_speed, robot_acc);
                     break;
                 }
                 case GoZero:
