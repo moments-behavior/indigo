@@ -121,9 +121,13 @@ struct Curriculum
     int* trial_indices;   
     int num_trials;
     int num_angles;
+    int* angles;
     f32* ball_x_source;
     f32* ball_y_source;
     int* robot_id_source;
+
+    int current_trial_idx = 0;
+    int current_robot_idx = -1;
 };
 
 
@@ -285,8 +289,11 @@ void load_run2edge(std::string file_name, Curriculum* curr)
     curr->ball_x_source = (f32*)malloc(sizeof(f32) * curr->num_angles);
     curr->ball_y_source = (f32*)malloc(sizeof(f32) * curr->num_angles);
     curr->robot_id_source = (int*)malloc(sizeof(int) * curr->num_angles);
+    curr->angles = (int*)malloc(sizeof(int) * curr->num_angles);
 
-    for (int i = 0; i< curr->num_angles; i++) {
+    for (int i = 0; i< curr->num_angles; i++) 
+    {
+        curr->angles[i] = curriculum_json["angles"][i];
         curr->ball_x_source[i] = curriculum_json["ball_x"][i];
         curr->ball_y_source[i] = curriculum_json["ball_y"][i];
         curr->robot_id_source[i] = curriculum_json["robot_id"][i];

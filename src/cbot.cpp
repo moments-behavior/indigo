@@ -115,8 +115,11 @@ int main(int argc, const char** argv)
     // RobotTCP robot_tcp[3];
     
     Curriculum exp_curr;
+    float task_radius = 0.1;
     std::string curriculum_file = "config/experiment_curriculum/exp_run2edge.json";
     load_run2edge(curriculum_file, &exp_curr);
+    exp_curr.current_trial_idx = 0;
+    // exp_curr.current_robot_idx = exp_curr.robot_idx[exp_curr.current_trial_idx];
  
     Ball balls[2];
     // float ball_pos_x[2] = {-0.1, 0.1};
@@ -254,6 +257,8 @@ int main(int argc, const char** argv)
         {
 
             ImGui::Begin("Curriculum");
+            
+            
 
             // ImGui::                     
             ImGui::End();
@@ -570,6 +575,22 @@ int main(int argc, const char** argv)
 
             // experiment debug
             ImGui::Begin("Debug Experiment");
+
+            ImGui::SliderFloat("arc radius", &task_radius, 0.1, 0.4);
+            
+            for (int i = 0; i < exp_curr.num_angles; i++)
+            {
+                std::string btn_angle_name = std::to_string(exp_curr.angles[i]);
+                if(ImGui::Button(btn_angle_name.c_str()))
+                {
+                    balls[0].rig_position.x = task_radius * exp_curr.ball_x_source[i];
+                    balls[0].rig_position.y = task_radius * exp_curr.ball_y_source[i];
+                    std::cout << "ball position set to x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
+                }
+                ImGui::SameLine(0.0f,5.0f);
+            }
+            ImGui::NewLine();
+
             if (ImGui::Button("Respawn ball"))
             {
                 ball_idx = (ball_idx + 1)% num_ball_pos;                      
