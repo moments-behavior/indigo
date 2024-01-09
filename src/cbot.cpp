@@ -283,7 +283,7 @@ int main(int argc, const char** argv)
                     robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig[1] = balls[0].rig_position.y;
                     robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);
                     robot_rig->robots[exp_curr.prev_robot_idx].queue->push(OpenGripper);
-                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoPick);                            
+                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoPick);     // this method has a delay in it                        
                     robot_rig->robots[exp_curr.prev_robot_idx].queue->push(CloseGripper);
                     sleep(0.5);                   
                     robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);              

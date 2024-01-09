@@ -238,13 +238,14 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 }                
                 case GoPick:
                 {
-
                     go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, &robot->target_robot_pose_info, robot_speed, robot_acc,0);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(800));
                     break;
                 }                
                 case GoPlace:
                 {
                     go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, &robot->target_robot_pose_info, robot_speed, robot_acc,1);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(400));
                     break;
                 }
                 case DescendToPick:
