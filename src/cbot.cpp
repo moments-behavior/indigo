@@ -115,22 +115,15 @@ int main(int argc, const char** argv)
     // RobotTCP robot_tcp[3];
     
     Curriculum exp_curr;
-    float task_radius = 0.1;
+    float task_radius = 0.3;
     std::string curriculum_file = "config/experiment_curriculum/exp_run2edge.json";
     load_run2edge(curriculum_file, &exp_curr);
     exp_curr.current_trial_idx = 0;
-    // exp_curr.current_robot_idx = exp_curr.robot_idx[exp_curr.current_trial_idx];
+    exp_curr.current_robot_idx = exp_curr.trials[exp_curr.current_trial_idx].robot_id;
+    exp_curr.prev_robot_idx = -1;
  
     Ball balls[2];
-    // float ball_pos_x[2] = {-0.1, 0.1};
-    // float ball_pos_x[5] = {-0.1,0.2, 0.1732, 0.1, 0};
-    // float ball_pos_y[5] = {0.0,0.0, -0.1, -0.1732, 0.2};
-    float ball_pos_x[5] = {-0.2,-0.1, 0, 0.1, 0.2};
-    float ball_pos_y[5] = {0.0,0.0, 0.0, 0.0, 0.0};
-    int num_ball_pos = 5;
-    int ball_idx = 0;
     // initialize_balls(balls, &mj_c);
-    balls[0].rig_position.x = ball_pos_x[ball_idx];
 
     // TODO: better gui to match the initial ramp location
     // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
@@ -266,16 +259,85 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(GoNeutral);                    
                     robot_rig->robots[i].queue->push(OpenGripper);
                     robot_rig->robots[i].queue->push(GoPickTop);
-                    robot_rig->robots[i].queue->push(DescendToPick);
-                    robot_rig->robots[i].queue->push(CloseGripper);
+                    robot_rig->robots[i].queue->push(DescendToPick); // this method has a 1s sleep in it                   
+                    robot_rig->robots[i].queue->push(CloseGripper); 
+                    sleep(0.5);                   
                     robot_rig->robots[i].queue->push(GoPickTop);
                     robot_rig->robots[i].queue->push(GoNeutral);
 
                 }
             }
-            
+            std::string trial_info = "Press to execute trial no: " 
+                                            + std::to_string(exp_curr.current_trial_idx) + " : "
+                                            + std::to_string(exp_curr.angle_list[exp_curr.current_trial_idx]) + "deg, with " 
+                                            + robot_rig->robots[exp_curr.current_robot_idx].name;   
 
-            // ImGui::                     
+            if(ImGui::Button(trial_info.c_str()))
+            {
+
+
+
+                // if not first trial, the cleanup from last trial
+                if(exp_curr.current_trial_idx>0)
+                {
+                    // update ball position
+                    balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.x; 
+                    balls[0].rig_position.y = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.y;  
+                    std::cout<< robot_rig->robots[exp_curr.prev_robot_idx].name <<" going to pick ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
+                    
+                    // previous robot go pick the ball
+                    robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig[0] = balls[0].rig_position.x;
+                    robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig[1] = balls[0].rig_position.y;
+                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);
+                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(OpenGripper);
+                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoPick);                            
+                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(CloseGripper);
+                    sleep(0.5);                   
+                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);              
+                }
+                
+                                             
+                // fold the inactive robot (=1-current_robot)
+                robot_rig->robots[1-exp_curr.current_robot_idx].queue->push(GoFold);
+
+                // execute the current robot
+                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoNeutral);
+                // update ball position
+                balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx].ball_xy.x; 
+                balls[0].rig_position.y = task_radius * exp_curr.trials[exp_curr.current_trial_idx].ball_xy.y;  
+                std::cout<<robot_rig->robots[exp_curr.current_robot_idx].name << " going to place ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
+                // go place the ball
+                robot_rig->robots[exp_curr.current_robot_idx].target_robot_pose_info.tcp_wrt_rig[0] = balls[0].rig_position.x;
+                robot_rig->robots[exp_curr.current_robot_idx].target_robot_pose_info.tcp_wrt_rig[1] = balls[0].rig_position.y;
+                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoPlace);
+                robot_rig->robots[exp_curr.current_robot_idx].queue->push(OpenGripper);                    
+                // go to neutral and fold
+                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoNeutral);
+                robot_rig->robots[exp_curr.current_robot_idx].queue->push(CloseGripper);                    
+                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoFold);
+
+                
+                // update counters/robots for next trial 
+                // TODO -- bake this in to curriculum generation         
+                exp_curr.prev_robot_idx = exp_curr.current_robot_idx;
+                exp_curr.current_trial_idx++;                
+                if(exp_curr.trials[exp_curr.current_trial_idx].robot_id<0) // if next angle is 0, use the same robot
+                    exp_curr.current_robot_idx = exp_curr.current_robot_idx;                    
+                else                                                       // update based on the next robot id
+                    exp_curr.current_robot_idx = exp_curr.trials[exp_curr.current_trial_idx].robot_id;
+                
+                
+                
+
+                
+                
+                
+                
+
+                
+
+            }
+                                
             ImGui::End();
         }
 
@@ -609,41 +671,41 @@ int main(int argc, const char** argv)
             }
             ImGui::NewLine();
 
-            if (ImGui::Button("Respawn ball"))
-            {
-                ball_idx = (ball_idx + 1)% num_ball_pos;                      
-                balls[0].rig_position.x = ball_pos_x[ball_idx]; 
-                balls[0].rig_position.y = ball_pos_y[ball_idx];  
-                std::cout <<"respawning ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << ", z = " <<balls[0].rig_position.z <<std::endl;   
+            // if (ImGui::Button("Respawn ball"))
+            // {
+            //     ball_idx = (ball_idx + 1)% num_ball_pos;                      
+            //     balls[0].rig_position.x = ball_pos_x[ball_idx]; 
+            //     balls[0].rig_position.y = ball_pos_y[ball_idx];  
+            //     std::cout <<"respawning ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << ", z = " <<balls[0].rig_position.z <<std::endl;   
                     
 
-            }
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Text("Ball position: x = %1.3f, y = %1.3f z, = %1.3f", balls[0].rig_position.x, balls[0].rig_position.y,balls[0].rig_position.z);
+            // }
+            // ImGui::SameLine(0.0f,5.0f);
+            // ImGui::Text("Ball position: x = %1.3f, y = %1.3f z, = %1.3f", balls[0].rig_position.x, balls[0].rig_position.y,balls[0].rig_position.z);
 
-            for (u32 i = 0; i < robot_rig->num_robots; i++) 
-            {                
-                std::string bname = std::string(robot_rig->robots[i].name) + " go pick";
-                if (ImGui::Button(bname.c_str()))
-                {
-                    // need a check to to makes sure that the robot is above the table before going to get the balls                                    
-                    robot_rig->robots[i].queue->push(OpenGripper);                    
-                    robot_rig->robots[i].queue->push(GoPick);
-                    sleep(0.25);
-                    robot_rig->robots[i].queue->push(CloseGripper);
-                }
+            // for (u32 i = 0; i < robot_rig->num_robots; i++) 
+            // {                
+            //     std::string bname = std::string(robot_rig->robots[i].name) + " go pick";
+            //     if (ImGui::Button(bname.c_str()))
+            //     {
+            //         // need a check to to makes sure that the robot is above the table before going to get the balls                                    
+            //         robot_rig->robots[i].queue->push(OpenGripper);                    
+            //         robot_rig->robots[i].queue->push(GoPick);
+            //         sleep(0.25);
+            //         robot_rig->robots[i].queue->push(CloseGripper);
+            //     }
                 
-                bname = std::string(robot_rig->robots[i].name) + " go place";
-                if (ImGui::Button(bname.c_str()))
-                {
-                    // need a check to to makes sure that the robot is above the table before going to get the balls
-                    robot_rig->robots[i].queue->push(CloseGripper);                    
-                    robot_rig->robots[i].queue->push(GoPlace);
-                    sleep(0.25);
-                    robot_rig->robots[i].queue->push(OpenGripper);               
+            //     bname = std::string(robot_rig->robots[i].name) + " go place";
+            //     if (ImGui::Button(bname.c_str()))
+            //     {
+            //         // need a check to to makes sure that the robot is above the table before going to get the balls
+            //         robot_rig->robots[i].queue->push(CloseGripper);                    
+            //         robot_rig->robots[i].queue->push(GoPlace);
+            //         sleep(0.25);
+            //         robot_rig->robots[i].queue->push(OpenGripper);               
                 
-                }
-            }
+            //     }
+            // }
             ImGui::End();
             // robot debug windows    
             for (u32 i = 0; i < robot_rig->num_robots; i++) {

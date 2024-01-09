@@ -193,11 +193,12 @@ void jog_joints(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot
 
 
 
-void go_to_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, RobotTransforms *tf, Ball* balls, f32 robot_speed, f32 robot_acc,int place_flag)
+void go_to_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, RobotTransforms *tf, RobotPoseInfo *robot_pose_info, f32 robot_speed, f32 robot_acc,int place_flag)
 {
 
     // calculate the ball position in base space
-    vec3 ball_pos_rig = {balls[0].rig_position.x, balls[0].rig_position.y, balls[0].rig_position.z};
+    vec3 ball_pos_rig = {robot_pose_info->tcp_wrt_rig[0],robot_pose_info->tcp_wrt_rig[1],0.0};
+    // vec3 ball_pos_rig = {balls[0].rig_position.x, balls[0].rig_position.y, balls[0].rig_position.z};
     vec3 ball_pos_base = point_rig2base(tf,ball_pos_rig);
     
     // query the tcp pose
@@ -206,14 +207,14 @@ void go_to_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot
     std::vector<double>ball_hover_pose = current_tcp_pose;        
     ball_hover_pose[0]  = ball_pos_base.x;
     ball_hover_pose[1]  = ball_pos_base.y;
-    ball_hover_pose[3]  = 3.14;
-    ball_hover_pose[4]  = 0.0;  
-    ball_hover_pose[5]  = 0.0;    
-    ball_hover_pose[2]  = ball_pos_base.z + 0.21;
+    // ball_hover_pose[3]  = 3.14; // lets not mess with orientations
+    // ball_hover_pose[4]  = 0.0;  
+    // ball_hover_pose[5]  = 0.0;    
+    ball_hover_pose[2]  = 0.21;
 
     // descend to the ball and surround it 
     std::vector<double>ball_surround_pose = ball_hover_pose;
-    ball_surround_pose[2]  = ball_pos_base.z - 0.01;
+    ball_surround_pose[2]  = 0.025;
 
     bool at_position = true;
     for (u32 i=0; i < 6; i++) {

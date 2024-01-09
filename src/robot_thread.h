@@ -263,12 +263,13 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 }
                  case GoPick:
                 {
-                    go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, ball, robot_speed, robot_acc,0);
+
+                    go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, &robot->target_robot_pose_info, robot_speed, robot_acc,0);
                     break;
                 }                
                 case GoPlace:
                 {
-                    go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, ball, robot_speed, robot_acc,1);
+                    go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, &robot->target_robot_pose_info, robot_speed, robot_acc,1);
                     break;
                 }
                 case DescendToPick:
@@ -281,6 +282,7 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     
                     target_tcp[2] = 0.012;
                     go_to_input_tcp(&robot_control, &robot_receive, &robot->control_state, target_tcp, robot_speed, robot_acc);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                     break;
                 }
                 case GoToTargetPoseWrtRig:
