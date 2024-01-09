@@ -252,8 +252,8 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(GoNeutral);                    
                     robot_rig->robots[i].queue->push(OpenGripper);
                     robot_rig->robots[i].queue->push(GoPickTop);
-                    robot_rig->robots[i].queue->push(DescendToPick); // this method has a 1s sleep in it                   
-                    robot_rig->robots[i].queue->push(CloseGripper); 
+                    robot_rig->robots[i].queue->push(DescendToPick); // this method also closes gripper               
+                    // robot_rig->robots[i].queue->push(CloseGripper); 
                     sleep(0.5);                   
                     robot_rig->robots[i].queue->push(GoPickTop);
                     robot_rig->robots[i].queue->push(GoNeutral);
@@ -283,9 +283,8 @@ int main(int argc, const char** argv)
                     robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig[1] = balls[0].rig_position.y;
                     robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);
                     robot_rig->robots[exp_curr.prev_robot_idx].queue->push(OpenGripper);
-                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoPick);     // this method has a delay in it                        
-                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(CloseGripper);
-                    sleep(0.5);                   
+                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoPick);     // this method also does delayed pick  
+                    // robot_rig->robots[exp_curr.prev_robot_idx].queue->push(CloseGripper);
                     robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);              
                 }
                 
@@ -423,7 +422,7 @@ int main(int argc, const char** argv)
                 // initiation sequence
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {                    
                     robot_rig->robots[i].queue->push(OpenGripper); 
-                    robot_rig->robots[i].queue->push(GoHome);
+                    robot_rig->robots[i].queue->push(GoNeutral);
                     robot_rig->robots[i].queue->push(CloseGripper);
                 }
                 if (!robot_offline) {
