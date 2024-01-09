@@ -116,7 +116,7 @@ int main(int argc, const char** argv)
     
     Curriculum exp_curr;
     std::string curriculum_file = "config/experiment_curriculum/exp_run2edge.json";
-    load_touch_training_one_robot(curriculum_file, &exp_curr);
+    load_run2edge(curriculum_file, &exp_curr);
  
     Ball balls[2];
     // float ball_pos_x[2] = {-0.1, 0.1};
