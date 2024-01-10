@@ -260,6 +260,9 @@ int main(int argc, const char** argv)
 
                 }
             }
+
+    
+
             std::string trial_info = "Press to execute trial no: " 
                                             + std::to_string(exp_curr.current_trial_idx) + " : "
                                             + std::to_string(exp_curr.angle_list[exp_curr.current_trial_idx]) + "deg, with " 
@@ -267,6 +270,7 @@ int main(int argc, const char** argv)
 
             if(ImGui::Button(trial_info.c_str()))
             {
+                   
 
 
 
@@ -276,13 +280,14 @@ int main(int argc, const char** argv)
                     // update ball position
                     balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.x; 
                     balls[0].rig_position.y = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.y;  
-                    std::cout<< robot_rig->robots[exp_curr.prev_robot_idx].name <<" going to pick ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
                     
-                    // previous robot go pick the ball
-                    robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig[0] = balls[0].rig_position.x;
-                    robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig[1] = balls[0].rig_position.y;
+                    // previous robot go pick the ball                    
                     robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);
                     robot_rig->robots[exp_curr.prev_robot_idx].queue->push(OpenGripper);
+                    robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig_pick[0] = balls[0].rig_position.x;
+                    robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig_pick[1] = balls[0].rig_position.y;
+                    std::cout<< robot_rig->robots[exp_curr.prev_robot_idx].name <<" going to pick ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
+                    
                     robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoPick);     // this method also does delayed pick  
                     // robot_rig->robots[exp_curr.prev_robot_idx].queue->push(CloseGripper);
                     robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);              
@@ -299,8 +304,8 @@ int main(int argc, const char** argv)
                 balls[0].rig_position.y = task_radius * exp_curr.trials[exp_curr.current_trial_idx].ball_xy.y;  
                 std::cout<<robot_rig->robots[exp_curr.current_robot_idx].name << " going to place ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
                 // go place the ball
-                robot_rig->robots[exp_curr.current_robot_idx].target_robot_pose_info.tcp_wrt_rig[0] = balls[0].rig_position.x;
-                robot_rig->robots[exp_curr.current_robot_idx].target_robot_pose_info.tcp_wrt_rig[1] = balls[0].rig_position.y;
+                robot_rig->robots[exp_curr.current_robot_idx].target_robot_pose_info.tcp_wrt_rig_place[0] = balls[0].rig_position.x;
+                robot_rig->robots[exp_curr.current_robot_idx].target_robot_pose_info.tcp_wrt_rig_place[1] = balls[0].rig_position.y;
                 robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoPlace);
                 robot_rig->robots[exp_curr.current_robot_idx].queue->push(OpenGripper);                    
                 // go to neutral and fold
