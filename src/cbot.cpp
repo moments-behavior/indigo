@@ -401,12 +401,16 @@ int main(int argc, const char** argv)
                     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
                     if (ImGui::Button("RewardLittle/CloseDoor/BallDoorToggle")) {
                         // condition for start new trial is to close the door
-                        // TODO: make sure get the state from the door using enet 
-                        {
-                            ENetPacket *packet = enet_packet_create("reward_lit",
-                                                                    strlen("reward_lit") + 1,
-                                                                    ENET_PACKET_FLAG_RELIABLE);
-                            enet_peer_send(shelter_context.peer, 0, packet);
+                        // TODO: make sure get the state from the door using enet
+                        // add reward omit
+                        double random_draw = ((double) rand() / (RAND_MAX));
+                        if (random_draw > 0.5) {
+                            {
+                                ENetPacket *packet = enet_packet_create("reward_lit",
+                                                                        strlen("reward_lit") + 1,
+                                                                        ENET_PACKET_FLAG_RELIABLE);
+                                enet_peer_send(shelter_context.peer, 0, packet);
+                            }
                         }
 
                         if (shelter_context.entry_open)
