@@ -28,6 +28,7 @@ struct RobotData
     bool sync_virtual_robot;
     TSQueue<int>* queue;
     std::thread* thread;
+    bool thread_running;
     RobotPoseInfo current_robot_pose_info;
     RobotPoseInfo target_robot_pose_info;
 
@@ -158,6 +159,7 @@ void initialize_robot(RobotData* robot, const char* name , const char* ip, const
     robot->control_state.stop = false;
     robot->control_state.jogging = false;
     robot->sync_virtual_robot = true;
+    robot->thread_running = false;
 } 
 
 void initialize_dashboard(RobotDashboard* dashboard, const char* name , const char* ip, const int port, const char* offline_ip, const int offline_port) 

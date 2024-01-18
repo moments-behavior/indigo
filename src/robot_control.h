@@ -50,6 +50,7 @@ enum ActionPrimitives {
     GoZero,
     GoPickTop,
     DescendToPick,
+    DescendToReacquireBall,
     GoTableMid,
     GoDoorStep,
     GoRandNear,

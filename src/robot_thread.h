@@ -264,6 +264,28 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     gripper.close_async(&robot->control_state);
                     break;
                 }
+                 
+                case DescendToReacquireBall:  // takes robot down to the table to reacquire a ball
+                {
+                    double target_tcp[6]{0.0}; 
+                    for (int i = 0; i < 6; i++)
+                    {
+                        target_tcp[i] = robot->current_robot_pose_info.tcp_wrt_base[i];
+                    }
+                    target_tcp[0] = 0;
+                    target_tcp[2] = 0.05;
+                    go_to_input_tcp(&robot_control, &robot_receive, &robot->control_state, target_tcp, robot_speed, robot_acc);
+
+                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                    gripper.open_sync(&robot->control_state,60);
+
+                    target_tcp[2] = 0.005;
+                    go_to_input_tcp(&robot_control, &robot_receive, &robot->control_state, target_tcp, robot_speed, robot_acc);
+
+
+                    break;
+                }
+
                 case GoToTargetPoseWrtRig:
                 {
                     std::cout << "GoToTargetPoseWrtRig" << std::endl;

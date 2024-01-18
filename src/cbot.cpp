@@ -118,7 +118,10 @@ int main(int argc, const char** argv)
     exp_curr.current_trial_idx = 0;
     exp_curr.current_robot_idx = exp_curr.trials[exp_curr.current_trial_idx].robot_id;
     exp_curr.prev_robot_idx = -1;
- 
+    
+    std::string trial_info;
+    std::string reward_info;
+
     Ball balls[2];
     // initialize_balls(balls, &mj_c);
 
@@ -189,6 +192,7 @@ int main(int argc, const char** argv)
         sceneBuffer.Unbind();
         create_new_frame();
         
+        //dock:scene
         {
             ImGui::Begin("Scene");
             ImGui::BeginChild("GameRender");			
@@ -229,109 +233,19 @@ int main(int argc, const char** argv)
             ImGui::End();
         }
 
+        // dock:robot control + app average
         {
             if (ImGui::Begin("Robot Control")){
-                ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
+                ImGui::Text("application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
             }
 
-            ImGui::Checkbox("Debug Window", &show_debug_window);      // Edit bools storing our window open/close state            
+            ImGui::Checkbox("show debug Window", &show_debug_window);      // Edit bools storing our window open/close state            
             ImGui::End();
         }
 
-
-        //curriculum
+        // dock:initial setup
         {
-
-            ImGui::Begin("Curriculum");
-            
-            if(ImGui::Button("Get balls"))
-            {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) 
-                {
-                    //  go to neutral position, open gripper, go to pick top, descend, close gripper, go to pick top, go to neutral
-                    robot_rig->robots[i].queue->push(GoNeutral);                    
-                    robot_rig->robots[i].queue->push(OpenGripper);
-                    robot_rig->robots[i].queue->push(GoPickTop);
-                    robot_rig->robots[i].queue->push(DescendToPick); // this method also closes gripper               
-                    // robot_rig->robots[i].queue->push(CloseGripper); 
-                    sleep(0.5);                   
-                    robot_rig->robots[i].queue->push(GoPickTop);
-                    robot_rig->robots[i].queue->push(GoNeutral);
-
-                }
-            }
-
-    
-
-            std::string trial_info = "Press to execute trial no: " 
-                                            + std::to_string(exp_curr.current_trial_idx) + " : "
-                                            + std::to_string(exp_curr.angle_list[exp_curr.current_trial_idx]) + "deg, with " 
-                                            + robot_rig->robots[exp_curr.current_robot_idx].name;   
-
-            if(ImGui::Button(trial_info.c_str()))
-            {
-                   
-
-
-
-                // if not first trial, the cleanup from last trial
-                if(exp_curr.current_trial_idx>0)
-                {
-                    // update ball position
-                    balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.x; 
-                    balls[0].rig_position.y = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.y;  
-                    
-                    // previous robot go pick the ball                    
-                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);
-                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(OpenGripper);
-                    robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig_pick[0] = balls[0].rig_position.x;
-                    robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig_pick[1] = balls[0].rig_position.y;
-                    std::cout<< robot_rig->robots[exp_curr.prev_robot_idx].name <<" going to pick ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
-                    
-                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoPick);     // this method also does delayed pick  
-                    // robot_rig->robots[exp_curr.prev_robot_idx].queue->push(CloseGripper);
-                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);              
-                }
-                
-                                             
-                // fold the inactive robot (=1-current_robot)
-                robot_rig->robots[1-exp_curr.current_robot_idx].queue->push(GoFold);
-
-                // execute the current robot
-                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoNeutral);
-                // update ball position
-                balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx].ball_xy.x; 
-                balls[0].rig_position.y = task_radius * exp_curr.trials[exp_curr.current_trial_idx].ball_xy.y;  
-                std::cout<<robot_rig->robots[exp_curr.current_robot_idx].name << " going to place ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
-                // go place the ball
-                robot_rig->robots[exp_curr.current_robot_idx].target_robot_pose_info.tcp_wrt_rig_place[0] = balls[0].rig_position.x;
-                robot_rig->robots[exp_curr.current_robot_idx].target_robot_pose_info.tcp_wrt_rig_place[1] = balls[0].rig_position.y;
-                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoPlace);
-                robot_rig->robots[exp_curr.current_robot_idx].queue->push(OpenGripper);                    
-                // go to neutral and fold
-                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoNeutral);
-                robot_rig->robots[exp_curr.current_robot_idx].queue->push(CloseGripper);                    
-                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoFold);
-
-                
-                // update counters/robots for next trial 
-                // TODO -- bake this in to curriculum generation         
-                exp_curr.prev_robot_idx = exp_curr.current_robot_idx;
-                exp_curr.current_trial_idx++;                
-                if(exp_curr.trials[exp_curr.current_trial_idx].robot_id<0) // if next angle is 0, use the same robot
-                    exp_curr.current_robot_idx = exp_curr.current_robot_idx;                    
-                else                                                       // update based on the next robot id
-                    exp_curr.current_robot_idx = exp_curr.trials[exp_curr.current_trial_idx].robot_id;
-                
-       
-            }
-                                
-            ImGui::End();
-        }
-
-
-        {
-            ImGui::Begin("Experiment");
+            ImGui::Begin("Initial setup");
 
             // check if to connect in offline mode
             if (ImGui::Checkbox("Offline", &robot_offline))
@@ -341,9 +255,10 @@ int main(int argc, const char** argv)
                     robot_rig->dashboards[i].offline_mode = robot_offline;
                 }
             }
-            ImGui::SameLine();
+            
 
-            if (ImGui::Button("Hardware Initiation")) {
+            if (ImGui::Button("hardware Initiation")) 
+            {
                 
                 //dashboards
                 if(!robot_dashboard_active)
@@ -407,12 +322,14 @@ int main(int argc, const char** argv)
 
                     }
 
-                }
+                } //dashboard
 
                 //robots
-                if (!robot_activate) {
+                if (!robot_activate) 
+                {
                     robot_activate = true;
-                    for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                    {
                         robot_rig->robots[i].control_state.activate = true;
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
@@ -421,6 +338,16 @@ int main(int argc, const char** argv)
                             joint_position[joint_start_pos + j] = neutral_j[j];
                         }
                         robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &balls);
+                    
+                        // Check if the thread is active
+                        if (robot_rig->robots[i].thread->joinable()) 
+                        {
+                            robot_rig->robots[i].thread_running=true;
+                        } 
+                        else 
+                        {
+                            robot_rig->robots[i].thread_running=true;
+                        }
                     }
                 }
 
@@ -435,7 +362,8 @@ int main(int argc, const char** argv)
                 }
             }
 
-            if (ImGui::Button("Stop All Robots")) {
+            // TODO -- need stop/start commands?
+            if (ImGui::Button("stop all Robots")) {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {
                     if (robot_rig->robots[i].control_state.activate) {
                         robot_rig->robots[i].control_state.stop = true;
@@ -444,7 +372,44 @@ int main(int argc, const char** argv)
                 }
             }
 
-            // query for joystick
+            ImGui::SameLine();
+
+            if (ImGui::Button("start all robots")) {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                    if (robot_rig->robots[i].control_state.activate) {
+                        robot_rig->robots[i].control_state.stop = false;
+                    }                    
+                }
+            }
+
+            if (ImGui::Button(shelter_state.activate ? "disconnect shelter ": "connect shelter"))
+            {
+                
+                if (!shelter_state.activate) 
+                {
+                    shelter_thread = std::thread(&shelter_process, &shelter_state, &shelter_queue);
+                    sleep(1);
+  
+                    //if shelter was not connected, cleanup
+                    if(shelter_state.activate==false)
+                    {
+                        shelter_thread.join();    
+                    }
+                    else
+                    {
+                        //initialization sequece for shelter
+                        shelter_queue.push(OpenDoor); 
+                        shelter_state.door_open=true;  
+                    }
+                } 
+                else 
+                {
+                    shelter_state.activate = false;
+                    shelter_thread.join();
+                }
+            }
+
+            // query for joystick -- TODO display joystick status
             if(js_state.is_connected)
             {
                 
@@ -480,16 +445,6 @@ int main(int argc, const char** argv)
                             break;
                         }
                     }
-                }
-            }
-
-            ImGui::SameLine();
-
-            if (ImGui::Button("Start All Robots")) {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                    if (robot_rig->robots[i].control_state.activate) {
-                        robot_rig->robots[i].control_state.stop = false;
-                    }                    
                 }
             }
         
@@ -623,6 +578,171 @@ int main(int argc, const char** argv)
            
             ImGui::End();
         }
+
+        // dock:experiment control
+        {
+
+            ImGui::Begin("Experiment");
+            
+            if(ImGui::Button("get balls"))
+            {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                {
+                    //  go to neutral position, open gripper, go to pick top, descend, close gripper, go to pick top, go to neutral
+                    robot_rig->robots[i].queue->push(GoNeutral);                    
+                    robot_rig->robots[i].queue->push(OpenGripper);
+                    robot_rig->robots[i].queue->push(GoPickTop);
+                    robot_rig->robots[i].queue->push(DescendToPick); // this method also closes gripper               
+                    // robot_rig->robots[i].queue->push(CloseGripper); 
+                    sleep(0.5);                   
+                    robot_rig->robots[i].queue->push(GoPickTop);
+                    robot_rig->robots[i].queue->push(GoNeutral);
+
+                }
+            }
+
+            // current trial TODO
+    
+            // execute trial
+            trial_info = "click to execute trial no: " 
+                                            + std::to_string(exp_curr.current_trial_idx) + " : "
+                                            + std::to_string(exp_curr.angle_list[exp_curr.current_trial_idx]) + "deg, with " 
+                                            + robot_rig->robots[exp_curr.current_robot_idx].name;   
+
+            if(ImGui::Button(trial_info.c_str()))
+            {
+                 
+                // if not first trial, the cleanup from last trial
+                if(exp_curr.current_trial_idx>0)
+                {
+                    // update ball position
+                    balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.x; 
+                    balls[0].rig_position.y = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.y;  
+                    
+                    // previous robot go pick the ball                    
+                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);
+                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(OpenGripper);
+                    robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig_pick[0] = balls[0].rig_position.x;
+                    robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig_pick[1] = balls[0].rig_position.y;
+                    std::cout<< robot_rig->robots[exp_curr.prev_robot_idx].name <<" going to pick ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
+                    
+                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoPick);     // this method also does delayed pick  
+                    // robot_rig->robots[exp_curr.prev_robot_idx].queue->push(CloseGripper);
+                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);              
+                }
+                
+                                             
+                // fold the inactive robot (=1-current_robot)
+                robot_rig->robots[1-exp_curr.current_robot_idx].queue->push(GoFold);
+
+                // execute the current robot
+                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoNeutral);
+                // update ball position
+                balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx].ball_xy.x; 
+                balls[0].rig_position.y = task_radius * exp_curr.trials[exp_curr.current_trial_idx].ball_xy.y;  
+                std::cout<<robot_rig->robots[exp_curr.current_robot_idx].name << " going to place ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
+                // go place the ball
+                robot_rig->robots[exp_curr.current_robot_idx].target_robot_pose_info.tcp_wrt_rig_place[0] = balls[0].rig_position.x;
+                robot_rig->robots[exp_curr.current_robot_idx].target_robot_pose_info.tcp_wrt_rig_place[1] = balls[0].rig_position.y;
+                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoPlace);
+                robot_rig->robots[exp_curr.current_robot_idx].queue->push(OpenGripper);                    
+                // go to neutral and fold
+                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoNeutral);
+                robot_rig->robots[exp_curr.current_robot_idx].queue->push(CloseGripper);                    
+                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoFold);
+
+                
+                // update counters/robots for next trial 
+                // TODO -- bake this in to curriculum generation         
+                exp_curr.prev_robot_idx = exp_curr.current_robot_idx;
+                exp_curr.current_trial_idx++;                
+                if(exp_curr.trials[exp_curr.current_trial_idx].robot_id<0) // if next angle is 0, use the same robot
+                    exp_curr.current_robot_idx = exp_curr.current_robot_idx;                    
+                else                                                       // update based on the next robot id
+                    exp_curr.current_robot_idx = exp_curr.trials[exp_curr.current_trial_idx].robot_id;
+                
+       
+            }
+
+
+            // reward
+            if(shelter_state.activate)
+            {
+                reward_info  =  "reward; " + std::to_string(shelter_state.num_rewards) + " given already";  
+                ImGui::PushItemWidth(80);
+                if (ImGui::Button(reward_info.c_str()))
+                {
+                    shelter_queue.push(GiveReward);                
+                }
+
+                // toggle door
+                if (ImGui::Button("door -- toggle"))
+                {
+                    shelter_queue.push(ToggleDoor);                
+                }
+
+            }                                
+            ImGui::End();
+        }
+
+        // dock:robot common controls
+        {
+            ImGui::Begin("robot common controls");
+            
+            if(ImGui::Button("both2 home"))
+            {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                {
+                    robot_rig->robots[i].queue->push(GoHome);
+                }
+            }
+
+            if(ImGui::Button("both2 neutral"))
+            {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                {
+                    robot_rig->robots[i].queue->push(GoNeutral);
+                }
+            }
+
+            if(ImGui::Button("both2 folded"))
+            {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                {
+                    robot_rig->robots[i].queue->push(GoFold);
+                }
+            }
+
+            if(ImGui::Button("both2 open gripper"))
+            {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                {
+                    robot_rig->robots[i].queue->push(OpenGripper);
+                }
+            }
+
+            if(ImGui::Button("both2 close gripper"))
+            {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                {
+                    robot_rig->robots[i].queue->push(CloseGripper);
+                }
+            }
+
+            if(ImGui::Button("both2 reacquire balls"))
+            {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                {
+                    robot_rig->robots[i].queue->push(DescendToReacquireBall);
+
+                    //descend to close to table
+
+                    //open gripper
+                }
+            }
+
+            ImGui::End();
+        }
         
         // // Code for Motion capture
         // if (ramp_object.mocap) {
@@ -668,15 +788,43 @@ int main(int argc, const char** argv)
                 if (ImGui::Button(robot_rig->robots[i].control_state.activate ? "Deactivate": "Activate"))
                 {
                     robot_rig->robots[i].control_state.activate = !robot_rig->robots[i].control_state.activate;
-                    if (robot_rig->robots[i].control_state.activate) {
+                    if (robot_rig->robots[i].control_state.activate) 
+                    {
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
                         robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos],&balls);
-                    } else {
+
+                        // Check if the thread is active
+                        if (robot_rig->robots[i].thread->joinable()) 
+                        {
+                            robot_rig->robots[i].thread_running=true;
+                        } 
+                        else 
+                        {
+                            robot_rig->robots[i].thread_running=true;
+                        }
+                    } 
+                    else 
+                    {
                         robot_rig->robots[i].thread->join();
+                        robot_rig->robots[i].thread_running=false;
                     }
                 }
+
+                // Check if the thread is active
+                if (robot_rig->robots[i].thread_running) 
+                {
+                    robot_rig->robots[i].thread_running=robot_rig->robots[i].thread->joinable();
+                    
+                    if(!robot_rig->robots[i].thread_running)
+                    {
+                        robot_rig->robots[i].thread_running=false;
+                    }
+                    
+                } 
+                ImGui::Text("Thread is active: %s", robot_rig->robots[i].thread_running ? "true" : "false");
+
                 if (ImGui::Button("Connect to dash"))
                 {
                     
@@ -763,6 +911,10 @@ int main(int argc, const char** argv)
                 if (ImGui::Button("Close gripper"))
                 {
                     robot_rig->robots[i].queue->push(CloseGripper);
+                }
+                if (ImGui::Button("Go2 home")) 
+                {
+                    robot_rig->robots[i].queue->push(GoHome);
                 }
                 if (ImGui::Button("Go2 neutral")) 
                 {
