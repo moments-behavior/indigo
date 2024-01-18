@@ -1,0 +1,18 @@
+<mujoco>
+  <worldbody>
+    <body name="obstacle_grab_b" pos="-1.36801407 -0.40220983 0.07489225" quat= "0.72959645 0.0 0.0 -0.68387793">
+        <freejoint name="obstacle_jnt_b"/>
+        <geom type="box" size="0.05 0.1 0.05"/>
+    </body>
+
+    <body name="obstacle_grab_o" pos="-0.37154152 1.34749302 0.07488848" quat="0.02731464 0 0 -0.99962686">
+        <freejoint name="obstacle_jnt_o"/>
+        <geom type="box" size="0.05 0.1 0.05"/>
+    </body>
+  
+    <body name="obstacle_grab_g" pos="1.35946715 0.38349142 0.07488854" quat= "-0.68335639 0 0 -0.73008492">
+        <freejoint name="obstacle_jnt_g"/>
+        <geom type="box" size="0.05 0.1 0.05"/>
+    </body>
+  </worldbody>
+</mujoco>

@@ -36,7 +36,7 @@ struct RobotTCP
     vec3 ball_tcp;
 };
 
-enum RampState 
+enum ObjectState 
 { 
     OnFloor = 0, 
     OnArena = 1
@@ -44,7 +44,7 @@ enum RampState
 
 struct Ramp 
 {
-    RampState state;
+    ObjectState state;
     f32 orien = 0.0f; // radian  
     vec3 pos = {0.0, 0.0, 0.0}; // mm
     bool mocap=false;
@@ -53,6 +53,16 @@ struct Ramp
     float initial_pose[7];
 };
 
+struct Obstacle 
+{
+    ObjectState state;
+    f32 orien = 0.0f; // radian  
+    vec3 pos = {0.0, 0.0, 0.0}; // mm
+    bool mocap=false;
+    int robot_id;
+    int mju_id;
+    float initial_pose[7];
+};
 
 struct Ball
 {
@@ -130,7 +140,6 @@ void initialize_robot(RobotData* robot, const char* name , const char* ip, const
     robot->sync_virtual_robot = true;
 } 
 
-
 void initialize_robot_rig_2c349(RobotRig* robot_rig)
 {
     robot_rig->num_robots = 3;
@@ -151,18 +160,38 @@ void initialize_one_ramp(Ramp* ramp, mj_context* mj_c, int robot_id, int ramp_of
     }
 }
 
-int get_ramp_mj_offset(mj_context* mj_c, std::string start_ramp_name)
+int get_object_mj_offset(mj_context* mj_c, std::string start_object_name)
 {
-    return mj_name2id(mj_c->m, mjOBJ_JOINT, start_ramp_name.c_str());
+    return mj_name2id(mj_c->m, mjOBJ_JOINT, start_object_name.c_str());
 }
 
 void initialize_three_ramps(Ramp* ramps, mj_context* mj_c)
 {
-    int ramp_offset = get_ramp_mj_offset(mj_c, "wedge_jnt_b");
+    int ramp_offset = get_object_mj_offset(mj_c, "wedge_jnt_b");
 
     initialize_one_ramp(&ramps[0], mj_c, 0, ramp_offset);
     initialize_one_ramp(&ramps[1], mj_c, 1, ramp_offset);
     initialize_one_ramp(&ramps[2], mj_c, 2, ramp_offset);       
+}
+
+// think about make a union of objects
+void initialize_one_obstacle(Obstacle* obstacle, mj_context* mj_c, int robot_id, int ramp_offset) 
+{
+    obstacle->state = OnFloor;
+    obstacle->mocap = false;
+    obstacle->mju_id =  robot_id* 7 + ramp_offset;
+    obstacle->robot_id = robot_id;
+    for (int i = 0; i < 7; i++) {
+        obstacle->initial_pose[i] = mj_c->d->qpos[obstacle->mju_id + i];
+    }
+}
+
+void initialize_three_obstacles(Obstacle* obstacles, mj_context* mj_c)
+{
+    int ramp_offset = get_object_mj_offset(mj_c, "obstacle_jnt_b");
+    initialize_one_obstacle(&obstacles[0], mj_c, 0, ramp_offset);
+    initialize_one_obstacle(&obstacles[0], mj_c, 0, ramp_offset);
+    initialize_one_obstacle(&obstacles[0], mj_c, 0, ramp_offset);
 }
 
 // TODO: consider loading with binary using flatbuffer, rather than json

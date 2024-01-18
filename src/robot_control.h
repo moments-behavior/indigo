@@ -22,6 +22,7 @@ struct PathPoint {
     f32 blend = 0;
 };
 
+// TODO, can abstraction be GrabObjectFloor, PutObjectFloor 
 enum ActionPrimitives {
     OpenGripper,
     CloseGripper,
@@ -30,8 +31,11 @@ enum ActionPrimitives {
     GiveBall,
     DropBall,
     GrabRampFloor,
+    GrabObstacleFloor,
     PutRampFloor,
+    PutObstacleFloor,
     PlaceRampAt,
+    PlaceObstacleAt,
     PlaceBallRamp,
     ReplaceObject,
     UpdateRampTcp,

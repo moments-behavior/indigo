@@ -87,8 +87,11 @@ int main(int argc, const char** argv)
     std::string curriculum_file = "config/exp_three_robots_drop_height.json";
     load_exp_three_robots(curriculum_file, &exp_curr);
  
+    // part of the scene, think about a struct for scene
     Ramp ramps[3];
     initialize_three_ramps(ramps, &mj_c);
+    Obstacle obstacles[3];
+    initialize_three_obstacles(obstacles, &mj_c);
 
     // TODO: better gui to match the initial ramp location
     // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
@@ -277,7 +280,7 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
+                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i], &obstacles[i]);
                     }
                 }
 
@@ -474,7 +477,7 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i]);
+                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i], &obstacles[i]);
                     } else {
                         robot_rig->robots[i].thread->join();
                     }
@@ -519,6 +522,16 @@ int main(int argc, const char** argv)
                 if (ImGui::Button("Grab ramp floor"))
                 {
                     robot_rig->robots[i].queue->push(GrabRampFloor);
+                }
+
+                if (ImGui::Button("Place ramp at"))
+                {
+                    robot_rig->robots[i].queue->push(PlaceRampAt);  
+                }
+                
+                if (ImGui::Button("Grab obstacle floor"))
+                {
+                    robot_rig->robots[i].queue->push(GrabObstacleFloor);
                 }
 
                 if (ImGui::Button("Grab ball"))

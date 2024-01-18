@@ -121,18 +121,18 @@ void drop_ball(RTDEControlInterface* robot_control, RobotGripper* gripper, Contr
 }
 
 
-void grab_ramp_floor(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
-    double* out_of_camera_j_low, double* above_ramp_high_j, double* ramp_floor_tcp, double* above_arena_j,
+void grab_object_floor(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
+    double* out_of_camera_j_low, double* above_ramp_high_j, double* object_floor_tcp, double* above_arena_j,
     f32 robot_speed, f32 robot_acc)
 {
     double above_ramp_tcp[6];
-    memcpy(above_ramp_tcp, ramp_floor_tcp, sizeof(above_ramp_tcp));
+    memcpy(above_ramp_tcp, object_floor_tcp, sizeof(above_ramp_tcp));
     above_ramp_tcp[2] += 0.1;
 
     PathPoint p1 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
     // PathPoint p2 = {above_ramp_high_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
     PathPoint p3 = {above_ramp_tcp, PathEntry::MoveJ, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
-    PathPoint p4 = {ramp_floor_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p4 = {object_floor_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
     
     std::vector<PathPoint> path0_pts = {p1, p3, p4};
     Path path0 = create_a_path(path0_pts);
@@ -259,7 +259,7 @@ void tcp_from(RTDEControlInterface* robot_control, double* to_tcp, double* from_
     }
 }
 
-void place_ramp_at(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
+void place_object_at(RTDEControlInterface* robot_control, RobotGripper* gripper, ControlState* control_state, 
     RobotTCP* robot_tcp, double* current_ramp_tcp, double* out_of_camera_j_low, double* above_arena_j, double* above_arena_tcp, f32 arena_height, 
     f32 robot_speed, f32 robot_acc)
 {
