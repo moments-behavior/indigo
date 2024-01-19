@@ -264,13 +264,14 @@ int main(int argc, const char** argv)
         {
             ImGui::Begin("Experiment");
 
-            if (ImGui::Checkbox("Offline", &robot_offline))
+            if (ImGui::Checkbox("Robot Offline", &robot_offline))
             {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {
                     robot_rig->robots[i].control_state.offline_mode = robot_offline;
                 }
             }
-            ImGui::SameLine();
+            
+            ImGui::Checkbox("Shelter Offline", &shelter_context.offline);
 
             if (ImGui::Button("Hardware Initiation")) {
                 if (!robot_activate) {
@@ -289,7 +290,7 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(OpenGripper);
                 }
 
-                if (!robot_offline) {
+                if (!shelter_context.offline) {
                     if (!shelter_context.network_on) {
                         shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
                         std::cout << shelter_context.peer << std::endl;
@@ -319,8 +320,7 @@ int main(int argc, const char** argv)
                 }
             }
         
-            if (robot_activate && shelter_context.network_on) {
-
+            if (robot_activate) {
                 if (ImGui::Button(trial_data.activate ? "End Session": "Start New Session")) {
                     if (!trial_data.activate) {
                         trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp, &shelter_context);
@@ -364,27 +364,31 @@ int main(int argc, const char** argv)
                     if (ImGui::Button("Reward/CloseDoor/BallDoorToggle")) {
                         // condition for start new trial is to close the door
                         // TODO: make sure get the state from the door using enet 
-                        {
-                            ENetPacket *packet = enet_packet_create("reward",
-                                                                    strlen("reward") + 1,
-                                                                    ENET_PACKET_FLAG_RELIABLE);
-                            enet_peer_send(shelter_context.peer, 0, packet);
-                        }
+                        if (!shelter_context.offline) {
+                            std::cout << "here" << std::endl;
+                            {
+                                ENetPacket *packet = enet_packet_create("reward",
+                                                                        strlen("reward") + 1,
+                                                                        ENET_PACKET_FLAG_RELIABLE);
+                                enet_peer_send(shelter_context.peer, 0, packet);
+                            }
 
-                        if (shelter_context.entry_open)
-                        {
-                            ENetPacket *packet = enet_packet_create("Close Door",
-                                                                    strlen("Close Door") + 1,
-                                                                    ENET_PACKET_FLAG_RELIABLE);
-                            enet_peer_send(shelter_context.peer, 0, packet);
-                        }
+                            if (shelter_context.entry_open)
+                            {
+                                ENetPacket *packet = enet_packet_create("Close Door",
+                                                                        strlen("Close Door") + 1,
+                                                                        ENET_PACKET_FLAG_RELIABLE);
+                                enet_peer_send(shelter_context.peer, 0, packet);
+                            }
 
-                        {
-                            ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-                                                                    strlen("Ball Door Toggle") + 1,
-                                                                    ENET_PACKET_FLAG_RELIABLE);
-                            enet_peer_send(shelter_context.peer, 0, packet);
+                            {
+                                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+                                                                        strlen("Ball Door Toggle") + 1,
+                                                                        ENET_PACKET_FLAG_RELIABLE);
+                                enet_peer_send(shelter_context.peer, 0, packet);
+                            }
                         }
+                        
                         if (trial_data.which_trial != -1) {
                             trial_data.count_succ++;
                         }
@@ -406,31 +410,33 @@ int main(int argc, const char** argv)
                         // condition for start new trial is to close the door
                         // TODO: make sure get the state from the door using enet
                         // add reward omit
-                        double random_draw = ((double) rand() / (RAND_MAX));
-                        if (random_draw > 0.5) {
+                        if (!shelter_context.offline) {
+                            double random_draw = ((double) rand() / (RAND_MAX));
+                            if (random_draw > 0.5) {
+                                {
+                                    ENetPacket *packet = enet_packet_create("reward_lit",
+                                                                            strlen("reward_lit") + 1,
+                                                                            ENET_PACKET_FLAG_RELIABLE);
+                                    enet_peer_send(shelter_context.peer, 0, packet);
+                                }
+                            }
+
+                            if (shelter_context.entry_open)
                             {
-                                ENetPacket *packet = enet_packet_create("reward_lit",
-                                                                        strlen("reward_lit") + 1,
+                                ENetPacket *packet = enet_packet_create("Close Door",
+                                                                        strlen("Close Door") + 1,
+                                                                        ENET_PACKET_FLAG_RELIABLE);
+                                enet_peer_send(shelter_context.peer, 0, packet);
+                            }
+
+                            {
+                                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+                                                                        strlen("Ball Door Toggle") + 1,
                                                                         ENET_PACKET_FLAG_RELIABLE);
                                 enet_peer_send(shelter_context.peer, 0, packet);
                             }
                         }
-
-                        if (shelter_context.entry_open)
-                        {
-                            ENetPacket *packet = enet_packet_create("Close Door",
-                                                                    strlen("Close Door") + 1,
-                                                                    ENET_PACKET_FLAG_RELIABLE);
-                            enet_peer_send(shelter_context.peer, 0, packet);
-                        }
-
-                        {
-                            ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-                                                                    strlen("Ball Door Toggle") + 1,
-                                                                    ENET_PACKET_FLAG_RELIABLE);
-                            enet_peer_send(shelter_context.peer, 0, packet);
-                        }
-
+                        
                         if (trial_data.which_trial != -1) {
                             trial_data.count_fail++;
                         }

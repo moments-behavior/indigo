@@ -9,6 +9,7 @@ using json = nlohmann::json;
 
 
 struct ShelterContext {
+    bool offline = false;
     bool network_on = false;
     bool entry_open = true;
     ENetPeer *peer;

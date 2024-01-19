@@ -56,7 +56,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
     printf("Trial manager started.\n");
 
     while(trial_data->activate) {
-        std::cout << trial_data->state << std::endl;
+        // std::cout << trial_data->state << std::endl;
         switch (trial_data->state) 
         {
             case TR_START_NEW:
@@ -115,8 +115,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
                 }
-                // open door 
-                {
+                if (!shelter_context->offline) {
                     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context->peer, 0, packet);
                 }
@@ -175,6 +174,10 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                 }
                 trial_data->state = TR_IDLE;
                 return;
+            }
+            default:
+            {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
             }
         }
     }
