@@ -449,133 +449,7 @@ int main(int argc, const char** argv)
             }
         
 
-            // TRIAL ABSTRACTION + STATE MACHINE
-
-            // if (robot_activate && shelter_context.network_on) {
-            //
-            //     if (ImGui::Button(trial_data.activate ? "End Session": "Start New Session")) {
-            //         if (!trial_data.activate) {
-            //             trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, ramps, robot_tcp, &shelter_context);
-            //             trial_data.activate = true;
-            //             trial_data.which_trial = -1;                        
-            //         } else {
-            //             // end session
-            //             // put the ramp away
-            //             trial_data.state = TR_EXIT;
-            //             trial_data.thread->join();                        
-            //             trial_data.activate = false;
-            //             trial_data.count_succ = 0;
-            //             trial_data.count_fail = 0;
-            //             trial_data.which_trial = -1;
-            //             trial_data.state = TR_IDLE;
-            //         }
-            //     }
-            // }
-
-            // if (trial_data.activate)
-            // {
-
-            //     ImGui::Text("Success: %d, Fail: %d", trial_data.count_succ, trial_data.count_fail);
-                
-            //     if (trial_data.state == TR_IDLE) {
-            //         if (ImGui::Button("Start")) {
-            //             trial_data.state = TR_WAIT_RAT_FETCH_S;
-            //         }
-            //     }
             
-            //     if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
-            //         if (ImGui::Button("Drop Ball")) {
-            //             if (trial_data.state == TR_WAIT_BALL_TRIGGER) {
-            //                 trial_data.state = TR_BALL_DROP;
-            //             }
-            //         }
-            //     }
-                
-            //     if (trial_data.state == TR_WAIT_RAT_FETCH_S) {
-            //         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
-            //         if (ImGui::Button("Reward/CloseDoor/BallDoorToggle")) {
-            //             // condition for start new trial is to close the door
-            //             // TODO: make sure get the state from the door using enet 
-            //             {
-            //                 ENetPacket *packet = enet_packet_create("reward",
-            //                                                         strlen("reward") + 1,
-            //                                                         ENET_PACKET_FLAG_RELIABLE);
-            //                 enet_peer_send(shelter_context.peer, 0, packet);
-            //             }
-
-            //             if (shelter_context.entry_open)
-            //             {
-            //                 ENetPacket *packet = enet_packet_create("Close Door",
-            //                                                         strlen("Close Door") + 1,
-            //                                                         ENET_PACKET_FLAG_RELIABLE);
-            //                 enet_peer_send(shelter_context.peer, 0, packet);
-            //             }
-
-            //             {
-            //                 ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-            //                                                         strlen("Ball Door Toggle") + 1,
-            //                                                         ENET_PACKET_FLAG_RELIABLE);
-            //                 enet_peer_send(shelter_context.peer, 0, packet);
-            //             }
-            //             if (trial_data.which_trial != -1) {
-            //                 trial_data.count_succ++;
-            //             }
-            //             trial_data.state = TR_START_NEW;
-            //         }
-            //         ImGui::PopStyleColor(1);
-            //         ImGui::SameLine();
-
-            //         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
-            //         if (ImGui::Button("Give Ball")) {
-            //             trial_data.state = TR_GIVE_BALL;
-            //         }
-            //         ImGui::PopStyleColor(1);
-            //     }
-
-            //     if (trial_data.state == TR_WAIT_RAT_FETCH_F) {
-            //         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
-            //         if (ImGui::Button("RewardLittle/CloseDoor/BallDoorToggle")) {
-            //             // condition for start new trial is to close the door
-            //             // TODO: make sure get the state from the door using enet 
-            //             {
-            //                 ENetPacket *packet = enet_packet_create("reward_lit",
-            //                                                         strlen("reward_lit") + 1,
-            //                                                         ENET_PACKET_FLAG_RELIABLE);
-            //                 enet_peer_send(shelter_context.peer, 0, packet);
-            //             }
-
-            //             if (shelter_context.entry_open)
-            //             {
-            //                 ENetPacket *packet = enet_packet_create("Close Door",
-            //                                                         strlen("Close Door") + 1,
-            //                                                         ENET_PACKET_FLAG_RELIABLE);
-            //                 enet_peer_send(shelter_context.peer, 0, packet);
-            //             }
-
-            //             {
-            //                 ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-            //                                                         strlen("Ball Door Toggle") + 1,
-            //                                                         ENET_PACKET_FLAG_RELIABLE);
-            //                 enet_peer_send(shelter_context.peer, 0, packet);
-            //             }
-
-            //             if (trial_data.which_trial != -1) {
-            //                 trial_data.count_fail++;
-            //             }
-            //             trial_data.state = TR_START_NEW;
-            //         }
-            //         ImGui::PopStyleColor(1);
-            //         ImGui::SameLine();
-
-            //         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
-            //         if (ImGui::Button("Give Ball")) {
-            //             trial_data.state = TR_GIVE_BALL;
-            //         }
-            //         ImGui::PopStyleColor(1);
-            //     }
-
-            // }
-           
             ImGui::End();
         }
 
@@ -592,8 +466,7 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(GoNeutral);                    
                     robot_rig->robots[i].queue->push(OpenGripper);
                     robot_rig->robots[i].queue->push(GoPickTop);
-                    robot_rig->robots[i].queue->push(DescendToPick); // this method also closes gripper               
-                    // robot_rig->robots[i].queue->push(CloseGripper); 
+                    robot_rig->robots[i].queue->push(DescendToPick); // this method also closes gripper                                   
                     sleep(0.5);                   
                     robot_rig->robots[i].queue->push(GoPickTop);
                     robot_rig->robots[i].queue->push(GoNeutral);
@@ -601,7 +474,7 @@ int main(int argc, const char** argv)
                 }
             }
 
-            // current trial TODO
+            // current trial info TODO
     
             // execute trial
             trial_info = "click to execute trial no: " 
@@ -665,9 +538,10 @@ int main(int argc, const char** argv)
             }
 
 
-            // reward
             if(shelter_state.activate)
             {
+
+                // reward
                 reward_info  =  "reward; " + std::to_string(shelter_state.num_rewards) + " given already";  
                 ImGui::PushItemWidth(80);
                 if (ImGui::Button(reward_info.c_str()))
@@ -681,8 +555,9 @@ int main(int argc, const char** argv)
                     shelter_queue.push(ToggleDoor);                
                 }
 
-            }                                
-            ImGui::End();
+            }   
+
+            ImGui::End(); //experiment control
         }
 
         // dock:robot common controls
@@ -734,30 +609,14 @@ int main(int argc, const char** argv)
                 for (u32 i = 0; i < robot_rig->num_robots; i++) 
                 {
                     robot_rig->robots[i].queue->push(DescendToReacquireBall);
-
-                    //descend to close to table
-
-                    //open gripper
+                
                 }
             }
 
-            ImGui::End();
+            ImGui::End(); // robot common controls
         }
         
-        // // Code for Motion capture
-        // if (ramp_object.mocap) {
-        //     mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
-        //     vec3 rig2mujoco_tv = {0, 0, 457.468};
-        //     vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, ramp_object.pos);
-            
-        //     mj_c.d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
-        //     mj_c.d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
-        //     mj_c.d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
-
-        //     mjtNum z_axis[3] = {0, 0, 1};
-        //     mju_axisAngle2Quat(mj_c.d->mocap_quat, z_axis, ramp_object.orien - 3.14159);
-        // }
-
+       
 
         if (show_debug_window) {
 
@@ -780,6 +639,8 @@ int main(int argc, const char** argv)
             ImGui::NewLine();
             
             ImGui::End();
+
+
             // robot debug windows    
             for (u32 i = 0; i < robot_rig->num_robots; i++) {
                 ImGui::Begin(robot_rig->robots[i].name);
@@ -972,7 +833,6 @@ int main(int argc, const char** argv)
             if(shelter_state.activate){
                 ImGui::Text("shelter activated");
         
-                // should move this to experiment
                 ImGui::Text("REWARDS : %d given already", shelter_state.num_rewards);
                 ImGui::PushItemWidth(80);
                 if (ImGui::Button("Default"))
@@ -985,7 +845,7 @@ int main(int argc, const char** argv)
                 if (ImGui::Button(rew_mul1.c_str()))
                 {
                     shelter_queue.push(GiveReward_Mult1);                
-                }const int NUM_TEST_REWARDS = 200;
+                }
                 ImGui::SameLine(0.0f,10.0f);
                 ImGui::PushItemWidth(80);        
                 std::string rew_mul2 = std::to_string(shelter_state.reward_multipliers[1]) + " X";                      
@@ -1009,17 +869,17 @@ int main(int argc, const char** argv)
                     shelter_queue.push(ToggleDoor);                
                 }
 
-                if (ImGui::Button("Flush Ports"))
+                if (ImGui::Button("flush Ports"))
                 {
                     shelter_queue.push(FlushPorts);
                 }
 
-                if (ImGui::Button("Open Ports"))
+                if (ImGui::Button("open Ports"))
                 {
                     shelter_queue.push(OpenPorts);
                 }
 
-                if (ImGui::Button("Close Ports"))
+                if (ImGui::Button("close Ports"))
                 {
                     shelter_queue.push(ClosePorts);
                 }
@@ -1029,155 +889,15 @@ int main(int argc, const char** argv)
             {
                 ImGui::Text("shelter not connected");
             }
-
-            // calibration controls
-            if(shelter_state.activate && show_shelter_calib_controls)
-            {
-
-                ImGui::Text("");
-                ImGui::Text("calibration controls");
-                
-                ImGui::Text("");
-                ImGui::Text("(1): input: valve delay");
-                ImGui::SameLine();
-                ImGui::PushItemWidth(150);
-                ImGui::InputInt("(ms)", &temp_calib_delay_input );
-
-                ImGui::Text("");
-                ImGui::Text("(2): test valve delay");
-                ImGui::SameLine();
-                if(ImGui::Button("test delay"))
-                {
-                    if(temp_calib_delay_input > 100)
-                    {
-                        shelter_state.test_delay_input_ms = temp_calib_delay_input;
-                        shelter_queue.push(TestDelayValue);
-                    }
-                }
-
-                ImGui::Text("");
-                ImGui::Text("(3): record water dispensed");                               
-                ImGui::SameLine();
-                ImGui::PushItemWidth(150);
-                ImGui::InputFloat("(ml)", &temp_calib_water_output  );
-                
-                ImGui::Text("");                
-                ImGui::Text("(4): log data point for calib");
-                ImGui::SameLine();
-                if(ImGui::Button("log data"))
-                {
-
-                    calib_delay_input.push_back(temp_calib_delay_input);
-                    calib_water_output.push_back(temp_calib_water_output);
-                    std::cout<< "Added values to calibration data" << std::endl;
-                }
-                
-                ImGui::Text("");
-                ImGui::Text("(5): enter desired reward (ul)");                               
-                ImGui::SameLine();
-                ImGui::PushItemWidth(150);
-                ImGui::InputInt(" ", &desired_reward_ul);
-                
-                ImGui::Text("");
-                ImGui::Text("(6): suggested delay is %d ms", suggested_delay_ms);
-
-                ImGui::Text("");
-                ImGui::Text("(7): update delay to (ms)");
-                ImGui::SameLine();
-                ImGui::InputInt(" (ms) ", &desired_delay_ms);                               
-                  
-                if(ImGui::Button("update delay"))
-                {
-                    if(desired_delay_ms > 100)
-                    {
-                        shelter_state.calibrated_delay_input_ms = desired_delay_ms;
-                        shelter_queue.push(UpdateDelayValue);
-                    }
-                }
-                ImGui::Text("");
-
-
-                // calibration table
-                if (ImGui::BeginTable("MyTable", 3)) 
-                {
-                    ImGui::TableNextRow();
-                    ImGui::TableSetColumnIndex(0);
-                    ImGui::Text("delay (ms)");
-                    ImGui::TableSetColumnIndex(1);  
-                    ImGui::Text("water (ml)");  
-                    for (int row = 0; row < calib_delay_input.size(); ++row) 
-                    {
-                        ImGui::TableNextRow();
-                        ImGui::TableSetColumnIndex(0);
-                        ImGui::Text("%d", calib_delay_input.at(row));
-                        ImGui::TableSetColumnIndex(1);
-                        ImGui::Text("%f", calib_water_output.at(row));
-                    
-                    }
-                }
-                ImGui::EndTable();
-
-                // calibration routine
-                if(calib_delay_input.size() > 1)
-                {
-
-                    // Calculate means of x and y
-                    double meanX = 0.0;
-                    double meanY = 0.0;
-
-                    for (size_t i = 0; i < calib_delay_input.size(); ++i) {
-                        meanX += calib_delay_input[i];
-                        meanY += (calib_water_output[i]);
-                    }
-
-
-                    meanX /= calib_delay_input.size();
-                    meanY /= calib_water_output.size();
-
-                    // Calculate slope (m) and intercept (b)
-                    double numerator = 0.0;
-                    double denominator = 0.0;
-
-                    for (size_t i = 0; i < calib_delay_input.size(); ++i) {
-                        numerator += (calib_delay_input[i] - meanX) * (calib_water_output[i] - meanY);
-                        denominator += (calib_delay_input[i] - meanX) * (calib_delay_input[i] - meanX);
-                    }
-
-                    double m = numerator / denominator;
-                    double b = meanY - m * meanX;
-
-                    // Calculate R-squared value
-                    double tss = 0.0; // Total sum of squares
-                    double rss = 0.0; // Residual sum of squares
-
-                    for (size_t i = 0; i < calib_delay_input.size(); ++i) {
-                        double yFit = m * calib_delay_input[i] + b;
-                        tss += (calib_water_output[i] - meanY) * (calib_water_output[i] - meanY);
-                        rss += (calib_water_output[i] - yFit) * (calib_water_output[i] - yFit);
-                    }
-
-                    double rSquared = 1.0 - (rss / tss);
-
-                    // Print the line equation and R-squared value
-                    ImGui::Text("water = %f * delay + %f; (r2= %f)", m, b,rSquared);
-                    ImGui::Text("delay = %f * water + %f;", 1.0/m, b/m);
-
-                    
-                    suggested_delay_ms = (NUM_TEST_REWARDS*desired_reward_ul*0.001 - b)/m;
-
-                }
-
-                //set reward multipliers
-
-            }
-
+           
             
             ImGui::End();
         
 
             // joystick debug
             ImGui::Begin("Joystick");        
-            if (ImGui::Button(js_state.is_connected ? "joystick : PLUGGED (click to check)" : "joystick : UNPLUGGED (press to connect)")) {
+            if (ImGui::Button(js_state.is_connected ? "joystick : PLUGGED (click to check)" : "joystick : UNPLUGGED (press to connect)")) 
+            {
                 
                 ImGui::SameLine(0.0f,10.0f);
                 
@@ -1192,15 +912,8 @@ int main(int argc, const char** argv)
                 {
                     js_state.is_connected = false;
                     js_state.evt_name ="last event: disconnected";
-                }                    
-                           
-                // if (js_state.new_evt.type == JS_EVENT_BUTTON) {
-                //     ImGui::Text("Button %u is %s", js_state.new_evt.number, js_state.new_evt.value ? "pressed" : "released");
-                // } else if (js_state.new_evt.type == JS_EVENT_AXIS) {
-                //     ImGui::Text("Axis %u is at position %d", js_state.new_evt.number, js_state.new_evt.value);
-                // } else {
-                //     ImGui::Text("No event");
-                // }
+                }                                               
+          
             } 
             ImGui::SameLine(0.0f,10.0f);
             ImGui::Text(js_state.evt_name.c_str());

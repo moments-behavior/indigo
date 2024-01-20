@@ -37,7 +37,7 @@ std::mutex g_robot_mutex[3];
 // high-levl thread that manages a state machine that reacts to experiment state and composes primitives
 void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, RobotTCP* robot_tcp, Ball* balls )
 {
-    trial_data->state = TR_IDLE;
+    // trial_data->state = TR_IDLE;
     printf("Trial manager started.\n");
 
     while(trial_data->activate) {
@@ -285,6 +285,10 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
 
                     break;
                 }
+
+
+
+
 
                 case GoToTargetPoseWrtRig:
                 {

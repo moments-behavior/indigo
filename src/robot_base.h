@@ -92,23 +92,30 @@ struct Trial
 };
 
 
-enum TrialState
+enum ExpState
 {
-    TR_IDLE,
-    TR_START_NEW,
-    TR_WAIT_SETUP,
-    TR_WAIT_BALL_TRIGGER,
-    TR_BALL_DROP,
-    TR_WAIT_RAT_FETCH_S,
-    TR_WAIT_RAT_FETCH_F,
-    TR_GIVE_BALL,
-    TR_EXIT
+    ST_IDLE,
+    ST_TRIAL_ONGOING,    
+    ST_TRIAL_END,
+
+};
+
+enum ExpEvents
+{
+    EVT_START,
+    EVT_BALL_TRIGGER,
+    EVT_BALL_DROP,
+    EVT_RAT_FETCH_S,
+    EVT_RAT_FETCH_F,
+    EVT_GIVE_BALL,
+    EVT_EXIT_EVENT
 };
 
 struct TrialData
 {
     bool activate = false;
-    TrialState state = TR_IDLE;
+    ExpState state = ST_IDLE;
+    ExpEvents event = EVT_START;
     int which_trial = -1;
     int count_succ = 0;
     int count_fail = 0;
