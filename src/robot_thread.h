@@ -50,7 +50,7 @@ enum ArmRobotState {
 volatile ArmRobotState g_robot_state[3];
 std::mutex g_robot_mutex[3];
 
-void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, Ramp* ramps, RobotTCP* robot_tcp, ShelterContext* shelter_context)
+void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, RigidObject* ramps, RobotTCP* robot_tcp, ShelterContext* shelter_context)
 {
     trial_data->state = TR_IDLE;
     printf("Trial manager started.\n");
@@ -183,7 +183,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
     }
 }
 
-void robot_work(RobotData* robot, int robot_idx, double* joint_position, double* gripper_velocity, RobotTCP* robot_tcp, Ramp* ramp, Obstacle* obstacle) 
+void robot_work(RobotData* robot, int robot_idx, double* joint_position, double* gripper_velocity, RobotTCP* robot_tcp, RigidObject* ramp, RigidObject* obstacle) 
 {   
 
     const char* work_ip;

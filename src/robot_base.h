@@ -43,32 +43,22 @@ enum ObjectState
     OnArena = 1
 };
 
-struct Ramp 
+enum ObjectType {
+	SPHERE_T,
+	CUBE_T,
+	RAMP_T
+};
+
+struct RigidObject 
 {
     ObjectState state;
+    ObjectType type;
     f32 orien = 0.0f; // radian  
     vec3 pos = {0.0, 0.0, 0.0}; // mm
     bool mocap=false;
     int robot_id;
     int mju_id;
     float initial_pose[7];
-};
-
-struct Obstacle 
-{
-    ObjectState state;
-    f32 orien = 0.0f; // radian  
-    vec3 pos = {0.0, 0.0, 0.0}; // mm
-    bool mocap=false;
-    int robot_id;
-    int mju_id;
-    float initial_pose[7];
-};
-
-struct Ball
-{
-    u32 index = 0; 
-    vec3 world_pos = {0.0, 0.0, 0.0};
 };
 
 struct RobotRig
@@ -77,7 +67,6 @@ struct RobotRig
     RobotData* robots;
 };
 
-
 struct Trial 
 {
     int robot_id;
@@ -85,7 +74,6 @@ struct Trial
     f32 ramp_rz;
     f32 drop_height;
 };
-
 
 enum TrialState
 {
@@ -150,14 +138,14 @@ void initialize_robot_rig_2c349(RobotRig* robot_rig)
     initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.20.32", "192.168.56.103");
 }
 
-void initialize_one_ramp(Ramp* ramp, mj_context* mj_c, int robot_id, int ramp_offset) 
+void initialize_one_object(RigidObject* rigid_object, mj_context* mj_c, int robot_id, int ramp_offset) 
 {
-    ramp->state = OnFloor;
-    ramp->mocap = false;
-    ramp->mju_id =  robot_id* 7 + ramp_offset;
-    ramp->robot_id = robot_id;
+    rigid_object->state = OnFloor;
+    rigid_object->mocap = false;
+    rigid_object->mju_id =  robot_id* 7 + ramp_offset;
+    rigid_object->robot_id = robot_id;
     for (int i = 0; i < 7; i++) {
-        ramp->initial_pose[i] = mj_c->d->qpos[ramp->mju_id + i];
+        rigid_object->initial_pose[i] = mj_c->d->qpos[rigid_object->mju_id + i];
     }
 }
 
@@ -166,33 +154,13 @@ int get_object_mj_offset(mj_context* mj_c, std::string start_object_name)
     return mj_name2id(mj_c->m, mjOBJ_JOINT, start_object_name.c_str());
 }
 
-void initialize_three_ramps(Ramp* ramps, mj_context* mj_c)
+void initialize_three_objects(RigidObject* ramps, mj_context* mj_c, std::string start_obj_name)
 {
     int ramp_offset = get_object_mj_offset(mj_c, "wedge_jnt_b");
 
-    initialize_one_ramp(&ramps[0], mj_c, 0, ramp_offset);
-    initialize_one_ramp(&ramps[1], mj_c, 1, ramp_offset);
-    initialize_one_ramp(&ramps[2], mj_c, 2, ramp_offset);       
-}
-
-// think about make a union of objects
-void initialize_one_obstacle(Obstacle* obstacle, mj_context* mj_c, int robot_id, int ramp_offset) 
-{
-    obstacle->state = OnFloor;
-    obstacle->mocap = false;
-    obstacle->mju_id =  robot_id* 7 + ramp_offset;
-    obstacle->robot_id = robot_id;
-    for (int i = 0; i < 7; i++) {
-        obstacle->initial_pose[i] = mj_c->d->qpos[obstacle->mju_id + i];
-    }
-}
-
-void initialize_three_obstacles(Obstacle* obstacles, mj_context* mj_c)
-{
-    int ramp_offset = get_object_mj_offset(mj_c, "obstacle_jnt_b");
-    initialize_one_obstacle(&obstacles[0], mj_c, 0, ramp_offset);
-    initialize_one_obstacle(&obstacles[0], mj_c, 0, ramp_offset);
-    initialize_one_obstacle(&obstacles[0], mj_c, 0, ramp_offset);
+    initialize_one_object(&ramps[0], mj_c, 0, ramp_offset);
+    initialize_one_object(&ramps[1], mj_c, 1, ramp_offset);
+    initialize_one_object(&ramps[2], mj_c, 2, ramp_offset);       
 }
 
 // TODO: consider loading with binary using flatbuffer, rather than json
@@ -218,7 +186,7 @@ void load_exp_three_robots(std::string file_name, Curriculum* curr)
 }
 
 
-void trial_update_mj_ramps(Ramp* ramps, Trial* trial, mj_context* mj_c) 
+void trial_update_mj_ramps(RigidObject* ramps, Trial* trial, mj_context* mj_c) 
 {
     for (int i=0; i < 3; i++) {
         if (i == trial->robot_id) {
@@ -298,7 +266,7 @@ void load_robot_configs(RobotRig* robot_rig, const char* folder_name)
 }
 
 
-mat3 get_ramp_rotation_matrix(f32 ramp_angle)
+mat3 get_object_rotation_matrix(f32 ramp_angle)
 {
     vec3 z_axis = {0.0f, 0.0f, 1.0f};
     return mat3_affine_rotate(z_axis, ramp_angle);
@@ -307,7 +275,7 @@ mat3 get_ramp_rotation_matrix(f32 ramp_angle)
 
 vec3 get_ramp_grab_pos_from_marker(vec3 ramp_xyz, f32 ramp_angle)
 {
-    mat3 ramp_rotation_matrix = get_ramp_rotation_matrix(ramp_angle);
+    mat3 ramp_rotation_matrix = get_object_rotation_matrix(ramp_angle);
     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f}; // height 13cm
     vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
     return ramp_grab_xyz;
@@ -320,7 +288,7 @@ vec3 get_ball_drop_pos(f32 fz, f32 fx, vec3 ramp_xyz, f32 ramp_orien)
     print_vec(marker_to_drop);
     printf("\n");
 
-    mat3 ramp_rotation_matrix = get_ramp_rotation_matrix(ramp_orien);
+    mat3 ramp_rotation_matrix = get_object_rotation_matrix(ramp_orien);
     vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
     print_vec(ramp_drop_xyz);

@@ -88,10 +88,10 @@ int main(int argc, const char** argv)
     load_exp_three_robots(curriculum_file, &exp_curr);
  
     // part of the scene, think about a struct for scene
-    Ramp ramps[3];
-    initialize_three_ramps(ramps, &mj_c);
-    Obstacle obstacles[3];
-    initialize_three_obstacles(obstacles, &mj_c);
+    RigidObject ramps[3];
+    initialize_three_objects(ramps, &mj_c, "wedge_jnt_b");
+    RigidObject obstacles[3];
+    initialize_three_objects(obstacles, &mj_c, "obstacle_jnt_b");
 
     // TODO: better gui to match the initial ramp location
     // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
@@ -538,6 +538,12 @@ int main(int argc, const char** argv)
                 if (ImGui::Button("Grab obstacle floor"))
                 {
                     robot_rig->robots[i].queue->push(GrabObstacleFloor);
+                }
+
+
+                if (ImGui::Button("Place obstacle at"))
+                {
+                    robot_rig->robots[i].queue->push(PlaceObstacleAt);  
                 }
 
                 if (ImGui::Button("Grab ball"))
