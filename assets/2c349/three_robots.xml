@@ -746,20 +746,20 @@
     <position name="ur10e_bumblebee/wrist_1" class="ur10e_bumblebee/size2" joint="ur10e_bumblebee/wrist_1_joint"/>
     <position name="ur10e_bumblebee/wrist_2" class="ur10e_bumblebee/size2" joint="ur10e_bumblebee/wrist_2_joint"/>
     <position name="ur10e_bumblebee/wrist_3" class="ur10e_bumblebee/size2" joint="ur10e_bumblebee/wrist_3_joint"/>
-    <general name="ur10e_bumblebee/fingers_actuator" class="ur10e_bumblebee/2f140" ctrlrange="0 255" forcerange="-5 5" tendon="ur10e_bumblebee/split" gainprm="0.31372549999999999 0 0" biasprm="0 -100 -10"/>
+    <general name="ur10e_bumblebee/fingers_actuator" class="ur10e_bumblebee/2f140" ctrlrange="0 255" forcerange="-5 5" tendon="ur10e_bumblebee/split" gainprm="0.51372549999999999 0 0" biasprm="0 -100 -10"/>
     <position name="ur10e_optimus/shoulder_pan" class="ur10e_optimus/size4" joint="ur10e_optimus/shoulder_pan_joint"/>
     <position name="ur10e_optimus/shoulder_lift" class="ur10e_optimus/size4" joint="ur10e_optimus/shoulder_lift_joint"/>
     <position name="ur10e_optimus/elbow" class="ur10e_optimus/size3_limited" joint="ur10e_optimus/elbow_joint"/>
     <position name="ur10e_optimus/wrist_1" class="ur10e_optimus/size2" joint="ur10e_optimus/wrist_1_joint"/>
     <position name="ur10e_optimus/wrist_2" class="ur10e_optimus/size2" joint="ur10e_optimus/wrist_2_joint"/>
     <position name="ur10e_optimus/wrist_3" class="ur10e_optimus/size2" joint="ur10e_optimus/wrist_3_joint"/>
-    <general name="ur10e_optimus/fingers_actuator" class="ur10e_optimus/2f140" ctrlrange="0 255" forcerange="-5 5" tendon="ur10e_optimus/split" gainprm="0.31372549999999999 0 0" biasprm="0 -100 -10"/>
+    <general name="ur10e_optimus/fingers_actuator" class="ur10e_optimus/2f140" ctrlrange="0 255" forcerange="-5 5" tendon="ur10e_optimus/split" gainprm="0.51372549999999999 0 0" biasprm="0 -100 -10"/>
     <position name="ur10e_grimlock/shoulder_pan" class="ur10e_grimlock/size4" joint="ur10e_grimlock/shoulder_pan_joint"/>
     <position name="ur10e_grimlock/shoulder_lift" class="ur10e_grimlock/size4" joint="ur10e_grimlock/shoulder_lift_joint"/>
     <position name="ur10e_grimlock/elbow" class="ur10e_grimlock/size3_limited" joint="ur10e_grimlock/elbow_joint"/>
     <position name="ur10e_grimlock/wrist_1" class="ur10e_grimlock/size2" joint="ur10e_grimlock/wrist_1_joint"/>
     <position name="ur10e_grimlock/wrist_2" class="ur10e_grimlock/size2" joint="ur10e_grimlock/wrist_2_joint"/>
     <position name="ur10e_grimlock/wrist_3" class="ur10e_grimlock/size2" joint="ur10e_grimlock/wrist_3_joint"/>
-    <general name="ur10e_grimlock/fingers_actuator" class="ur10e_grimlock/2f140" ctrlrange="0 255" forcerange="-5 5" tendon="ur10e_grimlock/split" gainprm="0.31372549999999999 0 0" biasprm="0 -100 -10"/>
+    <general name="ur10e_grimlock/fingers_actuator" class="ur10e_grimlock/2f140" ctrlrange="0 255" forcerange="-5 5" tendon="ur10e_grimlock/split" gainprm="0.51372549999999999 0 0" biasprm="0 -100 -10"/>
   </actuator>
 </mujoco>
