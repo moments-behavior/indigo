@@ -7,14 +7,12 @@
 using json = nlohmann::json;
 #include <pthread.h> 
 
-
 struct ShelterContext {
     bool offline = false;
     bool network_on = false;
     bool entry_open = true;
     ENetPeer *peer;
 };
-
 
 struct RobotData 
 {
@@ -29,12 +27,11 @@ struct RobotData
     std::thread* thread;
 };
 
-// contain all the object tcp states
+// robot basis
 struct RobotTCP
 {
-    vec3 ramp_tcp;
-    f32 ramp_rz;
-    vec3 ball_tcp;
+    vec3 pos;
+    f32 rz;
 };
 
 enum ObjectState 
@@ -59,12 +56,14 @@ struct RigidObject
     int robot_id;
     int mju_id;
     float initial_pose[7];
+    RobotTCP robot_tcp; 
 };
 
 struct RobotRig
 {
     u32 num_robots;
     RobotData* robots;
+    RigidObject* scene_objects;
 };
 
 struct Trial 
@@ -162,6 +161,15 @@ void initialize_three_objects(RigidObject* ramps, mj_context* mj_c, std::string 
     initialize_one_object(&ramps[1], mj_c, 1, ramp_offset);
     initialize_one_object(&ramps[2], mj_c, 2, ramp_offset);       
 }
+
+void initialize_scene_objects(RobotRig* robot_rig, int num_ramps, int num_balls, int num_obstcles)
+{
+    int total_num_objects = num_ramps + num_balls + num_obstcles;
+    robot_rig->scene_objects = (RigidObject *)malloc(sizeof(RigidObject) * total_num_objects);
+    
+     
+}
+
 
 // TODO: consider loading with binary using flatbuffer, rather than json
 void load_exp_three_robots(std::string file_name, Curriculum* curr)

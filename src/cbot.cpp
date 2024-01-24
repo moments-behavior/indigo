@@ -78,20 +78,23 @@ int main(int argc, const char** argv)
     
     RobotRig* robot_rig = (RobotRig *)malloc(sizeof(robot_rig));
     initialize_robot_rig_2c349(robot_rig);
-    load_robot_configs(robot_rig, "config/2c349_robots");
-
-    // initialize ramp
-    RobotTCP robot_tcp[3];
     
-    Curriculum exp_curr;
-    std::string curriculum_file = "config/exp_three_robots_drop_height.json";
-    load_exp_three_robots(curriculum_file, &exp_curr);
- 
-    // part of the scene, think about a struct for scene
+
     RigidObject ramps[3];
     initialize_three_objects(ramps, &mj_c, "wedge_jnt_b");
     RigidObject obstacles[3];
     initialize_three_objects(obstacles, &mj_c, "obstacle_jnt_b");
+
+
+
+
+
+    load_robot_configs(robot_rig, "config/2c349_robots");
+    Curriculum exp_curr;
+    std::string curriculum_file = "config/exp_three_robots_drop_height.json";
+    load_exp_three_robots(curriculum_file, &exp_curr);
+ 
+    
 
     // TODO: better gui to match the initial ramp location
     // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
@@ -281,7 +284,7 @@ int main(int argc, const char** argv)
                         robot_rig->robots[i].queue = new TSQueue<int>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i*7;
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &robot_tcp[i], &ramps[i], &obstacles[i]);
+                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &ramps[i], &obstacles[i]);
                     }
                 }
 
