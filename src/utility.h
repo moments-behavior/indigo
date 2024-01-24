@@ -6,6 +6,11 @@
 #include <mutex>
 #include <queue>
 
+struct ThreadMessage {
+    int action;
+    int obj_idx;
+};
+
 // Thread-safe queue
 template <typename T>
 class TSQueue {
@@ -56,7 +61,7 @@ public:
     {
         return m_queue.size();
     }
-    T empty()
+    bool empty()
     {
         return m_queue.empty();
     }

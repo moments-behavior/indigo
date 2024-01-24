@@ -14,6 +14,7 @@ struct ShelterContext {
     ENetPeer *peer;
 };
 
+
 struct RobotData 
 {
     char* name;
@@ -23,7 +24,7 @@ struct RobotData
     vec3 tvec;
     ControlState control_state;
     bool sync_virtual_robot;
-    TSQueue<int>* queue;
+    TSQueue<ThreadMessage>* queue;
     std::thread* thread;
 };
 
@@ -137,12 +138,13 @@ void initialize_robot_rig_2c349(RobotRig* robot_rig)
     initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.20.32", "192.168.56.103");
 }
 
-void initialize_one_object(RigidObject* rigid_object, mj_context* mj_c, int robot_id, int ramp_offset) 
+void initialize_one_object(RigidObject* rigid_object, mj_context* mj_c, int robot_id, int ramp_offset, ObjectType object_type) 
 {
     rigid_object->state = OnFloor;
     rigid_object->mocap = false;
     rigid_object->mju_id =  robot_id* 7 + ramp_offset;
     rigid_object->robot_id = robot_id;
+    rigid_object->type = object_type;
     for (int i = 0; i < 7; i++) {
         rigid_object->initial_pose[i] = mj_c->d->qpos[rigid_object->mju_id + i];
     }
@@ -153,21 +155,21 @@ int get_object_mj_offset(mj_context* mj_c, std::string start_object_name)
     return mj_name2id(mj_c->m, mjOBJ_JOINT, start_object_name.c_str());
 }
 
-void initialize_three_objects(RigidObject* ramps, mj_context* mj_c, std::string start_obj_name)
-{
-    int ramp_offset = get_object_mj_offset(mj_c, "wedge_jnt_b");
-
-    initialize_one_object(&ramps[0], mj_c, 0, ramp_offset);
-    initialize_one_object(&ramps[1], mj_c, 1, ramp_offset);
-    initialize_one_object(&ramps[2], mj_c, 2, ramp_offset);       
-}
-
-void initialize_scene_objects(RobotRig* robot_rig, int num_ramps, int num_balls, int num_obstcles)
+void initialize_scene_objects(RobotRig* robot_rig, int num_ramps, int num_balls, int num_obstcles, mj_context* mj_c)
 {
     int total_num_objects = num_ramps + num_balls + num_obstcles;
     robot_rig->scene_objects = (RigidObject *)malloc(sizeof(RigidObject) * total_num_objects);
-    
-     
+
+    // 0,1,2 ramp, 3,4,5 ball, 6,7,8 obstacle 
+    int ramp_offset = get_object_mj_offset(mj_c, "wedge_jnt_b");
+    initialize_one_object(&robot_rig->scene_objects[0], mj_c, 0, ramp_offset, RAMP_T);
+    initialize_one_object(&robot_rig->scene_objects[1], mj_c, 1, ramp_offset, RAMP_T);
+    initialize_one_object(&robot_rig->scene_objects[2], mj_c, 2, ramp_offset, RAMP_T);
+
+    int obstacle_offset = get_object_mj_offset(mj_c, "obstacle_jnt_b");
+    initialize_one_object(&robot_rig->scene_objects[6], mj_c, 0, obstacle_offset, CUBE_T);
+    initialize_one_object(&robot_rig->scene_objects[7], mj_c, 1, obstacle_offset, CUBE_T);
+    initialize_one_object(&robot_rig->scene_objects[8], mj_c, 2, obstacle_offset, CUBE_T);
 }
 
 
@@ -194,7 +196,7 @@ void load_exp_three_robots(std::string file_name, Curriculum* curr)
 }
 
 
-void trial_update_mj_ramps(RigidObject* ramps, Trial* trial, mj_context* mj_c) 
+void trial_update_mj_objects(RigidObject* ramps, Trial* trial, mj_context* mj_c) 
 {
     for (int i=0; i < 3; i++) {
         if (i == trial->robot_id) {
@@ -329,8 +331,8 @@ f32 world2robot_rz_transfer_2c349(f32 world_angle, RobotData* robot_data)
 void set_robot_ramp_tcp(vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, RobotTCP* robot_tcp)
 {   
     vec3 ramp_grab_pos = get_ramp_grab_pos_from_marker(ramp_pos, ramp_rz);
-    robot_tcp->ramp_tcp = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ramp_grab_pos) / 1000.0f;
-    robot_tcp->ramp_rz = world2robot_rz_transfer_2c349(ramp_rz, robot_data);     
+    robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ramp_grab_pos) / 1000.0f;
+    robot_tcp->rz = world2robot_rz_transfer_2c349(ramp_rz, robot_data);     
 }
 
 f32 get_fx_to_marker(f32 fz, f32 offset, f32 marker_height)
@@ -347,7 +349,7 @@ void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData* robot
     f32 fz_to_marker = fz - ramp_marker_height;
 
     vec3 ball_drop_pos = get_ball_drop_pos(fz_to_marker, fx_to_marker, ramp_pos, ramp_rz);
-    robot_tcp->ball_tcp = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ball_drop_pos) / 1000.0f;
+    robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ball_drop_pos) / 1000.0f;
 }
 
 #endif
