@@ -365,7 +365,6 @@ int main(int argc, const char** argv)
                         // condition for start new trial is to close the door
                         // TODO: make sure get the state from the door using enet 
                         if (!shelter_context.offline) {
-                            std::cout << "here" << std::endl;
                             {
                                 ENetPacket *packet = enet_packet_create("reward",
                                                                         strlen("reward") + 1,
