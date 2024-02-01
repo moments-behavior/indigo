@@ -113,6 +113,9 @@ int main(int argc, const char** argv)
 
     Curriculum exp_curr;
     float task_radius = 0.3;
+    float task_x_shift = 0.0;
+    int id_task_x_shift = 0; 
+    std::vector<float> list_task_x_shift = {0, -0.05, -0.1, -0.15};
     std::string curriculum_file = "config/experiment_curriculum/exp_run2edge.json";
     load_run2edge(curriculum_file, &exp_curr);
     exp_curr.current_trial_idx = 0;
@@ -489,7 +492,7 @@ int main(int argc, const char** argv)
                 if(exp_curr.current_trial_idx>0)
                 {
                     // update ball position
-                    balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.x; 
+                    balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.x + task_x_shift; 
                     balls[0].rig_position.y = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.y;  
                     
                     // previous robot go pick the ball                    
@@ -511,7 +514,7 @@ int main(int argc, const char** argv)
                 // execute the current robot
                 robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoNeutral);
                 // update ball position
-                balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx].ball_xy.x; 
+                balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx].ball_xy.x + task_x_shift; 
                 balls[0].rig_position.y = task_radius * exp_curr.trials[exp_curr.current_trial_idx].ball_xy.y;  
                 std::cout<<robot_rig->robots[exp_curr.current_robot_idx].name << " going to place ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
                 // go place the ball
@@ -622,22 +625,33 @@ int main(int argc, const char** argv)
 
             // experiment debug
             ImGui::Begin("Debug Experiment");
+            ImGui::SliderFloat("arc radius", &task_radius,0.299 , 0.4);
+            
+        
+            ImGui::Text("x shift distance %f", task_x_shift);
+            // for (int i = 0; i < list_task_x_shift.size(); i++) 
+            // {
+            //     std::cout << i << ",";
+            //     const char* radbtn_name = std::to_string(list_task_x_shift[i]).c_str();
+            //     if(ImGui::RadioButton( radbtn_name, &id_task_x_shift, i))
+            //     {
+            //         task_x_shift = list_task_x_shift[id_task_x_shift];
+            //         std::cout << "i = " << id_task_x_shift << "    task_x_shift: " << task_x_shift << std::endl;
+            //     }
+                
 
-            ImGui::SliderFloat("arc radius", &task_radius, 0.1, 0.4);
-            
-            for (int i = 0; i < exp_curr.num_angles; i++)
-            {
-                std::string btn_angle_name = std::to_string(exp_curr.angles[i]);
-                if(ImGui::Button(btn_angle_name.c_str()))
+            // }
+
+            char radbtn__x_task_shift_name[50]; 
+            for (int i = 0; i < list_task_x_shift.size(); i++) 
+            {                
+                sprintf(radbtn__x_task_shift_name, "%1.2f", list_task_x_shift[i]); // Convert float to string
+                if(ImGui::RadioButton( radbtn__x_task_shift_name, &id_task_x_shift, i))
                 {
-                    balls[0].rig_position.x = task_radius * exp_curr.ball_x_source[i];
-                    balls[0].rig_position.y = task_radius * exp_curr.ball_y_source[i];
-                    std::cout << "ball position set to x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
+                    task_x_shift = list_task_x_shift[id_task_x_shift];                    
                 }
-                ImGui::SameLine(0.0f,5.0f);
             }
-            ImGui::NewLine();
-            
+
             ImGui::End();
 
 
