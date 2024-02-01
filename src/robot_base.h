@@ -45,7 +45,6 @@ struct RobotTCP
 
 struct RobotDashboard
 {
-    bool offline_mode;
     char* name;
     char* ip;
     char* offline_ip;
@@ -94,28 +93,20 @@ struct Trial
 
 enum ExpState
 {
-    ST_IDLE,
-    ST_TRIAL_ONGOING,    
-    ST_TRIAL_END,
-
-};
-
-enum ExpEvents
-{
-    EVT_START,
-    EVT_BALL_TRIGGER,
-    EVT_BALL_DROP,
-    EVT_RAT_FETCH_S,
-    EVT_RAT_FETCH_F,
-    EVT_GIVE_BALL,
-    EVT_EXIT_EVENT
+    ST_START,
+    ST_READY, 
+    ST_GET_BALLS,
+    ST_PLACE_BALL,
+    ST_TRIAL_BEGIN,
+    ST_TRIAL_FINISH,
+    ST_PICK_BALL,
+    
 };
 
 struct TrialData
 {
     bool activate = false;
-    ExpState state = ST_IDLE;
-    ExpEvents event = EVT_START;
+    ExpState state = ST_START;
     int which_trial = -1;
     int count_succ = 0;
     int count_fail = 0;
@@ -172,8 +163,6 @@ void initialize_robot(RobotData* robot, const char* name , const char* ip, const
 void initialize_dashboard(RobotDashboard* dashboard, const char* name , const char* ip, const int port, const char* offline_ip, const int offline_port) 
 {
 
-    dashboard->offline_mode = false;
-
     dashboard->name = (char*) malloc(32 * sizeof(char));
     strncpy(dashboard->name, name, 32);
 
@@ -194,6 +183,34 @@ void initialize_dashboard(RobotDashboard* dashboard, const char* name , const ch
     dashboard->client = new DashboardClient(dashboard->ip, dashboard->port, false);
     dashboard->offline_client = new DashboardClient(dashboard->offline_ip, dashboard->offline_port, false);
 
+
+    // connect to dashboard
+    std::cout << "connecting to " << dashboard->name << "'s virtual dash" << std::endl;
+    dashboard->offline_client->connect();
+    if(dashboard->offline_client->isConnected())
+    {
+        dashboard->is_connected_offline = true;
+        std::cout << "connected to " << dashboard->name << "'s virtual dash" << std::endl;
+    }
+    else
+    {
+        dashboard->is_connected_offline = false;
+        std::cerr << "cannot connect to " << dashboard->name << "'s virtual dash" << std::endl;
+    }
+    
+    // if dash is in remote control mode
+    if(dashboard->offline_client->isInRemoteControl())
+    {
+        // reset sequence -- may not need all of this!
+        std::cout << "for "<< dashboard->name << " (virtual) : close popup's, unlock stops, power on, release brakes" << std::endl;
+        dashboard->offline_client->closeSafetyPopup();
+        dashboard->offline_client->unlockProtectiveStop();
+        dashboard->offline_client->powerOn();
+        dashboard->offline_client->brakeRelease();
+        std::cout << dashboard->name << " (virtual) is ready to be activated " << std::endl;
+
+    }
+
 } 
 
 
@@ -203,7 +220,7 @@ void initialize_robot_rig_2w330(RobotRig* robot_rig)
     robot_rig->num_dashboards = 2;
     robot_rig->dashboards = (RobotDashboard *)malloc(sizeof(RobotDashboard) * robot_rig->num_dashboards);
 
-    initialize_dashboard(&robot_rig->dashboards[0],"dan", "192.168.1.50",29999, "192.168.56.101",29999);
+    initialize_dashboard(&robot_rig->dashboards[0],"dan", "192.168.1.50",29999, "192.168.56.101", 29999);
     initialize_dashboard(&robot_rig->dashboards[1],"ima", "192.168.1.51",29999, "192.168.56.102", 29999);
 
     // setup robots

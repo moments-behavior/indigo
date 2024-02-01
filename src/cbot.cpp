@@ -39,47 +39,16 @@ std::string CurrentTimeStr()
 // Main code
 int main(int argc, const char** argv)
 {
-    // enet 
-    if (enet_initialize() != 0)
-    {
-        printf("Network innitialize failed.");
-    }
-
-    ENetPeer *orange_connection;
-
-
-    EnetContext client;
-    if (enet_initialize(&client, 0, 2))
-    {
-        printf("Network Initialized!\n");
-    }
+    printf("started cbot\n");
 
     // for shelter
     ShelterState shelter_state;
     std::thread shelter_thread;
     TSQueue<int> shelter_queue;
-    bool show_shelter_calib_controls = false;
-    std::vector<int> calib_delay_input;
-    std::vector<float> calib_water_output;
-    int temp_calib_delay_input = 110;
-    int desired_delay_ms = 125;
-    int suggested_delay_ms=125;
-    int desired_reward_ul = 4;
-    float temp_calib_water_output = 1.25;
-    float temp_desired_reward;
-    const int NUM_TEST_REWARDS = 200;
 
     // for joystick
     JoystickState js_state;
-    js_state.port_fd = open(JS_PORT, O_NONBLOCK);
-    if(js_state.port_fd != -1)
-    {
-        js_state.is_connected = true;
-    }
-    else
-    {
-        js_state.is_connected = false;
-    }
+    js_state.port_fd = open(JS_PORT, O_NONBLOCK);    
 
     mj_context mj_c;
     initialize_mujoco_data(&mj_c);
@@ -145,49 +114,7 @@ int main(int argc, const char** argv)
 
         //networking 
         current_time = tick();
-        // Handle All Incoming Packets and Send any enqued packets, does this need to be on another thread?
-        service_network(&client, current_time - last_time, [&](const ENetEvent &evnt) {
-            switch (evnt.type)
-                {
-                //New connection request or an existing peer accepted our connection request
-                case ENET_EVENT_TYPE_CONNECT:
-                    {
-                        if (evnt.peer == orange_connection)
-                        {
-                            printf("Network: Successfully connected to Orange! \n");
-                        }
-                    }
-                    break;
-
-
-                //Server has sent us a new packet
-                case ENET_EVENT_TYPE_RECEIVE:
-                    {
-                        printf ("\n A packet of length %u was received from %s on channel %u.\n",
-                                evnt.packet -> dataLength,
-                                evnt.peer -> data,
-                                evnt.channelID);
-
-                        uint8_t* buffer_pointer = evnt.packet->data;
-                        auto enet_scene = FetchGame::GetScene(buffer_pointer);
-                        auto enet_ramp = enet_scene->ramp();
-                        // ramp_object.pos.x  = enet_ramp->position()->x();
-                        // ramp_object.pos.y  = enet_ramp->position()->y();
-                        // ramp_object.pos.z  = enet_ramp->position()->z();
-                        // ramp_object.orien = enet_ramp->orientation();
-                        // f32 ramp_angle_degree = degrees(ramp_object.orien);
-                        // std::cout << "Ramp: " << ramp_object.pos.x << ", "  << ramp_object.pos.y << ", " << ramp_object.pos.z << "," << "at angle (degrees):" << ramp_angle_degree << std::endl;
-                        enet_packet_destroy(evnt.packet);
-                    }
-                    break;
-
-                //Server has disconnected
-                case ENET_EVENT_TYPE_DISCONNECT:
-                    {
-                        printf("Network: Server has disconnected!");
-                    }
-                    break;
-                } });
+        
 
         step_mujoco(&mj_c);
         sceneBuffer.Bind();
@@ -238,7 +165,8 @@ int main(int argc, const char** argv)
 
         // dock:robot control + app average
         {
-            if (ImGui::Begin("Robot Control")){
+            if (ImGui::Begin("Robot Control"))
+            {
                 ImGui::Text("application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
             }
 
@@ -255,7 +183,6 @@ int main(int argc, const char** argv)
             {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {
                     robot_rig->robots[i].control_state.offline_mode = robot_offline;
-                    robot_rig->dashboards[i].offline_mode = robot_offline;
                 }
             }
             
@@ -268,31 +195,6 @@ int main(int argc, const char** argv)
                 {
                     for(u32 i = 0; i < robot_rig->num_dashboards; i++)
                     {
-                        // connect to dashboard
-                        robot_rig->dashboards[i].offline_client->connect();
-                        if(robot_rig->dashboards[i].offline_client->isConnected())
-                        {
-                            robot_rig->dashboards[i].is_connected_offline = true;
-                            std::cout << "connected to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;
-                        }
-                        else
-                        {
-                            robot_rig->dashboards[i].is_connected_offline = false;
-                            std::cerr << "cannot connect to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;
-                        }
-                        
-                        // if dash is in remote control mode
-                        if(robot_rig->dashboards[i].offline_client->isInRemoteControl())
-                        {
-                            // reset sequence -- may not need all of this!
-                            std::cout << "for "<< robot_rig->dashboards[i].name << " : close popup's, unlock stops, power on, release brakes" << std::endl;
-                            robot_rig->dashboards[i].offline_client->closeSafetyPopup();
-                            robot_rig->dashboards[i].offline_client->unlockProtectiveStop();
-                            robot_rig->dashboards[i].offline_client->powerOn();
-                            robot_rig->dashboards[i].offline_client->brakeRelease();
-                            std::cout << robot_rig->dashboards[i].name << " is ready to be activated" << std::endl;
-
-                        }
                         
                         // repeat above for real robots with conditional check
                         if(!robot_rig->robots[i].control_state.offline_mode)
@@ -342,15 +244,7 @@ int main(int argc, const char** argv)
                         }
                         robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &balls);
                     
-                        // Check if the thread is active
-                        if (robot_rig->robots[i].thread->joinable()) 
-                        {
-                            robot_rig->robots[i].thread_running=true;
-                        } 
-                        else 
-                        {
-                            robot_rig->robots[i].thread_running=true;
-                        }
+                        
                     }
                 }
 
@@ -360,9 +254,10 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(GoNeutral);
                     robot_rig->robots[i].queue->push(CloseGripper);
                 }
-                if (!robot_offline) {
-                    // TODO : add code for shelter start if all hardware initiated                    
-                }
+
+                // some means to query of the robot have been setup
+                trial_data.state = ST_READY;
+                
             }
 
             // TODO -- need stop/start commands?
@@ -384,75 +279,7 @@ int main(int argc, const char** argv)
                     }                    
                 }
             }
-
-            if (ImGui::Button(shelter_state.activate ? "disconnect shelter ": "connect shelter"))
-            {
-                
-                if (!shelter_state.activate) 
-                {
-                    shelter_thread = std::thread(&shelter_process, &shelter_state, &shelter_queue);
-                    sleep(1);
-  
-                    //if shelter was not connected, cleanup
-                    if(shelter_state.activate==false)
-                    {
-                        shelter_thread.join();    
-                    }
-                    else
-                    {
-                        //initialization sequece for shelter
-                        shelter_queue.push(OpenDoor); 
-                        shelter_state.door_open=true;  
-                    }
-                } 
-                else 
-                {
-                    shelter_state.activate = false;
-                    shelter_thread.join();
-                }
-            }
-
-            // query for joystick -- TODO display joystick status
-            if(js_state.is_connected)
-            {
-                
-                while (read (js_state.port_fd, &js_state.evt, sizeof(js_state.evt)) > 0) {
-                    
-                    if(js_state.evt.type == JS_EVENT_BUTTON)
-                    {
-                        switch (js_state.evt.number)
-                        {
-                        case 0:
-                            if(js_state.evt.value == 1)
-                            {
-                                js_state.evt_name = "last event: reward button" ;
-                                if(shelter_state.activate)
-                                {
-                                    shelter_queue.push(GiveReward);
-                                }
-                            } 
-                            break;
-                        
-                        case 1:
-                            if(js_state.evt.value == 1)
-                            {
-                                js_state.evt_name = "last event: door button" ;
-                                if(shelter_state.activate)
-                                {
-                                    shelter_queue.push(ToggleDoor);
-                                }
-                            }
-                            break;
-                        
-                        default:
-                            break;
-                        }
-                    }
-                }
-            }
-        
-
-            
+                                    
             ImGui::End();
         }
 
@@ -460,6 +287,33 @@ int main(int argc, const char** argv)
         {
 
             ImGui::Begin("Experiment");
+
+            switch (trial_data.state)
+            {
+                case ST_START:
+                    ImGui::Text("ST_START");        
+                    break;
+                case ST_READY:
+                    ImGui::Text("ST_READY");
+                    break;
+                case ST_GET_BALLS:
+                    ImGui::Text("ST_GET_BALLS");
+                    break;
+                case ST_PLACE_BALL:
+                    ImGui::Text("ST_PLACE_BALL");
+                    break;
+                case ST_TRIAL_BEGIN:
+                    ImGui::Text("ST_TRIAL_BEGIN");
+                    break;
+                case ST_TRIAL_FINISH:   
+                    ImGui::Text("ST_TRIAL_FINISH");
+                    break;
+                case ST_PICK_BALL:
+                    ImGui::Text("ST_PICK_BALL");
+                    break;
+                default:
+                    break;
+            }
             
             if(ImGui::Button("get balls"))
             {
@@ -475,6 +329,8 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(GoNeutral);
 
                 }
+
+                trial_data.state = ST_GET_BALLS;
             }
 
             // current trial info TODO
@@ -487,6 +343,8 @@ int main(int argc, const char** argv)
 
             if(ImGui::Button(trial_info.c_str()))
             {
+
+                
                  
                 // if not first trial, the cleanup from last trial
                 if(exp_curr.current_trial_idx>0)
@@ -541,599 +399,16 @@ int main(int argc, const char** argv)
             }
 
 
-            if(shelter_state.activate)
-            {
-
-                // reward
-                reward_info  =  "reward; " + std::to_string(shelter_state.num_rewards) + " given already";  
-                ImGui::PushItemWidth(80);
-                if (ImGui::Button(reward_info.c_str()))
-                {
-                    shelter_queue.push(GiveReward);                
-                }
-
-                // toggle door
-                if (ImGui::Button("door -- toggle"))
-                {
-                    shelter_queue.push(ToggleDoor);                
-                }
-
-            }   
+           
+          
 
             ImGui::End(); //experiment control
         }
 
-        // dock:robot common controls
-        {
-            ImGui::Begin("robot common controls");
-            
-            if(ImGui::Button("both2 home"))
-            {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) 
-                {
-                    robot_rig->robots[i].queue->push(GoHome);
-                }
-            }
-
-            if(ImGui::Button("both2 neutral"))
-            {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) 
-                {
-                    robot_rig->robots[i].queue->push(GoNeutral);
-                }
-            }
-
-            if(ImGui::Button("both2 folded"))
-            {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) 
-                {
-                    robot_rig->robots[i].queue->push(GoFold);
-                }
-            }
-
-            if(ImGui::Button("both2 open gripper"))
-            {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) 
-                {
-                    robot_rig->robots[i].queue->push(OpenGripper);
-                }
-            }
-
-            if(ImGui::Button("both2 close gripper"))
-            {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) 
-                {
-                    robot_rig->robots[i].queue->push(CloseGripper);
-                }
-            }
-
-            if(ImGui::Button("both2 reacquire balls"))
-            {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) 
-                {
-                    robot_rig->robots[i].queue->push(DescendToReacquireBall);
-                
-                }
-            }
-
-            ImGui::End(); // robot common controls
-        }
         
        
 
-        if (show_debug_window) {
-
-            // experiment debug
-            ImGui::Begin("Debug Experiment");
-            ImGui::SliderFloat("arc radius", &task_radius,0.299 , 0.4);
-            
-        
-            ImGui::Text("x shift distance %f", task_x_shift);
-            // for (int i = 0; i < list_task_x_shift.size(); i++) 
-            // {
-            //     std::cout << i << ",";
-            //     const char* radbtn_name = std::to_string(list_task_x_shift[i]).c_str();
-            //     if(ImGui::RadioButton( radbtn_name, &id_task_x_shift, i))
-            //     {
-            //         task_x_shift = list_task_x_shift[id_task_x_shift];
-            //         std::cout << "i = " << id_task_x_shift << "    task_x_shift: " << task_x_shift << std::endl;
-            //     }
-                
-
-            // }
-
-            char radbtn__x_task_shift_name[50]; 
-            for (int i = 0; i < list_task_x_shift.size(); i++) 
-            {                
-                sprintf(radbtn__x_task_shift_name, "%1.2f", list_task_x_shift[i]); // Convert float to string
-                if(ImGui::RadioButton( radbtn__x_task_shift_name, &id_task_x_shift, i))
-                {
-                    task_x_shift = list_task_x_shift[id_task_x_shift];                    
-                }
-            }
-
-            ImGui::End();
-
-
-            // robot debug windows    
-            for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                ImGui::Begin(robot_rig->robots[i].name);
-                
-                ImGui::Checkbox("Offline", &robot_rig->robots[i].control_state.offline_mode);
-                if (ImGui::Button(robot_rig->robots[i].control_state.activate ? "Deactivate": "Activate"))
-                {
-                    robot_rig->robots[i].control_state.activate = !robot_rig->robots[i].control_state.activate;
-                    if (robot_rig->robots[i].control_state.activate) 
-                    {
-                        robot_rig->robots[i].queue = new TSQueue<int>;
-                        u32 joint_start_pos = i * 7;
-                        u32 actuator_velocity_pos = 6 + i*7;
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos],&balls);
-
-                        // Check if the thread is active
-                        if (robot_rig->robots[i].thread->joinable()) 
-                        {
-                            robot_rig->robots[i].thread_running=true;
-                        } 
-                        else 
-                        {
-                            robot_rig->robots[i].thread_running=true;
-                        }
-                    } 
-                    else 
-                    {
-                        robot_rig->robots[i].thread->join();
-                        robot_rig->robots[i].thread_running=false;
-                    }
-                }
-
-                // Check if the thread is active
-                if (robot_rig->robots[i].thread_running) 
-                {
-                    robot_rig->robots[i].thread_running=robot_rig->robots[i].thread->joinable();
-                    
-                    if(!robot_rig->robots[i].thread_running)
-                    {
-                        robot_rig->robots[i].thread_running=false;
-                    }
-                    
-                } 
-                ImGui::Text("Thread is active: %s", robot_rig->robots[i].thread_running ? "true" : "false");
-
-                if (ImGui::Button("Connect to dash"))
-                {
-                    
-                    if(!robot_rig->dashboards[i].is_connected_offline)
-                    {
-                        // connect to dashboard
-                        robot_rig->dashboards[i].offline_client->connect();
-                        if(robot_rig->dashboards[i].offline_client->isConnected())
-                        {
-                            robot_rig->dashboards[i].is_connected_offline = true;
-                            std::cout << "connected to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;
-                        }
-                        else
-                        {
-                            robot_rig->dashboards[i].is_connected_offline = false;
-                            std::cerr << "cannot connect to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;                        
-                        }
-                            
-                    }  
-                    else
-                    {   
-                        std::cout << "already connected to " << robot_rig->dashboards[i].name << "'s offline dash" << std::endl;
-                    }                      
-                    // repeat with conditional checks for real robots
-                    if(!robot_rig->robots[i].control_state.offline_mode)
-                    {
-                        if(!robot_rig->dashboards[i].is_connected)
-                        {
-                            // connect to dashboard
-                            robot_rig->dashboards[i].client->connect();
-                            if(robot_rig->dashboards[i].client->isConnected())
-                            {
-                                robot_rig->dashboards[i].is_connected = true;
-                                std::cout << "connected to " << robot_rig->dashboards[i].name << "'s online dash" << std::endl;
-                            }
-                            else
-                            {
-                                robot_rig->dashboards[i].is_connected = false;
-                                std::cerr << "cannot connect to " << robot_rig->dashboards[i].name << "'s online dash" << std::endl;                        
-                            }
-                                
-                        }  
-                        else
-                        {   
-                            std::cout << "already connected to " << robot_rig->dashboards[i].name << "'s online dash" << std::endl;
-                        }
-                    }
-                }
-                if (ImGui::Button("Clear safety stops"))
-                {
-                    // if dash is in remote control mode
-                    if(robot_rig->dashboards[i].offline_client->isInRemoteControl() && robot_rig->dashboards[i].is_connected_offline)
-                    {
-                        // reset sequence -- may not need all of this!
-                        std::cout << "for "<< robot_rig->dashboards[i].name << " (offline): close popup's, unlock stops, power on, release brakes" << std::endl;
-                        robot_rig->dashboards[i].offline_client->closeSafetyPopup();
-                        robot_rig->dashboards[i].offline_client->unlockProtectiveStop();
-                        robot_rig->dashboards[i].offline_client->powerOn();
-                        robot_rig->dashboards[i].offline_client->brakeRelease();
-                        std::cout << robot_rig->dashboards[i].name << " (offline) is ready to be activated" << std::endl;
-
-                    }
-
-                    // repeat with conditional checks for real robots
-                    if(!robot_rig->robots[i].control_state.offline_mode)
-                    {
-                        if(robot_rig->dashboards[i].client->isInRemoteControl() && robot_rig->dashboards[i].is_connected)
-                        {
-                            // reset sequence -- may not need all of this!
-                            std::cout << "for "<< robot_rig->dashboards[i].name << " (actual): close popup's, unlock stops, power on, release brakes" << std::endl;
-                            robot_rig->dashboards[i].client->closeSafetyPopup();
-                            robot_rig->dashboards[i].client->unlockProtectiveStop();
-                            robot_rig->dashboards[i].client->powerOn();
-                            robot_rig->dashboards[i].client->brakeRelease();
-                            std::cout << robot_rig->dashboards[i].name << " (actual) is ready to be activated" << std::endl;
-
-                        }
-                    }
-                }
-                if (ImGui::Button("Open gripper"))
-                {
-                    robot_rig->robots[i].queue->push(OpenGripper);
-                }
-                if (ImGui::Button("Close gripper"))
-                {
-                    robot_rig->robots[i].queue->push(CloseGripper);
-                }
-                if (ImGui::Button("Go2 home")) 
-                {
-                    robot_rig->robots[i].queue->push(GoHome);
-                }
-                if (ImGui::Button("Go2 neutral")) 
-                {
-                    robot_rig->robots[i].queue->push(GoNeutral);
-                }
-                if (ImGui::Button("Go2 folded")) 
-                {
-                    robot_rig->robots[i].queue->push(GoFold);
-                }
-                if (ImGui::Button("Go2 pick top")) 
-                {
-                    robot_rig->robots[i].queue->push(GoPickTop);
-                }              
-            
-                ImGui::End();
-            }
-
-            // shelter debug
-            ImGui::Begin("Shelter");            
-            if (ImGui::Button(shelter_state.activate ? "deactivate": "activate"))
-            {
-                
-                if (!shelter_state.activate) 
-                {
-                    shelter_thread = std::thread(&shelter_process, &shelter_state, &shelter_queue);
-                    sleep(1);
-  
-                    //if shelter was not connected, cleanup
-                    if(shelter_state.activate==false)
-                    {
-                        shelter_thread.join();    
-                    }
-                    else
-                    {
-                        //initialization sequece for shelter
-                        shelter_queue.push(OpenDoor); 
-                        shelter_state.door_open=true;  
-                    }
-                } 
-                else 
-                {
-                    shelter_state.activate = false;
-                    shelter_thread.join();
-                }
-            }
-
-            ImGui::SameLine(0.0f,10.0f);
-            if(ImGui::Checkbox("show calib controls", &show_shelter_calib_controls)){
-                calib_delay_input.clear();
-                calib_water_output.clear();
-                std::cout<< "cleared calibration data" << std::endl;
-            }
-
-            // show shelter controls if the shelter is connected
-            if(shelter_state.activate){
-                ImGui::Text("shelter activated");
-        
-                ImGui::Text("REWARDS : %d given already", shelter_state.num_rewards);
-                ImGui::PushItemWidth(80);
-                if (ImGui::Button("Default"))
-                {
-                    shelter_queue.push(GiveReward);                
-                }
-                ImGui::SameLine(0.0f,10.0f);
-                ImGui::PushItemWidth(80);  
-                std::string rew_mul1 = std::to_string(shelter_state.reward_multipliers[0]) + " X";              
-                if (ImGui::Button(rew_mul1.c_str()))
-                {
-                    shelter_queue.push(GiveReward_Mult1);                
-                }
-                ImGui::SameLine(0.0f,10.0f);
-                ImGui::PushItemWidth(80);        
-                std::string rew_mul2 = std::to_string(shelter_state.reward_multipliers[1]) + " X";                      
-                if (ImGui::Button(rew_mul2.c_str()))
-                {
-                    shelter_queue.push(GiveReward_Mult2);                
-                }
-                ImGui::SameLine(0.0f,10.0f);
-                ImGui::PushItemWidth(80);         
-                std::string rew_mul3 = std::to_string(shelter_state.reward_multipliers[2]) + " X";       
-                if (ImGui::Button(rew_mul3.c_str()))
-                {
-                    shelter_queue.push(GiveReward_Mult3);                
-                }
-
-
-                // toggle button TODO: show dynamically state of the door
-                // one way would be to always open at the start of shelter activation and u
-                if (ImGui::Button("toggle door"))
-                {
-                    shelter_queue.push(ToggleDoor);                
-                }
-
-                if (ImGui::Button("flush Ports"))
-                {
-                    shelter_queue.push(FlushPorts);
-                }
-
-                if (ImGui::Button("open Ports"))
-                {
-                    shelter_queue.push(OpenPorts);
-                }
-
-                if (ImGui::Button("close Ports"))
-                {
-                    shelter_queue.push(ClosePorts);
-                }
-
-            }
-            else
-            {
-                ImGui::Text("shelter not connected");
-            }
-           
-            
-            ImGui::End();
-        
-
-            // joystick debug
-            ImGui::Begin("Joystick");        
-            if (ImGui::Button(js_state.is_connected ? "joystick : PLUGGED (click to check)" : "joystick : UNPLUGGED (press to connect)")) 
-            {
-                
-                ImGui::SameLine(0.0f,10.0f);
-                
-                // probably not the best way to do this
-                js_state.port_fd = open(JS_PORT, O_NONBLOCK);
-                if(js_state.port_fd != -1)
-                {
-                    js_state.is_connected = true;
-                    js_state.evt_name ="last event: connected";
-                }
-                else
-                {
-                    js_state.is_connected = false;
-                    js_state.evt_name ="last event: disconnected";
-                }                                               
-          
-            } 
-            ImGui::SameLine(0.0f,10.0f);
-            ImGui::Text(js_state.evt_name.c_str());
-            ImGui::End();
-
-
-            // jog control
-            ImGui::Begin("jog control");        
-
-            for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                if(ImGui::RadioButton(robot_rig->robots[i].name, &id_robot_for_jog, i))
-                {
-                        std::cout<<"jogging robot : " << robot_rig->robots[id_robot_for_jog].name << std::endl;                
-                }
-
-            }
-
-            
-            ImGui::Button("  X+ ");
-            if(ImGui::IsItemActive()) 
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogXPlus);
-                usleep(1000*100);
-            }            
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Button("  X- ");
-            if(ImGui::IsItemActive())
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogXMinus);
-                usleep(1000*100);            
-            }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f (%1.4f)", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_base[0], robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_rig[0]); 
-            
-            ImGui::Button("  Y+ ");
-            if(ImGui::IsItemActive()) 
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogYPlus);
-                usleep(1000*100);
-            }            
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Button("  Y- ");
-            if(ImGui::IsItemActive())
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogYMinus);
-                usleep(1000*100);            
-            }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f (%1.4f)", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_base[1], robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_rig[1]); 
-            
-            ImGui::Button("  Z+ ");
-            if(ImGui::IsItemActive()) 
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogZPlus);
-                usleep(1000*100);
-            }            
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Button("  Z- ");
-            if(ImGui::IsItemActive())
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogZMinus);
-                usleep(1000*100);            
-            }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f (%1.4f)", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_base[2], robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_rig[2]); 
-
-            ImGui::Button(" RX+ ");
-            if(ImGui::IsItemActive()) 
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogRXPlus);
-                usleep(1000*100);
-            }            
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Button(" RX- ");
-            if(ImGui::IsItemActive())
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogRXMinus);
-                usleep(1000*100);            
-            }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_base[3]); 
-            
-            ImGui::Button(" RY+ ");
-            if(ImGui::IsItemActive()) 
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogRYPlus);
-                usleep(1000*100);
-            }            
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Button(" RY- ");
-            if(ImGui::IsItemActive())
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogRYMinus);
-                usleep(1000*100);            
-            }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_base[4]); 
-            
-            ImGui::Button(" RZ+ ");
-            if(ImGui::IsItemActive()) 
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogRZPlus);
-                usleep(1000*100);
-            }            
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Button(" RZ- ");
-            if(ImGui::IsItemActive())
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogRZMinus);
-                usleep(1000*100);            
-            }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.tcp_wrt_base[5]); 
-
-            ImGui::NewLine();
-            ImGui::NewLine();
-    
-
-            ImGui::Button(" J1+ ");
-            if(ImGui::IsItemActive()) 
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogJ1Plus);
-                usleep(1000*100);
-            }            
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Button(" J1- ");
-            if(ImGui::IsItemActive())
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogJ1Minus);
-                usleep(1000*100);            
-            }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.joint_position[0]); 
-
-            ImGui::Button(" J2+ ");
-            if(ImGui::IsItemActive()) 
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogJ2Plus);
-                usleep(1000*100);
-            }
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Button(" J2- ");
-            if(ImGui::IsItemActive())
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogJ2Minus);
-                usleep(1000*100);            
-            }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.joint_position[1]); 
-
-            ImGui::Button(" J3+ ");
-            if(ImGui::IsItemActive()) 
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogJ3Plus);
-                usleep(1000*100);
-            }
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Button(" J3- ");
-            if(ImGui::IsItemActive())
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogJ3Minus);
-                usleep(1000*100);            
-            }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.joint_position[2]); 
-
-            ImGui::Button(" J4+ ");
-            if(ImGui::IsItemActive()) 
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogJ4Plus);
-                usleep(1000*100);
-            }
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Button(" J4- ");
-            if(ImGui::IsItemActive())
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogJ4Minus);
-                usleep(1000*100);            
-            }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.joint_position[3]); 
-
-            ImGui::Button(" J5+ ");
-            if(ImGui::IsItemActive()) 
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogJ5Plus);
-                usleep(1000*100);
-            }
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Button(" J5- ");
-            if(ImGui::IsItemActive())
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogJ5Minus);
-                usleep(1000*100);            
-            }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.joint_position[4]); 
-
-            ImGui::Button(" J6+ ");
-            if(ImGui::IsItemActive()) 
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogJ6Plus);
-                usleep(1000*100);
-            }
-            ImGui::SameLine(0.0f,5.0f);
-            ImGui::Button(" J6- ");
-            if(ImGui::IsItemActive())
-            {
-                robot_rig->robots[id_robot_for_jog].queue->push(JogJ6Minus);
-                usleep(1000*100);            
-            }
-            ImGui::SameLine(0.0f,1.0f); ImGui::Text("%1.4f", robot_rig->robots[id_robot_for_jog].current_robot_pose_info.joint_position[5]); 
-            
-            ImGui::End();
-
-        }
-
+       
         render_a_frame(window);
     }
 
