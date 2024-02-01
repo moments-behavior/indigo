@@ -81,7 +81,7 @@ int main(int argc, const char** argv)
 
     load_robot_configs(robot_rig, "config/2c349_robots");
     Curriculum exp_curr;
-    std::string curriculum_file = "config/obstacle.json";
+    std::string curriculum_file = "config/god_view.json";
     load_exp_three_robots(curriculum_file, &exp_curr);
  
     // TODO: better gui to match the initial ramp location
