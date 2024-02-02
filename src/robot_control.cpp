@@ -1,6 +1,7 @@
 #include "robot_control.h"
 
-void print_status(int status) {
+void print_status(int status) 
+{
     switch (status)
     {
     case RobotiqGripper::MOVING:
@@ -22,119 +23,115 @@ void print_status(int status) {
 void moveJ_async(RTDEControlInterface* ur_robot_control, ControlState* control_state, std::vector<double>& joint_psn, double speed, double acceleration)
 {
 
-    // std::cout << "before start: " << ur_robot_control->getAsyncOperationProgress() << std::endl;
+    // start moveJ asynchronously
     ur_robot_control->moveJ(joint_psn, speed, acceleration, true);  
-
 
     // Wait for start of asynchronous operation
     while (ur_robot_control->getAsyncOperationProgress() < 0)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    // std::cout << "Async movej started.. " << std::endl;
 
+    // block until asynchronous operation is finished
     while (ur_robot_control->getAsyncOperationProgress() >= 0)
     {
-        if (!control_state->stop) {
+        if (!control_state->stop) 
+        {
             std::this_thread::sleep_for(std::chrono::milliseconds(20));  
         }
-        else {
+        else 
+        {
             ur_robot_control->stopJ(1.0);
-            // std::cout << "Async path interrupted" << std::endl;
             return;
         }
     }
-    std::cout << "end: " << ur_robot_control->getAsyncOperationProgress() << std::endl;
 }
 
 void moveL_async(RTDEControlInterface* ur_robot_control, ControlState* control_state, std::vector<double>& tcp, double speed, double acceleration)
 {
 
-    // std::cout << "before start: " << ur_robot_control->getAsyncOperationProgress() << std::endl;
+    // start moveL asynchronously
     ur_robot_control->moveL(tcp, speed, acceleration, true);  
 
-
-    // Wait for start of asynchronous operation
+    // wait for start of asynchronous operation
     while (ur_robot_control->getAsyncOperationProgress() < 0)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    // std::cout << "Async movej started.. " << std::endl;
 
+    // block until asynchronous operation is finished
     while (ur_robot_control->getAsyncOperationProgress() >= 0)
     {
-        if (!control_state->stop) {
+        if (!control_state->stop) 
+        {
             std::this_thread::sleep_for(std::chrono::milliseconds(20));  
         }
-        else {
+        else 
+        {
             ur_robot_control->stopL(1.0);
             // std::cout << "Async path interrupted" << std::endl;
             return;
         }
     }
-    // std::cout << "end: " << ur_robot_control->getAsyncOperationProgress() << std::endl;
 }
 
 void moveJ_path_async(RTDEControlInterface* ur_robot_control, ControlState* control_state, std::vector<std::vector<double>>& path)
 {
 
-    // std::cout << "before start: " << ur_robot_control->getAsyncOperationProgress() << std::endl;
+    // start moveJ asynchronously
     ur_robot_control->moveJ(path, true);  
-
 
     // Wait for start of asynchronous operation
     while (ur_robot_control->getAsyncOperationProgress() < 0)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    // std::cout << "Async movej started.. " << std::endl;
 
+    // block until asynchronous operation is finished
     while (ur_robot_control->getAsyncOperationProgress() >= 0)
     {
-        if (!control_state->stop) {
+        if (!control_state->stop) 
+        {
             std::this_thread::sleep_for(std::chrono::milliseconds(20));  
         }
-        else {
+        else 
+        {
             ur_robot_control->stopJ(1.0);
-            // std::cout << "Async path interrupted" << std::endl;
             return;
         }
     }
-    // std::cout << "end: " << ur_robot_control->getAsyncOperationProgress() << std::endl;
 }
 
 void move_path_async(RTDEControlInterface* ur_robot_control, ControlState* control_state, ur_rtde::Path& path)
 {
-    // std::cout << "Move path asynchronously with progress feedback..." << std::endl;
-    // std::cout << "before start: " << ur_robot_control->getAsyncOperationProgress() << std::endl;
+    // start movePath asynchronously
     ur_robot_control->movePath(path, true);
-    // std::cout << "after start: " << ur_robot_control->getAsyncOperationProgress() << std::endl;
+    
     // Wait for start of asynchronous operation
     while (ur_robot_control->getAsyncOperationProgress() < 0)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    // std::cout << "Async path started.. " << std::endl;
+
     // Wait for end of asynchronous operation
     int waypoint = -1;
-    // std::cout << "at beginning: " << ur_robot_control->getAsyncOperationProgress() << std::endl;
     while (ur_robot_control->getAsyncOperationProgress() >= 0)
     {
-        if (!control_state->stop) {
+        if (!control_state->stop) 
+        {
             std::this_thread::sleep_for(std::chrono::milliseconds(20));
             int new_waypoint = ur_robot_control->getAsyncOperationProgress();
             if (new_waypoint != waypoint)
             {
                 waypoint = new_waypoint;
-                // std::cout << "Moving to path waypoint " << waypoint << std::endl;
             }
-        } else {
+        } 
+        else 
+        {
             ur_robot_control->stopJ(1.0);
-            // std::cout << "Async path interrupted" << std::endl;
             return;
         }
     }
-    // std::cout << "Async path finished...\n\n" << std::endl;
 }
 
 void gripper_close_async(RobotiqGripper* gripper, ControlState* control_state)
@@ -143,11 +140,11 @@ void gripper_close_async(RobotiqGripper* gripper, ControlState* control_state)
     gripper->close();
     while (gripper->objectDetectionStatus() == RobotiqGripper::MOVING)
     {
-        if (!control_state->stop) {
-            // std::cout << "waiting..." << std::endl;
+        if (!control_state->stop) 
+        {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-        } else {
-            // std::cout << "Gripper interrupted" << std::endl;
+        } else 
+        {
             return;
         }
     }
