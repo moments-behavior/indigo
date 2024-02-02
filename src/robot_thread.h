@@ -8,19 +8,18 @@ static double above_arena_tcp[6] = {-0.1200158426479981, -0.6039734090245398, 0.
 static double full_zero_j[6]    = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 
 // for pick and place
-static double home_j[6] = {0,-1.5708,1.5708,-1.5708,-1.5708,1.5708};
-static double table_mid_j[6]    = {1.04454,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
-static double doorstep_j[6]     = {2.29238,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
+static double home_j[6]      = {0, -1.83260, 1.83260, -1.57080, -1.57080, 0.00000};
 static double neutral_j[6]      = {1.57080, -1.83260, 1.83260, -1.57080, -1.57080, 0.00000};
 static double folded_j[6]       = {1.57080, -2.09440, 2.49582, -5.58505, -1.57080, 0.00000};
 static double pick_top_j[6]     = {-2.21517, -2.40978, 2.41833, -1.57656, -1.56818, -0.64699};
+
 static double delta_z           = 0.02; 
 static double delta_jog_tcp_pos         = 0.002;
 static double delta_jog_tcp_rot         = 0.02;
 static double delta_jog_joint           = 0.02;
 
-static f32 robot_speed = 1.1;
-static f32 robot_acc = 1.1; 
+static f32 robot_speed = 1.25;
+static f32 robot_acc = 1.25; 
 
 
 enum ArmRobotState {
@@ -72,12 +71,13 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                         {
                             const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
                             //  go to neutral position, open gripper, go to pick top, descend, close gripper, go to pick top, go to neutral
-                            robot_rig->robots[i].queue->push(GoNeutral);                    
-                            robot_rig->robots[i].queue->push(OpenGripper);
-                            robot_rig->robots[i].queue->push(GoPickTop);
-                            robot_rig->robots[i].queue->push(DescendToPick); // this method also closes gripper                                                                              
-                            robot_rig->robots[i].queue->push(GoPickTop);
-                            robot_rig->robots[i].queue->push(GoNeutral);
+                            robot_rig->robots[i].queue->push(GrabBalls);
+                            // robot_rig->robots[i].queue->push(GoNeutral);                    
+                            // robot_rig->robots[i].queue->push(OpenGripper);
+                            // robot_rig->robots[i].queue->push(GoPickTop);
+                            // robot_rig->robots[i].queue->push(DescendToPick); // this method also closes gripper                                                                              
+                            // robot_rig->robots[i].queue->push(GoPickTop);
+                            // robot_rig->robots[i].queue->push(GoNeutral);
                         
                             g_robot_state[i] = RobotBusy;
                         }
@@ -157,7 +157,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                     trial_data->event = EVT_WAIT4CMD;
                     trial_data->state = ST_TRIAL_READY;
                 }
-                
+
                 break;
             }
             
@@ -257,6 +257,31 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 {
                     go_to_input_j(&robot_control, &robot_receive, &robot->control_state, folded_j, robot_speed, robot_acc);
                     break;
+                }
+                case GrabBalls:
+                {
+                    // neutral --> home --> release gripper --> pick top --> descend --> close gripper --> pick top --> neutral
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, neutral_j, robot_speed, robot_acc);
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, home_j, robot_speed, robot_acc);
+                    gripper.move(140);
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, pick_top_j, robot_speed, robot_acc);
+                    
+                    double target_tcp[6]{0.0}; 
+                    for (int i = 0; i < 6; i++)
+                    {
+                        target_tcp[i] = robot->current_robot_pose_info.tcp_wrt_base[i];
+                    }
+                    
+                    target_tcp[2] = 0.012;
+                    go_to_input_tcp(&robot_control, &robot_receive, &robot->control_state, target_tcp, robot_speed, robot_acc);
+                    gripper.close_async(&robot->control_state);
+                    
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, pick_top_j, robot_speed, robot_acc);
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, neutral_j, robot_speed, robot_acc);
+                    break;
+
+                    
+
                 }
                 case GoPickTop:
                 {

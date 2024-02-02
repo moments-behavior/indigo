@@ -29,7 +29,6 @@ static int    ID_AXIS_J5        = 4;
 static int    ID_AXIS_J6        = 5;
 
 
-
 struct PathPoint {
     double* pos;
     PathEntry::eMoveType mov_type;
@@ -48,6 +47,7 @@ enum ActionPrimitives {
     GoNeutral,
     GoFold,
     GoZero,
+    GrabBalls,
     GoPickTop,
     DescendToPick,
     DescendToReacquireBall,
