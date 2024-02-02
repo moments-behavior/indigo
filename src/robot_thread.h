@@ -6,10 +6,7 @@ static double above_arena_tcp[6] = {-0.1200158426479981, -0.6039734090245398, 0.
 
 // touch training
 static double full_zero_j[6]    = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-// // for touch training
-// static double home_j[6]         = {-0.857821,-2.03225,1.74297,0.283105,1.03865,0.00598302};
-// static double table_mid_j[6]    = {1.04454,-2.03225,1.74297,0.283105,1.03865,0.00598302};        
-// static double doorstep_j[6]     = {2.29238,-1.6347,1.45922,0.174618,2.28659,0.00283544};
+
 // for pick and place
 static double home_j[6] = {0,-1.5708,1.5708,-1.5708,-1.5708,1.5708};
 static double table_mid_j[6]    = {1.04454,-1.5708,1.5708,-1.5708,-1.5708,1.5708};        
@@ -31,24 +28,172 @@ enum ArmRobotState {
     RobotBusy
 };
 
-volatile ArmRobotState g_robot_state[3];
-std::mutex g_robot_mutex[3];
+// for each robot
+volatile ArmRobotState g_robot_state[2];
+std::mutex g_robot_mutex[2];
+
+
+void wait_to_finish(RobotRig* robot_rig)
+{
+    // wait till execution to update state
+    for (int i=0; i<robot_rig->num_robots; i++) 
+    {
+        while(g_robot_state[i] != RobotIdle) 
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        
+    }
+}
+
 
 // high-levl thread that manages a state machine that reacts to experiment state and composes primitives
-// void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, RobotTCP* robot_tcp, Ball* balls )
-// {
-//     trial_data->state = ST_START;
-//     printf("Experiment manager started.\n");
+void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, Ball (*balls)[2])
+{
+    
+    printf("Robot manager started.\n");
 
-//     while(trial_data->activate) {
-//         std::cout << trial_data->state << std::endl;
-//         switch (trial_data->state) 
-//         {
+    while(trial_data->activate) {
+        // std::cout << trial_data->state << std::endl;
+        switch (trial_data->state) 
+        {
+            case ST_IDLE:
+            {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                break;
+            }
             
+            case ST_HW_READY:
+            {
+
+                if(trial_data->event==EVT_GRAB_BALLS)
+                {
+                    printf("grabbing balls\n");
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                    {
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+                            //  go to neutral position, open gripper, go to pick top, descend, close gripper, go to pick top, go to neutral
+                            robot_rig->robots[i].queue->push(GoNeutral);                    
+                            robot_rig->robots[i].queue->push(OpenGripper);
+                            robot_rig->robots[i].queue->push(GoPickTop);
+                            robot_rig->robots[i].queue->push(DescendToPick); // this method also closes gripper                                                                              
+                            robot_rig->robots[i].queue->push(GoPickTop);
+                            robot_rig->robots[i].queue->push(GoNeutral);
+                        
+                            g_robot_state[i] = RobotBusy;
+                        }
+
+                    }
+                    wait_to_finish(robot_rig);
+                    trial_data->event = EVT_WAIT4CMD;
+                    trial_data->state = ST_TRIAL_READY;
+                }
+
+                break;
+            }
+
+            case ST_TRIAL_READY:
+            {
+                if(trial_data->event==EVT_SETUP_NEW_SCENE)
+                {
+                    printf("setting up new scene\n");
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                    {
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+                            //proxyfornow
+                            robot_rig->robots[i].queue->push(GoFold);
+                            g_robot_state[i] = RobotBusy;
+                        }
+                    }
+                    wait_to_finish(robot_rig);
+                    trial_data->event = EVT_WAIT4CMD;
+                    trial_data->state = ST_BALL_PLACED;
+
+                }
+                break;
+            }
+
+            case ST_BALL_PLACED:
+            {
+                if(trial_data->event==EVT_OPEN_DOOR)
+                {
+                    trial_data->event = EVT_WAIT4CMD;
+                    trial_data->state = ST_ANIMAL_OUT;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                }
+                break;
+            }
+            case ST_ANIMAL_OUT:
+            {
+                if(trial_data->event==EVT_CLOSE_DOOR)
+                {
+                    trial_data->event = EVT_WAIT4CMD;
+                    trial_data->state = ST_ANIMAL_IN;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                }
+                break;
+            }
+            case ST_ANIMAL_IN:
+            {
+                if(trial_data->event == EVT_OPEN_DOOR)
+                {
+                    trial_data->event = EVT_WAIT4CMD;
+                    trial_data->state = ST_ANIMAL_OUT;                
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                }
+                else if(trial_data->event == EVT_CLEAR_CURRENT_SCENE)
+                {
+                    printf("cleaning up current scene\n");
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                    {
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+                            //proxyfornow
+                            robot_rig->robots[i].queue->push(GoNeutral);
+                            g_robot_state[i] = RobotBusy;
+                        }
+                    }
+                    wait_to_finish(robot_rig);
+                    trial_data->event = EVT_WAIT4CMD;
+                    trial_data->state = ST_TRIAL_READY;
+                }
                 
-//         }
-//     }
-// }
+                break;
+            }
+            
+            case ST_EXIT:
+            {
+                printf("exit trial manager.\n");
+                for (int i=0; i<robot_rig->num_robots; i++) 
+                {
+                    while(g_robot_state[i] != RobotIdle) 
+                    {
+                        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                    }
+                }
+                
+                for (int i = 0; i < robot_rig->num_robots; i++) 
+                {
+                    {
+                        const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                        
+                        robot_rig->robots[i].queue->push(GoNeutral);
+                        robot_rig->robots[i].queue->push(OpenGripper);
+                        g_robot_state[i] = RobotBusy;
+                    }
+                    
+                }
+                trial_data->state = ST_IDLE;
+                return;
+            }
+            default:
+            {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                break;
+            }
+                
+        }
+    }
+}
 
 
 // low-level thread that spins up the robot(real/sim) and pushes primitives
@@ -76,6 +221,7 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
         while (!robot->queue->empty()) 
         {
+            // lock up the robot until the current action from queue is done
             {
                 const std::lock_guard<std::mutex> lock(g_robot_mutex[robot_idx]);
                 g_robot_state[robot_idx] = RobotBusy;
@@ -187,6 +333,7 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
             
         }
 
+        // release the robot after the current action is done
         {
             const std::lock_guard<std::mutex> lock(g_robot_mutex[robot_idx]);
             g_robot_state[robot_idx] = RobotIdle;

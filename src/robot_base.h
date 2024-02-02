@@ -28,7 +28,6 @@ struct RobotData
     bool sync_virtual_robot;
     TSQueue<int>* queue;
     std::thread* thread;
-    bool thread_running;
     RobotPoseInfo current_robot_pose_info;
     RobotPoseInfo target_robot_pose_info;
 
@@ -93,20 +92,40 @@ struct Trial
 
 enum ExpState
 {
-    ST_START,
-    ST_READY, 
-    ST_GET_BALLS,
-    ST_PLACE_BALL,
-    ST_TRIAL_BEGIN,
-    ST_TRIAL_FINISH,
-    ST_PICK_BALL,
+    ST_IDLE,
+    ST_HW_READY,
+    ST_TRIAL_READY, 
+    ST_BALL_PLACED,
+    ST_ANIMAL_OUT,
+    ST_ANIMAL_IN,
+    ST_BALL_RETRIEVED,
+    ST_WAIT_CMD,
+    ST_EXIT,
+
+
+};
+
+
+
+
+enum ExpEvents
+{
+    EVT_WAIT4CMD,
+    EVT_START_SESSION,
+    EVT_READY_HW,
+    EVT_GRAB_BALLS,
+    EVT_SETUP_NEW_SCENE,
+    EVT_CLEAR_CURRENT_SCENE,
+    EVT_OPEN_DOOR,
+    EVT_CLOSE_DOOR,
     
 };
 
 struct TrialData
 {
     bool activate = false;
-    ExpState state = ST_START;
+    ExpState state = ST_IDLE;
+    ExpEvents event = EVT_WAIT4CMD;
     int which_trial = -1;
     int count_succ = 0;
     int count_fail = 0;
@@ -157,8 +176,7 @@ void initialize_robot(RobotData* robot, const char* name , const char* ip, const
     robot->control_state.stop = false;
     robot->control_state.jogging = false;
     robot->sync_virtual_robot = true;
-    robot->thread_running = false;
-} 
+  } 
 
 void initialize_dashboard(RobotDashboard* dashboard, const char* name , const char* ip, const int port, const char* offline_ip, const int offline_port) 
 {

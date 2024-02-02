@@ -163,6 +163,106 @@ int main(int argc, const char** argv)
             ImGui::End();
         }
 
+                // dock:fsm
+        {
+            ImGui::Begin("FSM");
+            
+            switch (trial_data.state)
+            {
+                case ST_IDLE:
+                {
+                    ImGui::Text("current state: IDLE");
+                    break;               
+                }
+                case ST_HW_READY:
+                {
+                    ImGui::Text("current state: HW_READY");
+                    break;
+                }   
+                case ST_TRIAL_READY:
+                {
+                    ImGui::Text("current state: TRIAL_READY");
+                    break;
+                }
+                case ST_BALL_PLACED:
+                {
+                    ImGui::Text("current state: BALL_PLACED");
+                    break;
+                }
+                case ST_ANIMAL_IN:
+                {
+                    ImGui::Text("current state: ANIMAL_IN");
+                    break;
+                }
+                case ST_ANIMAL_OUT:
+                {
+                    ImGui::Text("current state: ANIMAL_OUT");
+                    break;
+                }
+                case ST_BALL_RETRIEVED:
+                {
+                    ImGui::Text("current state: BALL_RETRIEVED");
+                    break;
+                }
+                case ST_WAIT_CMD:
+                {
+                    ImGui::Text("current state: WAIT_CMD");
+                    break;
+                }  
+                case ST_EXIT:
+                {
+                    ImGui::Text("current state: EXIT");
+                    break;
+                }                                                           
+
+                default:
+                    break;
+            }
+
+            switch (trial_data.event)
+            {
+                case EVT_WAIT4CMD:
+                {
+                    ImGui::Text("current event: WAIT_4_CMD");
+                    break;
+                }
+                case EVT_GRAB_BALLS:
+                {
+                    ImGui::Text("current event: GRAB_BALLS");
+                    break;
+                }
+                case EVT_START_SESSION:
+                {
+                    ImGui::Text("current event: START_SESSION");
+                    break;
+                }
+                case EVT_SETUP_NEW_SCENE:
+                {
+                    ImGui::Text("current event: SETUP_NEW_SCENE");
+                    break;
+                }
+                case EVT_CLEAR_CURRENT_SCENE:
+                {
+                    ImGui::Text("current event: CLEAR_CURRENT_SCENE");
+                    break;
+                }
+                case EVT_CLOSE_DOOR:
+                {
+                    ImGui::Text("current event: CLOSE_DOOR");
+                    break;
+                }
+                case EVT_OPEN_DOOR:
+                {
+                    ImGui::Text("current event: OPEN_DOOR");
+                    break;
+                }
+                
+                default:
+                    break;
+            }
+            ImGui::End();
+        }
+
         // dock:robot control + app average
         {
             if (ImGui::Begin("Robot Control"))
@@ -185,8 +285,8 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].control_state.offline_mode = robot_offline;
                 }
             }
-            
 
+   
             if (ImGui::Button("hardware Initiation")) 
             {
                 
@@ -221,12 +321,9 @@ int main(int argc, const char** argv)
                                 robot_rig->dashboards[i].client->powerOn();
                                 robot_rig->dashboards[i].client->brakeRelease();
                                 std::cout << robot_rig->dashboards[i].name << " is ready to be activated" << std::endl;
-
                             }
                         }
-
                     }
-
                 } //dashboard
 
                 //robots
@@ -243,8 +340,6 @@ int main(int argc, const char** argv)
                             joint_position[joint_start_pos + j] = neutral_j[j];
                         }
                         robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &balls);
-                    
-                        
                     }
                 }
 
@@ -254,14 +349,10 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(GoNeutral);
                     robot_rig->robots[i].queue->push(CloseGripper);
                 }
-
-                // some means to query of the robot have been setup
-                trial_data.state = ST_READY;
-                
             }
 
             // TODO -- need stop/start commands?
-            if (ImGui::Button("stop all Robots")) {
+            if (ImGui::Button("stop all robots")) {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {
                     if (robot_rig->robots[i].control_state.activate) {
                         robot_rig->robots[i].control_state.stop = true;
@@ -279,129 +370,89 @@ int main(int argc, const char** argv)
                     }                    
                 }
             }
+
+            if (robot_activate)
+            {
+                if (ImGui::Button(trial_data.activate ? "End Session": "Start New Session")) {
+                    if (!trial_data.activate) 
+                    {
+                        trial_data.state = ST_HW_READY;
+                        trial_data.event = EVT_START_SESSION;
+                        trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, &balls);
+                        trial_data.activate = true;
+                        trial_data.which_trial = -1;                        
+                    } 
+                    else 
+                    {
+                        // end session
+                        trial_data.state = ST_EXIT;
+                        trial_data.thread->join();                        
+                        trial_data.activate = false;
+                        trial_data.count_succ = 0;
+                        trial_data.count_fail = 0;
+                        trial_data.which_trial = -1;
+                        trial_data.state = ST_IDLE;
+                    }
+                }
+            }
                                     
             ImGui::End();
         }
 
+
+
         // dock:experiment control
         {
-
-            ImGui::Begin("Experiment");
-
-            switch (trial_data.state)
-            {
-                case ST_START:
-                    ImGui::Text("ST_START");        
-                    break;
-                case ST_READY:
-                    ImGui::Text("ST_READY");
-                    break;
-                case ST_GET_BALLS:
-                    ImGui::Text("ST_GET_BALLS");
-                    break;
-                case ST_PLACE_BALL:
-                    ImGui::Text("ST_PLACE_BALL");
-                    break;
-                case ST_TRIAL_BEGIN:
-                    ImGui::Text("ST_TRIAL_BEGIN");
-                    break;
-                case ST_TRIAL_FINISH:   
-                    ImGui::Text("ST_TRIAL_FINISH");
-                    break;
-                case ST_PICK_BALL:
-                    ImGui::Text("ST_PICK_BALL");
-                    break;
-                default:
-                    break;
-            }
             
-            if(ImGui::Button("get balls"))
-            {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) 
-                {
-                    //  go to neutral position, open gripper, go to pick top, descend, close gripper, go to pick top, go to neutral
-                    robot_rig->robots[i].queue->push(GoNeutral);                    
-                    robot_rig->robots[i].queue->push(OpenGripper);
-                    robot_rig->robots[i].queue->push(GoPickTop);
-                    robot_rig->robots[i].queue->push(DescendToPick); // this method also closes gripper                                   
-                    sleep(0.5);                   
-                    robot_rig->robots[i].queue->push(GoPickTop);
-                    robot_rig->robots[i].queue->push(GoNeutral);
-
-                }
-
-                trial_data.state = ST_GET_BALLS;
-            }
-
-            // current trial info TODO
-    
-            // execute trial
-            trial_info = "click to execute trial no: " 
-                                            + std::to_string(exp_curr.current_trial_idx) + " : "
-                                            + std::to_string(exp_curr.angle_list[exp_curr.current_trial_idx]) + "deg, with " 
-                                            + robot_rig->robots[exp_curr.current_robot_idx].name;   
-
-            if(ImGui::Button(trial_info.c_str()))
-            {
-
-                
-                 
-                // if not first trial, the cleanup from last trial
-                if(exp_curr.current_trial_idx>0)
-                {
-                    // update ball position
-                    balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.x + task_x_shift; 
-                    balls[0].rig_position.y = task_radius * exp_curr.trials[exp_curr.current_trial_idx-1].ball_xy.y;  
-                    
-                    // previous robot go pick the ball                    
-                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);
-                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(OpenGripper);
-                    robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig_pick[0] = balls[0].rig_position.x;
-                    robot_rig->robots[exp_curr.prev_robot_idx].target_robot_pose_info.tcp_wrt_rig_pick[1] = balls[0].rig_position.y;
-                    std::cout<< robot_rig->robots[exp_curr.prev_robot_idx].name <<" going to pick ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
-                    
-                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoPick);     // this method also does delayed pick  
-                    // robot_rig->robots[exp_curr.prev_robot_idx].queue->push(CloseGripper);
-                    robot_rig->robots[exp_curr.prev_robot_idx].queue->push(GoNeutral);              
-                }
-                
-                                             
-                // fold the inactive robot (=1-current_robot)
-                robot_rig->robots[1-exp_curr.current_robot_idx].queue->push(GoFold);
-
-                // execute the current robot
-                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoNeutral);
-                // update ball position
-                balls[0].rig_position.x = task_radius * exp_curr.trials[exp_curr.current_trial_idx].ball_xy.x + task_x_shift; 
-                balls[0].rig_position.y = task_radius * exp_curr.trials[exp_curr.current_trial_idx].ball_xy.y;  
-                std::cout<<robot_rig->robots[exp_curr.current_robot_idx].name << " going to place ball at x = " << balls[0].rig_position.x << ", y = " << balls[0].rig_position.y << std::endl;
-                // go place the ball
-                robot_rig->robots[exp_curr.current_robot_idx].target_robot_pose_info.tcp_wrt_rig_place[0] = balls[0].rig_position.x;
-                robot_rig->robots[exp_curr.current_robot_idx].target_robot_pose_info.tcp_wrt_rig_place[1] = balls[0].rig_position.y;
-                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoPlace);
-                robot_rig->robots[exp_curr.current_robot_idx].queue->push(OpenGripper);                    
-                // go to neutral and fold
-                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoNeutral);
-                robot_rig->robots[exp_curr.current_robot_idx].queue->push(CloseGripper);                    
-                robot_rig->robots[exp_curr.current_robot_idx].queue->push(GoFold);
-
-                
-                // update counters/robots for next trial 
-                // TODO -- bake this in to curriculum generation         
-                exp_curr.prev_robot_idx = exp_curr.current_robot_idx;
-                exp_curr.current_trial_idx++;                
-                if(exp_curr.trials[exp_curr.current_trial_idx].robot_id<0) // if next angle is 0, use the same robot
-                    exp_curr.current_robot_idx = exp_curr.current_robot_idx;                    
-                else                                                       // update based on the next robot id
-                    exp_curr.current_robot_idx = exp_curr.trials[exp_curr.current_trial_idx].robot_id;
-                
-       
-            }
-
-
+            
+            ImGui::Begin("Experiment");
            
-          
+           
+            if(trial_data.state==ST_HW_READY)
+            {
+                if(ImGui::Button("Get balls"))
+                {
+                    trial_data.event = EVT_GRAB_BALLS;                
+                }
+            }
 
+            if(trial_data.state==ST_TRIAL_READY)
+            {                
+                if(ImGui::Button("Setup new scene"))
+                {
+                    trial_data.event = EVT_SETUP_NEW_SCENE;        
+                }
+            }
+
+            if(trial_data.state==ST_BALL_PLACED)
+            {
+                if(ImGui::Button("Open door"))
+                {
+                    trial_data.event = EVT_OPEN_DOOR;
+                }
+            }
+            if(trial_data.state==ST_ANIMAL_OUT)
+            {
+                if(ImGui::Button("Close door"))
+                {
+                    trial_data.event = EVT_CLOSE_DOOR;
+                }                
+            }
+            if(trial_data.state==ST_ANIMAL_IN)
+            {
+                if(ImGui::Button("Open door"))
+                {
+                    trial_data.event = EVT_OPEN_DOOR;
+                }
+                
+                if(ImGui::Button("Clear current scene"))
+                {
+                    trial_data.event = EVT_CLEAR_CURRENT_SCENE;
+                }
+            }
+
+        
+                                         
             ImGui::End(); //experiment control
         }
 
