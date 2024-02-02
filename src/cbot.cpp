@@ -406,14 +406,22 @@ int main(int argc, const char** argv)
             
             
             ImGui::Begin("Experiment");
-           
-           
+
+            
+            //TODO -- maybe replace with a switch block?
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.9f, 0.1, 0.1, 0.5f));
             if(trial_data.state==ST_HW_READY)
             {
                 if(ImGui::Button("Get balls"))
                 {
                     trial_data.event = EVT_GRAB_BALLS;                
                 }
+            }
+            else
+            {
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
+                ImGui::Text("Get balls");
+                ImGui::PopStyleColor(1);
             }
 
             if(trial_data.state==ST_TRIAL_READY)
@@ -423,6 +431,13 @@ int main(int argc, const char** argv)
                     trial_data.event = EVT_SETUP_NEW_SCENE;        
                 }
             }
+            else
+            {
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
+                ImGui::Text("Setup new scene");
+                ImGui::PopStyleColor(1);
+            }
+
 
             if(trial_data.state==ST_BALL_PLACED)
             {
@@ -431,6 +446,13 @@ int main(int argc, const char** argv)
                     trial_data.event = EVT_OPEN_DOOR;
                 }
             }
+            else
+            {
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
+                ImGui::Text("Open door");
+                ImGui::PopStyleColor(1);
+            }
+
             if(trial_data.state==ST_ANIMAL_OUT)
             {
                 if(ImGui::Button("Close door"))
@@ -438,6 +460,13 @@ int main(int argc, const char** argv)
                     trial_data.event = EVT_CLOSE_DOOR;
                 }                
             }
+            else
+            {
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
+                ImGui::Text("Close door");
+                ImGui::PopStyleColor(1);
+            }
+
             if(trial_data.state==ST_ANIMAL_IN)
             {
                 if(ImGui::Button("Open door"))
@@ -450,8 +479,15 @@ int main(int argc, const char** argv)
                     trial_data.event = EVT_CLEAR_CURRENT_SCENE;
                 }
             }
+            else
+            {
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
+                ImGui::Text("Open door");
+                ImGui::Text("Clear current scene");
+                ImGui::PopStyleColor(1);
+            }
 
-        
+             ImGui::PopStyleColor(1);
                                          
             ImGui::End(); //experiment control
         }
