@@ -203,12 +203,7 @@ int main(int argc, const char** argv)
                 {
                     ImGui::Text("current state: BALL_RETRIEVED");
                     break;
-                }
-                case ST_WAIT_CMD:
-                {
-                    ImGui::Text("current state: WAIT_CMD");
-                    break;
-                }  
+                }                 
                 case ST_EXIT:
                 {
                     ImGui::Text("current state: EXIT");

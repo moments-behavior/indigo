@@ -50,8 +50,8 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
     
     printf("Robot manager started.\n");
 
-    while(trial_data->activate) {
-        // std::cout << trial_data->state << std::endl;
+    while(trial_data->activate) 
+    {
         switch (trial_data->state) 
         {
             case ST_IDLE:
@@ -70,21 +70,13 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                     {
                         {
                             const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
-                            //  go to neutral position, open gripper, go to pick top, descend, close gripper, go to pick top, go to neutral
-                            robot_rig->robots[i].queue->push(GrabBalls);
-                            // robot_rig->robots[i].queue->push(GoNeutral);                    
-                            // robot_rig->robots[i].queue->push(OpenGripper);
-                            // robot_rig->robots[i].queue->push(GoPickTop);
-                            // robot_rig->robots[i].queue->push(DescendToPick); // this method also closes gripper                                                                              
-                            // robot_rig->robots[i].queue->push(GoPickTop);
-                            // robot_rig->robots[i].queue->push(GoNeutral);
-                        
+                            robot_rig->robots[i].queue->push(GrabBalls);                        
                             g_robot_state[i] = RobotBusy;
                         }
 
                     }
                     wait_to_finish(robot_rig);
-                    trial_data->event = EVT_WAIT4CMD;
+                    
                     trial_data->state = ST_TRIAL_READY;
                 }
 
@@ -123,6 +115,8 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                 }
                 break;
             }
+
+
             case ST_ANIMAL_OUT:
             {
                 if(trial_data->event==EVT_CLOSE_DOOR)
@@ -133,6 +127,8 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                 }
                 break;
             }
+
+
             case ST_ANIMAL_IN:
             {
                 if(trial_data->event == EVT_OPEN_DOOR)
@@ -185,11 +181,14 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                 trial_data->state = ST_IDLE;
                 return;
             }
+
+            
             default:
             {
                 std::this_thread::sleep_for(std::chrono::milliseconds(1));
                 break;
             }
+         
                 
         }
     }
@@ -205,7 +204,8 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
     if (robot->control_state.offline_mode) 
     {
         work_ip = robot->offline_ip;
-    } else {
+    } 
+    else {
         work_ip = robot->ip;
     }
 
@@ -283,11 +283,7 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     
 
                 }
-                case GoPickTop:
-                {
-                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, pick_top_j, robot_speed, robot_acc);
-                    break;
-                }                              
+                                    
                 case GetRobotState:
                 {
                     get_robot_state(&robot_receive,robot->name,&robot->transforms);
@@ -307,20 +303,7 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     gripper.move(140);
                     break;
                 }
-                case DescendToPick:
-                {
-                    double target_tcp[6]{0.0}; 
-                    for (int i = 0; i < 6; i++)
-                    {
-                        target_tcp[i] = robot->current_robot_pose_info.tcp_wrt_base[i];
-                    }
-                    
-                    target_tcp[2] = 0.012;
-                    go_to_input_tcp(&robot_control, &robot_receive, &robot->control_state, target_tcp, robot_speed, robot_acc);
-                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
-                    gripper.close_async(&robot->control_state);
-                    break;
-                }
+                
                  
                 case DescendToReacquireBall:  // takes robot down to the table to reacquire a ball
                 {
@@ -336,9 +319,8 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     std::this_thread::sleep_for(std::chrono::milliseconds(500));
                     gripper.open_sync(&robot->control_state,60);
 
-                    target_tcp[2] = 0.005;
+                    target_tcp[2] = 0.015;
                     go_to_input_tcp(&robot_control, &robot_receive, &robot->control_state, target_tcp, robot_speed, robot_acc);
-
 
                     break;
                 }

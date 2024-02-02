@@ -8,6 +8,7 @@ using json = nlohmann::json;
 #include <pthread.h> 
 #include <random>
 
+// transformation for robot w.r.t rig and vice versa
 struct RobotTransforms
 {
     mat3 rotmat_base_wrt_rig;
@@ -16,6 +17,15 @@ struct RobotTransforms
     vec3 tvec_rig_wrt_base;         // meter
 };
 
+struct RobotPoseInfo{
+    f32  joint_position[7]{0};  //last one for the gripper
+    f32  tcp_wrt_base[6]{0};
+    f32  tcp_wrt_rig[6]{0};
+    f32  tcp_wrt_rig_pick[6]{0};
+    f32  tcp_wrt_rig_place[6]{0};
+};
+
+// core structures for robot control
 struct RobotData 
 {
     char* name;
@@ -56,8 +66,6 @@ struct RobotDashboard
     bool sync_virtual_robot;
 };
 
-
-
 enum BallState
 {
     OnArena = 1,
@@ -89,7 +97,6 @@ struct Trial
     vec3 ball_xy;
 };
 
-
 enum ExpState
 {
     ST_IDLE,
@@ -99,14 +106,10 @@ enum ExpState
     ST_ANIMAL_OUT,
     ST_ANIMAL_IN,
     ST_BALL_RETRIEVED,
-    ST_WAIT_CMD,
     ST_EXIT,
 
 
 };
-
-
-
 
 enum ExpEvents
 {
@@ -150,6 +153,10 @@ struct Curriculum
     int prev_robot_idx = -1;
 };
 
+// **************************************************
+// ROBOT MOTION FUNCTIONS
+// **************************************************
+
 vec3 point_base2rig(RobotTransforms* tf, vec3 point)
 {
     return (tf->rotmat_base_wrt_rig * point + tf->tvec_base_wrt_rig);
@@ -160,6 +167,9 @@ vec3 point_rig2base(RobotTransforms* tf, vec3 point)
     return (tf->rotmat_rig_wrt_base * point + tf->tvec_rig_wrt_base);
 }
 
+// **************************************************
+// INITIALIZATION FUNCTIONS
+// **************************************************
 void initialize_robot(RobotData* robot, const char* name , const char* ip, const char* offline_ip) 
 {
     robot->name = (char*) malloc(32 * sizeof(char));
@@ -231,7 +241,6 @@ void initialize_dashboard(RobotDashboard* dashboard, const char* name , const ch
 
 } 
 
-
 void initialize_robot_rig_2w330(RobotRig* robot_rig)
 {
     // setup dashboards
@@ -269,6 +278,45 @@ void initialize_balls(Ball* balls, mj_context* mj_c)
     }
 }
 
+void trial_update_mj_balls(Ball* balls, mj_context* mj_c)
+{
+    for (int i=0; i < 3; i++) {
+        if (balls[i].state == OnArena) {
+            mjtNum new_ball_pos[3] = {balls[i].rig_position.x / 1000, balls[i].rig_position.y / 1000, balls[i].rig_position.z / 1000};
+            mjtNum new_ball_quat[4] = {1, 0, 0, 0};
+            mjtNum pose_new_ball[7] = {new_ball_pos[0], new_ball_pos[1], new_ball_pos[2], new_ball_quat[0], new_ball_quat[1], new_ball_quat[2], new_ball_quat[3]};
+            mju_copy(&mj_c->d->qpos[balls[i].mju_id], pose_new_ball, 7);
+        } else {
+            mjtNum pose_new_ball[7];
+            for (int j = 0; j < 7; j++) {
+                pose_new_ball[j] = balls[i].initial_pose[j];
+            }
+            mju_copy(&mj_c->d->qpos[balls[i].mju_id], pose_new_ball, 7);
+        }
+    }
+}
+
+// **************************************************
+// LOAD and PARSE INPUT JSON FILES
+// **************************************************
+
+// helper function for json parsing (function below)
+std::vector<std::string> string_split(std::string s, std::string delimiter) {
+    size_t pos_start = 0, pos_end, delim_len = delimiter.length();
+    std::string token;
+    std::vector<std::string> res;
+
+    while ((pos_end = s.find(delimiter, pos_start)) != std::string::npos) {
+        token = s.substr (pos_start, pos_end - pos_start);
+        pos_start = pos_end + delim_len;
+        res.push_back (token);
+    }
+
+    res.push_back (s.substr (pos_start));
+    return res;
+}
+
+// parse curriculum json file
 void load_run2edge(std::string file_name, Curriculum* curr)
 {
     std::ifstream f(file_name);
@@ -310,42 +358,7 @@ void load_run2edge(std::string file_name, Curriculum* curr)
     
 }
 
-
-void trial_update_mj_balls(Ball* balls, mj_context* mj_c)
-{
-    for (int i=0; i < 3; i++) {
-        if (balls[i].state == OnArena) {
-            mjtNum new_ball_pos[3] = {balls[i].rig_position.x / 1000, balls[i].rig_position.y / 1000, balls[i].rig_position.z / 1000};
-            mjtNum new_ball_quat[4] = {1, 0, 0, 0};
-            mjtNum pose_new_ball[7] = {new_ball_pos[0], new_ball_pos[1], new_ball_pos[2], new_ball_quat[0], new_ball_quat[1], new_ball_quat[2], new_ball_quat[3]};
-            mju_copy(&mj_c->d->qpos[balls[i].mju_id], pose_new_ball, 7);
-        } else {
-            mjtNum pose_new_ball[7];
-            for (int j = 0; j < 7; j++) {
-                pose_new_ball[j] = balls[i].initial_pose[j];
-            }
-            mju_copy(&mj_c->d->qpos[balls[i].mju_id], pose_new_ball, 7);
-        }
-    }
-}
-
-// helper function for json parsing (function below)
-std::vector<std::string> string_split(std::string s, std::string delimiter) {
-    size_t pos_start = 0, pos_end, delim_len = delimiter.length();
-    std::string token;
-    std::vector<std::string> res;
-
-    while ((pos_end = s.find(delimiter, pos_start)) != std::string::npos) {
-        token = s.substr (pos_start, pos_end - pos_start);
-        pos_start = pos_end + delim_len;
-        res.push_back (token);
-    }
-
-    res.push_back (s.substr (pos_start));
-    return res;
-}
-
-// opens JSON config file and sets up geometry of the robot rig
+// parse json with robot rig geometry
 void load_robot_configs(RobotRig* robot_rig, const char* folder_name)
 {
     std::vector<std::string> robot_config_files;
@@ -374,8 +387,10 @@ void load_robot_configs(RobotRig* robot_rig, const char* folder_name)
             // read transforms of base w.r.t rig from json
             std::ifstream f(robot_config_files[config_idx]);
             json robot_json = json::parse(f);
-            for (u32 j=0; j<3; j++) { // column first
-                for (u32 k=0; k<3; k++) {
+            for (u32 j=0; j<3; j++) 
+            { // column first
+                for (u32 k=0; k<3; k++) 
+                {
                     robot_rig->robots[i].transforms.rotmat_base_wrt_rig.elements[j][k] = robot_json["rotmat_base_wrt_rig"][j][k];
                 }
             }            

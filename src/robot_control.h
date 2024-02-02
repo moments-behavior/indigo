@@ -48,6 +48,10 @@ enum ActionPrimitives {
     GoFold,
     GoZero,
     GrabBalls,
+    GoPlace,
+    GoPick,
+    
+
     GoPickTop,
     DescendToPick,
     DescendToReacquireBall,
@@ -57,8 +61,6 @@ enum ActionPrimitives {
     GoRandFar,
     GoUp,
     GoDown,
-    GoPlace,
-    GoPick,
     GoToTargetPoseWrtRig,
     GoToTargetPoseWrtBase,
     JogZPlus,
@@ -98,13 +100,7 @@ struct ControlState {
 };
 
 //TODO: add a startup sequence to poll all these values and set them
-struct RobotPoseInfo{
-    f32  joint_position[7]{0}; //last one for the gripper
-    f32  tcp_wrt_base[6]{0};
-    f32  tcp_wrt_rig[6]{0};
-    f32  tcp_wrt_rig_pick[6]{0};
-    f32  tcp_wrt_rig_place[6]{0};
-};
+
 
 void print_status(int status);
 void moveJ_async(RTDEControlInterface* ur_robot_control, ControlState* control_state, std::vector<double>& joint_psn, double speed, double acceleration);
