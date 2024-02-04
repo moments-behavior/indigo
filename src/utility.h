@@ -6,11 +6,6 @@
 #include <mutex>
 #include <queue>
 
-struct ThreadMessage {
-    int action;
-    int obj_idx;
-};
-
 // Thread-safe queue
 template <typename T>
 class TSQueue {

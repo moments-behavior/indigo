@@ -6,6 +6,47 @@
 #include "json.hpp"
 using json = nlohmann::json;
 #include <pthread.h> 
+#include <enet/enet.h>
+
+// robot basis
+struct RobotTCP
+{
+    vec3 pos;
+    f32 rz;
+};
+
+enum ObjectState 
+{ 
+    OnFloor = 0, 
+    OnArena = 1
+};
+
+enum ObjectType {
+    SPHERE_T,
+    CUBE_T,
+    RAMP_T
+};
+
+struct RigidObject 
+{
+    ObjectState state;
+    ObjectType type;
+    f32 orien = 0.0f; // radian  
+    vec3 pos = {0.0, 0.0, 0.0}; // mm
+    bool mocap=false;
+    int robot_id;
+    int mju_id;
+    float initial_pose[7]; // initial mujoco pose 
+    double initial_robot_tcp[6]; // actionalble initial tcp
+    RobotTCP robot_tcp;  // future tcp in robot reference system
+    double current_robot_tcp[6]; // actionable tcp
+};
+
+struct ThreadMessage {
+    int action;
+    RigidObject* object;
+};
+
 
 struct ShelterContext {
     bool offline = false;
@@ -28,43 +69,15 @@ struct RobotData
     std::thread* thread;
 };
 
-// robot basis
-struct RobotTCP
-{
-    vec3 pos;
-    f32 rz;
-};
-
-enum ObjectState 
-{ 
-    OnFloor = 0, 
-    OnArena = 1
-};
-
-enum ObjectType {
-	SPHERE_T,
-	CUBE_T,
-	RAMP_T
-};
-
-struct RigidObject 
-{
-    ObjectState state;
-    ObjectType type;
-    f32 orien = 0.0f; // radian  
-    vec3 pos = {0.0, 0.0, 0.0}; // mm
-    bool mocap=false;
-    int robot_id;
-    int mju_id;
-    float initial_pose[7];
-    RobotTCP robot_tcp; 
-};
 
 struct RobotRig
 {
     u32 num_robots;
     RobotData* robots;
-    RigidObject* scene_objects;
+    RigidObject* ramps;
+    RigidObject* obstacles;
+    RigidObject* balls;
+    u32 total_num_objects;
 };
 
 struct Trial 
@@ -138,11 +151,11 @@ void initialize_robot_rig_2c349(RobotRig* robot_rig)
     initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.20.32", "192.168.56.103");
 }
 
-void initialize_one_object(RigidObject* rigid_object, mj_context* mj_c, int robot_id, int ramp_offset, ObjectType object_type) 
+void initialize_mujoco_object(RigidObject* rigid_object, mj_context* mj_c, int robot_id, int object_type_offset, ObjectType object_type) 
 {
     rigid_object->state = OnFloor;
     rigid_object->mocap = false;
-    rigid_object->mju_id =  robot_id* 7 + ramp_offset;
+    rigid_object->mju_id =  robot_id* 7 + object_type_offset;
     rigid_object->robot_id = robot_id;
     rigid_object->type = object_type;
     for (int i = 0; i < 7; i++) {
@@ -153,23 +166,6 @@ void initialize_one_object(RigidObject* rigid_object, mj_context* mj_c, int robo
 int get_object_mj_offset(mj_context* mj_c, std::string start_object_name)
 {
     return mj_name2id(mj_c->m, mjOBJ_JOINT, start_object_name.c_str());
-}
-
-void initialize_scene_objects(RobotRig* robot_rig, int num_ramps, int num_balls, int num_obstcles, mj_context* mj_c)
-{
-    int total_num_objects = num_ramps + num_balls + num_obstcles;
-    robot_rig->scene_objects = (RigidObject *)malloc(sizeof(RigidObject) * total_num_objects);
-
-    // 0,1,2 ramp, 3,4,5 ball, 6,7,8 obstacle 
-    int ramp_offset = get_object_mj_offset(mj_c, "wedge_jnt_b");
-    initialize_one_object(&robot_rig->scene_objects[0], mj_c, 0, ramp_offset, RAMP_T);
-    initialize_one_object(&robot_rig->scene_objects[1], mj_c, 1, ramp_offset, RAMP_T);
-    initialize_one_object(&robot_rig->scene_objects[2], mj_c, 2, ramp_offset, RAMP_T);
-
-    int obstacle_offset = get_object_mj_offset(mj_c, "obstacle_jnt_b");
-    initialize_one_object(&robot_rig->scene_objects[6], mj_c, 0, obstacle_offset, CUBE_T);
-    initialize_one_object(&robot_rig->scene_objects[7], mj_c, 1, obstacle_offset, CUBE_T);
-    initialize_one_object(&robot_rig->scene_objects[8], mj_c, 2, obstacle_offset, CUBE_T);
 }
 
 
@@ -341,7 +337,7 @@ f32 get_fx_to_marker(f32 fz, f32 offset, f32 marker_height)
     return - (fz - offset - marker_height) /  tan(ramp_angle_in_radian);
 }
 
-void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, RobotTCP* robot_tcp)
+void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData* robot_data, RobotTCP* robot_tcp, f32 ramp_rz_robot)
 {
     f32 height_offset = 19.5 + 12;
     f32 ramp_marker_height = 75.05;
@@ -350,6 +346,7 @@ void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData* robot
 
     vec3 ball_drop_pos = get_ball_drop_pos(fz_to_marker, fx_to_marker, ramp_pos, ramp_rz);
     robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ball_drop_pos) / 1000.0f;
+    robot_tcp->rz = ramp_rz_robot;
 }
 
 #endif
