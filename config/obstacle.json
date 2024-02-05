@@ -20,19 +20,19 @@
             -509,
             50.00
         ],
-        "rz": 0,
+        "rz": 90,
         "drop_height": 130.5
     },
     "2": {
         "robot_id": 1,
         "object_type": "ramp",
         "object_idx": 1,
-        "ramp_xyz": [
+        "xyz": [
             -353,
             509.0,
             75.05
         ],
-        "ramp_rz": -60,
+        "rz": -60,
         "drop_height": 130.5
     }
 }

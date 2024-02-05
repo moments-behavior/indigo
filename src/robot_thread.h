@@ -83,6 +83,7 @@ void initialize_scene_objects(RobotRig* robot_rig, int num_ramps, int num_balls,
     robot_rig->obstacles = (RigidObject *)malloc(sizeof(RigidObject) * num_obstcles);
 
     int ramp_offset = get_object_mj_offset(mj_c, "wedge_jnt_b");
+    
     initialize_mujoco_object(&robot_rig->ramps[0], mj_c, 0, ramp_offset, RAMP_T);
     initialize_mujoco_object(&robot_rig->ramps[1], mj_c, 1, ramp_offset, RAMP_T);
     initialize_mujoco_object(&robot_rig->ramps[2], mj_c, 2, ramp_offset, RAMP_T);
@@ -90,7 +91,7 @@ void initialize_scene_objects(RobotRig* robot_rig, int num_ramps, int num_balls,
         object_initial_tcp(&robot_rig->ramps[i]);
     }
 
-    int obstacle_offset = get_object_mj_offset(mj_c, "obstacle_jnt_b");
+    int obstacle_offset = ramp_offset + 3 * 7;
     initialize_mujoco_object(&robot_rig->obstacles[0], mj_c, 0, obstacle_offset, CUBE_T);
     initialize_mujoco_object(&robot_rig->obstacles[1], mj_c, 1, obstacle_offset, CUBE_T);
     initialize_mujoco_object(&robot_rig->obstacles[2], mj_c, 2, obstacle_offset, CUBE_T);
@@ -141,8 +142,8 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                         if (i == trial->robot_id) {
                             // ramps should be on the arena
                             if (ramps[i].state == OnFloor) {
-                                set_robot_ramp_tcp(trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &ramps[i].robot_tcp);
-                                set_ramp_ball_drop_tcp(trial->drop_height, trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &balls[i].robot_tcp, ramps[i].robot_tcp.rz); 
+                                set_robot_ramp_tcp(trial->object_xyz, trial->object_rz, &robot_rig->robots[i], &ramps[i].robot_tcp);
+                                set_ramp_ball_drop_tcp(trial->drop_height, trial->object_xyz, trial->object_rz, &robot_rig->robots[i], &balls[i].robot_tcp, ramps[i].robot_tcp.rz); 
                                 {
                                     const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
                                     action = {GrabObjectFloor, &ramps[i]};
@@ -160,8 +161,8 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                                     g_robot_state[i] = RobotBusy;
                                 }
                             } else {
-                                set_robot_ramp_tcp(trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &ramps[i].robot_tcp);
-                                set_ramp_ball_drop_tcp(trial->drop_height, trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &balls[i].robot_tcp, ramps[i].robot_tcp.rz); 
+                                set_robot_ramp_tcp(trial->object_xyz, trial->object_rz, &robot_rig->robots[i], &ramps[i].robot_tcp);
+                                set_ramp_ball_drop_tcp(trial->drop_height, trial->object_xyz, trial->object_rz, &robot_rig->robots[i], &balls[i].robot_tcp, ramps[i].robot_tcp.rz); 
                                 {
                                     const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
                                     action = {ReplaceObject, &ramps[i]};

@@ -216,6 +216,7 @@ int main(int argc, const char** argv)
             file_dialog.ClearSelected();
         }
 
+
         {
             ImGui::Begin("Curriculum");
             
@@ -229,9 +230,10 @@ int main(int argc, const char** argv)
                 if (trial_data.which_trial==-1) {
                     for (int i=0; i<3; i++) {
                         mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c);
+                        mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c);
                     }
                 } else {
-                    trial_update_mj_objects(robot_rig->ramps, &exp_curr.trials[trial_data.which_trial], &mj_c);
+                    trial_update_mj_objects(robot_rig, &exp_curr.trials[trial_data.which_trial], &mj_c);
 
                     // set mocap wedge
                     // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
@@ -239,18 +241,18 @@ int main(int argc, const char** argv)
                     // d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
                     // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
 
-                    Trial* trial = &exp_curr.trials[trial_data.which_trial];
-                    for (int i = 0; i < 3; i++) {
-                        if (robot_rig->robots[i].control_state.activate) {
-                            if (i == trial->robot_id) {
-                                // ramps should be on the arena
-                                set_robot_ramp_tcp(trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_rig->ramps[i].robot_tcp);
-                                set_ramp_ball_drop_tcp(trial->drop_height, trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_rig->balls[i].robot_tcp, robot_rig->ramps[i].robot_tcp.rz); 
-                                ThreadMessage action = {UpdateObjectTcp, &robot_rig->ramps[i]};
-                                robot_rig->robots[i].queue->push(action);
-                            }
-                        }
-                    }
+            //         Trial* trial = &exp_curr.trials[trial_data.which_trial];
+            //         for (int i = 0; i < 3; i++) {
+            //             if (robot_rig->robots[i].control_state.activate) {
+            //                 if (i == trial->robot_id) {
+            //                     // ramps should be on the arena
+            //                     set_robot_ramp_tcp(trial->object_xyz, trial->object_rz, &robot_rig->robots[i], &robot_rig->ramps[i].robot_tcp);
+            //                     set_ramp_ball_drop_tcp(trial->drop_height, trial->object_xyz, trial->object_rz, &robot_rig->robots[i], &robot_rig->balls[i].robot_tcp, robot_rig->ramps[i].robot_tcp.rz); 
+            //                     ThreadMessage action = {UpdateObjectTcp, &robot_rig->ramps[i]};
+            //                     robot_rig->robots[i].queue->push(action);
+            //                 }
+            //             }
+            //         }
                 }
             }
             

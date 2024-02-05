@@ -186,11 +186,12 @@ void load_exp_three_robots(std::string file_name, Curriculum* curr)
             curr->trials[i].object_type = RAMP_T;
         } else if (curriculum_json[idx_str]["object_type"] == "obstacle") {
             curr->trials[i].object_type = CUBE_T;
-        } else if (curriculum_json[idx_str]["object_type"] == "obstacle") {
+        } else if (curriculum_json[idx_str]["object_type"] == "ball") {
             curr->trials[i].object_type = SPHERE_T;
         } else {
             std::cout << "Object type not supported." << std::endl;
         }
+        curr->trials[i].object_idx = curriculum_json[idx_str]["object_idx"];
         curr->trials[i].object_xyz.x = curriculum_json[idx_str]["xyz"][0];
         curr->trials[i].object_xyz.y = curriculum_json[idx_str]["xyz"][1];
         curr->trials[i].object_xyz.z = curriculum_json[idx_str]["xyz"][2];
@@ -206,29 +207,43 @@ void mj_objects_to_initial_pose(RigidObject* object,  mj_context* mj_c)
     }
 }
 
-void trial_update_mj_objects(RigidObject* ramps, Trial* trial, mj_context* mj_c) 
+void mj_object_type_update(RigidObject* objects, Trial* trial, mj_context* mj_c) 
 {
+    // assume only one object of a type on the arena
     for (int i=0; i < 3; i++) {
-        if (i == trial->robot_id) {
-            vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, trial->ramp_xyz);
+        if (i == trial->object_idx) {
+            vec3 mujoco_object_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, trial->object_xyz);
             mjtNum z_axis[3] = {0, 0, 1};
-            mjtNum new_wedge_pos[3] = {mujoco_ramp_loc.x / 1000, mujoco_ramp_loc.y / 1000, mujoco_ramp_loc.z / 1000};
+            mjtNum new_wedge_pos[3] = {mujoco_object_loc.x / 1000, mujoco_object_loc.y / 1000, mujoco_object_loc.z / 1000};
             mjtNum new_wedge_quat[4];
-            mju_axisAngle2Quat(new_wedge_quat, z_axis, trial->ramp_rz - 3.14159);
+            mju_axisAngle2Quat(new_wedge_quat, z_axis, trial->object_rz - 3.14159);
             mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
-            mju_copy(&mj_c->d->qpos[ramps[i].mju_id], pose_new_wedge, 7);
-            ramps[i].state = OnArena;
+            mju_copy(&mj_c->d->qpos[objects[i].mju_id], pose_new_wedge, 7);
+            objects[i].state = OnArena;
         } else {
             mjtNum pose_new_wedge[7];
             for (int j = 0; j < 7; j++) {
-                pose_new_wedge[j] = ramps[i].initial_pose[j];
+                pose_new_wedge[j] = objects[i].initial_pose[j];
             }
-            mju_copy(&mj_c->d->qpos[ramps[i].mju_id], pose_new_wedge, 7);
-            ramps[i].state = OnFloor;
+            mju_copy(&mj_c->d->qpos[objects[i].mju_id], pose_new_wedge, 7);
+            objects[i].state = OnFloor;
         }
     }
 }
 
+
+void trial_update_mj_objects(RobotRig* robot_rig, Trial* trial, mj_context* mj_c)
+{
+    switch (trial->object_type) 
+    {
+        case RAMP_T:
+            mj_object_type_update(robot_rig->ramps, trial, mj_c);
+            break;
+        case CUBE_T:
+            mj_object_type_update(robot_rig->obstacles, trial, mj_c);
+            break;
+    }
+}
 
 std::vector<std::string> string_split(std::string s, std::string delimiter) {
     size_t pos_start = 0, pos_end, delim_len = delimiter.length();
@@ -293,11 +308,11 @@ mat3 get_object_rotation_matrix(f32 ramp_angle)
 }
 
 
-vec3 get_ramp_grab_pos_from_marker(vec3 ramp_xyz, f32 ramp_angle)
+vec3 get_ramp_grab_pos_from_marker(vec3 object_xyz, f32 ramp_angle)
 {
     mat3 ramp_rotation_matrix = get_object_rotation_matrix(ramp_angle);
     vec3 marker_to_grap = {-74.5f, 0.0f, 0.0f}; // height 13cm
-    vec3 ramp_grab_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_grap;
+    vec3 ramp_grab_xyz = object_xyz + ramp_rotation_matrix * marker_to_grap;
     return ramp_grab_xyz;
 }
 
