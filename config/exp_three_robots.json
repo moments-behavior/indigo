@@ -1,1 +1,31 @@
-{"trials": [{"robot_id": 2, "ramp_xyz": [0, 597.0, 75.05], "ramp_rz": -60}, {"robot_id": 1, "ramp_xyz": [-556.0, 0, 75.05], "ramp_rz": -15}, {"robot_id": 0, "ramp_xyz": [-53, -509, 75.05], "ramp_rz": 90}]}
+{
+    "trials": [
+        {
+            "robot_id": 2,
+            "ramp_xyz": [
+                0,
+                597.0,
+                75.05
+            ],
+            "ramp_rz": -60
+        },
+        {
+            "robot_id": 1,
+            "ramp_xyz": [
+                -556.0,
+                0,
+                75.05
+            ],
+            "ramp_rz": -15
+        },
+        {
+            "robot_id": 0,
+            "ramp_xyz": [
+                -53,
+                -509,
+                75.05
+            ],
+            "ramp_rz": 90
+        }
+    ]
+}

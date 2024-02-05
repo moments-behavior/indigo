@@ -83,8 +83,10 @@ struct RobotRig
 struct Trial 
 {
     int robot_id;
-    vec3 ramp_xyz;
-    f32 ramp_rz;
+    ObjectType object_type;
+    int object_idx;
+    vec3 object_xyz;
+    f32 object_rz;
     f32 drop_height;
 };
 
@@ -168,26 +170,32 @@ int get_object_mj_offset(mj_context* mj_c, std::string start_object_name)
     return mj_name2id(mj_c->m, mjOBJ_JOINT, start_object_name.c_str());
 }
 
-
-// TODO: consider loading with binary using flatbuffer, rather than json
 void load_exp_three_robots(std::string file_name, Curriculum* curr)
 {
     std::ifstream f(file_name);
     json curriculum_json = json::parse(f);
-    curr->num_trials = curriculum_json["trials"].size();
-
-    // allocate memory to hold trials 
+    curr->num_trials = curriculum_json.size();
     curr->name = (char*) malloc(100 * sizeof(char));
     strncpy(curr->name, file_name.c_str(), 100);
     curr->trials = (Trial*)malloc(sizeof(Trial) * curr->num_trials);
 
     for (int i = 0; i < curr->num_trials; i++) {
-        curr->trials[i].robot_id = curriculum_json["trials"][i]["robot_id"];
-        curr->trials[i].ramp_xyz.x = curriculum_json["trials"][i]["ramp_xyz"][0];
-        curr->trials[i].ramp_xyz.y = curriculum_json["trials"][i]["ramp_xyz"][1];
-        curr->trials[i].ramp_xyz.z = curriculum_json["trials"][i]["ramp_xyz"][2];
-        curr->trials[i].ramp_rz = radians(curriculum_json["trials"][i]["ramp_rz"]);
-        curr->trials[i].drop_height = curriculum_json["trials"][i]["drop_height"];
+        std::string idx_str =  std::to_string(i);
+        curr->trials[i].robot_id = curriculum_json[idx_str]["robot_id"];
+        if (curriculum_json[idx_str]["object_type"] == "ramp") {
+            curr->trials[i].object_type = RAMP_T;
+        } else if (curriculum_json[idx_str]["object_type"] == "obstacle") {
+            curr->trials[i].object_type = CUBE_T;
+        } else if (curriculum_json[idx_str]["object_type"] == "obstacle") {
+            curr->trials[i].object_type = SPHERE_T;
+        } else {
+            std::cout << "Object type not supported." << std::endl;
+        }
+        curr->trials[i].object_xyz.x = curriculum_json[idx_str]["xyz"][0];
+        curr->trials[i].object_xyz.y = curriculum_json[idx_str]["xyz"][1];
+        curr->trials[i].object_xyz.z = curriculum_json[idx_str]["xyz"][2];
+        curr->trials[i].object_rz = radians(curriculum_json[idx_str]["rz"]);
+        curr->trials[i].drop_height = curriculum_json[idx_str]["drop_height"];
     }
 }
 

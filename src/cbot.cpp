@@ -82,10 +82,8 @@ int main(int argc, const char** argv)
 
     load_robot_configs(robot_rig, "config/2c349_robots");
     Curriculum exp_curr;
-    exp_curr.num_trials = 0;
-    std::string curriculum_file = "config/obstacle.json"; // default curriculum 
+    std::string curriculum_file = "config/obstacle.json";
     load_exp_three_robots(curriculum_file, &exp_curr);
-
 
     TrialData trial_data;
     bool show_debug_window = false;
@@ -242,7 +240,6 @@ int main(int argc, const char** argv)
                     // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
 
                     Trial* trial = &exp_curr.trials[trial_data.which_trial];
-
                     for (int i = 0; i < 3; i++) {
                         if (robot_rig->robots[i].control_state.activate) {
                             if (i == trial->robot_id) {
@@ -691,16 +688,16 @@ int main(int argc, const char** argv)
         render_a_frame(window);
     }
 
+    if (trial_data.activate) {
+        trial_data.activate = false;
+        trial_data.thread->join();
+    }
+
     for (u32 i = 0; i < robot_rig->num_robots; i++) {
         if (robot_rig->robots[i].control_state.activate) {
             robot_rig->robots[i].control_state.activate = false;
             robot_rig->robots[i].thread->join();
         }
-    }
-
-    if (trial_data.activate) {
-        trial_data.activate = false;
-        trial_data.thread->join();
     }
 
     gx_cleanup(window);
