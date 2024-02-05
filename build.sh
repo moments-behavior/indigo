@@ -18,6 +18,7 @@ g++ -Ofast -ffast-math -std=c++17 \
     -I$DIR_ENET \
     -I./third_party/IconFontCppHeaders \
     -I./third_party/flatbuffers/include \
+    -I./third_party/imgui-filebrowser \
     -L$HOME/build/mujoco-3.1.1/lib \
     -I$HOME/build/mujoco-3.1.1/include/mujoco \
     -I$HOME/build/mujoco-3.1.1/include/ \

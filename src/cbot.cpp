@@ -21,6 +21,7 @@
 #include "robot_base.h"
 #include "robot_thread.h"
 #include "network.h"
+#include <imfilebrowser.h>
 
 // A nice way of printing out the system time
 std::string CurrentTimeStr()
@@ -81,12 +82,10 @@ int main(int argc, const char** argv)
 
     load_robot_configs(robot_rig, "config/2c349_robots");
     Curriculum exp_curr;
-    std::string curriculum_file = "config/god_view.json";
+    exp_curr.num_trials = 0;
+    std::string curriculum_file = "config/obstacle.json"; // default curriculum 
     load_exp_three_robots(curriculum_file, &exp_curr);
- 
-    // TODO: better gui to match the initial ramp location
-    // set_robot_ramp_tcp(curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
-    // set_ramp_ball_drop_tcp(-74.5, curriculum_ramp_loc[0], curriculum_ramp_rz[0], &robot_rig->robots[ramp_object.robot_id], &robot_tcp[ramp_object.robot_id]);
+
 
     TrialData trial_data;
     bool show_debug_window = false;
@@ -99,6 +98,9 @@ int main(int argc, const char** argv)
 
     f32 last_time = tick();
     f32 current_time = tick();
+
+    ImGui::FileBrowser file_dialog;
+
 
     while (!glfwWindowShouldClose(window->render_target))
     {
@@ -208,34 +210,54 @@ int main(int argc, const char** argv)
             ImGui::End();
         }
 
+        file_dialog.Display();
+        if(file_dialog.HasSelected())
+        {
+            curriculum_file = file_dialog.GetSelected().string();
+            load_exp_three_robots(curriculum_file, &exp_curr);
+            file_dialog.ClearSelected();
+        }
 
         {
-
             ImGui::Begin("Curriculum");
-            if (ImGui::SliderInt("Curriculum", &trial_data.which_trial, 0, exp_curr.num_trials-1)) 
+            
+            if (ImGui::Button("Load config file"))
             {
-                trial_update_mj_objects(robot_rig->ramps, &exp_curr.trials[trial_data.which_trial], &mj_c);
+                file_dialog.Open();
+            }
 
-                // set mocap wedge
-                // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
-                // d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
-                // d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
-                // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
+            if (ImGui::SliderInt("Curriculum", &trial_data.which_trial, -1, exp_curr.num_trials-1)) 
+            {
+                if (trial_data.which_trial==-1) {
+                    for (int i=0; i<3; i++) {
+                        mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c);
+                    }
+                } else {
+                    trial_update_mj_objects(robot_rig->ramps, &exp_curr.trials[trial_data.which_trial], &mj_c);
 
-                Trial* trial = &exp_curr.trials[trial_data.which_trial];
+                    // set mocap wedge
+                    // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
+                    // d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
+                    // d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
+                    // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
 
-                for (int i = 0; i < 3; i++) {
-                    if (robot_rig->robots[i].control_state.activate) {
-                        if (i == trial->robot_id) {
-                            // ramps should be on the arena
-                            set_robot_ramp_tcp(trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_rig->ramps[i].robot_tcp);
-                            set_ramp_ball_drop_tcp(trial->drop_height, trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_rig->balls[i].robot_tcp, robot_rig->ramps[i].robot_tcp.rz); 
-                            ThreadMessage action = {UpdateObjectTcp, &robot_rig->ramps[i]};
-                            robot_rig->robots[i].queue->push(action);
+                    Trial* trial = &exp_curr.trials[trial_data.which_trial];
+
+                    for (int i = 0; i < 3; i++) {
+                        if (robot_rig->robots[i].control_state.activate) {
+                            if (i == trial->robot_id) {
+                                // ramps should be on the arena
+                                set_robot_ramp_tcp(trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_rig->ramps[i].robot_tcp);
+                                set_ramp_ball_drop_tcp(trial->drop_height, trial->ramp_xyz, trial->ramp_rz, &robot_rig->robots[i], &robot_rig->balls[i].robot_tcp, robot_rig->ramps[i].robot_tcp.rz); 
+                                ThreadMessage action = {UpdateObjectTcp, &robot_rig->ramps[i]};
+                                robot_rig->robots[i].queue->push(action);
+                            }
                         }
                     }
                 }
             }
+            
+            
 
             // if (ImGui::Button("Get ramp pose")) {   
             //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1, 7);

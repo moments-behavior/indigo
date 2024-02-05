@@ -191,6 +191,12 @@ void load_exp_three_robots(std::string file_name, Curriculum* curr)
     }
 }
 
+void mj_objects_to_initial_pose(RigidObject* object,  mj_context* mj_c)
+{
+    for (int i = 0; i < 7; i++) {
+        mj_c->d->qpos[object->mju_id + i] = object->initial_pose[i];
+    }
+}
 
 void trial_update_mj_objects(RigidObject* ramps, Trial* trial, mj_context* mj_c) 
 {

@@ -7,6 +7,7 @@
   <include file="three_robots.xml"/>
   <include file="wedge_grab_three.xml"/>
   <include file="obstacle_grab_three.xml"/>
+  <include file="ball_grab_three.xml"/>
 
   <visual>
     <headlight diffuse="1.0 1.0 1.0"  ambient="0.3 0.3 0.3" specular="0 0 0"/>
