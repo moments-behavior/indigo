@@ -17,8 +17,9 @@ struct RobotTCP
 
 enum ObjectState
 {
-    OnFloor = 0,
-    OnArena = 1
+    OFFARENA = 0,
+    ONARENA = 1,
+    ONRAMP = 2
 };
 
 enum ObjectType
@@ -97,12 +98,27 @@ struct RobotAction
     f32 object_rz;
 };
 
+
+struct ObjectVariables
+{
+    ObjectState state;
+    vec3 xyz = {0.0, 0.0, 0.0}; // mm
+    f32 rz = 0.0f; // radian
+};
+
+
+struct TrialOjectStates
+{
+    ObjectVariables ramps[3];
+    ObjectVariables obstacles[3];
+    ObjectVariables balls[3]; 
+};
+
 struct Trial
 {
     RobotAction robot_actions[3];
     int robot_id; // for dropping the ball
     f32 drop_height; 
-
 };
 
 enum TrialState
@@ -132,6 +148,7 @@ struct Curriculum
 {
     char *name;
     Trial *trials;
+    TrialOjectStates *t_objs;
     int num_trials;
 };
 
