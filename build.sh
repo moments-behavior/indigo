@@ -19,9 +19,9 @@ g++ -Ofast -ffast-math -std=c++17 \
     -I./third_party/IconFontCppHeaders \
     -I./third_party/flatbuffers/include \
     -I./third_party/imgui-filebrowser \
-    -L$HOME/build/mujoco-2.3.7/lib \
-    -I$HOME/build/mujoco-2.3.7/include/mujoco \
-    -I$HOME/build/mujoco-2.3.7/include/ \
+    -L$HOME/build/mujoco-3.1.1/lib \
+    -I$HOME/build/mujoco-3.1.1/include/mujoco \
+    -I$HOME/build/mujoco-3.1.1/include/ \
     -lmujoco \
     -lenet \
     -I/usr/local/include/ -I./third_party/imgui -I./third_party/imgui/backends -lGLEW -lGLU -lGL `pkg-config --static --libs glfw3`
