@@ -29,10 +29,16 @@ enum ObjectType
     RAMP_T = 2
 };
 
+struct ObjectVariables
+{
+    ObjectState state;
+    vec3 xyz = {0.0, 0.0, 0.0}; // mm
+    f32 rz = 0.0f; // radian
+};
+
 struct RigidObject
 {
     ObjectState state;
-    ObjectType type;
     f32 orien = 0.0f;           // radian
     vec3 pos = {0.0, 0.0, 0.0}; // mm
     bool mocap = false;
@@ -78,7 +84,6 @@ struct RobotRig
     RigidObject *ramps;
     RigidObject *obstacles;
     RigidObject *balls;
-    u32 total_num_objects;
 };
 
 enum ActionType
@@ -96,14 +101,6 @@ struct RobotAction
     int object_idx;
     vec3 object_xyz;
     f32 object_rz;
-};
-
-
-struct ObjectVariables
-{
-    ObjectState state;
-    vec3 xyz = {0.0, 0.0, 0.0}; // mm
-    f32 rz = 0.0f; // radian
 };
 
 
@@ -184,13 +181,12 @@ void initialize_robot_rig_2c349(RobotRig *robot_rig)
     initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.20.32", "192.168.56.103");
 }
 
-void initialize_mujoco_object(RigidObject *rigid_object, mj_context *mj_c, int robot_id, int object_type_offset, ObjectType object_type)
+void initialize_mujoco_object(RigidObject *rigid_object, mj_context *mj_c, int robot_id, int object_type_offset)
 {
-    rigid_object->state = OnFloor;
+    rigid_object->state = OFFARENA;
     rigid_object->mocap = false;
     rigid_object->mju_id = robot_id * 7 + object_type_offset;
     rigid_object->robot_id = robot_id;
-    rigid_object->type = object_type;
     for (int i = 0; i < 7; i++)
     {
         rigid_object->initial_pose[i] = mj_c->d->qpos[rigid_object->mju_id + i];
@@ -248,42 +244,36 @@ void mj_objects_to_initial_pose(RigidObject *object, mj_context *mj_c)
     }
 }
 
-void mj_object_type_update(RigidObject *objects, RobotAction *robot_action, mj_context *mj_c)
+void mj_object_type_update(RigidObject *object, ObjectVariables *object_variables, mj_context *mj_c)
 {
-    if (robot_action->action_type == Remove) {
+    if (object_variables->state == OFFARENA) {
         mjtNum pose_new_wedge[7];
         for (int j = 0; j < 7; j++)
         {
-            pose_new_wedge[j] = objects[robot_action->object_idx].initial_pose[j];
+            pose_new_wedge[j] = object->initial_pose[j];
         }
-        mju_copy(&mj_c->d->qpos[objects[robot_action->object_idx].mju_id], pose_new_wedge, 7);
-        objects[robot_action->object_idx].state = OnFloor;
+        mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
+        object->state = OFFARENA;
     } else {
-        vec3 mujoco_object_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, robot_action->object_xyz);
+        vec3 mujoco_object_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, object_variables->xyz);
         mjtNum z_axis[3] = {0, 0, 1};
         mjtNum new_wedge_pos[3] = {mujoco_object_loc.x / 1000, mujoco_object_loc.y / 1000, mujoco_object_loc.z / 1000};
         mjtNum new_wedge_quat[4];
-        mju_axisAngle2Quat(new_wedge_quat, z_axis, robot_action->object_rz - 3.14159);
+        mju_axisAngle2Quat(new_wedge_quat, z_axis, object_variables->rz - 3.14159);
         mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
-        mju_copy(&mj_c->d->qpos[objects[robot_action->object_idx].mju_id], pose_new_wedge, 7);
-        objects[robot_action->object_idx].state = OnArena;
+        mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
+        object->state = ONARENA;
     }
 }
 
-void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial, mj_context *mj_c)
+void trial_update_mj_objects(RobotRig *robot_rig, TrialOjectStates *trial_objs, mj_context *mj_c)
 {
+    for (int i = 0; i < 3; i++) {
+        mj_object_type_update(&robot_rig->ramps[i], &trial_objs->ramps[i], mj_c);
+    }
 
     for (int i = 0; i < 3; i++) {
-        if (trial->robot_actions[i].action_type != Inaction) {
-            switch (trial->robot_actions[i].object_type) {
-                case RAMP_T:
-                    mj_object_type_update(robot_rig->ramps, &trial->robot_actions[i], mj_c);
-                    break;
-                case CUBE_T:
-                    mj_object_type_update(robot_rig->obstacles, &trial->robot_actions[i], mj_c);
-                    break;
-            }
-        }
+        mj_object_type_update(&robot_rig->obstacles[i], &trial_objs->obstacles[i], mj_c);
     }
 }
 

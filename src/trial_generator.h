@@ -8,7 +8,7 @@ void generate_curriculum_object_state(Curriculum* curr)
     // from state of ojbect to automatically decide robot action
     curr->name = (char*) malloc(100 * sizeof(char));
     strncpy(curr->name, "obstacle", 100);
-    curr->num_trials = 9;
+    curr->num_trials = 1;
     curr->trials = (Trial*)malloc(sizeof(Trial) * curr->num_trials);
     curr->t_objs = (TrialOjectStates*)malloc(sizeof(TrialOjectStates) * curr->num_trials);
     
@@ -18,7 +18,7 @@ void generate_curriculum_object_state(Curriculum* curr)
     curr->t_objs[0].ramps[2] = {OFFARENA};
 
     curr->t_objs[0].obstacles[0] = {OFFARENA};
-    curr->t_objs[0].obstacles[1] = {ONARENA, {-353, -509, 75.05}, radians(60)};
+    curr->t_objs[0].obstacles[1] = {OFFARENA};
     curr->t_objs[0].obstacles[2] = {OFFARENA};
 
     curr->t_objs[0].balls[0] = {OFFARENA};

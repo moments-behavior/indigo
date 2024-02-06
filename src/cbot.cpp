@@ -79,13 +79,13 @@ int main(int argc, const char** argv)
     
     RobotRig* robot_rig = (RobotRig *)malloc(sizeof(robot_rig));
     initialize_robot_rig_2c349(robot_rig);
-    initialize_scene_objects(robot_rig, 3, 3, 3, &mj_c);
+    initialize_scene_objects(robot_rig, &mj_c);
 
     load_robot_configs(robot_rig, "config/2c349_robots");
     Curriculum exp_curr;
     // std::string curriculum_file = "config/obstacle.json";
     // load_exp_three_robots(curriculum_file, &exp_curr);
-    generate_curriculum_ramp_obstacle(&exp_curr);
+    generate_curriculum_object_state(&exp_curr);
 
     TrialData trial_data;
     bool show_debug_window = false;
@@ -219,7 +219,7 @@ int main(int argc, const char** argv)
                         mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c);
                     }
                 } else {
-                    trial_update_mj_objects(robot_rig, &exp_curr.trials[trial_data.which_trial], &mj_c);
+                    trial_update_mj_objects(robot_rig, &exp_curr.t_objs[trial_data.which_trial], &mj_c);
 
                     // set mocap wedge
                     // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;

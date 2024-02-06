@@ -50,53 +50,31 @@ enum ArmRobotState {
 volatile ArmRobotState g_robot_state[3];
 std::mutex g_robot_mutex[3];
 
-
-void object_initial_tcp(RigidObject* rigid_object)
+void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
 {
-    switch (rigid_object->type) 
-    {
-        case RAMP_T:
-            for (int i=0; i<6; i++) {
-                rigid_object->initial_robot_tcp[i] = ramp_floor_tcp[rigid_object->robot_id][i];
-            }
-            break;
-        case CUBE_T:
-            for (int i=0; i<6; i++) {
-                rigid_object->initial_robot_tcp[i] = obstacle_floor_tcp[rigid_object->robot_id][i];
-            }
-            break;
-        case SPHERE_T:
-            for (int i=0; i<6; i++) {
-                rigid_object->initial_robot_tcp[i] = ball_tcp[i];
-            }
-            break;
-    }
-}
-
-
-void initialize_scene_objects(RobotRig* robot_rig, int num_ramps, int num_balls, int num_obstcles, mj_context* mj_c)
-{
-    robot_rig->total_num_objects = num_ramps + num_balls + num_obstcles;
-
-    robot_rig->ramps = (RigidObject *)malloc(sizeof(RigidObject) * num_ramps);
-    robot_rig->balls = (RigidObject *)malloc(sizeof(RigidObject) * num_balls);
-    robot_rig->obstacles = (RigidObject *)malloc(sizeof(RigidObject) * num_obstcles);
+    robot_rig->ramps = (RigidObject *)malloc(sizeof(RigidObject) * 3);
+    robot_rig->balls = (RigidObject *)malloc(sizeof(RigidObject) * 3);
+    robot_rig->obstacles = (RigidObject *)malloc(sizeof(RigidObject) * 3);
 
     int ramp_offset = get_object_mj_offset(mj_c, "wedge_jnt_b");
     
-    initialize_mujoco_object(&robot_rig->ramps[0], mj_c, 0, ramp_offset, RAMP_T);
-    initialize_mujoco_object(&robot_rig->ramps[1], mj_c, 1, ramp_offset, RAMP_T);
-    initialize_mujoco_object(&robot_rig->ramps[2], mj_c, 2, ramp_offset, RAMP_T);
-    for (int i = 0; i < num_ramps; i++) {
-        object_initial_tcp(&robot_rig->ramps[i]);
+    initialize_mujoco_object(&robot_rig->ramps[0], mj_c, 0, ramp_offset);
+    initialize_mujoco_object(&robot_rig->ramps[1], mj_c, 1, ramp_offset);
+    initialize_mujoco_object(&robot_rig->ramps[2], mj_c, 2, ramp_offset);
+    for (int i = 0; i < 3; i++) {
+        for(int j=0; j<6; j++) {
+            robot_rig->ramps[i].initial_robot_tcp[i] = ramp_floor_tcp[i][j];
+        }    
     }
 
     int obstacle_offset = ramp_offset + 3 * 7;
-    initialize_mujoco_object(&robot_rig->obstacles[0], mj_c, 0, obstacle_offset, CUBE_T);
-    initialize_mujoco_object(&robot_rig->obstacles[1], mj_c, 1, obstacle_offset, CUBE_T);
-    initialize_mujoco_object(&robot_rig->obstacles[2], mj_c, 2, obstacle_offset, CUBE_T);
-    for (int i = 0; i < num_obstcles; i++) {
-        object_initial_tcp(&robot_rig->obstacles[i]);
+    initialize_mujoco_object(&robot_rig->obstacles[0], mj_c, 0, obstacle_offset);
+    initialize_mujoco_object(&robot_rig->obstacles[1], mj_c, 1, obstacle_offset);
+    initialize_mujoco_object(&robot_rig->obstacles[2], mj_c, 2, obstacle_offset);
+    for (int i = 0; i < 3; i++) {
+        for(int j=0; j<6; j++) {
+            robot_rig->obstacles[i].initial_robot_tcp[i] = obstacle_floor_tcp[i][j];
+        }    
     }
 }
 
@@ -278,7 +256,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                     }
                 }
                 for (int i = 0; i < 3; i++) {
-                    if (ramps[i].state == OnArena) {
+                    if (ramps[i].state == ONARENA) {
                         {
                             const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
                             action = {PutObjectFloor, &ramps[i]};
@@ -370,13 +348,13 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 {
                     pick_up_object(&robot_control, &gripper, &robot->control_state, above_arena_j, message.object->current_robot_tcp, arena_height, robot_speed, robot_acc);
                     put_object_floor(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j, above_ramp_high_j, message.object->initial_robot_tcp, above_arena_j, robot_speed, robot_acc);
-                    message.object->state = OnFloor;
+                    message.object->state = OFFARENA;
                     break;
                 }
                 case PlaceObjectAt:
                 {
                     place_object_at(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
-                    message.object->state = OnArena;
+                    message.object->state = ONARENA;
                     break;
                 }
                 case PlaceBallRamp:
@@ -387,7 +365,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 case ReplaceObject:
                 {
                     replace_object(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
-                    message.object->state = OnArena;
+                    message.object->state = ONARENA;
                     break;
                 }
                 case UpdateObjectTcp:
