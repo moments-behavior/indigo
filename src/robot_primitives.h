@@ -5,6 +5,27 @@
 #include "robot_gripper.h"
 #include "robot_base.h"
 
+void tcp_from(RTDEControlInterface *robot_control, double *to_tcp, double *from_tcp, vec3 *xyz, f32 *rz, bool skip_z = false)
+{
+    memcpy(to_tcp, from_tcp, 6 * sizeof(double));
+    to_tcp[0] = xyz->x;
+    to_tcp[1] = xyz->y;
+    if (!skip_z)
+    {
+        to_tcp[2] = xyz->z;
+    }
+
+    std::vector<double> to_tcp_vector(to_tcp, to_tcp + 6);
+
+    std::vector<double> relative_p = {0.0, 0.0, 0.0, 0.0, 0.0, *rz};
+    to_tcp_vector = robot_control->poseTrans(to_tcp_vector, relative_p);
+
+    for (int i = 0; i < 6; i++)
+    {
+        to_tcp[i] = to_tcp_vector[i];
+    }
+}
+
 void sync_virtual_robot_thread(RTDEReceiveInterface *robot_receive, RobotGripper *robot_gripper, double *joint_position, RobotData *robot)
 {
     while (robot->control_state.activate)
@@ -93,14 +114,21 @@ void go_home(RTDEControlInterface *robot_control, RTDEReceiveInterface *robot_re
     }
 }
 
-void give_ball(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state, double *drop_ball_tcp, f32 robot_speed, f32 robot_acc)
+void give_ball(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state, 
+        RobotTCP *robot_tcp,  double *current_object_tcp, double *above_arena_tcp, f32 robot_speed, f32 robot_acc)
 {
+
+    memcpy(current_object_tcp, above_arena_tcp, 6 * sizeof(double));
+    current_object_tcp[0] = robot_tcp->pos.x;
+    current_object_tcp[1] = robot_tcp->pos.y;
+    current_object_tcp[2] = robot_tcp->pos.z;
+
     double drop_ball_tcp_up[6];
-    memcpy(drop_ball_tcp_up, drop_ball_tcp, sizeof(drop_ball_tcp_up));
+    memcpy(drop_ball_tcp_up, current_object_tcp, sizeof(drop_ball_tcp_up));
     drop_ball_tcp_up[2] += 0.1;
 
     PathPoint p1 = {drop_ball_tcp_up, PathEntry::MoveJ, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
-    PathPoint p2 = {drop_ball_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p2 = {current_object_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
 
     std::vector<PathPoint> path0_pts = {p1, p2};
     Path path0 = create_a_path(path0_pts);
@@ -259,27 +287,6 @@ void pick_up_object(RTDEControlInterface *robot_control, RobotGripper *gripper, 
     if (!control_state->stop)
     {
         move_path_async(robot_control, control_state, path1);
-    }
-}
-
-void tcp_from(RTDEControlInterface *robot_control, double *to_tcp, double *from_tcp, vec3 *xyz, f32 *rz, bool skip_z = false)
-{
-    memcpy(to_tcp, from_tcp, 6 * sizeof(double));
-    to_tcp[0] = xyz->x;
-    to_tcp[1] = xyz->y;
-    if (!skip_z)
-    {
-        to_tcp[2] = xyz->z;
-    }
-
-    std::vector<double> to_tcp_vector(to_tcp, to_tcp + 6);
-
-    std::vector<double> relative_p = {0.0, 0.0, 0.0, 0.0, 0.0, *rz};
-    to_tcp_vector = robot_control->poseTrans(to_tcp_vector, relative_p);
-
-    for (int i = 0; i < 6; i++)
-    {
-        to_tcp[i] = to_tcp_vector[i];
     }
 }
 

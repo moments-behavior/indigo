@@ -379,6 +379,13 @@ void set_robot_obstacle_tcp(vec3 pos, f32 rz, RobotData *robot_data, RobotTCP *r
     robot_tcp->rz = world2robot_rz_transfer_2c349(rz, robot_data);
 }
 
+
+void set_robot_ball_tcp(vec3 pos, RobotData *robot_data, RobotTCP *robot_tcp)
+{
+    // ignore orientation for now
+    robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, pos) / 1000.0f;
+}
+
 f32 get_fx_to_marker(f32 fz, f32 offset, f32 marker_height)
 {
     f32 ramp_angle_in_radian = radians(26.57);
@@ -412,5 +419,10 @@ void set_next_obstacle_tcp(RigidObject* obstacle, ObjectVariables* next_object_s
     obstacle->t_state.rz = next_object_state_v->rz;
 }
 
+void set_next_ball_tcp(RigidObject* ball, ObjectVariables* next_object_state_v, RobotData *robot_data)
+{
+    set_robot_ball_tcp(next_object_state_v->xyz, robot_data, &ball->robot_tcp);
+    ball->t_state.xyz = next_object_state_v->xyz;
+}
 
 #endif

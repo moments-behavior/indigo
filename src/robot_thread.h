@@ -262,13 +262,15 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                 }
                 int select_idx = rand() % 2;
                 int which_robot = idle_robot[select_idx];
+                // need to update ball tcp 
+                set_next_ball_tcp(&balls[which_robot], &trial->balls[which_robot], &robot_rig->robots[which_robot]);
                 {
                     const std::lock_guard<std::mutex> lock(g_robot_mutex[which_robot]);
 
                     action = {GrabBall, NULL};
                     robot_rig->robots[which_robot].queue->push(action);
                     
-                    action = {GiveBall, NULL};
+                    action = {GiveBall, &balls[which_robot]};
                     robot_rig->robots[which_robot].queue->push(action);
 
                     action = {DropBall, NULL};
@@ -358,7 +360,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case GiveBall:
                 {
-                    give_ball(&robot_control, &gripper, &robot->control_state, drop_ball_tcp[robot_idx], robot_speed, robot_acc);
+                    give_ball(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, above_arena_tcp, robot_speed, robot_acc);
                     break;
                 }
                 case DropBall:
