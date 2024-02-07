@@ -36,7 +36,8 @@ static double drop_ball_tcp[3][6] = {
 };
 
 // height difference, deal with it later
-static float arena_height= 0.0883;
+static float arena_height[3]= {10.98, 12.86, 13.72}; // in mm 
+// 0.0883 for ramp 
 
 static f32 robot_speed = 1.1;
 static f32 robot_acc = 1.1; 

@@ -1,6 +1,7 @@
 mkdir -p targets;
 rm -f targets/cbot;
 DIR_ENET="third_party/EnetCsharp"
+DIR_MUJOCO=$HOME/build/mujoco-2.3.7
 
 # g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui.o ./third_party/imgui/imgui.cpp
 # g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui_demo.o ./third_party/imgui/imgui_demo.cpp
@@ -19,9 +20,9 @@ g++ -Ofast -ffast-math -std=c++17 \
     -I./third_party/IconFontCppHeaders \
     -I./third_party/flatbuffers/include \
     -I./third_party/imgui-filebrowser \
-    -L$HOME/build/mujoco-3.1.1/lib \
-    -I$HOME/build/mujoco-3.1.1/include/mujoco \
-    -I$HOME/build/mujoco-3.1.1/include/ \
+    -L$DIR_MUJOCO/lib \
+    -I$DIR_MUJOCO/include/mujoco \
+    -I$DIR_MUJOCO/include/ \
     -lmujoco \
     -lenet \
     -I/usr/local/include/ -I./third_party/imgui -I./third_party/imgui/backends -lGLEW -lGLU -lGL `pkg-config --static --libs glfw3`
