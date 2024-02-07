@@ -282,6 +282,15 @@ static inline vec3 clamp(vec3 a, f32 min_val, f32 max_val) {
 	};
 }
 
+static bool is_close(vec3 a, vec3 b)
+{
+	if (fabs(a.x - b.x) < 1e-5 && fabs(a.y - a.y) < 1e-5 && fabs(a.z - a.z) < 1e-5) {
+		return true;
+	} 	
+	
+	return false;
+}
+
 struct vec4 {
 	f32 x;
 	f32 y;

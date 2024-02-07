@@ -83,15 +83,12 @@ int main(int argc, const char** argv)
 
     load_robot_configs(robot_rig, "config/2c349_robots");
     Curriculum exp_curr;
-    // std::string curriculum_file = "config/obstacle.json";
-    // load_exp_three_robots(curriculum_file, &exp_curr);
     generate_curriculum_object_state(&exp_curr);
 
     TrialData trial_data;
     bool show_debug_window = false;
     bool robot_offline = false;
     bool robot_activate = false;
-    bool repeat_trial = false;
 
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
@@ -219,7 +216,7 @@ int main(int argc, const char** argv)
                         mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c);
                     }
                 } else {
-                    trial_update_mj_objects(robot_rig, &exp_curr.t_objs[trial_data.which_trial], &mj_c);
+                    trial_update_mj_objects(robot_rig, &exp_curr.trials[trial_data.which_trial], &mj_c);
 
                     // set mocap wedge
                     // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
@@ -289,8 +286,6 @@ int main(int argc, const char** argv)
                 }
             }
 
-            ImGui::Checkbox("Repeat", &repeat_trial);
-
             if (ImGui::Button("Stop All Robots")) {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {
                     if (robot_rig->robots[i].control_state.activate) {
@@ -315,7 +310,7 @@ int main(int argc, const char** argv)
             if (robot_activate) {
                 if (ImGui::Button(trial_data.activate ? "End Session": "Start New Session")) {
                     if (!trial_data.activate) {
-                        trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, &shelter_context, &repeat_trial);
+                        trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, &shelter_context);
                         trial_data.activate = true;
                         trial_data.which_trial = -1;                        
                     } else {

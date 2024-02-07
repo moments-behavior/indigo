@@ -22,12 +22,6 @@ enum ObjectState
     ONRAMP = 2
 };
 
-enum ObjectType
-{
-    SPHERE_T = 0,
-    CUBE_T = 1,
-    RAMP_T = 2
-};
 
 struct ObjectVariables
 {
@@ -38,11 +32,8 @@ struct ObjectVariables
 
 struct RigidObject
 {
-    ObjectState state;
-    f32 orien = 0.0f;           // radian
-    vec3 pos = {0.0, 0.0, 0.0}; // mm
+    ObjectVariables t_state;
     bool mocap = false;
-    int robot_id;
     int mju_id;
     float initial_pose[7];       // initial mujoco pose
     double initial_robot_tcp[6]; // actionalble initial tcp
@@ -94,29 +85,13 @@ enum ActionType
     Replace = 3
 };
 
-struct RobotAction
-{
-    ActionType action_type;
-    ObjectType object_type;
-    int object_idx;
-    vec3 object_xyz;
-    f32 object_rz;
-};
-
-
-struct TrialOjectStates
+struct Trial
 {
     ObjectVariables ramps[3];
     ObjectVariables obstacles[3];
-    ObjectVariables balls[3]; 
+    ObjectVariables balls[3];
 };
 
-struct Trial
-{
-    RobotAction robot_actions[3];
-    int robot_id; // for dropping the ball
-    f32 drop_height; 
-};
 
 enum TrialState
 {
@@ -145,7 +120,6 @@ struct Curriculum
 {
     char *name;
     Trial *trials;
-    TrialOjectStates *t_objs;
     int num_trials;
 };
 
@@ -183,10 +157,9 @@ void initialize_robot_rig_2c349(RobotRig *robot_rig)
 
 void initialize_mujoco_object(RigidObject *rigid_object, mj_context *mj_c, int robot_id, int object_type_offset)
 {
-    rigid_object->state = OFFARENA;
+    rigid_object->t_state.state = OFFARENA;
     rigid_object->mocap = false;
     rigid_object->mju_id = robot_id * 7 + object_type_offset;
-    rigid_object->robot_id = robot_id;
     for (int i = 0; i < 7; i++)
     {
         rigid_object->initial_pose[i] = mj_c->d->qpos[rigid_object->mju_id + i];
@@ -253,7 +226,7 @@ void mj_object_type_update(RigidObject *object, ObjectVariables *object_variable
             pose_new_wedge[j] = object->initial_pose[j];
         }
         mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
-        object->state = OFFARENA;
+        object->t_state.state = OFFARENA;
     } else {
         vec3 mujoco_object_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, object_variables->xyz);
         mjtNum z_axis[3] = {0, 0, 1};
@@ -262,18 +235,18 @@ void mj_object_type_update(RigidObject *object, ObjectVariables *object_variable
         mju_axisAngle2Quat(new_wedge_quat, z_axis, object_variables->rz - 3.14159);
         mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
         mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
-        object->state = ONARENA;
+        object->t_state.state = ONARENA;
     }
 }
 
-void trial_update_mj_objects(RobotRig *robot_rig, TrialOjectStates *trial_objs, mj_context *mj_c)
+void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial, mj_context *mj_c)
 {
     for (int i = 0; i < 3; i++) {
-        mj_object_type_update(&robot_rig->ramps[i], &trial_objs->ramps[i], mj_c);
+        mj_object_type_update(&robot_rig->ramps[i], &trial->ramps[i], mj_c);
     }
 
     for (int i = 0; i < 3; i++) {
-        mj_object_type_update(&robot_rig->obstacles[i], &trial_objs->obstacles[i], mj_c);
+        mj_object_type_update(&robot_rig->obstacles[i], &trial->obstacles[i], mj_c);
     }
 }
 
@@ -356,14 +329,14 @@ vec3 get_ball_drop_pos(f32 fz, f32 fx, vec3 ramp_xyz, f32 ramp_orien)
 {
     // (fx, 0, fz) is the offset relative to marker
     vec3 marker_to_drop = {fx, 0.0f, fz};
-    print_vec(marker_to_drop);
-    printf("\n");
+    // print_vec(marker_to_drop);
+    // printf("\n");
 
     mat3 ramp_rotation_matrix = get_object_rotation_matrix(ramp_orien);
     vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
-    print_vec(ramp_drop_xyz);
-    printf("\n");
+    // print_vec(ramp_drop_xyz);
+    // printf("\n");
     return ramp_drop_xyz;
 }
 
@@ -424,6 +397,14 @@ void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData *robot
     vec3 ball_drop_pos = get_ball_drop_pos(fz_to_marker, fx_to_marker, ramp_pos, ramp_rz);
     robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ball_drop_pos) / 1000.0f;
     robot_tcp->rz = ramp_rz_robot;
+}
+
+void set_robot_ramp_ball_tcp(RigidObject* ramp, RigidObject* ball, ObjectVariables* next_ramp_state_v, ObjectVariables* ball_state_v, RobotData *robot_data)
+{
+    set_robot_ramp_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz, robot_data, &ramp->robot_tcp);
+    ramp->t_state.xyz = next_ramp_state_v->xyz;
+    ramp->t_state.rz = next_ramp_state_v->rz;
+    set_ramp_ball_drop_tcp(ball_state_v->xyz.z, next_ramp_state_v->xyz, next_ramp_state_v->rz, robot_data, &ball->robot_tcp, ramp->robot_tcp.rz);
 }
 
 #endif

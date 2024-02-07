@@ -63,7 +63,7 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
     initialize_mujoco_object(&robot_rig->ramps[2], mj_c, 2, ramp_offset);
     for (int i = 0; i < 3; i++) {
         for(int j=0; j<6; j++) {
-            robot_rig->ramps[i].initial_robot_tcp[i] = ramp_floor_tcp[i][j];
+            robot_rig->ramps[i].initial_robot_tcp[j] = ramp_floor_tcp[i][j];
         }    
     }
 
@@ -73,19 +73,29 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
     initialize_mujoco_object(&robot_rig->obstacles[2], mj_c, 2, obstacle_offset);
     for (int i = 0; i < 3; i++) {
         for(int j=0; j<6; j++) {
-            robot_rig->obstacles[i].initial_robot_tcp[i] = obstacle_floor_tcp[i][j];
+            robot_rig->obstacles[i].initial_robot_tcp[j] = obstacle_floor_tcp[i][j];
         }    
     }
 }
 
 
-void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, bool* repeat_trial)
+bool object_moved(ObjectVariables* current_state_v, ObjectVariables* next_state_v) {
+    if (is_close(current_state_v->xyz, next_state_v->xyz) && fabs(current_state_v->rz - next_state_v->rz) < 1e-5) {
+        return false;
+    } else {
+        return true;
+    }
+}
+
+void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context)
 {
     trial_data->state = TR_IDLE;
     printf("Trial manager started.\n");
 
     RigidObject* ramps = robot_rig->ramps;
     RigidObject* balls = robot_rig->balls;
+    int ball_drop_id = 0;
+
     ThreadMessage action;
 
     while(trial_data->activate) {
@@ -94,16 +104,50 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
         {
             case TR_START_NEW:
             {
-                // send robot conmands
-                if (!(*repeat_trial)) {
-                    if (trial_data->which_trial < exp_curr->num_trials-1) {
-                        trial_data->which_trial++;
-                    } else {
-                        trial_data->which_trial = 0;
+                if (trial_data->which_trial < exp_curr->num_trials-1) {
+                    trial_data->which_trial++;
+                } else {
+                    trial_data->which_trial = 0;
+                }
+            
+                Trial* trial = &exp_curr->trials[trial_data->which_trial];
+
+                for (int i = 0; i < 3; i++) {
+                    // go through each robot to send robot action
+                    ObjectVariables* current_state_v = &ramps[i].t_state; // current ramp state
+                    ObjectVariables* next_state_v = &trial->ramps[i]; // next ramp state
+                    
+                    if (current_state_v->state == OFFARENA && next_state_v->state == ONARENA) {
+                        // add object to arena
+                        set_robot_ramp_ball_tcp(&ramps[i], &balls[i], next_state_v, &trial->balls[i], &robot_rig->robots[i]);
+                        ball_drop_id = i;
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                            action = {GrabObjectFloor, &ramps[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            
+                            action = {PlaceObjectAt, &ramps[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            
+                            action = {GrabBall, &balls[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            
+                            action = {PlaceBallRamp, &balls[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            
+                            g_robot_state[i] = RobotBusy;
+                        }
+                    } else if (current_state_v->state == ONARENA && next_state_v->state == OFFARENA) {
+                        // remove ojbect from arena
+
+                    } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
+                        if (object_moved(current_state_v, next_state_v)) {
+                            // replace object
+                        } else {
+                            // grab ball only 
+                        }
                     }
                 }
-             
-                Trial* trial = &exp_curr->trials[trial_data->which_trial];
 
                 // for (int i = 0; i < 3; i++) {
                 //     if (*repeat_trial) {
@@ -212,10 +256,10 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
             {
                 Trial* trial = &exp_curr->trials[trial_data->which_trial];
                 {
-                    const std::lock_guard<std::mutex> lock(g_robot_mutex[trial->robot_id]);
+                    const std::lock_guard<std::mutex> lock(g_robot_mutex[ball_drop_id]);
                     action = {DropBall, NULL};
-                    robot_rig->robots[trial->robot_id].queue->push(action);
-                    g_robot_state[trial->robot_id] = RobotBusy;
+                    robot_rig->robots[ball_drop_id].queue->push(action);
+                    g_robot_state[ball_drop_id] = RobotBusy;
                 }
                 trial_data->state = TR_WAIT_RAT_FETCH_S;
                 break;
@@ -223,17 +267,17 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
             case TR_GIVE_BALL:
             {
                 Trial* trial = &exp_curr->trials[trial_data->which_trial];
-                // get the idle robot to drop a ball
+                // // get the idle robot to drop a ball
                 std::vector<int> idle_robot;
                 for (uint i = 0; i<3; i++) {
-                    if (i != trial->robot_id) {
+                    if (i != ball_drop_id) {
                         idle_robot.push_back(i);
                     }
                 }
                 int select_idx = rand() % 2;
                 int which_robot = idle_robot[select_idx];
                 {
-                    const std::lock_guard<std::mutex> lock(g_robot_mutex[trial->robot_id]);
+                    const std::lock_guard<std::mutex> lock(g_robot_mutex[which_robot]);
 
                     action = {GrabBall, NULL};
                     robot_rig->robots[which_robot].queue->push(action);
@@ -256,7 +300,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                     }
                 }
                 for (int i = 0; i < 3; i++) {
-                    if (ramps[i].state == ONARENA) {
+                    if (ramps[i].t_state.state == ONARENA) {
                         {
                             const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
                             action = {PutObjectFloor, &ramps[i]};
@@ -348,13 +392,13 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 {
                     pick_up_object(&robot_control, &gripper, &robot->control_state, above_arena_j, message.object->current_robot_tcp, arena_height, robot_speed, robot_acc);
                     put_object_floor(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j, above_ramp_high_j, message.object->initial_robot_tcp, above_arena_j, robot_speed, robot_acc);
-                    message.object->state = OFFARENA;
+                    message.object->t_state.state = OFFARENA;
                     break;
                 }
                 case PlaceObjectAt:
                 {
                     place_object_at(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
-                    message.object->state = ONARENA;
+                    message.object->t_state.state = ONARENA;
                     break;
                 }
                 case PlaceBallRamp:
@@ -365,7 +409,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 case ReplaceObject:
                 {
                     replace_object(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
-                    message.object->state = ONARENA;
+                    message.object->t_state.state = ONARENA;
                     break;
                 }
                 case UpdateObjectTcp:

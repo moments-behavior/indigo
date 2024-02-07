@@ -70,7 +70,7 @@ void RobotGripper::close_async(ControlState* control_state)
         *virtual_gripper = new_pos;
         do {
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
-        } while(std::abs(*virtual_gripper_velocity) > 10e-05); 
+        } while(std::abs(*virtual_gripper_velocity) > 1e-04); 
     } else {
         gripper_close_async(gripper, control_state);
     }
@@ -85,7 +85,7 @@ void RobotGripper::open_sync(ControlState* control_state, int open_mm)
         *virtual_gripper = new_pos;
         do {
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
-        } while(std::abs(*virtual_gripper_velocity) > 10e-05);
+        } while(std::abs(*virtual_gripper_velocity) > 1e-04);
     } else {
         gripper_open_sync(gripper, control_state, open_mm);
     }
