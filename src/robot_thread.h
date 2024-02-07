@@ -139,12 +139,38 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                         }
                     } else if (current_state_v->state == ONARENA && next_state_v->state == OFFARENA) {
                         // remove ojbect from arena
-
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                            action = {PutObjectFloor, &ramps[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            g_robot_state[i] = RobotBusy;
+                        }
                     } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
                         if (object_moved(current_state_v, next_state_v)) {
                             // replace object
+                            set_robot_ramp_ball_tcp(&ramps[i], &balls[i], next_state_v, &trial->balls[i], &robot_rig->robots[i]);
+                            {
+                                const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                                action = {ReplaceObject, &ramps[i]};
+                                robot_rig->robots[i].queue->push(action);
+
+                                action = {GrabBall, NULL};
+                                robot_rig->robots[i].queue->push(action);
+                                
+                                action = {PlaceBallRamp, &balls[i]};
+                                robot_rig->robots[i].queue->push(action);
+
+                                g_robot_state[i] = RobotBusy;
+                            }
                         } else {
-                            // grab ball only 
+                            // grab ball only
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                            action = {GrabBall, NULL};
+                            robot_rig->robots[i].queue->push(action);
+                            
+                            action = {PlaceBallRamp, &balls[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            g_robot_state[i] = RobotBusy;                             
                         }
                     }
                 }

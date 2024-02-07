@@ -226,7 +226,6 @@ void mj_object_type_update(RigidObject *object, ObjectVariables *object_variable
             pose_new_wedge[j] = object->initial_pose[j];
         }
         mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
-        object->t_state.state = OFFARENA;
     } else {
         vec3 mujoco_object_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, object_variables->xyz);
         mjtNum z_axis[3] = {0, 0, 1};
@@ -235,7 +234,6 @@ void mj_object_type_update(RigidObject *object, ObjectVariables *object_variable
         mju_axisAngle2Quat(new_wedge_quat, z_axis, object_variables->rz - 3.14159);
         mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
         mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
-        object->t_state.state = ONARENA;
     }
 }
 
