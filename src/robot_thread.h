@@ -36,8 +36,7 @@ static double drop_ball_tcp[3][6] = {
 };
 
 // height difference, deal with it later
-static float arena_height[3]= {10.98, 12.86, 13.72}; // in mm 
-// 0.0883 for ramp 
+// static float arena_height = 0.0883; 
 
 static f32 robot_speed = 1.1;
 static f32 robot_acc = 1.1; 
@@ -379,20 +378,20 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case PutObjectFloor:
                 {
-                    pick_up_object(&robot_control, &gripper, &robot->control_state, above_arena_j, message.object->current_robot_tcp, arena_height, robot_speed, robot_acc);
+                    pick_up_object(&robot_control, &gripper, &robot->control_state, above_arena_j, message.object->current_robot_tcp, robot_speed, robot_acc);
                     put_object_floor(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j, above_ramp_high_j, message.object->initial_robot_tcp, above_arena_j, robot_speed, robot_acc);
                     message.object->t_state.state = OFFARENA;
                     break;
                 }
                 case PlaceObjectAt:
                 {
-                    place_object_at(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
+                    place_object_at(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, robot_speed, robot_acc);
                     message.object->t_state.state = ONARENA;
                     break;
                 }
                 case PlaceObjectAtThenHome:
                 {
-                    place_object_at_then_home(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
+                    place_object_at_then_home(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, robot_speed, robot_acc);
                     message.object->t_state.state = ONARENA;
                     break;
                 }
@@ -403,14 +402,13 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case ReplaceObject:
                 {
-                    replace_object(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
+                    replace_object(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, robot_speed, robot_acc);
                     message.object->t_state.state = ONARENA;
                     break;
                 }
                 case UpdateObjectTcp:
                 {
                     tcp_from(&robot_control, message.object->current_robot_tcp, above_arena_tcp, &message.object->robot_tcp.pos, &message.object->robot_tcp.rz);
-                    message.object->current_robot_tcp[2] = arena_height;
                     break;
                 }
                 case GetPose:

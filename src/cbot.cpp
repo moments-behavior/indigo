@@ -81,7 +81,7 @@ int main(int argc, const char** argv)
     initialize_robot_rig_2c349(robot_rig);
     initialize_scene_objects(robot_rig, &mj_c);
 
-    load_robot_configs(robot_rig, "config/2c349_robots");
+    load_robot_configs(robot_rig, "config/2c349_robots2");
     Curriculum exp_curr;
     generate_curriculum_object_state(&exp_curr);
 

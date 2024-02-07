@@ -122,6 +122,7 @@ void give_ball(RTDEControlInterface *robot_control, RobotGripper *gripper, Contr
     current_object_tcp[0] = robot_tcp->pos.x;
     current_object_tcp[1] = robot_tcp->pos.y;
     current_object_tcp[2] = robot_tcp->pos.z;
+    std::cout << current_object_tcp[2] << std::endl;
 
     double drop_ball_tcp_up[6];
     memcpy(drop_ball_tcp_up, current_object_tcp, sizeof(drop_ball_tcp_up));
@@ -245,7 +246,7 @@ void put_object_floor(RTDEControlInterface *robot_control, RobotGripper *gripper
 }
 
 void pick_up_object(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
-                    double *above_arena_j, double *current_ramp_tcp, f32 arena_height, f32 robot_speed, f32 robot_acc)
+                    double *above_arena_j, double *current_ramp_tcp, f32 robot_speed, f32 robot_acc)
 {
     // grab ramp from old location
     if (!control_state->stop)
@@ -255,7 +256,6 @@ void pick_up_object(RTDEControlInterface *robot_control, RobotGripper *gripper, 
 
     double pick_tcp2[6];
     memcpy(pick_tcp2, current_ramp_tcp, 6 * sizeof(double));
-    pick_tcp2[2] = arena_height;
 
     double pick_tcp[6];
     memcpy(pick_tcp, pick_tcp2, 6 * sizeof(double));
@@ -291,11 +291,10 @@ void pick_up_object(RTDEControlInterface *robot_control, RobotGripper *gripper, 
 }
 
 void place_object_at(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
-                     RobotTCP *robot_tcp, double *current_ramp_tcp, double *out_of_camera_j_low, double *above_arena_j, double *above_arena_tcp, f32 arena_height,
+                     RobotTCP *robot_tcp, double *current_ramp_tcp, double *out_of_camera_j_low, double *above_arena_j, double *above_arena_tcp,
                      f32 robot_speed, f32 robot_acc)
 {
     tcp_from(robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->pos, &robot_tcp->rz);
-    current_ramp_tcp[2] = arena_height;
 
     double pick_tcp[6];
     memcpy(pick_tcp, current_ramp_tcp, 6 * sizeof(double));
@@ -332,11 +331,10 @@ void place_object_at(RTDEControlInterface *robot_control, RobotGripper *gripper,
 }
 
 void place_object_at_then_home(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
-                     RobotTCP *robot_tcp, double *current_ramp_tcp, double *out_of_camera_j_low, double *above_arena_j, double *above_arena_tcp, f32 arena_height,
+                     RobotTCP *robot_tcp, double *current_ramp_tcp, double *out_of_camera_j_low, double *above_arena_j, double *above_arena_tcp,
                      f32 robot_speed, f32 robot_acc)
 {
     tcp_from(robot_control, current_ramp_tcp, above_arena_tcp, &robot_tcp->pos, &robot_tcp->rz);
-    current_ramp_tcp[2] = arena_height;
 
     double pick_tcp[6];
     memcpy(pick_tcp, current_ramp_tcp, 6 * sizeof(double));
@@ -395,7 +393,7 @@ void place_ball_ramp(RTDEControlInterface *robot_control, RobotGripper *gripper,
 }
 
 void replace_object(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
-                    RobotTCP *robot_tcp, double *current_ramp_tcp, double *out_of_camera_j_low, double *above_arena_j, double *above_arena_tcp, f32 arena_height,
+                    RobotTCP *robot_tcp, double *current_ramp_tcp, double *out_of_camera_j_low, double *above_arena_j, double *above_arena_tcp,
                     f32 robot_speed, f32 robot_acc)
 {
 
@@ -407,7 +405,6 @@ void replace_object(RTDEControlInterface *robot_control, RobotGripper *gripper, 
 
     double pick_tcp2[6];
     memcpy(pick_tcp2, current_ramp_tcp, 6 * sizeof(double));
-    pick_tcp2[2] = arena_height;
 
     double pick_tcp[6];
     memcpy(pick_tcp, pick_tcp2, 6 * sizeof(double));
@@ -441,14 +438,13 @@ void replace_object(RTDEControlInterface *robot_control, RobotGripper *gripper, 
     pick_tcp_path_zero_orien[5] = 0;
 
     // new location
-    double place_tcp[6];
-    tcp_from(robot_control, place_tcp, pick_tcp_path_zero_orien, &robot_tcp->pos, &robot_tcp->rz, true);
-
-    // slowly move down
     double place_tcp2[6];
-    memcpy(place_tcp2, place_tcp, 6 * sizeof(double));
-    place_tcp2[2] = arena_height;
-    memcpy(current_ramp_tcp, place_tcp2, 6 * sizeof(double));
+    tcp_from(robot_control, place_tcp2, pick_tcp_path_zero_orien, &robot_tcp->pos, &robot_tcp->rz);
+
+    double place_tcp[6];
+    memcpy(place_tcp, place_tcp2, 6 * sizeof(double));
+    place_tcp[2] = pick_tcp_path_zero_orien[2];
+    memcpy(current_ramp_tcp, place_tcp, 6 * sizeof(double));
 
     PathPoint p4 = {pick_tcp_path_zero_orien, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
     PathPoint p5 = {place_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
