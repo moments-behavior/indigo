@@ -94,6 +94,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
 
     RigidObject* ramps = robot_rig->ramps;
     RigidObject* balls = robot_rig->balls;
+    RigidObject* obstacles = robot_rig->obstacles;
     int ball_drop_id = 0;
 
     ThreadMessage action;
@@ -114,12 +115,14 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
 
                 for (int i = 0; i < 3; i++) {
                     // go through each robot to send robot action
+                    
+                    // ramp
                     ObjectVariables* current_state_v = &ramps[i].t_state; // current ramp state
                     ObjectVariables* next_state_v = &trial->ramps[i]; // next ramp state
                     
                     if (current_state_v->state == OFFARENA && next_state_v->state == ONARENA) {
                         // add object to arena
-                        set_robot_ramp_ball_tcp(&ramps[i], &balls[i], next_state_v, &trial->balls[i], &robot_rig->robots[i]);
+                        set_next_ramp_ball_tcp(&ramps[i], &balls[i], next_state_v, &trial->balls[i], &robot_rig->robots[i]);
                         ball_drop_id = i;
                         {
                             const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
@@ -148,7 +151,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                     } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
                         if (object_moved(current_state_v, next_state_v)) {
                             // replace object
-                            set_robot_ramp_ball_tcp(&ramps[i], &balls[i], next_state_v, &trial->balls[i], &robot_rig->robots[i]);
+                            set_next_ramp_ball_tcp(&ramps[i], &balls[i], next_state_v, &trial->balls[i], &robot_rig->robots[i]);
                             {
                                 const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
                                 action = {ReplaceObject, &ramps[i]};
@@ -173,92 +176,49 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                             g_robot_state[i] = RobotBusy;                             
                         }
                     }
+
+                    // for obstacle
+                    current_state_v = &obstacles[i].t_state; // current obstacle state
+                    next_state_v = &trial->obstacles[i]; // next obstacle state
+                    
+                    if (current_state_v->state == OFFARENA && next_state_v->state == ONARENA) {
+                        // add object to arena
+                        set_next_obstacle_tcp(&obstacles[i], next_state_v, &robot_rig->robots[i]);
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                            action = {GrabObjectFloor, &obstacles[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            
+                            action = {PlaceObjectAtThenHome, &obstacles[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            
+                            g_robot_state[i] = RobotBusy;
+                        }
+                    } else if (current_state_v->state == ONARENA && next_state_v->state == OFFARENA) {
+                        // remove ojbect from arena
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                            action = {PutObjectFloor, &obstacles[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            g_robot_state[i] = RobotBusy;
+                        }
+                    } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
+                        if (object_moved(current_state_v, next_state_v)) {
+                            // replace object
+                            set_next_obstacle_tcp(&obstacles[i], next_state_v, &robot_rig->robots[i]);                        
+                            {
+                                const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                                action = {ReplaceObject, &obstacles[i]};
+                                robot_rig->robots[i].queue->push(action);
+
+                                action = {GrabBall, NULL};
+                                robot_rig->robots[i].queue->push(action);
+
+                                g_robot_state[i] = RobotBusy;
+                            }
+                        }
+                    }
                 }
-
-                // for (int i = 0; i < 3; i++) {
-                //     if (*repeat_trial) {
-                //         if (i == trial->robot_id) {
-                //             const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                //             action = {GrabBall, NULL};
-                //             robot_rig->robots[i].queue->push(action);
-                            
-                //             action = {PlaceBallRamp, NULL};
-                //             robot_rig->robots[i].queue->push(action);
-                //             g_robot_state[i] = RobotBusy;
-                //         }
-                //     } else {
-                //         if (i == trial->robot_id) {
-                //             // for each robot, determine what to do 
-                //             switch (trial->object_type) {
-                //                 case RAMP_T:
-                //                     RigidObject* target_object = &robot_rig->ramps[trial->object_idx];
-                //                     set_robot_ramp_tcp(trial->object_xyz, trial->object_rz, &robot_rig->robots[i], &target_object->robot_tcp);
-                //                     set_ramp_ball_drop_tcp(trial->drop_height, trial->object_xyz, trial->object_rz, &robot_rig->robots[i], &balls[i].robot_tcp, target_object->robot_tcp.rz); 
-                //                     if (target_object->state == OnFloor) {
-                //                         const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                //                         action = {GrabObjectFloor, &ramps[i]};
-                //                         robot_rig->robots[i].queue->push(action);
-                                        
-                //                         action = {PlaceObjectAt, &ramps[i]};
-                //                         robot_rig->robots[i].queue->push(action);
-                                        
-                //                         action = {GrabBall, &balls[i]};
-                //                         robot_rig->robots[i].queue->push(action);
-                                        
-                //                         action = {PlaceBallRamp, &balls[i]};
-                //                         robot_rig->robots[i].queue->push(action);
-                                        
-                //                         g_robot_state[i] = RobotBusy;
-                //                     } else  {
-                //                         const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                //                         action = {ReplaceObject, &ramps[i]};
-                //                         robot_rig->robots[i].queue->push(action);
-
-                //                         action = {GrabBall, NULL};
-                //                         robot_rig->robots[i].queue->push(action);
-                                        
-                //                         action = {PlaceBallRamp, &balls[i]};
-                //                         robot_rig->robots[i].queue->push(action);
-
-                //                         g_robot_state[i] = RobotBusy;
-                //                     }
-                //                     break;
-                //                 case CUBE_T:
-                //                     RigidObject* target_object = &robot_rig->obstacles[trial->object_idx];
-                //                     set_robot_obstacle_tcp(trial->object_xyz, trial->object_rz, &robot_rig->robots[i], &target_object->robot_tcp);
-                //                     if (target_object->state == OnFloor) {
-                //                         const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                //                         action = {GrabObjectFloor, &ramps[i]};
-                //                         robot_rig->robots[i].queue->push(action);
-                                        
-                //                         action = {PlaceObjectAt, &ramps[i]};
-                //                         robot_rig->robots[i].queue->push(action);
-                                        
-                //                         action = {GrabBall, &balls[i]};
-                //                         robot_rig->robots[i].queue->push(action);
-                                        
-                //                         action = {PlaceBallRamp, &balls[i]};
-                //                         robot_rig->robots[i].queue->push(action);
-                                        
-                //                         g_robot_state[i] = RobotBusy;
-                //                     }
-                //                     break;
-                //             }
-
-                //         } else {
-                            
-
-                //             if (ramps[i].state == OnArena) {
-                //                 const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                //                 action = {PutObjectFloor, &ramps[i]};
-                //                 robot_rig->robots[i].queue->push(action);
-                //                 g_robot_state[i] = RobotBusy;
-                //             }
-                //         }
-
-
-                //     }
-                // }
 
                 trial_data->state = TR_WAIT_SETUP;
                 break;
@@ -424,6 +384,12 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 case PlaceObjectAt:
                 {
                     place_object_at(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
+                    message.object->t_state.state = ONARENA;
+                    break;
+                }
+                case PlaceObjectAtThenHome:
+                {
+                    place_object_at_then_home(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, arena_height, robot_speed, robot_acc);
                     message.object->t_state.state = ONARENA;
                     break;
                 }

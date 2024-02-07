@@ -397,12 +397,20 @@ void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData *robot
     robot_tcp->rz = ramp_rz_robot;
 }
 
-void set_robot_ramp_ball_tcp(RigidObject* ramp, RigidObject* ball, ObjectVariables* next_ramp_state_v, ObjectVariables* ball_state_v, RobotData *robot_data)
+void set_next_ramp_ball_tcp(RigidObject* ramp, RigidObject* ball, ObjectVariables* next_ramp_state_v, ObjectVariables* ball_state_v, RobotData *robot_data)
 {
     set_robot_ramp_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz, robot_data, &ramp->robot_tcp);
     ramp->t_state.xyz = next_ramp_state_v->xyz;
     ramp->t_state.rz = next_ramp_state_v->rz;
     set_ramp_ball_drop_tcp(ball_state_v->xyz.z, next_ramp_state_v->xyz, next_ramp_state_v->rz, robot_data, &ball->robot_tcp, ramp->robot_tcp.rz);
 }
+
+void set_next_obstacle_tcp(RigidObject* obstacle, ObjectVariables* next_object_state_v, RobotData *robot_data)
+{
+    set_robot_obstacle_tcp(next_object_state_v->xyz, next_object_state_v->rz, robot_data, &obstacle->robot_tcp);
+    obstacle->t_state.xyz = next_object_state_v->xyz;
+    obstacle->t_state.rz = next_object_state_v->rz;
+}
+
 
 #endif
