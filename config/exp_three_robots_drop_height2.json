@@ -1,0 +1,64 @@
+{
+    "trials": [
+        {
+            "robot_id": 2,
+            "ramp_xyz": [
+                0,
+                597.0,
+                75.05
+            ],
+            "ramp_rz": -60,
+            "drop_height": 104.5
+        },
+        {
+            "robot_id": 2,
+            "ramp_xyz": [
+                210.0,
+                597.0,
+                75.05
+            ],
+            "ramp_rz": -120,
+            "drop_height": 104.5
+        },
+        {
+            "robot_id": 1,
+            "ramp_xyz": [
+                -556.0,
+                0,
+                75.05
+            ],
+            "ramp_rz": -15,
+            "drop_height": 104.5
+        },
+        {
+            "robot_id": 1,
+            "ramp_xyz": [
+                -556.0,
+                0,
+                75.05
+            ],
+            "ramp_rz": 15,
+            "drop_height": 104.5
+        },
+        {
+            "robot_id": 0,
+            "ramp_xyz": [
+                -253,
+                -509,
+                75.05
+            ],
+            "ramp_rz": 90,
+            "drop_height": 104.5
+        },
+        {
+            "robot_id": 0,
+            "ramp_xyz": [
+                153,
+                -509,
+                75.05
+            ],
+            "ramp_rz": 110,
+            "drop_height": 104.5
+        }
+    ]
+}
