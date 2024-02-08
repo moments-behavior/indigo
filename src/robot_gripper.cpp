@@ -62,6 +62,16 @@ void RobotGripper::close()
     }
 }
 
+void RobotGripper::toggle()
+{
+    if (m_offline_mode) 
+    {
+        f32 new_pos  = gripper_unnormalized(255.0 - gripper->getCurrentPosition());
+        *virtual_gripper = new_pos;
+    }
+    
+}
+
 void RobotGripper::close_async(ControlState* control_state)
 {
     // gripper close

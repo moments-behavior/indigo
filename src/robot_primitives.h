@@ -33,6 +33,7 @@ void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, RobotGripper
         robot->current_robot_pose_info.tcp_wrt_rig[0] = tcp_wrt_rig.x;
         robot->current_robot_pose_info.tcp_wrt_rig[1] = tcp_wrt_rig.y;
         robot->current_robot_pose_info.tcp_wrt_rig[2] = tcp_wrt_rig.z;
+        
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
 }
@@ -148,9 +149,7 @@ void jog_joints(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot
 }
 
 void go_to_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, RobotTransforms *tf, RobotPoseInfo *robot_pose_info, f32 robot_speed, f32 robot_acc,int place_flag)
-{
-
-    
+{   
     // calculate the ball position in base space
     vec3 ball_pos_rig;
     if(place_flag)

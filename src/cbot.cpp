@@ -80,26 +80,30 @@ int main(int argc, const char** argv)
     load_robot_configs(robot_rig, "config/2w330_robots");
     int id_robot_for_jog=0;
 
-    Curriculum exp_curr;
-    float task_radius = 0.3;
-    float task_x_shift = 0.0;
+    Curriculum curr;    
+    std::string curriculum_file = "config/experiment_curriculum/exp_run2edge.json";
+    load_run2edge(curriculum_file, &curr);
+    
+    Experiment expt;
+    expt.trial = -1;
+    expt.radius = 0.3;
+    expt.x_shift = 0.0;
+    expt.robot_id = curr.trial[expt.trial].robot_id;
+    expt.prev_robot_id = curr.trial[expt.trial].robot_id;    
+
+
     int id_task_x_shift = 0; 
     std::vector<float> list_task_x_shift = {0, -0.05, -0.1, -0.15};
-    std::string curriculum_file = "config/experiment_curriculum/exp_run2edge.json";
-    load_run2edge(curriculum_file, &exp_curr);
-    exp_curr.current_trial_idx = 0;
-    exp_curr.current_robot_idx = exp_curr.trials[exp_curr.current_trial_idx].robot_id;
-    exp_curr.prev_robot_idx = -1;
     
     std::string trial_info;
     std::string reward_info;
 
-    Ball balls[2];
     // initialize_balls(balls, &mj_c);
 
     TrialData trial_data;
     bool show_debug_window = false;
     bool robot_offline = false;
+    bool shelter_offline = false;
     bool robot_dashboard_active = false;
     bool robot_activate = false;
 
@@ -165,7 +169,7 @@ int main(int argc, const char** argv)
 
                 // dock:fsm
         {
-            ImGui::Begin("FSM");
+            ImGui::Begin("state machine");
             
             switch (trial_data.state)
             {
@@ -208,7 +212,7 @@ int main(int argc, const char** argv)
                 {
                     ImGui::Text("current state: EXIT");
                     break;
-                }                                                           
+                }                                                          
 
                 default:
                     break;
@@ -236,6 +240,11 @@ int main(int argc, const char** argv)
                     ImGui::Text("current event: SETUP_NEW_SCENE");
                     break;
                 }
+                case EVT_SETUP_EASY_SCENE:
+                {
+                    ImGui::Text("current event: SETUP_EASY_SCENE");
+                    break;
+                }
                 case EVT_CLEAR_CURRENT_SCENE:
                 {
                     ImGui::Text("current event: CLEAR_CURRENT_SCENE");
@@ -249,6 +258,11 @@ int main(int argc, const char** argv)
                 case EVT_OPEN_DOOR:
                 {
                     ImGui::Text("current event: OPEN_DOOR");
+                    break;
+                }
+                case EVT_GIVE_REWARD:
+                {
+                    ImGui::Text("current event: GIVE_REWARD");
                     break;
                 }
                 
@@ -273,32 +287,49 @@ int main(int argc, const char** argv)
         {
             ImGui::Begin("Initial setup");
 
-            // check if to connect in offline mode
-            if (ImGui::Checkbox("Offline", &robot_offline))
+            // robots: on/off-line
+            if (ImGui::Checkbox("robot offline", &robot_offline))
             {
                 for (u32 i = 0; i < robot_rig->num_robots; i++) {
                     robot_rig->robots[i].control_state.offline_mode = robot_offline;
                 }
             }
+            // shelter: on/off-line
+            if(ImGui::Checkbox("shelter offline", &shelter_offline))
+            {
 
+            }
+            
    
             if (ImGui::Button("hardware Initiation")) 
-            {
-                
+            {                
                 //dashboards
                 if(!robot_dashboard_active)
                 {
                     for(u32 i = 0; i < robot_rig->num_dashboards; i++)
-                    {
-                        
+                    {                        
                         // repeat above for real robots with conditional check
                         if(!robot_rig->robots[i].control_state.offline_mode)
                         {
                             robot_rig->dashboards[i].client->connect();
+                            std::this_thread::sleep_for(std::chrono::milliseconds(3000));
                             if(robot_rig->dashboards[i].client->isConnected())
                             {
                                 robot_rig->dashboards[i].is_connected = true;
                                 std::cout << "connected to " << robot_rig->dashboards[i].name << "'s online dash" << std::endl;
+
+                                // if connected and dash is in remote control mode
+                                if(robot_rig->dashboards[i].client->isInRemoteControl())
+                                {
+                                    // reset sequence -- may not need all of this!
+                                    std::cout << "for "<< robot_rig->dashboards[i].name << " : close popup's, unlock stops, power on, release brakes" << std::endl;
+                                    robot_rig->dashboards[i].client->closeSafetyPopup();                                
+                                    robot_rig->dashboards[i].client->unlockProtectiveStop();
+                                    robot_rig->dashboards[i].client->powerOn();
+                                    robot_rig->dashboards[i].client->brakeRelease();
+                                    std::cout << robot_rig->dashboards[i].name << " is ready to be activated" << std::endl;
+                                }
+
                             }
                             else
                             {
@@ -306,21 +337,10 @@ int main(int argc, const char** argv)
                                 std::cerr << "cannot connect to " << robot_rig->dashboards[i].name << "'s online dash" << std::endl;
                             }
                             
-                            // if dash is in remote control mode
-                            if(robot_rig->dashboards[i].client->isInRemoteControl())
-                            {
-                                // reset sequence -- may not need all of this!
-                                std::cout << "for "<< robot_rig->dashboards[i].name << " : close popup's, unlock stops, power on, release brakes" << std::endl;
-                                robot_rig->dashboards[i].client->closeSafetyPopup();
-                                robot_rig->dashboards[i].client->unlockProtectiveStop();
-                                robot_rig->dashboards[i].client->powerOn();
-                                robot_rig->dashboards[i].client->brakeRelease();
-                                std::cout << robot_rig->dashboards[i].name << " is ready to be activated" << std::endl;
-                            }
+                            
                         }
                     }
-                } //dashboard
-
+                } 
                 //robots
                 if (!robot_activate) 
                 {
@@ -334,7 +354,7 @@ int main(int argc, const char** argv)
                         for (u32 j = 0; j < 6; j++) {
                             joint_position[joint_start_pos + j] = neutral_j[j];
                         }
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos], &balls);
+                        robot_rig->robots[i].thread = new std::thread(&robot_work, &robot_rig->robots[i], i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos]);
                     }
                 }
 
@@ -344,28 +364,34 @@ int main(int argc, const char** argv)
                     robot_rig->robots[i].queue->push(GoNeutral);
                     robot_rig->robots[i].queue->push(CloseGripper);
                 }
-            }
 
-            // TODO -- need stop/start commands?
-            if (ImGui::Button("stop all robots")) {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                    if (robot_rig->robots[i].control_state.activate) {
-                        robot_rig->robots[i].control_state.stop = true;
-                        robot_rig->robots[i].queue->push(StopJ);
-                    }                    
+
+                // shelter
+                if (!shelter_state.activate && !shelter_offline) 
+                {
+                    shelter_thread = std::thread(&shelter_process, &shelter_state, &shelter_queue);
+                    sleep(1);
+  
+                    //if shelter was not connected, cleanup
+                    if(shelter_state.activate==false)
+                    {
+                        shelter_thread.join();    
+                    }
+                    else
+                    {
+                        //initialization sequece for shelter
+                        shelter_queue.push(OpenDoor); 
+                        shelter_state.door_open=true;  
+                    }
+                } 
+                else 
+                {
+                    shelter_state.activate = false;
+                    shelter_thread.join();
                 }
             }
 
-            ImGui::SameLine();
-
-            if (ImGui::Button("start all robots")) {
-                for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                    if (robot_rig->robots[i].control_state.activate) {
-                        robot_rig->robots[i].control_state.stop = false;
-                    }                    
-                }
-            }
-
+            
             if (robot_activate)
             {
                 if (ImGui::Button(trial_data.activate ? "End Session": "Start New Session")) {
@@ -373,7 +399,7 @@ int main(int argc, const char** argv)
                     {
                         trial_data.state = ST_HW_READY;
                         trial_data.event = EVT_START_SESSION;
-                        trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, &balls);
+                        trial_data.thread = new std::thread(&robot_manager, &trial_data, &curr, &expt, robot_rig, &shelter_queue);
                         trial_data.activate = true;
                         trial_data.which_trial = -1;                        
                     } 
@@ -420,16 +446,43 @@ int main(int argc, const char** argv)
             }
 
             if(trial_data.state==ST_TRIAL_READY)
-            {                
+            {       
+                         
                 if(ImGui::Button("Setup new scene"))
                 {
                     trial_data.event = EVT_SETUP_NEW_SCENE;        
                 }
+                ImGui::SameLine(0.0f, 10.0f);
+                int tmp_robot_id = (expt.robot_id < 0) ? expt.prev_robot_id : curr.trial[expt.trial+1].robot_id;
+                std::string trial_info = "#" + std::to_string(expt.trial+1) + " : "
+                                     + std::to_string(curr.angle_list[expt.trial+1]) + "deg, with " 
+                                     + ((tmp_robot_id>0)? "left (" : "right (")
+                                     + robot_rig->robots[tmp_robot_id].name  + ")";   
+                ImGui::Text(trial_info.c_str());     
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));          
+                if(ImGui::Button("Setup easy scene"))
+                {
+                    trial_data.event = EVT_SETUP_EASY_SCENE;        
+                }
+                ImGui::PopStyleColor(1);
             }
             else
             {
                 ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
                 ImGui::Text("Setup new scene");
+                ImGui::SameLine(1.5f);
+                
+                
+                if(expt.trial>=0)
+                {
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0, 1.0, 1.0, 0.8f));
+                    std::string trial_info = "Current: #" + std::to_string(expt.trial) + " : "
+                                            + std::to_string(curr.angle_list[expt.trial]) + "deg, with "                                            
+                                            + ((expt.robot_id>0)? "left (" : "right (")
+                                            + robot_rig->robots[(expt.robot_id)].name + ")";   
+                    ImGui::Text(trial_info.c_str());     
+                    ImGui::PopStyleColor(1);
+                }
                 ImGui::PopStyleColor(1);
             }
 
@@ -439,6 +492,7 @@ int main(int argc, const char** argv)
                 if(ImGui::Button("Open door"))
                 {
                     trial_data.event = EVT_OPEN_DOOR;
+                    
                 }
             }
             else
@@ -468,11 +522,17 @@ int main(int argc, const char** argv)
                 {
                     trial_data.event = EVT_OPEN_DOOR;
                 }
-                
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                          
+                if(ImGui::Button("Give Reward"))
+                {
+                    //
+                }
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.1, 0.9, 0.5f));                          
                 if(ImGui::Button("Clear current scene"))
                 {
                     trial_data.event = EVT_CLEAR_CURRENT_SCENE;
                 }
+                ImGui::PopStyleColor(2);
             }
             else
             {
@@ -482,7 +542,7 @@ int main(int argc, const char** argv)
                 ImGui::PopStyleColor(1);
             }
 
-             ImGui::PopStyleColor(1);
+            ImGui::PopStyleColor(1);
                                          
             ImGui::End(); //experiment control
         }

@@ -11,6 +11,7 @@ public:
     RobotGripper(const char* ip, int port_num, bool verbose, double* mujoco_actuator, double* mujoco_actuator_state, bool offline_mode);
     void move(f32 pos);
     void close();
+    void toggle();
     void close_async(ControlState* control_state);
     void open_sync(ControlState* control_state, int open_mm);
     int gripper_unnormalized(f32 x);

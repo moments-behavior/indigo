@@ -91,11 +91,6 @@ struct RobotRig
     RobotDashboard* dashboards;
 };
 
-struct Trial 
-{
-    int robot_id;
-    vec3 ball_xy;
-};
 
 enum ExpState
 {
@@ -118,9 +113,11 @@ enum ExpEvents
     EVT_READY_HW,
     EVT_GRAB_BALLS,
     EVT_SETUP_NEW_SCENE,
+    EVT_SETUP_EASY_SCENE,
     EVT_CLEAR_CURRENT_SCENE,
     EVT_OPEN_DOOR,
     EVT_CLOSE_DOOR,
+    EVT_GIVE_REWARD,
     
 };
 
@@ -135,10 +132,17 @@ struct TrialData
     std::thread* thread;
 };
 
+struct Trial 
+{    
+    int robot_id = -1;
+    int prev_robot_id = -1;
+    vec2 ball_pos;    
+};
+
 struct Curriculum
 {
     char* name;
-    Trial* trials; 
+    Trial* trial; 
     int* trial_indices;   
     int num_trials;
     int num_angles;
@@ -147,10 +151,19 @@ struct Curriculum
     f32* ball_x_source;
     f32* ball_y_source;
     int* robot_id_source;
+    
+};
 
-    int current_trial_idx = 0;
-    int current_robot_idx = -1;
-    int prev_robot_idx = -1;
+struct Experiment
+{
+    int trial;
+    int robot_id;
+    int prev_robot_id;
+    f32 radius = 0.0;
+    f32 x_shift = 0.0;
+    vec2 ball ;
+    vec2 easy_pos;
+
 };
 
 // **************************************************
@@ -327,7 +340,7 @@ void load_run2edge(std::string file_name, Curriculum* curr)
     // allocate memory to hold trials 
     curr->name = (char*) malloc(100 * sizeof(char));
     strncpy(curr->name, file_name.c_str(), 100);
-    curr->trials = (Trial*)malloc(sizeof(Trial) * curr->num_trials);
+    curr->trial = (Trial*)malloc(sizeof(Trial) * curr->num_trials);
     curr->trial_indices = (int*)malloc(sizeof(int) * curr->num_trials);    
     curr->ball_x_source = (f32*)malloc(sizeof(f32) * curr->num_angles);
     curr->ball_y_source = (f32*)malloc(sizeof(f32) * curr->num_angles);
@@ -346,13 +359,20 @@ void load_run2edge(std::string file_name, Curriculum* curr)
     for (int i = 0; i < curr->num_trials; i++) 
     {
         curr->trial_indices[i] = curriculum_json["trial_list"][i];
-
-        curr->trials[i].ball_xy.x   = curr->ball_x_source[curr->trial_indices[i]%curr->num_angles];
-        curr->trials[i].ball_xy.y   = curr->ball_y_source[curr->trial_indices[i]%curr->num_angles];
-        curr->trials[i].ball_xy.z   = 0;
-        curr->trials[i].robot_id    = curr->robot_id_source[curr->trial_indices[i]%curr->num_angles];
-        curr->angle_list[i]         = curr->angles[curr->trial_indices[i]%curr->num_angles];
-        std::cout << "trial " << i << " angle: " << curr->angle_list[i] << ", robot:" << curr->trials[i].robot_id << std::endl;
+        curr->trial[i].ball_pos.x   = curr->ball_x_source[curr->trial_indices[i]%curr->num_angles];
+        curr->trial[i].ball_pos.y   = curr->ball_y_source[curr->trial_indices[i]%curr->num_angles];
+        curr->trial[i].robot_id     = curr->robot_id_source[curr->trial_indices[i]%curr->num_angles];
+        
+        if(i>0)
+        {
+            curr->trial[i].prev_robot_id = curr->trial[i-1].robot_id;
+        }
+        else
+        {
+            curr->trial[i].prev_robot_id = -1;
+        }
+        curr->angle_list[i]= curr->angles[curr->trial_indices[i]%curr->num_angles];
+        std::cout << "trial " << i << " angle: " << curr->angle_list[i] << ", robot:" << curr->trial[i].robot_id << std::endl;
     }
 
     
