@@ -243,7 +243,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                 Trial* trial = &exp_curr->trials[trial_data->which_trial];
                 {
                     const std::lock_guard<std::mutex> lock(g_robot_mutex[ball_drop_id]);
-                    action = {DropBall, NULL};
+                    action = {DropBall, &balls[ball_drop_id]};
                     robot_rig->robots[ball_drop_id].queue->push(action);
                     g_robot_state[ball_drop_id] = RobotBusy;
                 }
@@ -273,7 +273,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                     action = {GiveBall, &balls[which_robot]};
                     robot_rig->robots[which_robot].queue->push(action);
 
-                    action = {DropBall, NULL};
+                    action = {DropBall, &balls[which_robot]};
                     robot_rig->robots[which_robot].queue->push(action);
                 }
                 trial_data->state = TR_WAIT_RAT_FETCH_F;
@@ -365,10 +365,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case DropBall:
                 {
-                    std::vector<double> current_tcp_pos = robot_receive.getActualTCPPose();
-                    double current_tcp_array[6];
-                    std::copy(current_tcp_pos.begin(), current_tcp_pos.end(), current_tcp_array);
-                    drop_ball(&robot_control, &gripper, &robot->control_state, current_tcp_array, above_arena_j, out_of_camera_low_j, robot_speed, robot_acc);
+                    drop_ball(&robot_control, &gripper, &robot->control_state, message.object->current_robot_tcp, above_arena_j, out_of_camera_low_j, robot_speed, robot_acc);
                     break;
                 }
                 case GrabObjectFloor:

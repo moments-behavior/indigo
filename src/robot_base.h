@@ -327,10 +327,14 @@ vec3 get_ball_drop_pos(f32 fz, f32 fx, vec3 ramp_xyz, f32 ramp_orien)
 {
     // (fx, 0, fz) is the offset relative to marker
     vec3 marker_to_drop = {fx, 0.0f, fz};
-    // print_vec(marker_to_drop);
-    // printf("\n");
+    print_vec(marker_to_drop);
+    printf("\n");
+
 
     mat3 ramp_rotation_matrix = get_object_rotation_matrix(ramp_orien);
+    vec3 temp = ramp_rotation_matrix * marker_to_drop;
+    print_vec(temp);
+    printf("\n");
     vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
     // print_vec(ramp_drop_xyz);
@@ -386,21 +390,29 @@ void set_robot_ball_tcp(vec3 pos, RobotData *robot_data, RobotTCP *robot_tcp)
     robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, pos) / 1000.0f;
 }
 
-f32 get_fx_to_marker(f32 fz, f32 offset, f32 marker_height)
+f32 get_fx_to_marker(f32 fz, f32 marker_height)
 {
     f32 ramp_angle_in_radian = radians(26.57);
-    return -(fz - offset - marker_height) / tan(ramp_angle_in_radian);
+    return -(fz - marker_height) / tan(ramp_angle_in_radian);
 }
 
 void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData *robot_data, RobotTCP *robot_tcp, f32 ramp_rz_robot)
 {
-    f32 height_offset = 19.5 + 12;
-    f32 ramp_marker_height = 75.05;
-    f32 fx_to_marker = get_fx_to_marker(fz, height_offset, ramp_marker_height);
+    f32 ramp_marker_height = ramp_pos.z;
+    f32 fx_to_marker = get_fx_to_marker(fz, ramp_marker_height);
     f32 fz_to_marker = fz - ramp_marker_height;
 
     vec3 ball_drop_pos = get_ball_drop_pos(fz_to_marker, fx_to_marker, ramp_pos, ramp_rz);
+    print_vec(ball_drop_pos);
+    printf("\n");
+
+    f32 height_offset = 19.5 + 12 + 20; // 5mm lower than before
+    ball_drop_pos.z += height_offset;
+
     robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ball_drop_pos) / 1000.0f;
+    std:: cout << "ball robot tcp: " << std::endl;
+    print_vec(robot_tcp->pos);
+    printf("\n");
     robot_tcp->rz = ramp_rz_robot;
 }
 
