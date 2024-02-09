@@ -79,11 +79,9 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                         }
 
                     }
-                    wait_to_finish(robot_rig);
-                    
+                    wait_to_finish(robot_rig);                    
                     trial_data->state = ST_TRIAL_READY;
                 }
-
                 break;
             }
 
@@ -94,23 +92,16 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                     
                     //bookkeeping previous robot from second trial onwards
                     expt->prev_robot_id = (expt->trial<=0) ? -1 : expt->robot_id;
-                    // if(expt->trial<=0)
-                    //     expt->prev_robot_id = -1;
-                    // else
-                    //     expt->prev_robot_id = expt->robot_id;
-                    
+                 
                     // next trial
                     expt->trial +=1; 
                     
                     // if next angle is 0, use the same robot as in previous trial, else update
                     expt->robot_id = (expt->robot_id < 0) ? expt->prev_robot_id : curr->trial[expt->trial].robot_id; 
-                    
-
+                 
                     // update ball positions for this trial                                  
                     expt->ball.x = expt->radius * curr->trial[expt->trial].ball_pos.x + expt->x_shift;                   
                     expt->ball.y = expt->radius * curr->trial[expt->trial].ball_pos.y; 
-
-
 
                     printf("setting up new scene\n");
                     for (int i = 0; i < robot_rig->num_robots; i++) 
@@ -252,27 +243,40 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
             
             case ST_EXIT:
             {
-                printf("exit trial manager.\n");
-                for (int i=0; i<robot_rig->num_robots; i++) 
+                                      
+
+                if(trial_data->event == EVT_END_SESSION)
                 {
-                    while(g_robot_state[i] != RobotIdle) 
-                    {
-                        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                    printf("exit trial manager.\n");        
+                    std::cout <<trial_data->activate << std::endl;
+                    for (int i = 0; i < robot_rig->num_robots; i++) 
+                    {                    
+                    
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                        
+                            
+                            robot_rig->robots[i].queue->push(GoNeutral);
+                            expt->ball.x = -0.2;
+                            expt->ball.y = -0.2 + 0.4*i;
+                            robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[0] = expt->ball.x;
+                            robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[1] = expt->ball.y;
+                            robot_rig->robots[i].queue->push(GoPlace);
+                            robot_rig->robots[i].queue->push(OpenGripper);                    
+                            robot_rig->robots[i].queue->push(GoFold);
+                            g_robot_state[i] = RobotBusy;
+                        }                    
+
                     }
+
+                wait_to_finish(robot_rig);
+                trial_data->state = ST_IDLE;
+                trial_data->event = EVT_WAIT4CMD;
+                trial_data->activate = false;
+                return;
                 }
                 
-                for (int i = 0; i < robot_rig->num_robots; i++) 
-                {
-                    {
-                        const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                        
-                        robot_rig->robots[i].queue->push(GoNeutral);
-                        robot_rig->robots[i].queue->push(OpenGripper);
-                        g_robot_state[i] = RobotBusy;
-                    }                    
-                }
-                trial_data->state = ST_IDLE;
-                return;
             }
+            
 
             default:
             {

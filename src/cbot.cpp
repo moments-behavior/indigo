@@ -27,7 +27,7 @@
 #include <random>
 
 
-const float button_width = 500.0f;
+const float button_width = 400.0f;
 
 
 // A nice way of printing out the system time
@@ -144,7 +144,7 @@ int main(int argc, const char** argv)
             );
 
             static ImVec2 scrolling(0.0f, 0.0f);
-            ImVec2 canvas_p0 = ImGui::GetCursorScreenPos();      // ImDrawList API uses screen coordinates!
+            ImVec2 canvas_p0 = ImGui::GetCursorScreenPos(); // ImDrawList API uses screen coordinates!
 
             const bool is_hovered = ImGui::IsItemHovered(); // Hovered
             const bool is_active = ImGui::IsItemActive();   // Held
@@ -288,7 +288,7 @@ int main(int argc, const char** argv)
                     else
                     {
                         //initialization sequece for shelter
-                        shelter_queue.push(OpenDoor); 
+                        shelter_queue.push(CloseDoor); 
                         shelter_state.door_open=true;  
                     }
                 } 
@@ -310,11 +310,13 @@ int main(int argc, const char** argv)
                         trial_data.thread = new std::thread(&robot_manager, &trial_data, &curr, &expt, robot_rig, &shelter_queue);
                         trial_data.activate = true;
                         trial_data.which_trial = -1;                        
-                    } 
+                    }                 
                     else 
                     {
                         // end session
                         trial_data.state = ST_EXIT;
+                        trial_data.event = EVT_END_SESSION;
+                        std::cout << "waiting for robot manager to clean up" << std::endl;                         
                         trial_data.thread->join();                        
                         trial_data.activate = false;
                         trial_data.count_succ = 0;
@@ -323,6 +325,22 @@ int main(int argc, const char** argv)
                         trial_data.state = ST_IDLE;
                     }
                 }
+
+                if(ImGui::Button(shelter_state.door_open? "Toggle close":"Toggle open"))
+                {
+                    if(shelter_state.door_open)
+                    {
+                        shelter_queue.push(CloseDoor);
+                    }
+                    else
+                    {
+                        shelter_queue.push(OpenDoor);
+                    }                    
+                }
+
+
+
+                
             }
 
             ImGui::Text("x shift distance %1.2f (m)", expt.x_shift);

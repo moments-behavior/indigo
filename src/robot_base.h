@@ -110,6 +110,7 @@ enum ExpEvents
 {
     EVT_WAIT4CMD,
     EVT_START_SESSION,
+    EVT_END_SESSION,
     EVT_READY_HW,
     EVT_GRAB_BALLS,
     EVT_SETUP_NEW_SCENE,
@@ -453,6 +454,7 @@ const char* get_event_name(enum ExpEvents event)
     {
         case EVT_WAIT4CMD: return "EVT_WAIT4CMD";
         case EVT_START_SESSION: return "EVT_START_SESSION";
+        case EVT_END_SESSION: return "EVT_END_SESSION";
         case EVT_READY_HW: return "EVT_READY_HW";
         case EVT_GRAB_BALLS: return "EVT_GRAB_BALLS";
         case EVT_SETUP_NEW_SCENE: return "EVT_SETUP_NEW_SCENE";
