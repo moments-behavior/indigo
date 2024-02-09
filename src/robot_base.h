@@ -427,4 +427,46 @@ void load_robot_configs(RobotRig* robot_rig, const char* folder_name)
 }
 
 
+// **************************************************
+// ENUM 2 STRING conversions
+// **************************************************
+
+const char* get_state_name(enum ExpState state)
+{
+    switch (state)
+    {
+        case ST_IDLE: return "ST_IDLE";
+        case ST_HW_READY: return "ST_HW_READY";
+        case ST_TRIAL_READY: return "ST_TRIAL_READY";
+        case ST_BALL_PLACED: return "ST_BALL_PLACED";
+        case ST_ANIMAL_OUT: return "ST_ANIMAL_OUT";
+        case ST_ANIMAL_IN: return "ST_ANIMAL_IN";
+        case ST_BALL_RETRIEVED: return "ST_BALL_RETRIEVED";
+        case ST_EXIT: return "ST_EXIT";
+        default: return "ST_UNKNOWN";
+    }
+}
+
+const char* get_event_name(enum ExpEvents event)
+{
+    switch (event)
+    {
+        case EVT_WAIT4CMD: return "EVT_WAIT4CMD";
+        case EVT_START_SESSION: return "EVT_START_SESSION";
+        case EVT_READY_HW: return "EVT_READY_HW";
+        case EVT_GRAB_BALLS: return "EVT_GRAB_BALLS";
+        case EVT_SETUP_NEW_SCENE: return "EVT_SETUP_NEW_SCENE";
+        case EVT_SETUP_EASY_SCENE: return "EVT_SETUP_EASY_SCENE";
+        case EVT_CLEAR_CURRENT_SCENE: return "EVT_CLEAR_CURRENT_SCENE";
+        case EVT_OPEN_DOOR: return "EVT_OPEN_DOOR";
+        case EVT_CLOSE_DOOR: return "EVT_CLOSE_DOOR";
+        case EVT_GIVE_REWARD: return "EVT_GIVE_REWARD";
+        default: return "EVT_UNKNOWN";
+
+    }
+} 
+
+
+
+
 #endif

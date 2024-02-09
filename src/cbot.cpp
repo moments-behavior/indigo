@@ -27,6 +27,9 @@
 #include <random>
 
 
+const float button_width = 500.0f;
+
+
 // A nice way of printing out the system time
 std::string CurrentTimeStr()
 {
@@ -169,106 +172,12 @@ int main(int argc, const char** argv)
 
                 // dock:fsm
         {
+
             ImGui::Begin("state machine");
+            ImGui::Text(get_state_name(trial_data.state));
+            ImGui::Text(get_event_name(trial_data.event));
             
-            switch (trial_data.state)
-            {
-                case ST_IDLE:
-                {
-                    ImGui::Text("current state: IDLE");
-                    break;               
-                }
-                case ST_HW_READY:
-                {
-                    ImGui::Text("current state: HW_READY");
-                    break;
-                }   
-                case ST_TRIAL_READY:
-                {
-                    ImGui::Text("current state: TRIAL_READY");
-                    break;
-                }
-                case ST_BALL_PLACED:
-                {
-                    ImGui::Text("current state: BALL_PLACED");
-                    break;
-                }
-                case ST_ANIMAL_IN:
-                {
-                    ImGui::Text("current state: ANIMAL_IN");
-                    break;
-                }
-                case ST_ANIMAL_OUT:
-                {
-                    ImGui::Text("current state: ANIMAL_OUT");
-                    break;
-                }
-                case ST_BALL_RETRIEVED:
-                {
-                    ImGui::Text("current state: BALL_RETRIEVED");
-                    break;
-                }                 
-                case ST_EXIT:
-                {
-                    ImGui::Text("current state: EXIT");
-                    break;
-                }                                                          
-
-                default:
-                    break;
-            }
-
-            switch (trial_data.event)
-            {
-                case EVT_WAIT4CMD:
-                {
-                    ImGui::Text("current event: WAIT_4_CMD");
-                    break;
-                }
-                case EVT_GRAB_BALLS:
-                {
-                    ImGui::Text("current event: GRAB_BALLS");
-                    break;
-                }
-                case EVT_START_SESSION:
-                {
-                    ImGui::Text("current event: START_SESSION");
-                    break;
-                }
-                case EVT_SETUP_NEW_SCENE:
-                {
-                    ImGui::Text("current event: SETUP_NEW_SCENE");
-                    break;
-                }
-                case EVT_SETUP_EASY_SCENE:
-                {
-                    ImGui::Text("current event: SETUP_EASY_SCENE");
-                    break;
-                }
-                case EVT_CLEAR_CURRENT_SCENE:
-                {
-                    ImGui::Text("current event: CLEAR_CURRENT_SCENE");
-                    break;
-                }
-                case EVT_CLOSE_DOOR:
-                {
-                    ImGui::Text("current event: CLOSE_DOOR");
-                    break;
-                }
-                case EVT_OPEN_DOOR:
-                {
-                    ImGui::Text("current event: OPEN_DOOR");
-                    break;
-                }
-                case EVT_GIVE_REWARD:
-                {
-                    ImGui::Text("current event: GIVE_REWARD");
-                    break;
-                }
-                
-                default:
-                    break;
-            }
+           
             ImGui::End();
         }
 
@@ -297,7 +206,6 @@ int main(int argc, const char** argv)
             // shelter: on/off-line
             if(ImGui::Checkbox("shelter offline", &shelter_offline))
             {
-
             }
             
    
@@ -416,6 +324,20 @@ int main(int argc, const char** argv)
                     }
                 }
             }
+
+            ImGui::Text("x shift distance %1.2f (m)", expt.x_shift);
+            char radbtn__x_task_shift_name[50]; 
+            for (int i = 0; i < list_task_x_shift.size(); i++) 
+            {                
+                sprintf(radbtn__x_task_shift_name, "%1.2f", list_task_x_shift[i]); // Convert float to string
+                if(ImGui::RadioButton( radbtn__x_task_shift_name, &id_task_x_shift, i))
+                {
+                    expt.x_shift = list_task_x_shift[id_task_x_shift];                    
+                }
+                ImGui::SameLine(0.0f,100.0f);
+            }
+
+            ImGui::NewLine();
                                     
             ImGui::End();
         }
@@ -433,7 +355,7 @@ int main(int argc, const char** argv)
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.9f, 0.1, 0.1, 0.5f));
             if(trial_data.state==ST_HW_READY)
             {
-                if(ImGui::Button("Get balls"))
+                if(ImGui::Button("Get balls",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_GRAB_BALLS;                
                 }
@@ -448,7 +370,7 @@ int main(int argc, const char** argv)
             if(trial_data.state==ST_TRIAL_READY)
             {       
                          
-                if(ImGui::Button("Setup new scene"))
+                if(ImGui::Button("Setup new scene",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_SETUP_NEW_SCENE;        
                 }
@@ -460,7 +382,7 @@ int main(int argc, const char** argv)
                                      + robot_rig->robots[tmp_robot_id].name  + ")";   
                 ImGui::Text(trial_info.c_str());     
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));          
-                if(ImGui::Button("Setup easy scene"))
+                if(ImGui::Button("Setup easy scene",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_SETUP_EASY_SCENE;        
                 }
@@ -489,7 +411,7 @@ int main(int argc, const char** argv)
 
             if(trial_data.state==ST_BALL_PLACED)
             {
-                if(ImGui::Button("Open door"))
+                if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_OPEN_DOOR;
                     
@@ -504,7 +426,7 @@ int main(int argc, const char** argv)
 
             if(trial_data.state==ST_ANIMAL_OUT)
             {
-                if(ImGui::Button("Close door"))
+                if(ImGui::Button("Close door",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_CLOSE_DOOR;
                 }                
@@ -518,17 +440,18 @@ int main(int argc, const char** argv)
 
             if(trial_data.state==ST_ANIMAL_IN)
             {
-                if(ImGui::Button("Open door"))
+                if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_OPEN_DOOR;
                 }
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                          
-                if(ImGui::Button("Give Reward"))
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));            
+                reward_info ="reward; " + std::to_string(shelter_state.num_rewards) + " given already";           
+                if(ImGui::Button(reward_info.c_str(),ImVec2(button_width, 0.0f)))
                 {
-                    //
+                    trial_data.event = EVT_GIVE_REWARD;                    
                 }
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.1, 0.9, 0.5f));                          
-                if(ImGui::Button("Clear current scene"))
+                if(ImGui::Button("Clear current scene",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_CLEAR_CURRENT_SCENE;
                 }
@@ -569,3 +492,4 @@ int main(int argc, const char** argv)
     gx_cleanup(window);
     return 0;
 }
+

@@ -107,7 +107,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                     
 
                     // update ball positions for this trial                                  
-                    expt->ball.x = expt->radius * curr->trial[expt->trial].ball_pos.x - expt->x_shift;                   
+                    expt->ball.x = expt->radius * curr->trial[expt->trial].ball_pos.x + expt->x_shift;                   
                     expt->ball.y = expt->radius * curr->trial[expt->trial].ball_pos.y; 
 
 
