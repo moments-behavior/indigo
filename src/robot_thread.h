@@ -261,7 +261,9 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                             robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[0] = expt->ball.x;
                             robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[1] = expt->ball.y;
                             robot_rig->robots[i].queue->push(GoPlace);
-                            robot_rig->robots[i].queue->push(OpenGripper);                    
+                            robot_rig->robots[i].queue->push(OpenGripper); 
+                            robot_rig->robots[i].queue->push(GoNeutral);  
+                            robot_rig->robots[i].queue->push(CloseGripper);                 
                             robot_rig->robots[i].queue->push(GoFold);
                             g_robot_state[i] = RobotBusy;
                         }                    
