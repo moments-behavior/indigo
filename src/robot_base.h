@@ -406,7 +406,7 @@ void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData *robot
     print_vec(ball_drop_pos);
     printf("\n");
 
-    f32 height_offset = 19.5 + 12 + 20; // 5mm lower than before
+    f32 height_offset = 19.5 + 12 + 25;
     ball_drop_pos.z += height_offset;
 
     robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ball_drop_pos) / 1000.0f;
