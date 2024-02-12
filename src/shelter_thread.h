@@ -68,6 +68,7 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
                 if (!shelter_state->stop) {                                        
                     ssize_t bytesWritten = write(serialPort, &ch_GIVE_REWARD, 1);
                     shelter_state->num_rewards++;
+                    std::cout << "reward given :" << shelter_state->num_rewards << std::endl;
                 }
             }
 
@@ -135,6 +136,7 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
             if (action == ToggleDoor)
             {
                 ssize_t bytesWritten = write(serialPort, &ch_TOGGLE_DOOR, 1);
+                shelter_state->door_open = !shelter_state->door_open;
               
             }
                        

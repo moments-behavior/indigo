@@ -29,7 +29,6 @@ static int    ID_AXIS_J5        = 4;
 static int    ID_AXIS_J6        = 5;
 
 
-
 struct PathPoint {
     double* pos;
     PathEntry::eMoveType mov_type;
@@ -42,49 +41,22 @@ struct PathPoint {
 enum ActionPrimitives {
     OpenGripper,
     CloseGripper,
+    ToggleGripper,
     StopJ,
     GetRobotState,
     GoHome,
     GoNeutral,
     GoFold,
     GoZero,
-    GoPickTop,
-    DescendToPick,
-    DescendToReacquireBall,
-    GoTableMid,
-    GoDoorStep,
-    GoRandNear,
-    GoRandFar,
-    GoUp,
-    GoDown,
+    GrabBalls,
     GoPlace,
     GoPick,
+    
+    GoUp,
+    GoDown,
     GoToTargetPoseWrtRig,
     GoToTargetPoseWrtBase,
-    JogZPlus,
-    JogZMinus,
-    JogYPlus,
-    JogYMinus,
-    JogXPlus,
-    JogXMinus,
-    JogRZPlus,
-    JogRZMinus,
-    JogRYPlus,
-    JogRYMinus,
-    JogRXPlus,
-    JogRXMinus,
-    JogJ1Plus,
-    JogJ1Minus,
-    JogJ2Plus,
-    JogJ2Minus,
-    JogJ3Plus,
-    JogJ3Minus,
-    JogJ4Plus,
-    JogJ4Minus,
-    JogJ5Plus,
-    JogJ5Minus,
-    JogJ6Plus,
-    JogJ6Minus,
+    
 };
 
 
@@ -98,13 +70,7 @@ struct ControlState {
 };
 
 //TODO: add a startup sequence to poll all these values and set them
-struct RobotPoseInfo{
-    f32  joint_position[7]{0}; //last one for the gripper
-    f32  tcp_wrt_base[6]{0};
-    f32  tcp_wrt_rig[6]{0};
-    f32  tcp_wrt_rig_pick[6]{0};
-    f32  tcp_wrt_rig_place[6]{0};
-};
+
 
 void print_status(int status);
 void moveJ_async(RTDEControlInterface* ur_robot_control, ControlState* control_state, std::vector<double>& joint_psn, double speed, double acceleration);

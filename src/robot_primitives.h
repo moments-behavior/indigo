@@ -33,6 +33,7 @@ void sync_virtual_robot_thread(RTDEReceiveInterface* robot_receive, RobotGripper
         robot->current_robot_pose_info.tcp_wrt_rig[0] = tcp_wrt_rig.x;
         robot->current_robot_pose_info.tcp_wrt_rig[1] = tcp_wrt_rig.y;
         robot->current_robot_pose_info.tcp_wrt_rig[2] = tcp_wrt_rig.z;
+        
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
 }
@@ -42,14 +43,16 @@ void go_to_input_j(RTDEControlInterface* robot_control, RTDEReceiveInterface* ro
     // check if robots is near home 
     std::vector<double> actual_joint_q = robot_receive->getActualQ();
     bool at_position = true;
-    for (u32 i=0; i < 6; i++) {
+    for (u32 i=0; i < 6; i++) 
+    {
         if (std::abs(actual_joint_q[i] - input_j[i]) > 10e-3) {
             at_position = false;
             break;
         }
     }
 
-    if (!at_position) {
+    if (!at_position) 
+    {
         PathPoint p1 = {input_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0}; 
         std::vector<PathPoint> path0_pts = {p1};
         Path path0 = create_a_path(path0_pts);
@@ -146,9 +149,7 @@ void jog_joints(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot
 }
 
 void go_to_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, RobotTransforms *tf, RobotPoseInfo *robot_pose_info, f32 robot_speed, f32 robot_acc,int place_flag)
-{
-
-    
+{   
     // calculate the ball position in base space
     vec3 ball_pos_rig;
     if(place_flag)
@@ -239,19 +240,7 @@ void get_robot_state(RTDEReceiveInterface* robot_receive, char* robot_name, Robo
     std::cout << tcp_wrt_rig.x << ' ' << tcp_wrt_rig.y << ' ' << tcp_wrt_rig.z ;;
     std::cout << std::endl;
 
-    
-    
-
-    // vec3 tcp_pos = {actual_tcp_pose[0] * 1000.0f, actual_tcp_pose[1] * 1000.0f, actual_tcp_pose[2] * 1000.0f};
-    // vec3 rig_tcp_pos = inverse_coordinate_transfer(rotation_matrix, tvec, tcp_pos);
-    // printf("rig space: ");
-    // print_vec(rig_tcp_pos);
-    // printf("\n");
-
-    // vec3 mujoco_tcp_pos = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, rig_tcp_pos);
-    // printf("mujoco space: ");
-    // print_vec(mujoco_tcp_pos);
-    // printf("\n");
+           
 }
 
 void go_to_target_pose_wrt_rig(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, RobotTransforms* tf, ControlState* control_state, vec3 target_tcp_wrt_rig, f32 robot_speed, f32 robot_acc)
