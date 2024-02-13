@@ -35,6 +35,7 @@ struct RigidObject
     ObjectVariables t_state;
     bool mocap = false;
     int mju_id;
+    int mju_id_qv;
     float initial_pose[7];       // initial mujoco pose
     double initial_robot_tcp[6]; // actionalble initial tcp
     RobotTCP robot_tcp;          // future tcp in robot reference system
@@ -166,6 +167,11 @@ void initialize_mujoco_object(RigidObject *rigid_object, mj_context *mj_c, int r
     }
 }
 
+void initialize_mujoco_ball_qv(RigidObject *rigid_object, mj_context *mj_c, int robot_id, int object_type_offset)
+{
+    rigid_object->mju_id_qv = robot_id * 6 + object_type_offset;
+}
+
 int get_object_mj_offset(mj_context *mj_c, std::string start_object_name)
 {
     return mj_name2id(mj_c->m, mjOBJ_JOINT, start_object_name.c_str());
@@ -209,44 +215,6 @@ int get_object_mj_offset(mj_context *mj_c, std::string start_object_name)
 //     }
 // }
 
-void mj_objects_to_initial_pose(RigidObject *object, mj_context *mj_c)
-{
-    for (int i = 0; i < 7; i++)
-    {
-        mj_c->d->qpos[object->mju_id + i] = object->initial_pose[i];
-    }
-}
-
-void mj_object_type_update(RigidObject *object, ObjectVariables *object_variables, mj_context *mj_c)
-{
-    if (object_variables->state == OFFARENA) {
-        mjtNum pose_new_wedge[7];
-        for (int j = 0; j < 7; j++)
-        {
-            pose_new_wedge[j] = object->initial_pose[j];
-        }
-        mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
-    } else {
-        vec3 mujoco_object_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, object_variables->xyz);
-        mjtNum z_axis[3] = {0, 0, 1};
-        mjtNum new_wedge_pos[3] = {mujoco_object_loc.x / 1000, mujoco_object_loc.y / 1000, mujoco_object_loc.z / 1000};
-        mjtNum new_wedge_quat[4];
-        mju_axisAngle2Quat(new_wedge_quat, z_axis, object_variables->rz - 3.14159);
-        mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
-        mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
-    }
-}
-
-void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial, mj_context *mj_c)
-{
-    for (int i = 0; i < 3; i++) {
-        mj_object_type_update(&robot_rig->ramps[i], &trial->ramps[i], mj_c);
-    }
-
-    for (int i = 0; i < 3; i++) {
-        mj_object_type_update(&robot_rig->obstacles[i], &trial->obstacles[i], mj_c);
-    }
-}
 
 std::vector<std::string> string_split(std::string s, std::string delimiter)
 {
@@ -327,14 +295,14 @@ vec3 get_ball_drop_pos(f32 fz, f32 fx, vec3 ramp_xyz, f32 ramp_orien)
 {
     // (fx, 0, fz) is the offset relative to marker
     vec3 marker_to_drop = {fx, 0.0f, fz};
-    print_vec(marker_to_drop);
-    printf("\n");
+    // print_vec(marker_to_drop);
+    // printf("\n");
 
 
     mat3 ramp_rotation_matrix = get_object_rotation_matrix(ramp_orien);
-    vec3 temp = ramp_rotation_matrix * marker_to_drop;
-    print_vec(temp);
-    printf("\n");
+    // vec3 temp = ramp_rotation_matrix * marker_to_drop;
+    // print_vec(temp);
+    // printf("\n");
     vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
     // print_vec(ramp_drop_xyz);
@@ -396,7 +364,8 @@ f32 get_fx_to_marker(f32 fz, f32 marker_height)
     return -(fz - marker_height) / tan(ramp_angle_in_radian);
 }
 
-void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData *robot_data, RobotTCP *robot_tcp, f32 ramp_rz_robot)
+
+vec3 get_ball_drop_ramp_world(f32 fz, vec3 ramp_pos, f32 ramp_rz)
 {
     f32 ramp_marker_height = ramp_pos.z;
     f32 fx_to_marker = get_fx_to_marker(fz, ramp_marker_height);
@@ -408,10 +377,15 @@ void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData *robot
 
     f32 height_offset = 19.5 + 12 + 25;
     ball_drop_pos.z += height_offset;
+    return ball_drop_pos;
+}
 
+void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData *robot_data, RobotTCP *robot_tcp, f32 ramp_rz_robot)
+{
+    vec3 ball_drop_pos = get_ball_drop_ramp_world(fz, ramp_pos, ramp_rz);
     robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ball_drop_pos) / 1000.0f;
-    std:: cout << "ball robot tcp: " << std::endl;
-    print_vec(robot_tcp->pos);
+    // std:: cout << "ball robot tcp: " << std::endl;
+    // print_vec(robot_tcp->pos);
     printf("\n");
     robot_tcp->rz = ramp_rz_robot;
 }
@@ -435,6 +409,71 @@ void set_next_ball_tcp(RigidObject* ball, ObjectVariables* next_object_state_v, 
 {
     set_robot_ball_tcp(next_object_state_v->xyz, robot_data, &ball->robot_tcp);
     ball->t_state.xyz = next_object_state_v->xyz;
+}
+
+void mj_objects_to_initial_pose(RigidObject *object, mj_context *mj_c, bool zero_qvel)
+{
+    mjtNum pose_new_wedge[7];
+    for (int j = 0; j < 7; j++)
+    {
+        pose_new_wedge[j] = object->initial_pose[j];
+    }
+    mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
+
+    if (zero_qvel)
+    {
+        mjtNum zero_qvel[6] = {0, 0, 0, 0, 0, 0};
+        mju_copy(&mj_c->d->qvel[object->mju_id_qv], zero_qvel, 6);
+    }
+}
+
+
+void mj_object_type_update(RigidObject *object, ObjectVariables *object_variables, mj_context *mj_c)
+{
+    if (object_variables->state == OFFARENA) {
+        mj_objects_to_initial_pose(object, mj_c, false);
+    } else {
+        vec3 mujoco_object_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, object_variables->xyz);
+        mjtNum z_axis[3] = {0, 0, 1};
+        mjtNum new_wedge_pos[3] = {mujoco_object_loc.x / 1000, mujoco_object_loc.y / 1000, mujoco_object_loc.z / 1000};
+        mjtNum new_wedge_quat[4];
+        mju_axisAngle2Quat(new_wedge_quat, z_axis, object_variables->rz - 3.14159);
+        mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
+        mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
+    }
+}
+
+void mj_ball_update(RigidObject *ball, ObjectVariables *ramp_variables, ObjectVariables *object_variables, mj_context *mj_c)
+{
+    mj_objects_to_initial_pose(ball, mj_c, true);
+
+    if (object_variables->state == ONRAMP) {
+        // object variable is relative to ramp, depends on the height 
+        vec3 ball_drop_rig_space = get_ball_drop_ramp_world(object_variables->xyz.z, ramp_variables->xyz, ramp_variables->rz);
+        vec3 mujoco_object_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, ball_drop_rig_space);
+        mjtNum z_axis[3] = {0, 0, 1};
+        mjtNum new_wedge_pos[3] = {mujoco_object_loc.x / 1000, mujoco_object_loc.y / 1000, mujoco_object_loc.z / 1000};
+        mjtNum new_wedge_quat[4];
+        mju_axisAngle2Quat(new_wedge_quat, z_axis, object_variables->rz - 3.14159);
+        mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
+        mju_copy(&mj_c->d->qpos[ball->mju_id], pose_new_wedge, 7);
+    }
+}
+
+
+void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial, mj_context *mj_c)
+{
+    for (int i = 0; i < 3; i++) {
+        mj_object_type_update(&robot_rig->ramps[i], &trial->ramps[i], mj_c);
+    }
+
+    for (int i = 0; i < 3; i++) {
+        mj_object_type_update(&robot_rig->obstacles[i], &trial->obstacles[i], mj_c);
+    }
+
+    for (int i = 0; i < 3; i++) {
+        mj_ball_update(&robot_rig->balls[i], &trial->ramps[i], &trial->balls[i], mj_c);
+    }
 }
 
 #endif

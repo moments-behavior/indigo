@@ -76,6 +76,15 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
             robot_rig->obstacles[i].initial_robot_tcp[j] = obstacle_floor_tcp[i][j];
         }    
     }
+
+    int ball_offset = ramp_offset + 6 * 7;
+    initialize_mujoco_object(&robot_rig->balls[0], mj_c, 0, ball_offset);
+    initialize_mujoco_object(&robot_rig->balls[1], mj_c, 1, ball_offset);
+    initialize_mujoco_object(&robot_rig->balls[2], mj_c, 2, ball_offset);
+    int ball_qv_offset = ramp_offset + 6 * 6;
+    initialize_mujoco_ball_qv(&robot_rig->balls[0], mj_c, 0, ball_qv_offset);
+    initialize_mujoco_ball_qv(&robot_rig->balls[1], mj_c, 1, ball_qv_offset);
+    initialize_mujoco_ball_qv(&robot_rig->balls[2], mj_c, 2, ball_qv_offset);
 }
 
 
@@ -297,6 +306,18 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                         } 
                     }
                 }
+
+                for (int i = 0; i < 3; i++) {
+                    if (obstacles[i].t_state.state == ONARENA) {
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+                            action = {PutObjectFloor, &obstacles[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            g_robot_state[i] = RobotBusy;
+                        } 
+                    }
+                }
+
                 trial_data->state = TR_IDLE;
                 return;
             }

@@ -204,7 +204,7 @@ int main(int argc, const char** argv)
             ImGui::End();
         }
 
-
+        
         {
             ImGui::Begin("Curriculum");
         
@@ -212,8 +212,9 @@ int main(int argc, const char** argv)
             {
                 if (trial_data.which_trial==-1) {
                     for (int i=0; i<3; i++) {
-                        mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c);
-                        mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c);
+                        mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c, false);
+                        mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c, false);
+                        mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
                     }
                 } else {
                     trial_update_mj_objects(robot_rig, &exp_curr.trials[trial_data.which_trial], &mj_c);
