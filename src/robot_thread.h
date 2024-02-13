@@ -217,12 +217,8 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                             set_next_obstacle_tcp(&obstacles[i], next_state_v, &robot_rig->robots[i]);                        
                             {
                                 const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                                action = {ReplaceObject, &obstacles[i]};
+                                action = {ReplaceObjectThenHome, &obstacles[i]};
                                 robot_rig->robots[i].queue->push(action);
-
-                                action = {GrabBall, NULL};
-                                robot_rig->robots[i].queue->push(action);
-
                                 g_robot_state[i] = RobotBusy;
                             }
                         }
@@ -421,6 +417,12 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 case ReplaceObject:
                 {
                     replace_object(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, robot_speed, robot_acc);
+                    message.object->t_state.state = ONARENA;
+                    break;
+                }
+                case ReplaceObjectThenHome:
+                {
+                    replace_object_then_home(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j, above_arena_j, above_arena_tcp, robot_speed, robot_acc);
                     message.object->t_state.state = ONARENA;
                     break;
                 }

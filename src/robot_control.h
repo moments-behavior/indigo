@@ -36,6 +36,7 @@ enum ActionPrimitives {
     PlaceObjectAtThenHome,
     PlaceBallRamp,
     ReplaceObject,
+    ReplaceObjectThenHome,
     UpdateObjectTcp,
     GetPose,
     GoHome
