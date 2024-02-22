@@ -177,6 +177,7 @@ int main(int argc, const char** argv)
             ImGui::Text(get_state_name(trial_data.state));
             ImGui::Text(get_event_name(trial_data.event));
             
+            
            
             ImGui::End();
         }

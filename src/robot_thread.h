@@ -70,16 +70,16 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                 if(trial_data->event==EVT_GRAB_BALLS)
                 {
                     printf("grabbing balls\n");
-                    for (u32 i = 0; i < robot_rig->num_robots; i++) 
-                    {
-                        {
-                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
-                            robot_rig->robots[i].queue->push(GrabBalls);                        
-                            g_robot_state[i] = RobotBusy;
-                        }
+                    // for (u32 i = 0; i < robot_rig->num_robots; i++) 
+                    // {
+                    //     {
+                    //         const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+                    //         robot_rig->robots[i].queue->push(GrabBalls);                        
+                    //         g_robot_state[i] = RobotBusy;
+                    //     }
 
-                    }
-                    wait_to_finish(robot_rig);                    
+                    // }
+                    // wait_to_finish(robot_rig);                    
                     trial_data->state = ST_TRIAL_READY;
                 }
                 break;
@@ -89,6 +89,8 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
             {
                 if(trial_data->event==EVT_SETUP_NEW_SCENE)
                 {
+                    // printf("current state\n");  
+                    // printf("trial: %d, prev_robot: %d, curr robot:%d, chosen robot: %d\n", expt->trial, expt->prev_robot_id, curr->trial[expt->trial].robot_id, expt->robot_id);
                     
                     //bookkeeping previous robot from second trial onwards
                     expt->prev_robot_id = (expt->trial<=0) ? -1 : expt->robot_id;
@@ -104,31 +106,35 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                     expt->ball.y = expt->radius * curr->trial[expt->trial].ball_pos.y; 
 
                     printf("setting up new scene\n");
-                    for (int i = 0; i < robot_rig->num_robots; i++) 
-                    {
-                        {
-                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
-
-                            if(i==expt->robot_id) // place with active robot
-                            {
-                                robot_rig->robots[i].queue->push(GoNeutral);
-                                robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[0] = expt->ball.x;
-                                robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[1] = expt->ball.y;
-                                robot_rig->robots[i].queue->push(GoPlace);
-                                robot_rig->robots[i].queue->push(OpenGripper);                    
-                                robot_rig->robots[i].queue->push(GoNeutral);
-                                robot_rig->robots[i].queue->push(CloseGripper);                    
-                                robot_rig->robots[i].queue->push(GoFold);
-                            }
-                            else  // fold the inactive robot
-                            {
-                                robot_rig->robots[i].queue->push(GoFold);
-                            }
-                            g_robot_state[i] = RobotBusy;
-                        }
-                    }
+                    printf("trial: %d, prev_robot: %d, curr robot:%d, chosen robot: %d\n", expt->trial, expt->prev_robot_id, curr->trial[expt->trial].robot_id, expt->robot_id);
                     
-                    wait_to_finish(robot_rig);
+                    // for (int i = 0; i < robot_rig->num_robots; i++) 
+                    // {
+                    //     {
+                    //         const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+
+                    //         if(i==expt->robot_id) // place with active robot
+                    //         {
+                    //             robot_rig->robots[i].queue->push(GoNeutral);
+                                
+                    //             robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[0] = expt->ball.x;
+                                
+                    //             robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[1] = expt->ball.y;
+                    //             robot_rig->robots[i].queue->push(GoPlace);
+                    //             robot_rig->robots[i].queue->push(OpenGripper);                    
+                    //             robot_rig->robots[i].queue->push(GoNeutral);
+                    //             robot_rig->robots[i].queue->push(CloseGripper);                    
+                    //             robot_rig->robots[i].queue->push(GoFold);
+                    //         }
+                    //         else  // fold the inactive robot
+                    //         {
+                    //             robot_rig->robots[i].queue->push(GoFold);
+                    //         }
+                    //         g_robot_state[i] = RobotBusy;
+                    //     }
+                    // }
+                    
+                    // wait_to_finish(robot_rig);
                     trial_data->event = EVT_WAIT4CMD;
                     trial_data->state = ST_BALL_PLACED;
 
@@ -219,24 +225,24 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                 else if(trial_data->event == EVT_CLEAR_CURRENT_SCENE)
                 {
                     printf("cleaning up current scene\n");
-                    for (int i = 0; i < robot_rig->num_robots; i++) 
-                    {
-                        {
-                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+                    // for (int i = 0; i < robot_rig->num_robots; i++) 
+                    // {
+                    //     {
+                    //         const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
 
-                            if(i==expt->robot_id) // pick with active robot
-                            {
-                                robot_rig->robots[i].queue->push(GoNeutral);
-                                robot_rig->robots[i].queue->push(OpenGripper);     
-                                robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_pick[0] = expt->ball.x;
-                                robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_pick[1] = expt->ball.y;
-                                robot_rig->robots[i].queue->push(GoPick);               
-                                robot_rig->robots[i].queue->push(GoNeutral);
-                            }
-                            g_robot_state[i] = RobotBusy;
-                        }
-                    }
-                    wait_to_finish(robot_rig);
+                    //         if(i==expt->robot_id) // pick with active robot
+                    //         {
+                    //             robot_rig->robots[i].queue->push(GoNeutral);
+                    //             robot_rig->robots[i].queue->push(OpenGripper);     
+                    //             robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_pick[0] = expt->ball.x;
+                    //             robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_pick[1] = expt->ball.y;
+                    //             robot_rig->robots[i].queue->push(GoPick);               
+                    //             robot_rig->robots[i].queue->push(GoNeutral);
+                    //         }
+                    //         g_robot_state[i] = RobotBusy;
+                    //     }
+                    // }
+                    // wait_to_finish(robot_rig);
                     trial_data->event = EVT_WAIT4CMD;
                     trial_data->state = ST_TRIAL_READY;
                 }
