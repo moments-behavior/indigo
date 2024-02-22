@@ -194,6 +194,14 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                     shelter_queue->push(CloseDoor);
                     std::this_thread::sleep_for(std::chrono::milliseconds(10));
                 }
+                else if(trial_data->event == EVT_GIVE_REWARD)
+                {
+                    trial_data->event = EVT_WAIT4CMD;
+                    trial_data->state = ST_ANIMAL_OUT;
+                    shelter_queue->push(GiveReward);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                }
+                
                 break;
             }
 
@@ -207,13 +215,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                     shelter_queue->push(OpenDoor);
                     std::this_thread::sleep_for(std::chrono::milliseconds(10));
                 }
-                else if(trial_data->event == EVT_GIVE_REWARD)
-                {
-                    trial_data->event = EVT_WAIT4CMD;
-                    trial_data->state = ST_ANIMAL_IN;
-                    shelter_queue->push(GiveReward);
-                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
-                }
+                
                 else if(trial_data->event == EVT_CLEAR_CURRENT_SCENE)
                 {
                     printf("cleaning up current scene\n");

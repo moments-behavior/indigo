@@ -447,7 +447,15 @@ int main(int argc, const char** argv)
                 if(ImGui::Button("Close door",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_CLOSE_DOOR;
-                }                
+                }    
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));            
+                reward_info ="reward; " + std::to_string(shelter_state.num_rewards) + " given already";           
+                if(ImGui::Button(reward_info.c_str(),ImVec2(button_width, 0.0f)))
+                {
+                    trial_data.event = EVT_GIVE_REWARD;                    
+                }
+                ImGui::PopStyleColor(1);
+
             }
             else
             {
@@ -462,18 +470,13 @@ int main(int argc, const char** argv)
                 {
                     trial_data.event = EVT_OPEN_DOOR;
                 }
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));            
-                reward_info ="reward; " + std::to_string(shelter_state.num_rewards) + " given already";           
-                if(ImGui::Button(reward_info.c_str(),ImVec2(button_width, 0.0f)))
-                {
-                    trial_data.event = EVT_GIVE_REWARD;                    
-                }
+                
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.1, 0.9, 0.5f));                          
                 if(ImGui::Button("Clear current scene",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_CLEAR_CURRENT_SCENE;
                 }
-                ImGui::PopStyleColor(2);
+                ImGui::PopStyleColor(1);
             }
             else
             {
