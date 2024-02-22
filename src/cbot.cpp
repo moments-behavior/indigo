@@ -88,6 +88,9 @@ int main(int argc, const char** argv)
     load_run2edge(curriculum_file, &curr);
     
     Experiment expt;
+    expt.info = (char*) malloc(512 * sizeof(char));
+    expt.info = "run2edge";
+    
     expt.trial = -1;
     expt.radius = 0.3;
     expt.x_shift = 0.0;
@@ -369,7 +372,9 @@ int main(int argc, const char** argv)
             
             ImGui::Begin("Experiment");
 
-            
+            // ImGui::Button(expt.info);
+            // printf("\n");
+
             //TODO -- maybe replace with a switch block?
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.9f, 0.1, 0.1, 0.5f));
             if(trial_data.state==ST_HW_READY)
@@ -394,11 +399,11 @@ int main(int argc, const char** argv)
                     trial_data.event = EVT_SETUP_NEW_SCENE;        
                 }
                 ImGui::SameLine(0.0f, 10.0f);
-                int tmp_robot_id = (expt.robot_id < 0) ? expt.prev_robot_id : curr.trial[expt.trial+1].robot_id;
+                // int tmp_robot_id = (expt.robot_id < 0) ? expt.prev_robot_id : curr.trial[expt.trial+1].robot_id;
+                // std::cout<<"prev: " << expt.prev_robot_id << " curri: "<< curr.trial[expt.trial+1].robot_id <<std::endl;  
                 std::string trial_info = "#" + std::to_string(expt.trial+1) + " : "
-                                     + std::to_string(curr.angle_list[expt.trial+1]) + "deg, with " 
-                                     + ((tmp_robot_id>0)? "left (" : "right (")
-                                     + robot_rig->robots[tmp_robot_id].name  + ")";   
+                                     + std::to_string(curr.angle_list[expt.trial+1]) + "deg";
+                                                   
                 ImGui::Text(trial_info.c_str());     
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));          
                 if(ImGui::Button("Setup easy scene",ImVec2(button_width, 0.0f)))
@@ -418,9 +423,9 @@ int main(int argc, const char** argv)
                 {
                     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0, 1.0, 1.0, 0.8f));
                     std::string trial_info = "Current: #" + std::to_string(expt.trial) + " : "
-                                            + std::to_string(curr.angle_list[expt.trial]) + "deg, with "                                            
-                                            + ((expt.robot_id>0)? "left (" : "right (")
-                                            + robot_rig->robots[(expt.robot_id)].name + ")";   
+                                            + std::to_string(curr.angle_list[expt.trial]) + "deg";                                            
+                                            // + ((expt.robot_id>0)? "left (" : "right (")
+                                            // + robot_rig->robots[(expt.robot_id)].name + ")";   
                     ImGui::Text(trial_info.c_str());     
                     ImGui::PopStyleColor(1);
                 }
@@ -490,6 +495,7 @@ int main(int argc, const char** argv)
             ImGui::PopStyleColor(1);
                                          
             ImGui::End(); //experiment control
+        
         }
 
         

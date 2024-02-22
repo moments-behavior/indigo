@@ -164,6 +164,7 @@ struct Experiment
     f32 x_shift = 0.0;
     vec2 ball ;
     vec2 easy_pos;
+    char* info;
 
 };
 
