@@ -11,14 +11,13 @@ static double neutral_j[6]      = {1.57080, -1.83260, 1.83260, -1.57080, -1.5708
 static double folded_j[6]       = {1.57080, -2.09440, 2.49582, -5.58505, -1.57080, 0.00000};
 static double pick_top_j[6]     = {-2.21517, -2.40978, 2.41833, -1.57656, -1.56818, -0.64699};
 
-static double delta_z           = 0.02; 
+static double delta_z                   = 0.02; 
 static double delta_jog_tcp_pos         = 0.002;
 static double delta_jog_tcp_rot         = 0.02;
 static double delta_jog_joint           = 0.02;
 
 static f32 robot_speed = 1.25;
 static f32 robot_acc = 1.25; 
-
 
 
 enum ArmRobotState {
@@ -115,10 +114,8 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
 
                             if(i==expt->robot_id) // place with active robot
                             {
-                                robot_rig->robots[i].queue->push(GoNeutral);
-                                
-                                robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[0] = expt->ball.x;
-                                
+                                robot_rig->robots[i].queue->push(GoNeutral);                                
+                                robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[0] = expt->ball.x;                                
                                 robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[1] = expt->ball.y;
                                 robot_rig->robots[i].queue->push(GoPlace);
                                 robot_rig->robots[i].queue->push(OpenGripper);                    

@@ -50,8 +50,7 @@ int main(int argc, const char** argv)
     TSQueue<int> shelter_queue;
 
     // for joystick
-    JoystickState js_state;
-    js_state.port_fd = open(JS_PORT, O_NONBLOCK);    
+    JoystickState js;
 
     mj_context mj_c;
     initialize_mujoco_data(&mj_c);
@@ -113,6 +112,7 @@ int main(int argc, const char** argv)
     bool shelter_offline = false;
     bool robot_dashboard_active = false;
     bool robot_activate = false;
+    bool enable_joystick_input = false;
 
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
@@ -298,6 +298,9 @@ int main(int argc, const char** argv)
                     }
                 } 
                 
+                // joystick
+                init_joystick(&js);
+                js.show_button_events = false;
             }
 
             
@@ -329,12 +332,10 @@ int main(int argc, const char** argv)
 
                 if(ImGui::Button(shelter_state.door_open? "Toggle close":"Toggle open"))
                 {
-                    if(shelter_state.door_open)
-                    {
+                    if(shelter_state.door_open) {
                         shelter_queue.push(CloseDoor);
                     }
-                    else
-                    {
+                    else    {
                         shelter_queue.push(OpenDoor);
                     }                    
                 }
@@ -346,17 +347,19 @@ int main(int argc, const char** argv)
 
             ImGui::Text("x shift distance %1.2f (m)", expt.x_shift);
             char radbtn__x_task_shift_name[50]; 
-            for (int i = 0; i < list_task_x_shift.size(); i++) 
-            {                
+            for (int i = 0; i < list_task_x_shift.size(); i++) {                
                 sprintf(radbtn__x_task_shift_name, "%1.2f", list_task_x_shift[i]); // Convert float to string
                 if(ImGui::RadioButton( radbtn__x_task_shift_name, &id_task_x_shift, i))
                 {
                     expt.x_shift = list_task_x_shift[id_task_x_shift];                    
                 }
-                ImGui::SameLine(0.0f,100.0f);
-            }
-
+                ImGui::SameLine(0.0f,60.0f);
+            }           
             ImGui::NewLine();
+
+            if(js.is_connected)            {
+                ImGui::Checkbox("enable joystick control", &enable_joystick_input);
+            }
                                     
             ImGui::End();
         }
@@ -367,74 +370,87 @@ int main(int argc, const char** argv)
         {
             ImGui::Begin("Experiment");
 
+
             ImGui::Text(expt.info.c_str());
             reward_info ="rewards: " + std::to_string(shelter_state.num_rewards) + " given";                           
             ImGui::Text(reward_info.c_str());
             
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.9f, 0.1, 0.1, 0.5f));
-            if(trial_data.state==ST_HW_READY)
-            {
+
+
+            // poll joystick
+            if(js.is_connected && enable_joystick_input)    {
+                poll_joystick(&js);
+            }
+
+            
+            if(trial_data.state==ST_HW_READY)       {
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                                                   
-                if(ImGui::Button("Get balls",ImVec2(button_width, 0.0f)))
+                if(ImGui::Button("Get balls",ImVec2(button_width, 0.0f)) || (js.evt_queued && js.evt.value == JS_BTN_A))
                 {
                     trial_data.event = EVT_GRAB_BALLS;                
+                    js.evt_queued = false;
+
                 }
                 ImGui::PopStyleColor(1);
             }
 
-            if(trial_data.state==ST_TRIAL_READY)
-            {       
+            if(trial_data.state==ST_TRIAL_READY)    {       
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                                   
-                if(ImGui::Button("Setup new scene",ImVec2(button_width, 0.0f)))
+                if(ImGui::Button("Setup new scene",ImVec2(button_width, 0.0f)) || (js.evt_queued && js.evt.value == JS_BTN_A))
                 {
                     trial_data.event = EVT_SETUP_NEW_SCENE;        
+                    js.evt_queued = false;
                 }
                 ImGui::PopStyleColor(1);
                 ImGui::SameLine(0.0f, 10.0f);
-                if(ImGui::Button("Setup easy scene",ImVec2(button_width, 0.0f)))
+                if(ImGui::Button("Setup easy scene",ImVec2(button_width, 0.0f)) || (js.evt_queued && js.evt.value == JS_BTN_B))
                 {
                     trial_data.event = EVT_SETUP_EASY_SCENE;        
+                    js.evt_queued = false;
                 }
             }
 
 
-            if(trial_data.state==ST_BALL_PLACED)
-            {
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                                                   
-                if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)))
+            if(trial_data.state==ST_BALL_PLACED)    {
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f) );                                                   
+                if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)) || (js.evt_queued && js.evt.value == JS_BTN_A))
                 {
                     trial_data.event = EVT_OPEN_DOOR;                    
+                    js.evt_queued = false;
                 }
                 ImGui::PopStyleColor(1);
             }
             
-            if(trial_data.state==ST_ANIMAL_OUT)
-            {
+            if(trial_data.state==ST_ANIMAL_OUT)     {
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                                                              
-                if(ImGui::Button("Reward", ImVec2(button_width, 0.0f)))
+                if(ImGui::Button("Reward", ImVec2(button_width, 0.0f)) || (js.evt_queued && js.evt.value == JS_BTN_A))
                 {
                     trial_data.event = EVT_GIVE_REWARD;                    
+                    js.evt_queued = false;
                 }
                 ImGui::PopStyleColor(1);
 
-                if(ImGui::Button("Close door",ImVec2(button_width, 0.0f)))
+                if(ImGui::Button("Close door",ImVec2(button_width, 0.0f)) || (js.evt_queued && js.evt.value == JS_BTN_B))
                 {
                     trial_data.event = EVT_CLOSE_DOOR;
+                    js.evt_queued = false;
                 }                  
             }            
 
-            if(trial_data.state==ST_ANIMAL_IN)
-            {
+            if(trial_data.state==ST_ANIMAL_IN)      {
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                                   
-                if(ImGui::Button("Clear current scene",ImVec2(button_width, 0.0f)))
+                if(ImGui::Button("Clear current scene",ImVec2(button_width, 0.0f)) || (js.evt_queued && js.evt.value == JS_BTN_A))
                 {
                     trial_data.event = EVT_CLEAR_CURRENT_SCENE;
+                    js.evt_queued = false;
                 }
                 ImGui::PopStyleColor(1);
                 ImGui::SameLine(0.0f, 10.0f);                
-                if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)))
+                if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)) || (js.evt_queued && js.evt.value == JS_BTN_B))
                 {
                     trial_data.event = EVT_OPEN_DOOR;
+                    js.evt_queued = false;
                 }
             }
             
@@ -447,12 +463,19 @@ int main(int argc, const char** argv)
         render_a_frame(window);
     }
 
+    // cleanup threads
     for (u32 i = 0; i < robot_rig->num_robots; i++) {
         if (robot_rig->robots[i].control_state.activate) {
             robot_rig->robots[i].control_state.activate = false;
             robot_rig->robots[i].thread->join();
         }
     }
+
+    if(shelter_state.activate)
+    {
+        shelter_state.activate = false;
+        shelter_thread.join();
+    }    
 
     if (trial_data.activate) {
         trial_data.activate = false;
