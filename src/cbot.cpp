@@ -85,7 +85,7 @@ int main(int argc, const char** argv)
 
     Curriculum curr;    
     std::string curriculum_file = "config/experiment_curriculum/exp_run2edge.json";
-    load_run2edge(curriculum_file, &curr);
+    load_curriculum(curriculum_file, &curr);
     
     Experiment expt;
     expt.info = (char*) malloc(512 * sizeof(char));

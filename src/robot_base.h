@@ -151,7 +151,6 @@ struct Curriculum
     int* angle_list;
     f32* ball_x_source;
     f32* ball_y_source;
-    int* robot_id_source;
     
 };
 
@@ -332,7 +331,7 @@ std::vector<std::string> string_split(std::string s, std::string delimiter) {
 }
 
 // parse curriculum json file
-void load_run2edge(std::string file_name, Curriculum* curr)
+void load_curriculum(std::string file_name, Curriculum* curr)
 {
     std::ifstream f(file_name);
     json curriculum_json = json::parse(f);
@@ -346,7 +345,6 @@ void load_run2edge(std::string file_name, Curriculum* curr)
     curr->trial_indices = (int*)malloc(sizeof(int) * curr->num_trials);    
     curr->ball_x_source = (f32*)malloc(sizeof(f32) * curr->num_angles);
     curr->ball_y_source = (f32*)malloc(sizeof(f32) * curr->num_angles);
-    curr->robot_id_source = (int*)malloc(sizeof(int) * curr->num_angles);
     curr->angles = (int*)malloc(sizeof(int) * curr->num_angles);
     curr->angle_list = (int*)malloc(sizeof(int) * curr->num_trials);
 
@@ -355,15 +353,14 @@ void load_run2edge(std::string file_name, Curriculum* curr)
         curr->angles[i] = curriculum_json["angles"][i];
         curr->ball_x_source[i] = curriculum_json["ball_x"][i];
         curr->ball_y_source[i] = curriculum_json["ball_y"][i];
-        curr->robot_id_source[i] = curriculum_json["robot_id"][i];
     }
 
     for (int i = 0; i < curr->num_trials; i++) 
     {
         curr->trial_indices[i] = curriculum_json["trial_list"][i];
+        curr->trial[i].robot_id = curriculum_json["robot_list"][i];
         curr->trial[i].ball_pos.x   = curr->ball_x_source[curr->trial_indices[i]%curr->num_angles];
-        curr->trial[i].ball_pos.y   = curr->ball_y_source[curr->trial_indices[i]%curr->num_angles];
-        curr->trial[i].robot_id     = curr->robot_id_source[curr->trial_indices[i]%curr->num_angles];
+        curr->trial[i].ball_pos.y   = curr->ball_y_source[curr->trial_indices[i]%curr->num_angles];        
         
         if(i>0)
         {

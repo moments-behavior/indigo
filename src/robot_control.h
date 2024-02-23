@@ -81,5 +81,4 @@ void gripper_close_async(RobotiqGripper* gripper, ControlState* control_state);
 void gripper_open_sync(RobotiqGripper* gripper, ControlState* control_state, int open_mm);
 std::vector<double> make_path_entry(std::vector<double>& entry_tcp, f32 velocity, f32 acceleration, f32 blend);
 Path create_a_path(std::vector<PathPoint> path_pts);
-void move_arena_obstacle(RTDEControlInterface* robot_control, RobotiqGripper* gripper, ControlState* control_state, std::vector<double>& above_arena_j, std::vector<double>& obstacle_state_0, std::vector<double>& obstacle_state_1, std::vector<double>& out_of_camera_j);
 #endif

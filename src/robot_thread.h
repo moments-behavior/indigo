@@ -2,9 +2,6 @@
 #include "robot_base.h"
 #include "shelter_base.h"
 
-static double above_arena_j[6] = {-1.4784095923053187, -1.4068554204753418, -1.6802167892456055, -1.625397344628805, 1.5698368549346924, 0.07317686080932617};
-static double above_arena_tcp[6] = {-0.1200158426479981, -0.6039734090245398, 0.455254498850331, 0.029321455246183833, -3.13940177664598, 0.0005868283794434585};
-
 // touch training
 static double full_zero_j[6]    = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 
@@ -89,30 +86,28 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
             {
                 if(trial_data->event==EVT_SETUP_NEW_SCENE)
                 {
-                    // printf("current state\n");  
-                    // printf("trial: %d, prev_robot: %d, curr robot:%d, chosen robot: %d\n", expt->trial, expt->prev_robot_id, curr->trial[expt->trial].robot_id, expt->robot_id);
                     
                     //bookkeeping previous robot from second trial onwards
-                    expt->prev_robot_id = (expt->trial<=0) ? -1 : expt->robot_id;
+                    expt->prev_robot_id = curr->trial[expt->trial].prev_robot_id;
                  
                     // next trial
                     expt->trial +=1; 
                     
                     // if next angle is 0, use the same robot as in previous trial, else update
-                    expt->robot_id = (expt->robot_id < 0) ? expt->prev_robot_id : curr->trial[expt->trial].robot_id; 
+                    expt->robot_id = curr->trial[expt->trial].robot_id; 
                  
                     // update ball positions for this trial                                  
                     expt->ball.x = expt->radius * curr->trial[expt->trial].ball_pos.x + expt->x_shift;                   
                     expt->ball.y = expt->radius * curr->trial[expt->trial].ball_pos.y; 
 
                     printf("setting up new scene\n");
-                    // printf("setting up trial: %d, prev_robot: %d, curr robot:%d, chosen robot: %d\n", expt->trial, expt->prev_robot_id, curr->trial[expt->trial].robot_id, expt->robot_id);
-                    // std::string temp_info = "setting up trial: #"   + std::to_string(expt->trial) + " : "
+                    // std::string temp_info = "current trial: #"   + std::to_string(expt->trial) + " : "
                     //                               + std::to_string(curr->angle_list[expt->trial]) + "deg, with " 
                     //                               + ((expt->robot_id>0)? "left (" : "right (")
                     //                               + robot_rig->robots[expt->robot_id].name  + ")";  
-                    // std::cout << temp_info << std::endl;
                     // strncpy(expt->info, temp_info.c_str(),512);                                                    
+                    // printf("expt_info: %s\n", expt->info);
+                    
                     for (int i = 0; i < robot_rig->num_robots; i++) 
                     {
                         {
@@ -252,17 +247,12 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                     trial_data->event = EVT_WAIT4CMD;
                     trial_data->state = ST_TRIAL_READY;
                     
-                    // int tmp_prev_robot_id = expt->robot_id;
-                    // int tmp_robot_id = (expt->robot_id < 0) ? tmp_prev_robot_id : curr->trial[expt->trial+1].robot_id; 
-                    // std::string temp_info = "setting up #"   + std::to_string(expt->trial) + " : "
-                    //                               + std::to_string(curr->angle_list[expt->trial]) + "deg, with " 
-                    //                               + ((expt->robot_id>0)? "left (" : "right (")
-                    //                               + robot_rig->robots[expt->robot_id].name  + ")";  
-                    // std::cout << temp_info << std::endl;
-                    // char* = temp_info.data();
-                    // printf(temp_info)
-                    // strncpy(expt->info, temp_info.c_str(),64);                                                    
-                    // printf("cleaned up current scene\n");
+                    // std::string temp_info = "next trial: #"   + std::to_string(expt->trial+1) + " : "
+                    //                               + std::to_string(curr->angle_list[expt->trial+1]) + "deg, with " 
+                    //                               + ((curr->trial[expt->trial+1].robot_id>0)? "left (" : "right (")
+                    //                               + robot_rig->robots[curr->trial[expt->trial+1].robot_id].name  + ")";  
+                    // strncpy(expt->info, temp_info.c_str(),512);                                                    
+                    // printf("expt_info: %s\n", expt->info);
                     
                 }
                 break;
