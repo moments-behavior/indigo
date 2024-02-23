@@ -48,6 +48,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
 {
     
     printf("Robot manager started.\n");
+    expt->info = "session started";
 
     std::string trial_info;
 
@@ -288,6 +289,8 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                 trial_data->state = ST_IDLE;
                 trial_data->event = EVT_WAIT4CMD;
                 trial_data->activate = false;
+                expt->info = "session ended";
+                
                 return;
                 }
                 

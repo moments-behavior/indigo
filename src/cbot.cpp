@@ -297,11 +297,7 @@ int main(int argc, const char** argv)
                         shelter_state.door_open=true;  
                     }
                 } 
-                else 
-                {
-                    shelter_state.activate = false;
-                    shelter_thread.join();
-                }
+                
             }
 
             
@@ -369,126 +365,85 @@ int main(int argc, const char** argv)
 
         // dock:experiment control
         {
-            
-            
             ImGui::Begin("Experiment");
 
             ImGui::Text(expt.info.c_str());
-            reward_info ="reward; " + std::to_string(shelter_state.num_rewards) + " given already";                           
+            reward_info ="rewards: " + std::to_string(shelter_state.num_rewards) + " given";                           
             ImGui::Text(reward_info.c_str());
             
-            //TODO -- maybe replace with a switch block?
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.9f, 0.1, 0.1, 0.5f));
             if(trial_data.state==ST_HW_READY)
             {
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                                                   
                 if(ImGui::Button("Get balls",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_GRAB_BALLS;                
                 }
-            }
-            else
-            {
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
-                ImGui::Text("Get balls");
                 ImGui::PopStyleColor(1);
             }
 
             if(trial_data.state==ST_TRIAL_READY)
             {       
-                         
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                                   
                 if(ImGui::Button("Setup new scene",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_SETUP_NEW_SCENE;        
                 }
+                ImGui::PopStyleColor(1);
                 ImGui::SameLine(0.0f, 10.0f);
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));          
                 if(ImGui::Button("Setup easy scene",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_SETUP_EASY_SCENE;        
                 }
-                ImGui::PopStyleColor(1);
-            }
-            else
-            {
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
-                ImGui::Text("Setup new scene");
-                ImGui::SameLine(0.0f, 10.0f);
-                ImGui::Text("Setup easy scene");                
-                ImGui::PopStyleColor(1);
             }
 
 
             if(trial_data.state==ST_BALL_PLACED)
             {
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                                                   
                 if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_OPEN_DOOR;                    
                 }
-            }
-            else
-            {
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
-                ImGui::Text("Open door");
                 ImGui::PopStyleColor(1);
             }
-
+            
             if(trial_data.state==ST_ANIMAL_OUT)
             {
-                if(ImGui::Button("Close door",ImVec2(button_width, 0.0f)))
-                {
-                    trial_data.event = EVT_CLOSE_DOOR;
-                }    
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));            
-                reward_info ="reward; " + std::to_string(shelter_state.num_rewards) + " given already";           
-                if(ImGui::Button(reward_info.c_str(),ImVec2(button_width, 0.0f)))
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                                                              
+                if(ImGui::Button("Reward", ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_GIVE_REWARD;                    
                 }
                 ImGui::PopStyleColor(1);
 
-            }
-            else
-            {
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
-                ImGui::Text("Close door");
-                ImGui::Text("reward door");                
-                ImGui::PopStyleColor(1);
-            }
+                if(ImGui::Button("Close door",ImVec2(button_width, 0.0f)))
+                {
+                    trial_data.event = EVT_CLOSE_DOOR;
+                }                  
+            }            
 
             if(trial_data.state==ST_ANIMAL_IN)
             {
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.1, 0.9, 0.5f));                          
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                                   
                 if(ImGui::Button("Clear current scene",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_CLEAR_CURRENT_SCENE;
                 }
                 ImGui::PopStyleColor(1);
-
+                ImGui::SameLine(0.0f, 10.0f);                
                 if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_OPEN_DOOR;
                 }
-                
-                
             }
-            else
-            {
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
-                ImGui::Text("Open door");
-                ImGui::Text("Clear current scene");
-                ImGui::PopStyleColor(1);
-            }
-
+            
             ImGui::PopStyleColor(1);
                                          
             ImGui::End(); //experiment control
         
         }
 
-        
-       
-
-       
         render_a_frame(window);
     }
 
