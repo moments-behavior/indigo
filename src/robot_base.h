@@ -163,7 +163,7 @@ struct Experiment
     f32 x_shift = 0.0;
     vec2 ball ;
     vec2 easy_pos;
-    char* info;
+    std::string info;
 
 };
 
@@ -194,7 +194,7 @@ void initialize_robot(RobotData* robot, const char* name , const char* ip, const
 
     robot->offline_ip = (char*) malloc(64 * sizeof(char));
     strncpy(robot->offline_ip, offline_ip, 64);
-
+/*  */
     robot->control_state.activate = false;
     robot->control_state.offline_mode = false;
     robot->control_state.stop = false;

@@ -88,7 +88,8 @@ int main(int argc, const char** argv)
     load_curriculum(curriculum_file, &curr);
     
     Experiment expt;
-    expt.info = (char*) malloc(512 * sizeof(char));
+    // expt.info = (char*) malloc(100 * sizeof(char));
+    // expt.info = new char[100];
     expt.info = "run2edge";
     
     expt.trial = -1;
@@ -372,9 +373,10 @@ int main(int argc, const char** argv)
             
             ImGui::Begin("Experiment");
 
-            // ImGui::Button(expt.info);
-            // printf("\n");
-
+            ImGui::Text(expt.info.c_str());
+            reward_info ="reward; " + std::to_string(shelter_state.num_rewards) + " given already";                           
+            ImGui::Text(reward_info.c_str());
+            
             //TODO -- maybe replace with a switch block?
             ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.9f, 0.1, 0.1, 0.5f));
             if(trial_data.state==ST_HW_READY)
@@ -399,12 +401,6 @@ int main(int argc, const char** argv)
                     trial_data.event = EVT_SETUP_NEW_SCENE;        
                 }
                 ImGui::SameLine(0.0f, 10.0f);
-                // int tmp_robot_id = (expt.robot_id < 0) ? expt.prev_robot_id : curr.trial[expt.trial+1].robot_id;
-                // std::cout<<"prev: " << expt.prev_robot_id << " curri: "<< curr.trial[expt.trial+1].robot_id <<std::endl;  
-                std::string trial_info = "#" + std::to_string(expt.trial+1) + " : "
-                                     + std::to_string(curr.angle_list[expt.trial+1]) + "deg";
-                                                   
-                ImGui::Text(trial_info.c_str());     
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));          
                 if(ImGui::Button("Setup easy scene",ImVec2(button_width, 0.0f)))
                 {
@@ -416,19 +412,8 @@ int main(int argc, const char** argv)
             {
                 ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
                 ImGui::Text("Setup new scene");
-                ImGui::SameLine(1.5f);
-                
-                
-                if(expt.trial>=0)
-                {
-                    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0, 1.0, 1.0, 0.8f));
-                    std::string trial_info = "Current: #" + std::to_string(expt.trial) + " : "
-                                            + std::to_string(curr.angle_list[expt.trial]) + "deg";                                            
-                                            // + ((expt.robot_id>0)? "left (" : "right (")
-                                            // + robot_rig->robots[(expt.robot_id)].name + ")";   
-                    ImGui::Text(trial_info.c_str());     
-                    ImGui::PopStyleColor(1);
-                }
+                ImGui::SameLine(0.0f, 10.0f);
+                ImGui::Text("Setup easy scene");                
                 ImGui::PopStyleColor(1);
             }
 
@@ -437,8 +422,7 @@ int main(int argc, const char** argv)
             {
                 if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)))
                 {
-                    trial_data.event = EVT_OPEN_DOOR;
-                    
+                    trial_data.event = EVT_OPEN_DOOR;                    
                 }
             }
             else
@@ -467,22 +451,25 @@ int main(int argc, const char** argv)
             {
                 ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1, 0.1, 0.5f));
                 ImGui::Text("Close door");
+                ImGui::Text("reward door");                
                 ImGui::PopStyleColor(1);
             }
 
             if(trial_data.state==ST_ANIMAL_IN)
             {
-                if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)))
-                {
-                    trial_data.event = EVT_OPEN_DOOR;
-                }
-                
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.1, 0.9, 0.5f));                          
                 if(ImGui::Button("Clear current scene",ImVec2(button_width, 0.0f)))
                 {
                     trial_data.event = EVT_CLEAR_CURRENT_SCENE;
                 }
                 ImGui::PopStyleColor(1);
+
+                if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)))
+                {
+                    trial_data.event = EVT_OPEN_DOOR;
+                }
+                
+                
             }
             else
             {

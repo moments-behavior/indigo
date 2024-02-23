@@ -67,6 +67,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                 if(trial_data->event==EVT_GRAB_BALLS)
                 {
                     printf("grabbing balls\n");
+                    expt->info = "grabbing balls";
                     for (u32 i = 0; i < robot_rig->num_robots; i++) 
                     {
                         {
@@ -101,12 +102,10 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                     expt->ball.y = expt->radius * curr->trial[expt->trial].ball_pos.y; 
 
                     printf("setting up new scene\n");
-                    // std::string temp_info = "current trial: #"   + std::to_string(expt->trial) + " : "
-                    //                               + std::to_string(curr->angle_list[expt->trial]) + "deg, with " 
-                    //                               + ((expt->robot_id>0)? "left (" : "right (")
-                    //                               + robot_rig->robots[expt->robot_id].name  + ")";  
-                    // strncpy(expt->info, temp_info.c_str(),512);                                                    
-                    // printf("expt_info: %s\n", expt->info);
+                    expt->info = "current trial: #" + std::to_string(expt->trial) + " : "
+                                                    + std::to_string(curr->angle_list[expt->trial]) + "deg, with " 
+                                                    + ((expt->robot_id>0)? "left (" : "right (")
+                                                    + robot_rig->robots[expt->robot_id].name  + ")";  
                     
                     for (int i = 0; i < robot_rig->num_robots; i++) 
                     {
@@ -247,13 +246,11 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                     trial_data->event = EVT_WAIT4CMD;
                     trial_data->state = ST_TRIAL_READY;
                     
-                    // std::string temp_info = "next trial: #"   + std::to_string(expt->trial+1) + " : "
-                    //                               + std::to_string(curr->angle_list[expt->trial+1]) + "deg, with " 
-                    //                               + ((curr->trial[expt->trial+1].robot_id>0)? "left (" : "right (")
-                    //                               + robot_rig->robots[curr->trial[expt->trial+1].robot_id].name  + ")";  
-                    // strncpy(expt->info, temp_info.c_str(),512);                                                    
-                    // printf("expt_info: %s\n", expt->info);
-                    
+                    expt->info = "next trial: #"    + std::to_string(expt->trial+1) + " : "
+                                                    + std::to_string(curr->angle_list[expt->trial+1]) + "deg, with " 
+                                                    + ((curr->trial[expt->trial+1].robot_id>0)? "left (" : "right (")
+                                                    + robot_rig->robots[curr->trial[expt->trial+1].robot_id].name  + ")";  
+                   
                 }
                 break;
             }
