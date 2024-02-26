@@ -381,7 +381,7 @@ int main(int argc, const char** argv)
             //     ImGui::SameLine(0.0f,60.0f);
             // }           
             
-            ImGui::NewLine();
+            // ImGui::NewLine();
             ImGui::NewLine();
 
             ping_joystick(&js);
@@ -506,18 +506,28 @@ int main(int argc, const char** argv)
             }            
 
             if(trial_data.state==ST_ANIMAL_IN)      {
+
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.1, 0.5f));                                   
-                if(ImGui::Button("Clear current scene",ImVec2(button_width, 0.0f)) || (js.evt_queued && js.btn_id == JS_BTN_A))
+                if(ImGui::Button("Clear + Setup next scene",ImVec2(button_width, 0.0f)) || (js.evt_queued && js.btn_id == JS_BTN_A))
                 {
-                    trial_data.event = EVT_CLEAR_CURRENT_SCENE;
+                    trial_data.event = EVT_CLEAR_FOR_NEXT_TRIAL;
                     js.evt_queued = false;
                     js.btn_id = JS_BTN_NULL;
                 }
                 ImGui::PopStyleColor(1);
-                ImGui::SameLine(0.0f, 10.0f);                
-                
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.9f, 0.1, 0.1, 0.5f));                
-                if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)) || (js.evt_queued && js.btn_id == JS_BTN_B))
+                ImGui::SameLine(0.0f, 10.0f);
+
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.9f, 0.1, 0.1, 0.5f)); 
+                if(ImGui::Button("Clear + Setup easy scene",ImVec2(button_width, 0.0f)) || (js.evt_queued && js.btn_id == JS_BTN_B))
+                {
+                    trial_data.event = EVT_CLEAR_FOR_EASY_TRIAL;
+                    js.evt_queued = false;
+                    js.btn_id = JS_BTN_NULL;
+                }
+                ImGui::PopStyleColor(1);
+               
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.1f, 0.9, 0.9, 0.5f));                 
+                if(ImGui::Button("Open door",ImVec2(button_width, 0.0f)) || (js.evt_queued && js.btn_id == JS_BTN_X))
                 {
                     trial_data.event = EVT_OPEN_DOOR;
                     js.evt_queued = false;

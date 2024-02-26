@@ -219,7 +219,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                     }
                     std::this_thread::sleep_for(std::chrono::milliseconds(10));
                 }
-                
+            
                 break;
             }
 
@@ -257,6 +257,74 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                     wait_to_finish(robot_rig);
                     trial_data->event = EVT_WAIT4CMD;
                     trial_data->state = ST_TRIAL_READY;
+                    
+                    expt->info = "next trial: #"    + std::to_string(expt->trial+1) + " : "
+                                                    + std::to_string(curr->angle_list[expt->trial+1]) + "deg, with " 
+                                                    + ((curr->trial[expt->trial+1].robot_id>0)? "left (" : "right (")
+                                                    + robot_rig->robots[curr->trial[expt->trial+1].robot_id].name  + ")";  
+                   
+                }
+                
+                else if(trial_data->event == EVT_CLEAR_FOR_NEXT_TRIAL)
+                {
+                    printf("cleaning up current scene\n");
+                    for (int i = 0; i < robot_rig->num_robots; i++) 
+                    {
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+
+                            if(i==expt->robot_id) // pick with active robot
+                            {
+                                robot_rig->robots[i].queue->push(GoNeutral);
+                                robot_rig->robots[i].queue->push(OpenGripper);     
+                                robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_pick[0] = expt->ball.x;
+                                robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_pick[1] = expt->ball.y;
+                                robot_rig->robots[i].queue->push(GoPick);               
+                                robot_rig->robots[i].queue->push(GoNeutral);
+                            }
+                            g_robot_state[i] = RobotBusy;
+                        }
+                    }
+                    wait_to_finish(robot_rig);
+
+
+                    trial_data->event = EVT_WAIT4CMD;
+                    trial_data->state = ST_TRIAL_READY;
+                    trial_data->event = EVT_SETUP_NEW_SCENE;
+                    
+                    expt->info = "next trial: #"    + std::to_string(expt->trial+1) + " : "
+                                                    + std::to_string(curr->angle_list[expt->trial+1]) + "deg, with " 
+                                                    + ((curr->trial[expt->trial+1].robot_id>0)? "left (" : "right (")
+                                                    + robot_rig->robots[curr->trial[expt->trial+1].robot_id].name  + ")";  
+                   
+                }
+
+                else if(trial_data->event == EVT_CLEAR_FOR_EASY_TRIAL)
+                {
+                    printf("cleaning up current scene\n");
+                    for (int i = 0; i < robot_rig->num_robots; i++) 
+                    {
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+
+                            if(i==expt->robot_id) // pick with active robot
+                            {
+                                robot_rig->robots[i].queue->push(GoNeutral);
+                                robot_rig->robots[i].queue->push(OpenGripper);     
+                                robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_pick[0] = expt->ball.x;
+                                robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_pick[1] = expt->ball.y;
+                                robot_rig->robots[i].queue->push(GoPick);               
+                                robot_rig->robots[i].queue->push(GoNeutral);
+                            }
+                            g_robot_state[i] = RobotBusy;
+                        }
+                    }
+                    wait_to_finish(robot_rig);
+
+
+                    trial_data->event = EVT_WAIT4CMD;
+                    trial_data->state = ST_TRIAL_READY;
+                    trial_data->event = EVT_SETUP_EASY_SCENE;
                     
                     expt->info = "next trial: #"    + std::to_string(expt->trial+1) + " : "
                                                     + std::to_string(curr->angle_list[expt->trial+1]) + "deg, with " 
@@ -386,6 +454,7 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     go_to_input_j(&robot_control, &robot_receive, &robot->control_state, neutral_j, robot_speed_j, robot_acc);
                     go_to_input_j(&robot_control, &robot_receive, &robot->control_state, home_j, robot_speed_j, robot_acc);
                     gripper.move(140);
+                    // gripper.open_async(&robot->control_state, 140);
                     go_to_input_j(&robot_control, &robot_receive, &robot->control_state, pick_top_j, robot_speed_j, robot_acc);
                     
                     double target_tcp[6]{0.0}; 
@@ -412,14 +481,13 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 case GoPick:
                 {
                     go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, &robot->target_robot_pose_info, robot_speed_l, robot_acc,0);
-                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
                     gripper.close_async(&robot->control_state);
                     break;
                 }                
                 case GoPlace:
                 {
                     go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, &robot->target_robot_pose_info, robot_speed_l, robot_acc,1);
-                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                    std::this_thread::sleep_for(std::chrono::milliseconds(250));
                     gripper.move(140);
                     break;
                 }

@@ -151,6 +151,24 @@ void gripper_close_async(RobotiqGripper* gripper, ControlState* control_state)
     print_status(gripper->objectDetectionStatus());
 }
 
+void gripper_open_async(RobotiqGripper* gripper, ControlState* control_state, int open_mm)
+{
+    // gripper close
+    gripper->move(open_mm);
+    while (gripper->waitForMotionComplete())
+    {
+        if (!control_state->stop) 
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        } else 
+        {
+            return;
+        }
+    }
+    print_status(gripper->waitForMotionComplete());
+}
+
+
 void gripper_open_sync(RobotiqGripper* gripper, ControlState* control_state, int open_mm)
 {
     gripper->move(open_mm);

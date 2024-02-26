@@ -14,6 +14,7 @@ public:
     void toggle();
     void close_async(ControlState* control_state);
     void open_sync(ControlState* control_state, int open_mm);
+    void open_async(ControlState* control_state, int open_mm);
     int gripper_unnormalized(f32 x);
     f32 getCurrentPosition();
 private:
