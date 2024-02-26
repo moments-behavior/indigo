@@ -5,7 +5,7 @@
   </option>
 
   <include file="two_ur5e.xml"/>
-  <include file="ball_grab_two.xml"/>
+  <!-- <include file="ball_grab_two.xml"/> -->
 
   <visual>
     <headlight diffuse="1.0 1.0 1.0"  ambient="0.3 0.3 0.3" specular="0 0 0"/>

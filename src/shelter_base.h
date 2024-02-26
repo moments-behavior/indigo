@@ -14,6 +14,10 @@
 
 using namespace std::chrono;
 
+#define REW_1X 1
+#define REW_2X 2
+#define REW_5X 5
+
 
 struct ShelterState {
     bool activate = false;
@@ -21,7 +25,7 @@ struct ShelterState {
     bool door_open = true;
     bool is_calib_mode = false;
     int num_rewards = 0;
-    int reward_multipliers[3] = {2, 3, 5};
+    int reward_multiplier_list[3] = {2, 3, 5};
     int test_delay_input_ms = 120;
     int calibrated_delay_input_ms = 150;
 };

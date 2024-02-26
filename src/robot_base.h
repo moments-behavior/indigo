@@ -116,6 +116,8 @@ enum ExpEvents
     EVT_SETUP_NEW_SCENE,
     EVT_SETUP_EASY_SCENE,
     EVT_CLEAR_CURRENT_SCENE,
+    EVT_CLEAR_FOR_NEXT_TRIAL,
+    EVT_CLEAR_FOR_EASY_TRIAL,
     EVT_OPEN_DOOR,
     EVT_CLOSE_DOOR,
     EVT_GIVE_REWARD,
@@ -151,7 +153,6 @@ struct Curriculum
     int* angle_list;
     f32* ball_x_source;
     f32* ball_y_source;
-    int* robot_id_source;
     
 };
 
@@ -160,10 +161,12 @@ struct Experiment
     int trial;
     int robot_id;
     int prev_robot_id;
+    int reward_multiplier = 1;
     f32 radius = 0.0;
     f32 x_shift = 0.0;
     vec2 ball ;
     vec2 easy_pos;
+    std::string info;
 
 };
 
@@ -194,7 +197,7 @@ void initialize_robot(RobotData* robot, const char* name , const char* ip, const
 
     robot->offline_ip = (char*) malloc(64 * sizeof(char));
     strncpy(robot->offline_ip, offline_ip, 64);
-
+/*  */
     robot->control_state.activate = false;
     robot->control_state.offline_mode = false;
     robot->control_state.stop = false;
@@ -331,7 +334,7 @@ std::vector<std::string> string_split(std::string s, std::string delimiter) {
 }
 
 // parse curriculum json file
-void load_run2edge(std::string file_name, Curriculum* curr)
+void load_curriculum(std::string file_name, Curriculum* curr)
 {
     std::ifstream f(file_name);
     json curriculum_json = json::parse(f);
@@ -345,7 +348,6 @@ void load_run2edge(std::string file_name, Curriculum* curr)
     curr->trial_indices = (int*)malloc(sizeof(int) * curr->num_trials);    
     curr->ball_x_source = (f32*)malloc(sizeof(f32) * curr->num_angles);
     curr->ball_y_source = (f32*)malloc(sizeof(f32) * curr->num_angles);
-    curr->robot_id_source = (int*)malloc(sizeof(int) * curr->num_angles);
     curr->angles = (int*)malloc(sizeof(int) * curr->num_angles);
     curr->angle_list = (int*)malloc(sizeof(int) * curr->num_trials);
 
@@ -354,15 +356,14 @@ void load_run2edge(std::string file_name, Curriculum* curr)
         curr->angles[i] = curriculum_json["angles"][i];
         curr->ball_x_source[i] = curriculum_json["ball_x"][i];
         curr->ball_y_source[i] = curriculum_json["ball_y"][i];
-        curr->robot_id_source[i] = curriculum_json["robot_id"][i];
     }
 
     for (int i = 0; i < curr->num_trials; i++) 
     {
         curr->trial_indices[i] = curriculum_json["trial_list"][i];
+        curr->trial[i].robot_id = curriculum_json["robot_list"][i];
         curr->trial[i].ball_pos.x   = curr->ball_x_source[curr->trial_indices[i]%curr->num_angles];
-        curr->trial[i].ball_pos.y   = curr->ball_y_source[curr->trial_indices[i]%curr->num_angles];
-        curr->trial[i].robot_id     = curr->robot_id_source[curr->trial_indices[i]%curr->num_angles];
+        curr->trial[i].ball_pos.y   = curr->ball_y_source[curr->trial_indices[i]%curr->num_angles];        
         
         if(i>0)
         {
