@@ -159,6 +159,7 @@ struct Experiment
     int trial;
     int robot_id;
     int prev_robot_id;
+    int reward_multiplier = 1;
     f32 radius = 0.0;
     f32 x_shift = 0.0;
     vec2 ball ;

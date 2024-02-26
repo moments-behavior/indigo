@@ -8,7 +8,7 @@ static double full_zero_j[6]    = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 // for pick and place
 static double home_j[6]      = {0, -1.83260, 1.83260, -1.57080, -1.57080, 0.00000};
 static double neutral_j[6]      = {1.57080, -1.83260, 1.83260, -1.57080, -1.57080, 0.00000};
-#static double folded_j[6]       = {1.57080, -2.09440, 2.49582, -5.58505, -1.57080, 0.00000};
+// static double folded_j[6]       = {1.57080, -2.09440, 2.49582, -5.58505, -1.57080, 0.00000};
 static double folded_j[6]       = {1.57080, -2.56511,1.97901,-0.984741,-1.57080, 0.0};
 static double pick_top_j[6]     = {-2.21517, -2.40978, 2.41833, -1.57656, -1.56818, -0.64699};
 
@@ -17,7 +17,8 @@ static double delta_jog_tcp_pos         = 0.002;
 static double delta_jog_tcp_rot         = 0.02;
 static double delta_jog_joint           = 0.02;
 
-static f32 robot_speed = 1.25;
+static f32 robot_speed_j = 1.75;
+static f32 robot_speed_l = 1.25;
 static f32 robot_acc = 1.25; 
 
 
@@ -203,7 +204,19 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                 {
                     trial_data->event = EVT_WAIT4CMD;
                     trial_data->state = ST_ANIMAL_OUT;
-                    shelter_queue->push(GiveReward);
+                    switch (expt->reward_multiplier)    {
+                        case REW_1X:
+                            shelter_queue->push(GiveReward);
+                            break;
+                        case REW_2X:
+                            shelter_queue->push(GiveReward_Mult1);
+                            break;
+                        case REW_5X:
+                            shelter_queue->push(GiveReward_Mult3);
+                            break;
+
+                        expt->reward_multiplier = REW_1X;
+                    }
                     std::this_thread::sleep_for(std::chrono::milliseconds(10));
                 }
                 
@@ -354,26 +367,26 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 }
                 case GoHome:
                 {
-                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, home_j, robot_speed, robot_acc);
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, home_j, robot_speed_j, robot_acc);
                     break;
                 }
                 case GoNeutral:
                 {
-                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, neutral_j, robot_speed, robot_acc);
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, neutral_j, robot_speed_j, robot_acc);
                     break;
                 }
                 case GoFold:
                 {
-                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, folded_j, robot_speed, robot_acc);
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, folded_j, robot_speed_j, robot_acc);
                     break;
                 }
                 case GrabBalls:
                 {
                     // neutral --> home --> release gripper --> pick top --> descend --> close gripper --> pick top --> neutral
-                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, neutral_j, robot_speed, robot_acc);
-                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, home_j, robot_speed, robot_acc);
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, neutral_j, robot_speed_j, robot_acc);
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, home_j, robot_speed_j, robot_acc);
                     gripper.move(140);
-                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, pick_top_j, robot_speed, robot_acc);
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, pick_top_j, robot_speed_j, robot_acc);
                     
                     double target_tcp[6]{0.0}; 
                     for (int i = 0; i < 6; i++)
@@ -382,11 +395,11 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     }
                     
                     target_tcp[2] = 0.012;
-                    go_to_input_tcp(&robot_control, &robot_receive, &robot->control_state, target_tcp, robot_speed, robot_acc);
+                    go_to_input_tcp(&robot_control, &robot_receive, &robot->control_state, target_tcp, robot_speed_l, robot_acc);
                     gripper.close_async(&robot->control_state);
                     
-                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, pick_top_j, robot_speed, robot_acc);
-                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, neutral_j, robot_speed, robot_acc);
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, pick_top_j, robot_speed_j, robot_acc);
+                    go_to_input_j(&robot_control, &robot_receive, &robot->control_state, neutral_j, robot_speed_j, robot_acc);
                     break;
 
                 }
@@ -398,14 +411,14 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 }                
                 case GoPick:
                 {
-                    go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, &robot->target_robot_pose_info, robot_speed, robot_acc,0);
+                    go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, &robot->target_robot_pose_info, robot_speed_l, robot_acc,0);
                     std::this_thread::sleep_for(std::chrono::milliseconds(500));
                     gripper.close_async(&robot->control_state);
                     break;
                 }                
                 case GoPlace:
                 {
-                    go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, &robot->target_robot_pose_info, robot_speed, robot_acc,1);
+                    go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, &robot->target_robot_pose_info, robot_speed_l, robot_acc,1);
                     std::this_thread::sleep_for(std::chrono::milliseconds(500));
                     gripper.move(140);
                     break;
@@ -416,7 +429,7 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 {
                     std::cout << "GoToTargetPoseWrtRig" << std::endl;
                     vec3 target_tcp_wrt_rig = {robot->target_robot_pose_info.tcp_wrt_rig[0], robot->target_robot_pose_info.tcp_wrt_rig[1], robot->target_robot_pose_info.tcp_wrt_rig[2]};
-                    go_to_target_pose_wrt_rig(&robot_control, &robot_receive, &robot->transforms, &robot->control_state, target_tcp_wrt_rig, robot_speed, robot_acc);
+                    go_to_target_pose_wrt_rig(&robot_control, &robot_receive, &robot->transforms, &robot->control_state, target_tcp_wrt_rig, robot_speed_l, robot_acc);
                     break;
                 }
                 

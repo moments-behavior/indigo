@@ -76,7 +76,7 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
             {
                 if (!shelter_state->stop) {                                        
                     ssize_t bytesWritten = write(serialPort, &ch_GIVE_REWARD_MULT_1, 1);
-                    shelter_state->num_rewards += shelter_state->reward_multipliers[0]; ;
+                    shelter_state->num_rewards += shelter_state->reward_multiplier_list[0]; ;
                 }
             }
 
@@ -84,7 +84,7 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
             {
                 if (!shelter_state->stop) {                                        
                     ssize_t bytesWritten = write(serialPort, &ch_GIVE_REWARD_MULT_2, 1);
-                    shelter_state->num_rewards += shelter_state->reward_multipliers[1];
+                    shelter_state->num_rewards += shelter_state->reward_multiplier_list[1];
                 }
             }
 
@@ -92,7 +92,7 @@ void shelter_process(ShelterState* shelter_state,TSQueue<int>* queue)
             {
                 if (!shelter_state->stop) {                                        
                     ssize_t bytesWritten = write(serialPort, &ch_GIVE_REWARD_MULT_3, 1);
-                    shelter_state->num_rewards += shelter_state->reward_multipliers[2];
+                    shelter_state->num_rewards += shelter_state->reward_multiplier_list[2];
                 }
             }
 
