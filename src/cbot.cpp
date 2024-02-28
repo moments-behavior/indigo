@@ -83,7 +83,8 @@ int main(int argc, const char** argv)
 
     load_robot_configs(robot_rig, "config/2c349_robots2");
     Curriculum exp_curr;
-    generate_curriculum_object_state(&exp_curr);
+    // generate_curriculum_object_state_pangpang(&exp_curr);
+    generate_curriculum_object_state_xiaoxiao(&exp_curr);
 
     TrialData trial_data;
     bool show_debug_window = false;
@@ -214,16 +215,16 @@ int main(int argc, const char** argv)
                     for (int i=0; i<3; i++) {
                         mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c, false);
                         mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c, false);
-                        mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
+                        // mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
                     }
                 } else {
                     trial_update_mj_objects(robot_rig, &exp_curr.trials[trial_data.which_trial], &mj_c);
 
-                    // set mocap wedge
-                    // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
-                    // d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
-                    // d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
-                    // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
+                //     // set mocap wedge
+                //     // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
+                //     // d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
+                //     // d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
+                //     // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
                 }
             }
             

@@ -161,6 +161,7 @@ void initialize_mujoco_object(RigidObject *rigid_object, mj_context *mj_c, int r
     rigid_object->t_state.state = OFFARENA;
     rigid_object->mocap = false;
     rigid_object->mju_id = robot_id * 7 + object_type_offset;
+    std::cout << rigid_object->mju_id << std::endl;
     for (int i = 0; i < 7; i++)
     {
         rigid_object->initial_pose[i] = mj_c->d->qpos[rigid_object->mju_id + i];
@@ -375,7 +376,7 @@ vec3 get_ball_drop_ramp_world(f32 fz, vec3 ramp_pos, f32 ramp_rz)
     print_vec(ball_drop_pos);
     printf("\n");
 
-    f32 height_offset = 19.5 + 12 + 25;
+    f32 height_offset = 19.5 + 12 + 28; // 3mm higher
     ball_drop_pos.z += height_offset;
     return ball_drop_pos;
 }
@@ -390,12 +391,16 @@ void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData *robot
     robot_tcp->rz = ramp_rz_robot;
 }
 
-void set_next_ramp_ball_tcp(RigidObject* ramp, RigidObject* ball, ObjectVariables* next_ramp_state_v, ObjectVariables* ball_state_v, RobotData *robot_data)
+void set_next_ramp_tcp(RigidObject* ramp, ObjectVariables* next_ramp_state_v, RobotData *robot_data)
 {
     set_robot_ramp_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz, robot_data, &ramp->robot_tcp);
     ramp->t_state.xyz = next_ramp_state_v->xyz;
     ramp->t_state.rz = next_ramp_state_v->rz;
-    set_ramp_ball_drop_tcp(ball_state_v->xyz.z, next_ramp_state_v->xyz, next_ramp_state_v->rz, robot_data, &ball->robot_tcp, ramp->robot_tcp.rz);
+}
+
+void set_next_ramp_ball_tcp(RigidObject* ramp, RigidObject* ball, ObjectVariables* ball_state_v, RobotData *robot_data)
+{
+    set_ramp_ball_drop_tcp(ball_state_v->xyz.z, ramp->t_state.xyz, ramp->t_state.rz, robot_data, &ball->robot_tcp, ramp->robot_tcp.rz);
 }
 
 void set_next_obstacle_tcp(RigidObject* obstacle, ObjectVariables* next_object_state_v, RobotData *robot_data)
@@ -418,6 +423,8 @@ void mj_objects_to_initial_pose(RigidObject *object, mj_context *mj_c, bool zero
     {
         pose_new_wedge[j] = object->initial_pose[j];
     }
+    std::cout << object->mju_id << std::endl;
+    std::cout << object->mju_id_qv << std::endl;
     mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
 
     if (zero_qvel)
@@ -447,33 +454,37 @@ void mj_ball_update(RigidObject *ball, ObjectVariables *ramp_variables, ObjectVa
 {
     mj_objects_to_initial_pose(ball, mj_c, true);
 
-    if (object_variables->state == ONRAMP) {
-        // object variable is relative to ramp, depends on the height 
-        vec3 ball_drop_rig_space = get_ball_drop_ramp_world(object_variables->xyz.z, ramp_variables->xyz, ramp_variables->rz);
-        vec3 mujoco_object_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, ball_drop_rig_space);
-        mjtNum z_axis[3] = {0, 0, 1};
-        mjtNum new_wedge_pos[3] = {mujoco_object_loc.x / 1000, mujoco_object_loc.y / 1000, mujoco_object_loc.z / 1000};
-        mjtNum new_wedge_quat[4];
-        mju_axisAngle2Quat(new_wedge_quat, z_axis, object_variables->rz - 3.14159);
-        mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
-        mju_copy(&mj_c->d->qpos[ball->mju_id], pose_new_wedge, 7);
-    }
+    // if (object_variables->state == ONRAMP) {
+    //     // object variable is relative to ramp, depends on the height 
+    //     vec3 ball_drop_rig_space = get_ball_drop_ramp_world(object_variables->xyz.z, ramp_variables->xyz, ramp_variables->rz);
+    //     vec3 mujoco_object_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, ball_drop_rig_space);
+    //     mjtNum z_axis[3] = {0, 0, 1};
+    //     mjtNum new_wedge_pos[3] = {mujoco_object_loc.x / 1000, mujoco_object_loc.y / 1000, mujoco_object_loc.z / 1000};
+    //     mjtNum new_wedge_quat[4];
+    //     mju_axisAngle2Quat(new_wedge_quat, z_axis, object_variables->rz - 3.14159);
+    //     mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
+    //     mju_copy(&mj_c->d->qpos[ball->mju_id], pose_new_wedge, 7);
+    // }
 }
 
 
 void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial, mj_context *mj_c)
 {
+    std::cout << "mj_object_ramps" << std::endl;
     for (int i = 0; i < 3; i++) {
         mj_object_type_update(&robot_rig->ramps[i], &trial->ramps[i], mj_c);
     }
 
+    std::cout << "mj_object_obstacle" << std::endl;
     for (int i = 0; i < 3; i++) {
         mj_object_type_update(&robot_rig->obstacles[i], &trial->obstacles[i], mj_c);
     }
 
-    for (int i = 0; i < 3; i++) {
-        mj_ball_update(&robot_rig->balls[i], &trial->ramps[i], &trial->balls[i], mj_c);
-    }
+    std::cout << "mj_object_balls" << std::endl;
+    // for (int i = 0; i < 3; i++) {
+    //     mj_ball_update(&robot_rig->balls[i], &trial->ramps[i], &trial->balls[i], mj_c);
+    // }
+    std::cout << "Done" << std::endl;
 }
 
 #endif

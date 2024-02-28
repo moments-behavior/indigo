@@ -57,7 +57,7 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
     robot_rig->obstacles = (RigidObject *)malloc(sizeof(RigidObject) * 3);
 
     int ramp_offset = get_object_mj_offset(mj_c, "wedge_jnt_b");
-    
+    std::cout << "ramp" << std::endl;
     initialize_mujoco_object(&robot_rig->ramps[0], mj_c, 0, ramp_offset);
     initialize_mujoco_object(&robot_rig->ramps[1], mj_c, 1, ramp_offset);
     initialize_mujoco_object(&robot_rig->ramps[2], mj_c, 2, ramp_offset);
@@ -67,6 +67,7 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
         }    
     }
 
+    std::cout << "obstacle" << std::endl;
     int obstacle_offset = ramp_offset + 3 * 7;
     initialize_mujoco_object(&robot_rig->obstacles[0], mj_c, 0, obstacle_offset);
     initialize_mujoco_object(&robot_rig->obstacles[1], mj_c, 1, obstacle_offset);
@@ -77,6 +78,7 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
         }    
     }
 
+    std::cout << "ball" << std::endl;
     int ball_offset = ramp_offset + 6 * 7;
     initialize_mujoco_object(&robot_rig->balls[0], mj_c, 0, ball_offset);
     initialize_mujoco_object(&robot_rig->balls[1], mj_c, 1, ball_offset);
@@ -131,7 +133,9 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                     
                     if (current_state_v->state == OFFARENA && next_state_v->state == ONARENA) {
                         // add object to arena
-                        set_next_ramp_ball_tcp(&ramps[i], &balls[i], next_state_v, &trial->balls[i], &robot_rig->robots[i]);
+                        set_next_ramp_tcp(&ramps[i], next_state_v, &robot_rig->robots[i]);                        
+                        set_next_ramp_ball_tcp(&ramps[i], &balls[i], &trial->balls[i], &robot_rig->robots[i]);
+
                         ball_drop_id = i;
                         {
                             const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
@@ -160,7 +164,8 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                     } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
                         if (object_moved(current_state_v, next_state_v)) {
                             // replace object
-                            set_next_ramp_ball_tcp(&ramps[i], &balls[i], next_state_v, &trial->balls[i], &robot_rig->robots[i]);
+                            set_next_ramp_tcp(&ramps[i], next_state_v, &robot_rig->robots[i]);                        
+                            set_next_ramp_ball_tcp(&ramps[i], &balls[i], &trial->balls[i], &robot_rig->robots[i]);
                             {
                                 const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
                                 action = {ReplaceObject, &ramps[i]};
@@ -261,11 +266,11 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                 // // get the idle robot to drop a ball
                 std::vector<int> idle_robot;
                 for (uint i = 0; i<3; i++) {
-                    if (i != ball_drop_id) {
+                    if (balls[i].t_state.state == ONARENA) {
                         idle_robot.push_back(i);
                     }
                 }
-                int select_idx = rand() % 2;
+                int select_idx = rand() % idle_robot.size();
                 int which_robot = idle_robot[select_idx];
                 // need to update ball tcp 
                 set_next_ball_tcp(&balls[which_robot], &trial->balls[which_robot], &robot_rig->robots[which_robot]);
