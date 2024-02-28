@@ -371,7 +371,7 @@ void load_curriculum(std::string file_name, Curriculum* curr)
         }
         else
         {
-            curr->trial[i].prev_robot_id = -1;
+            curr->trial[i].prev_robot_id = curr->trial[0].robot_id;
         }
         curr->angle_list[i]= curr->angles[curr->trial_indices[i]%curr->num_angles];
         std::cout << "trial " << i << " angle: " << curr->angle_list[i] << ", robot:" << curr->trial[i].robot_id << std::endl;

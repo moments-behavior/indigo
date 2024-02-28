@@ -150,20 +150,14 @@ void jog_joints(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot
 
 void go_to_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, RobotTransforms *tf, RobotPoseInfo *robot_pose_info, f32 robot_speed, f32 robot_acc,int place_flag)
 {   
-    // calculate the ball position in base space
+    // calculate the ball position in base space from rig space
     vec3 ball_pos_rig;
-    if(place_flag)
-    {    
-        ball_pos_rig = {robot_pose_info->tcp_wrt_rig_place[0],robot_pose_info->tcp_wrt_rig_place[1],0.0};
-    }
-    else
-    {
+    if(place_flag)      
+        ball_pos_rig = {robot_pose_info->tcp_wrt_rig_place[0],robot_pose_info->tcp_wrt_rig_place[1],0.0};    
+    else    
         ball_pos_rig = {robot_pose_info->tcp_wrt_rig_pick[0],robot_pose_info->tcp_wrt_rig_pick[1],0.0};
-    }
+    
     std::cout << "going to ball at: " << ball_pos_rig.x << " " << ball_pos_rig.y << " " << ball_pos_rig.z << std::endl;
-
-
-    // vec3 ball_pos_rig = {balls[0].rig_position.x, balls[0].rig_position.y, balls[0].rig_position.z};
     vec3 ball_pos_base = point_rig2base(tf,ball_pos_rig);
     
     // query the tcp pose
@@ -195,25 +189,6 @@ void go_to_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot
         if (!control_state->stop) {
             move_path_async(robot_control, control_state, path0);
         }
-    }
-}
-
-void tcp_from(RTDEControlInterface* robot_control, double* to_tcp, double* from_tcp, vec3* xyz, f32* rz, bool skip_z=false)
-{
-    memcpy(to_tcp, from_tcp, 6 * sizeof(double));
-    to_tcp[0] = xyz->x;
-    to_tcp[1] = xyz->y;
-    if (!skip_z) {
-        to_tcp[2] = xyz->z;
-    }
-    
-    std::vector<double> to_tcp_vector(to_tcp, to_tcp+6);
-
-    std::vector<double> relative_p = {0.0, 0.0, 0.0, 0.0, 0.0, *rz};
-    to_tcp_vector = robot_control->poseTrans(to_tcp_vector, relative_p);
-
-    for (int i=0; i<6; i++){
-        to_tcp[i] = to_tcp_vector[i];
     }
 }
 
