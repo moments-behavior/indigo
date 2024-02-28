@@ -84,7 +84,7 @@ int main(int argc, const char** argv)
     load_robot_configs(robot_rig, "config/2c349_robots2");
     Curriculum exp_curr;
     // generate_curriculum_object_state_pangpang(&exp_curr);
-    generate_curriculum_object_state_xiaoxiao(&exp_curr);
+    generate_two_ramp_exp(&exp_curr);
 
     TrialData trial_data;
     bool show_debug_window = false;

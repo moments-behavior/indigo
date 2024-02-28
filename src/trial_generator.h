@@ -140,57 +140,57 @@ void generate_two_ramp_exp(Curriculum* curr)
     int end_idx = start_idx + num_repeats;
 
     for (int t_idx=start_idx; t_idx<end_idx; t_idx++) {
-        curr->trials[t_idx].ramps[0] = {ONARENA, {200, -500, 75.05}, radians(-60)};
+        curr->trials[t_idx].ramps[0] = {ONARENA, {400, -500, 75.05}, radians(120)};
         curr->trials[t_idx].ramps[1] = {OFFARENA};
-        curr->trials[t_idx].ramps[2] = {ONARENA, {200, 500, 75.05}, radians(60)};
+        curr->trials[t_idx].ramps[2] = {ONARENA, {400, 500, 75.05}, radians(-120)};
         curr->trials[t_idx].obstacles[0] = {OFFARENA};
         curr->trials[t_idx].obstacles[1] = {OFFARENA};
         curr->trials[t_idx].obstacles[2] = {OFFARENA};
-        curr->trials[t_idx].balls[0] = {ONARENA, {0, -309, 180}};
+        curr->trials[t_idx].balls[0] = {ONRAMP, {0, 0, 100.05}};
         curr->trials[t_idx].balls[1] = {ONARENA, {-300, 0, 100.05}}; 
-        curr->trials[t_idx].balls[2] = {};
+        curr->trials[t_idx].balls[2] = {ONRAMPFAKE, {0, 0, 100.05}};
     }
 
     start_idx += num_repeats;
     end_idx = start_idx + num_repeats;
     for (int t_idx=start_idx; t_idx<end_idx; t_idx++) {
-        curr->trials[t_idx].ramps[0] = {OFFARENA};
-        curr->trials[t_idx].ramps[1] = {ONARENA, {-253, -509, 75.05}, radians(90)};
-        curr->trials[t_idx].ramps[2] = {OFFARENA};
-        curr->trials[t_idx].obstacles[0] = {ONARENA, {350, -100, 50}, radians(90)};
+        curr->trials[t_idx].ramps[0] = {ONARENA, {400, -500, 75.05}, radians(120)};
+        curr->trials[t_idx].ramps[1] = {OFFARENA};
+        curr->trials[t_idx].ramps[2] = {ONARENA, {400, 500, 75.05}, radians(-120)};
+        curr->trials[t_idx].obstacles[0] = {OFFARENA};
         curr->trials[t_idx].obstacles[1] = {OFFARENA};
         curr->trials[t_idx].obstacles[2] = {OFFARENA};
-        curr->trials[t_idx].balls[0] = {ONARENA, {0, -309, 180}};
-        curr->trials[t_idx].balls[1] = {ONRAMP, {0, 0, 100.05}}; 
-        curr->trials[t_idx].balls[2] = {ONARENA, {0, 309, 180}};
+        curr->trials[t_idx].balls[0] = {ONRAMPFAKE, {0, 0, 100.05}};
+        curr->trials[t_idx].balls[1] = {ONARENA, {-300, 0, 100.05}}; 
+        curr->trials[t_idx].balls[2] = {ONRAMP, {0, 0, 100.05}};
     }
 
     start_idx += num_repeats;
     end_idx = start_idx + num_repeats;
     for (int t_idx=start_idx; t_idx<end_idx; t_idx++) {
-        curr->trials[t_idx].ramps[0] = {OFFARENA};
-        curr->trials[t_idx].ramps[1] = {ONARENA, {-253, -509, 75.05}, radians(90)};
-        curr->trials[t_idx].ramps[2] = {OFFARENA};
-        curr->trials[t_idx].obstacles[0] = {ONARENA, {150, -100, 50}, radians(90)};
+        curr->trials[t_idx].ramps[0] = {ONARENA, {0, -500, 75.05}, radians(60)};
+        curr->trials[t_idx].ramps[1] = {OFFARENA};
+        curr->trials[t_idx].ramps[2] = {ONARENA, {0, 500, 75.05}, radians(-60)};
+        curr->trials[t_idx].obstacles[0] = {OFFARENA};
         curr->trials[t_idx].obstacles[1] = {OFFARENA};
         curr->trials[t_idx].obstacles[2] = {OFFARENA};
-        curr->trials[t_idx].balls[0] = {ONARENA, {0, -309, 180}};
-        curr->trials[t_idx].balls[1] = {ONRAMP, {0, 0, 100.05}}; 
-        curr->trials[t_idx].balls[2] = {ONARENA, {0, 309, 180}};
+        curr->trials[t_idx].balls[0] = {ONRAMPFAKE, {0, 0, 100.05}};
+        curr->trials[t_idx].balls[1] = {ONARENA, {-300, 0, 100.05}}; 
+        curr->trials[t_idx].balls[2] = {ONRAMP, {0, 0, 100.05}};
     }
 
     start_idx += num_repeats;
     end_idx = start_idx + num_repeats;
     for (int t_idx=start_idx; t_idx<end_idx; t_idx++) {
-        curr->trials[t_idx].ramps[0] = {OFFARENA};
-        curr->trials[t_idx].ramps[1] = {ONARENA, {-253, -509, 75.05}, radians(90)};
-        curr->trials[t_idx].ramps[2] = {OFFARENA};
-        curr->trials[t_idx].obstacles[0] = {ONARENA, {-50, -100, 50}, radians(90)};
+        curr->trials[t_idx].ramps[0] = {ONARENA, {0, -500, 75.05}, radians(60)};
+        curr->trials[t_idx].ramps[1] = {OFFARENA};
+        curr->trials[t_idx].ramps[2] = {ONARENA, {0, 500, 75.05}, radians(-60)};
+        curr->trials[t_idx].obstacles[0] = {OFFARENA};
         curr->trials[t_idx].obstacles[1] = {OFFARENA};
         curr->trials[t_idx].obstacles[2] = {OFFARENA};
-        curr->trials[t_idx].balls[0] = {ONARENA, {0, -309, 180}};
-        curr->trials[t_idx].balls[1] = {ONRAMP, {0, 0, 100.05}}; 
-        curr->trials[t_idx].balls[2] = {ONARENA, {0, 309, 180}};
+        curr->trials[t_idx].balls[0] = {ONRAMP, {0, 0, 100.05}};
+        curr->trials[t_idx].balls[1] = {ONARENA, {-300, 0, 100.05}}; 
+        curr->trials[t_idx].balls[2] = {ONRAMPFAKE, {0, 0, 100.05}};
     }
     curr->num_trials = end_idx;
 }

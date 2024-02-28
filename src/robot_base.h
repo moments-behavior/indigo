@@ -19,7 +19,8 @@ enum ObjectState
 {
     OFFARENA = 0,
     ONARENA = 1,
-    ONRAMP = 2
+    ONRAMP = 2,
+    ONRAMPFAKE = 3 // for distractor ramp ball
 };
 
 
