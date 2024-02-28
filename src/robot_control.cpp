@@ -134,6 +134,20 @@ void move_path_async(RTDEControlInterface* ur_robot_control, ControlState* contr
     }
 }
 
+void move_until_contact(RTDEControlInterface* ur_robot_control, ControlState* control_state, std::vector<double>& tool_speed, std::vector<double>& direction, double acceleration)
+{
+    bool contact_status = false;
+    // start moveUntilContact asynchronously
+    contact_status = ur_robot_control->moveUntilContact(tool_speed);//, direction, acceleration);
+
+    // Wait for start of asynchronous operation
+    while (!contact_status)
+    {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        contact_status = ur_robot_control->moveUntilContact(tool_speed);//, direction, acceleration);
+    }
+}
+
 void gripper_close_async(RobotiqGripper* gripper, ControlState* control_state)
 {
     // gripper close

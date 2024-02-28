@@ -95,8 +95,8 @@ int main(int argc, const char** argv)
     expt.radius = 0.3;
     expt.x_shift = 0.0;
     expt.reward_multiplier = 1;
-    expt.robot_id = curr.trial[expt.trial].robot_id;
-    expt.prev_robot_id = curr.trial[expt.trial].robot_id;    
+    expt.robot_id = curr.trial[expt.trial+1].robot_id;
+    expt.prev_robot_id = curr.trial[expt.trial+1].robot_id;    
 
 
     int id_task_x_shift = 0; 
@@ -116,7 +116,7 @@ int main(int argc, const char** argv)
     bool shelter_offline = false;
     bool robot_dashboard_active = false;
     bool robot_activate = false;
-    bool enable_joystick_input = false;
+    bool enable_joystick_input = true;
 
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
@@ -365,23 +365,7 @@ int main(int argc, const char** argv)
                 }
                 ImGui::SameLine(0.0f,60.0f);
             }           
-            ImGui::NewLine();
-            ImGui::NewLine();
-
-
-            // radio button for reward multiplier
-            // ImGui::Text("reward multiplier (4ul x %d) ", shelter_state.reward_multiplier_list[shelter_state.reward_mul_idx]);
-            // char radbtn__reward_mult_name[50]; 
-            // for (int i = 0; i < list_reward_multipier.size(); i++) {                
-            //     sprintf(radbtn__reward_mult_name, "%d", list_reward_multipier[i]); // Convert float to string
-            //     if(ImGui::RadioButton(radbtn__reward_mult_name, &id_reward_multipier, i))
-            //     {
-            //         shelter_state.reward_mul_idx = i;                    
-            //     }
-            //     ImGui::SameLine(0.0f,60.0f);
-            // }           
             
-            // ImGui::NewLine();
             ImGui::NewLine();
 
             ping_joystick(&js);
@@ -541,6 +525,9 @@ int main(int argc, const char** argv)
         
         }
 
+        // clear joystick input if there are no actionable inputs
+        js.evt_queued = false;
+        js.btn_id = JS_BTN_NULL;
         render_a_frame(window);
     }
 
