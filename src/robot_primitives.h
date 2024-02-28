@@ -170,7 +170,10 @@ void go_to_ball(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot
 
     // descend to the ball and surround it 
     std::vector<double>ball_surround_pose = ball_hover_pose;
-    ball_surround_pose[2]  = 0.025;
+    if(place_flag)
+        ball_surround_pose[2]  = 0.055; // you will move down until contact to place it in robot_worker
+    else
+        ball_surround_pose[2]  = 0.025;
 
     bool at_position = true;
     for (u32 i=0; i < 6; i++) {
@@ -253,4 +256,23 @@ void go_to_target_pose_wrt_rig(RTDEControlInterface* robot_control, RTDEReceiveI
     }
 }
 
+
+void move_down_until_contact(RTDEControlInterface* robot_control, RTDEReceiveInterface* robot_receive, ControlState* control_state, double* direction, double* speed, f32 robot_acc)
+{
+    
+    std::vector<double> tool_speed(6, 0.0);
+    std::vector<double> tool_direction(6, 0.0);
+    
+    for (u32 i=0; i < 6; i++) 
+    {
+        tool_speed[i] = speed[i];
+        tool_direction[i] = direction[i];
+    }
+
+    if (!control_state->stop) {
+        move_until_contact(robot_control, control_state, tool_speed, tool_direction, robot_acc);
+    }
+
+    
+}
 #endif

@@ -11,6 +11,9 @@ static double neutral_j[6]      = {1.57080, -1.83260, 1.83260, -1.57080, -1.5708
 static double folded_j[6]       = {1.57080, -2.56511,1.97901,-0.984741,-1.57080, 0.0};
 static double pick_top_j[6]     = {-2.21517, -2.40978, 2.41833, -1.57656, -1.56818, -0.64699};
 
+double muc_down_direction[6]    = {0, 0, 0, 0, 0, 0};
+double muc_down_speed[6]        = {0.0, 0.0, -0.025, 0.0, 0.0, 0.0};  
+
 static double delta_z                   = 0.02; 
 static double delta_jog_tcp_pos         = 0.002;
 static double delta_jog_tcp_rot         = 0.02;
@@ -114,6 +117,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                                 robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[0] = expt->ball.x;                                
                                 robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[1] = expt->ball.y;
                                 robot_rig->robots[i].queue->push(GoPlace);
+                                if(!robot_rig->robots[i].control_state.offline_mode) {robot_rig->robots[i].queue->push(MoveDownUntilContact);}
                                 robot_rig->robots[i].queue->push(OpenGripper);                    
                                 robot_rig->robots[i].queue->push(GoNeutral);
                                 robot_rig->robots[i].queue->push(CloseGripper);                    
@@ -147,6 +151,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                                 robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[0] = expt->ball.x;
                                 robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[1] = expt->ball.y;
                                 robot_rig->robots[i].queue->push(GoPlace);
+                                if(!robot_rig->robots[i].control_state.offline_mode) {robot_rig->robots[i].queue->push(MoveDownUntilContact);}
                                 robot_rig->robots[i].queue->push(OpenGripper);                    
                                 robot_rig->robots[i].queue->push(GoNeutral);
                                 robot_rig->robots[i].queue->push(CloseGripper);                    
@@ -260,6 +265,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                         robot_rig->robots[expt->robot_id].target_robot_pose_info.tcp_wrt_rig_place[0] = expt->ball.x;
                         robot_rig->robots[expt->robot_id].target_robot_pose_info.tcp_wrt_rig_place[1] = expt->ball.y;
                         robot_rig->robots[expt->robot_id].queue->push(GoPlace);
+                        if(!robot_rig->robots[expt->robot_id].control_state.offline_mode) {robot_rig->robots[expt->robot_id].queue->push(MoveDownUntilContact);}
                         robot_rig->robots[expt->robot_id].queue->push(OpenGripper);               
                         robot_rig->robots[expt->robot_id].queue->push(GoNeutral);
                         
@@ -317,6 +323,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                                 robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[0] = expt->ball.x;
                                 robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[1] = expt->ball.y;
                                 robot_rig->robots[i].queue->push(GoPlace);
+                                if(!robot_rig->robots[i].control_state.offline_mode) {robot_rig->robots[i].queue->push(MoveDownUntilContact);}
                                 robot_rig->robots[i].queue->push(OpenGripper);                    
                                 robot_rig->robots[i].queue->push(GoNeutral);
                                 robot_rig->robots[i].queue->push(CloseGripper);                    
@@ -356,6 +363,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* curr, Experiment* expt, R
                             robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[0] = expt->ball.x;
                             robot_rig->robots[i].target_robot_pose_info.tcp_wrt_rig_place[1] = expt->ball.y;
                             robot_rig->robots[i].queue->push(GoPlace);
+                            if(!robot_rig->robots[i].control_state.offline_mode) {robot_rig->robots[i].queue->push(MoveDownUntilContact);}
                             robot_rig->robots[i].queue->push(OpenGripper); 
                             robot_rig->robots[i].queue->push(GoNeutral);  
                             robot_rig->robots[i].queue->push(CloseGripper);                 
@@ -493,6 +501,11 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                     vec3 target_tcp_wrt_rig = {robot->current_robot_pose_info.tcp_wrt_rig[0], robot->current_robot_pose_info.tcp_wrt_rig[1], robot->current_robot_pose_info.tcp_wrt_rig[2]};
                     target_tcp_wrt_rig.z += delta_z;
                     go_to_target_pose_wrt_rig(&robot_control, &robot_receive, &robot->transforms, &robot->control_state, target_tcp_wrt_rig, robot_speed_l, robot_acc);
+                    break;
+                }
+                case MoveDownUntilContact:
+                {
+                    move_down_until_contact(&robot_control, &robot_receive, &robot->control_state, muc_down_direction, muc_down_speed, robot_acc);
                     break;
                 }            
             }              

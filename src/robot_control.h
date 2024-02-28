@@ -51,11 +51,14 @@ enum ActionPrimitives {
     GrabBalls,
     GoPlace,
     GoPick,
+
     
     GoUp,
     GoDown,
     GoToTargetPoseWrtRig,
     GoToTargetPoseWrtBase,
+
+    MoveDownUntilContact,
     
 };
 
@@ -80,6 +83,7 @@ void move_path_async(RTDEControlInterface* ur_robot_control, ControlState* contr
 void gripper_close_async(RobotiqGripper* gripper, ControlState* control_state);
 void gripper_open_sync(RobotiqGripper* gripper, ControlState* control_state, int open_mm);
 void gripper_open_async(RobotiqGripper* gripper, ControlState* control_state, int open_mm);
+void move_until_contact(RTDEControlInterface* ur_robot_control, ControlState* control_state, std::vector<double>& tool_direction, std::vector<double>& speed, double acceleration);
 
 std::vector<double> make_path_entry(std::vector<double>& entry_tcp, f32 velocity, f32 acceleration, f32 blend);
 Path create_a_path(std::vector<PathPoint> path_pts);
