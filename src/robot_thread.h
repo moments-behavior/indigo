@@ -492,8 +492,8 @@ void robot_work(RobotData* robot, int robot_idx, double* joint_position, double*
                 case GoPlace:
                 {
                     go_to_ball(&robot_control, &robot_receive, &robot->control_state, &robot->transforms, &robot->target_robot_pose_info, robot_speed_l, robot_acc,1);
-                    std::this_thread::sleep_for(std::chrono::milliseconds(250));
-                    gripper.move(140);
+                    // std::this_thread::sleep_for(std::chrono::milliseconds(250));
+                    // gripper.move(140);
                     break;
                 }
                 case GoUp:
