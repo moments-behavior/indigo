@@ -15,218 +15,317 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 23 &&
 
 namespace FetchGame {
 
-struct Vec3;
+struct bring_up_message;
+struct bring_up_messageBuilder;
 
-struct Ramp;
-struct RampBuilder;
+struct Server;
+struct ServerBuilder;
 
-struct Ball;
-struct BallBuilder;
-
-struct Scene;
-struct SceneBuilder;
-
-FLATBUFFERS_MANUALLY_ALIGNED_STRUCT(4) Vec3 FLATBUFFERS_FINAL_CLASS {
- private:
-  float x_;
-  float y_;
-  float z_;
-
- public:
-  Vec3()
-      : x_(0),
-        y_(0),
-        z_(0) {
-  }
-  Vec3(float _x, float _y, float _z)
-      : x_(::flatbuffers::EndianScalar(_x)),
-        y_(::flatbuffers::EndianScalar(_y)),
-        z_(::flatbuffers::EndianScalar(_z)) {
-  }
-  float x() const {
-    return ::flatbuffers::EndianScalar(x_);
-  }
-  float y() const {
-    return ::flatbuffers::EndianScalar(y_);
-  }
-  float z() const {
-    return ::flatbuffers::EndianScalar(z_);
-  }
+enum ServerControl : int8_t {
+  ServerControl_IDEL = 0,
+  ServerControl_OPEN = 1,
+  ServerControl_START = 2,
+  ServerControl_SETPTP = 3,
+  ServerControl_STOP = 4,
+  ServerControl_QUIT = 5,
+  ServerControl_MIN = ServerControl_IDEL,
+  ServerControl_MAX = ServerControl_QUIT
 };
-FLATBUFFERS_STRUCT_END(Vec3, 12);
 
-struct Ramp FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
-  typedef RampBuilder Builder;
-  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
-    VT_POSITION = 4,
-    VT_ORIENTATION = 6
+inline const ServerControl (&EnumValuesServerControl())[6] {
+  static const ServerControl values[] = {
+    ServerControl_IDEL,
+    ServerControl_OPEN,
+    ServerControl_START,
+    ServerControl_SETPTP,
+    ServerControl_STOP,
+    ServerControl_QUIT
   };
-  const FetchGame::Vec3 *position() const {
-    return GetStruct<const FetchGame::Vec3 *>(VT_POSITION);
+  return values;
+}
+
+inline const char * const *EnumNamesServerControl() {
+  static const char * const names[7] = {
+    "IDEL",
+    "OPEN",
+    "START",
+    "SETPTP",
+    "STOP",
+    "QUIT",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameServerControl(ServerControl e) {
+  if (::flatbuffers::IsOutRange(e, ServerControl_IDEL, ServerControl_QUIT)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesServerControl()[index];
+}
+
+enum SignalType : int8_t {
+  SignalType_ClientBringup = 0,
+  SignalType_ClientCameraOpened = 1,
+  SignalType_ClientThreadStarted = 2,
+  SignalType_ClientStartRecording = 3,
+  SignalType_ClientRecordDone = 4,
+  SignalType_CBOT = 5,
+  SignalType_CBOT_TRIAL_TRIGGER = 6,
+  SignalType_MIN = SignalType_ClientBringup,
+  SignalType_MAX = SignalType_CBOT_TRIAL_TRIGGER
+};
+
+inline const SignalType (&EnumValuesSignalType())[7] {
+  static const SignalType values[] = {
+    SignalType_ClientBringup,
+    SignalType_ClientCameraOpened,
+    SignalType_ClientThreadStarted,
+    SignalType_ClientStartRecording,
+    SignalType_ClientRecordDone,
+    SignalType_CBOT,
+    SignalType_CBOT_TRIAL_TRIGGER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesSignalType() {
+  static const char * const names[8] = {
+    "ClientBringup",
+    "ClientCameraOpened",
+    "ClientThreadStarted",
+    "ClientStartRecording",
+    "ClientRecordDone",
+    "CBOT",
+    "CBOT_TRIAL_TRIGGER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameSignalType(SignalType e) {
+  if (::flatbuffers::IsOutRange(e, SignalType_ClientBringup, SignalType_CBOT_TRIAL_TRIGGER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesSignalType()[index];
+}
+
+struct bring_up_message FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef bring_up_messageBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SERVER_NAME = 4,
+    VT_NUM_CAMERAS = 6
+  };
+  const ::flatbuffers::String *server_name() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SERVER_NAME);
   }
-  float orientation() const {
-    return GetField<float>(VT_ORIENTATION, 0.0f);
+  int16_t num_cameras() const {
+    return GetField<int16_t>(VT_NUM_CAMERAS, 0);
   }
   bool Verify(::flatbuffers::Verifier &verifier) const {
     return VerifyTableStart(verifier) &&
-           VerifyField<FetchGame::Vec3>(verifier, VT_POSITION, 4) &&
-           VerifyField<float>(verifier, VT_ORIENTATION, 4) &&
+           VerifyOffset(verifier, VT_SERVER_NAME) &&
+           verifier.VerifyString(server_name()) &&
+           VerifyField<int16_t>(verifier, VT_NUM_CAMERAS, 2) &&
            verifier.EndTable();
   }
 };
 
-struct RampBuilder {
-  typedef Ramp Table;
+struct bring_up_messageBuilder {
+  typedef bring_up_message Table;
   ::flatbuffers::FlatBufferBuilder &fbb_;
   ::flatbuffers::uoffset_t start_;
-  void add_position(const FetchGame::Vec3 *position) {
-    fbb_.AddStruct(Ramp::VT_POSITION, position);
+  void add_server_name(::flatbuffers::Offset<::flatbuffers::String> server_name) {
+    fbb_.AddOffset(bring_up_message::VT_SERVER_NAME, server_name);
   }
-  void add_orientation(float orientation) {
-    fbb_.AddElement<float>(Ramp::VT_ORIENTATION, orientation, 0.0f);
+  void add_num_cameras(int16_t num_cameras) {
+    fbb_.AddElement<int16_t>(bring_up_message::VT_NUM_CAMERAS, num_cameras, 0);
   }
-  explicit RampBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+  explicit bring_up_messageBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
   }
-  ::flatbuffers::Offset<Ramp> Finish() {
+  ::flatbuffers::Offset<bring_up_message> Finish() {
     const auto end = fbb_.EndTable(start_);
-    auto o = ::flatbuffers::Offset<Ramp>(end);
+    auto o = ::flatbuffers::Offset<bring_up_message>(end);
     return o;
   }
 };
 
-inline ::flatbuffers::Offset<Ramp> CreateRamp(
+inline ::flatbuffers::Offset<bring_up_message> Createbring_up_message(
     ::flatbuffers::FlatBufferBuilder &_fbb,
-    const FetchGame::Vec3 *position = nullptr,
-    float orientation = 0.0f) {
-  RampBuilder builder_(_fbb);
-  builder_.add_orientation(orientation);
-  builder_.add_position(position);
+    ::flatbuffers::Offset<::flatbuffers::String> server_name = 0,
+    int16_t num_cameras = 0) {
+  bring_up_messageBuilder builder_(_fbb);
+  builder_.add_server_name(server_name);
+  builder_.add_num_cameras(num_cameras);
   return builder_.Finish();
 }
 
-struct Ball FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
-  typedef BallBuilder Builder;
+inline ::flatbuffers::Offset<bring_up_message> Createbring_up_messageDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *server_name = nullptr,
+    int16_t num_cameras = 0) {
+  auto server_name__ = server_name ? _fbb.CreateString(server_name) : 0;
+  return FetchGame::Createbring_up_message(
+      _fbb,
+      server_name__,
+      num_cameras);
+}
+
+struct Server FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ServerBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
-    VT_POSITION = 4
+    VT_SIGNAL_TYPE = 4,
+    VT_CONTROL = 6,
+    VT_SERVER_MESG = 8,
+    VT_CONFIG_FOLDER = 10,
+    VT_RECORD_FOLDER = 12,
+    VT_ENCODER_SETUP = 14,
+    VT_PTP_GLOBAL_TIME = 16
   };
-  const FetchGame::Vec3 *position() const {
-    return GetStruct<const FetchGame::Vec3 *>(VT_POSITION);
+  FetchGame::SignalType signal_type() const {
+    return static_cast<FetchGame::SignalType>(GetField<int8_t>(VT_SIGNAL_TYPE, 0));
+  }
+  FetchGame::ServerControl control() const {
+    return static_cast<FetchGame::ServerControl>(GetField<int8_t>(VT_CONTROL, 0));
+  }
+  const FetchGame::bring_up_message *server_mesg() const {
+    return GetPointer<const FetchGame::bring_up_message *>(VT_SERVER_MESG);
+  }
+  const ::flatbuffers::String *config_folder() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CONFIG_FOLDER);
+  }
+  const ::flatbuffers::String *record_folder() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RECORD_FOLDER);
+  }
+  const ::flatbuffers::String *encoder_setup() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ENCODER_SETUP);
+  }
+  uint64_t ptp_global_time() const {
+    return GetField<uint64_t>(VT_PTP_GLOBAL_TIME, 0);
   }
   bool Verify(::flatbuffers::Verifier &verifier) const {
     return VerifyTableStart(verifier) &&
-           VerifyField<FetchGame::Vec3>(verifier, VT_POSITION, 4) &&
+           VerifyField<int8_t>(verifier, VT_SIGNAL_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_CONTROL, 1) &&
+           VerifyOffset(verifier, VT_SERVER_MESG) &&
+           verifier.VerifyTable(server_mesg()) &&
+           VerifyOffset(verifier, VT_CONFIG_FOLDER) &&
+           verifier.VerifyString(config_folder()) &&
+           VerifyOffset(verifier, VT_RECORD_FOLDER) &&
+           verifier.VerifyString(record_folder()) &&
+           VerifyOffset(verifier, VT_ENCODER_SETUP) &&
+           verifier.VerifyString(encoder_setup()) &&
+           VerifyField<uint64_t>(verifier, VT_PTP_GLOBAL_TIME, 8) &&
            verifier.EndTable();
   }
 };
 
-struct BallBuilder {
-  typedef Ball Table;
+struct ServerBuilder {
+  typedef Server Table;
   ::flatbuffers::FlatBufferBuilder &fbb_;
   ::flatbuffers::uoffset_t start_;
-  void add_position(const FetchGame::Vec3 *position) {
-    fbb_.AddStruct(Ball::VT_POSITION, position);
+  void add_signal_type(FetchGame::SignalType signal_type) {
+    fbb_.AddElement<int8_t>(Server::VT_SIGNAL_TYPE, static_cast<int8_t>(signal_type), 0);
   }
-  explicit BallBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+  void add_control(FetchGame::ServerControl control) {
+    fbb_.AddElement<int8_t>(Server::VT_CONTROL, static_cast<int8_t>(control), 0);
+  }
+  void add_server_mesg(::flatbuffers::Offset<FetchGame::bring_up_message> server_mesg) {
+    fbb_.AddOffset(Server::VT_SERVER_MESG, server_mesg);
+  }
+  void add_config_folder(::flatbuffers::Offset<::flatbuffers::String> config_folder) {
+    fbb_.AddOffset(Server::VT_CONFIG_FOLDER, config_folder);
+  }
+  void add_record_folder(::flatbuffers::Offset<::flatbuffers::String> record_folder) {
+    fbb_.AddOffset(Server::VT_RECORD_FOLDER, record_folder);
+  }
+  void add_encoder_setup(::flatbuffers::Offset<::flatbuffers::String> encoder_setup) {
+    fbb_.AddOffset(Server::VT_ENCODER_SETUP, encoder_setup);
+  }
+  void add_ptp_global_time(uint64_t ptp_global_time) {
+    fbb_.AddElement<uint64_t>(Server::VT_PTP_GLOBAL_TIME, ptp_global_time, 0);
+  }
+  explicit ServerBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
   }
-  ::flatbuffers::Offset<Ball> Finish() {
+  ::flatbuffers::Offset<Server> Finish() {
     const auto end = fbb_.EndTable(start_);
-    auto o = ::flatbuffers::Offset<Ball>(end);
+    auto o = ::flatbuffers::Offset<Server>(end);
     return o;
   }
 };
 
-inline ::flatbuffers::Offset<Ball> CreateBall(
+inline ::flatbuffers::Offset<Server> CreateServer(
     ::flatbuffers::FlatBufferBuilder &_fbb,
-    const FetchGame::Vec3 *position = nullptr) {
-  BallBuilder builder_(_fbb);
-  builder_.add_position(position);
+    FetchGame::SignalType signal_type = FetchGame::SignalType_ClientBringup,
+    FetchGame::ServerControl control = FetchGame::ServerControl_IDEL,
+    ::flatbuffers::Offset<FetchGame::bring_up_message> server_mesg = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> config_folder = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> record_folder = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> encoder_setup = 0,
+    uint64_t ptp_global_time = 0) {
+  ServerBuilder builder_(_fbb);
+  builder_.add_ptp_global_time(ptp_global_time);
+  builder_.add_encoder_setup(encoder_setup);
+  builder_.add_record_folder(record_folder);
+  builder_.add_config_folder(config_folder);
+  builder_.add_server_mesg(server_mesg);
+  builder_.add_control(control);
+  builder_.add_signal_type(signal_type);
   return builder_.Finish();
 }
 
-struct Scene FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
-  typedef SceneBuilder Builder;
-  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
-    VT_RAMP = 4,
-    VT_BALL = 6
-  };
-  const FetchGame::Ramp *ramp() const {
-    return GetPointer<const FetchGame::Ramp *>(VT_RAMP);
-  }
-  const FetchGame::Ball *ball() const {
-    return GetPointer<const FetchGame::Ball *>(VT_BALL);
-  }
-  bool Verify(::flatbuffers::Verifier &verifier) const {
-    return VerifyTableStart(verifier) &&
-           VerifyOffset(verifier, VT_RAMP) &&
-           verifier.VerifyTable(ramp()) &&
-           VerifyOffset(verifier, VT_BALL) &&
-           verifier.VerifyTable(ball()) &&
-           verifier.EndTable();
-  }
-};
-
-struct SceneBuilder {
-  typedef Scene Table;
-  ::flatbuffers::FlatBufferBuilder &fbb_;
-  ::flatbuffers::uoffset_t start_;
-  void add_ramp(::flatbuffers::Offset<FetchGame::Ramp> ramp) {
-    fbb_.AddOffset(Scene::VT_RAMP, ramp);
-  }
-  void add_ball(::flatbuffers::Offset<FetchGame::Ball> ball) {
-    fbb_.AddOffset(Scene::VT_BALL, ball);
-  }
-  explicit SceneBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
-        : fbb_(_fbb) {
-    start_ = fbb_.StartTable();
-  }
-  ::flatbuffers::Offset<Scene> Finish() {
-    const auto end = fbb_.EndTable(start_);
-    auto o = ::flatbuffers::Offset<Scene>(end);
-    return o;
-  }
-};
-
-inline ::flatbuffers::Offset<Scene> CreateScene(
+inline ::flatbuffers::Offset<Server> CreateServerDirect(
     ::flatbuffers::FlatBufferBuilder &_fbb,
-    ::flatbuffers::Offset<FetchGame::Ramp> ramp = 0,
-    ::flatbuffers::Offset<FetchGame::Ball> ball = 0) {
-  SceneBuilder builder_(_fbb);
-  builder_.add_ball(ball);
-  builder_.add_ramp(ramp);
-  return builder_.Finish();
+    FetchGame::SignalType signal_type = FetchGame::SignalType_ClientBringup,
+    FetchGame::ServerControl control = FetchGame::ServerControl_IDEL,
+    ::flatbuffers::Offset<FetchGame::bring_up_message> server_mesg = 0,
+    const char *config_folder = nullptr,
+    const char *record_folder = nullptr,
+    const char *encoder_setup = nullptr,
+    uint64_t ptp_global_time = 0) {
+  auto config_folder__ = config_folder ? _fbb.CreateString(config_folder) : 0;
+  auto record_folder__ = record_folder ? _fbb.CreateString(record_folder) : 0;
+  auto encoder_setup__ = encoder_setup ? _fbb.CreateString(encoder_setup) : 0;
+  return FetchGame::CreateServer(
+      _fbb,
+      signal_type,
+      control,
+      server_mesg,
+      config_folder__,
+      record_folder__,
+      encoder_setup__,
+      ptp_global_time);
 }
 
-inline const FetchGame::Scene *GetScene(const void *buf) {
-  return ::flatbuffers::GetRoot<FetchGame::Scene>(buf);
+inline const FetchGame::Server *GetServer(const void *buf) {
+  return ::flatbuffers::GetRoot<FetchGame::Server>(buf);
 }
 
-inline const FetchGame::Scene *GetSizePrefixedScene(const void *buf) {
-  return ::flatbuffers::GetSizePrefixedRoot<FetchGame::Scene>(buf);
+inline const FetchGame::Server *GetSizePrefixedServer(const void *buf) {
+  return ::flatbuffers::GetSizePrefixedRoot<FetchGame::Server>(buf);
 }
 
-inline bool VerifySceneBuffer(
+inline bool VerifyServerBuffer(
     ::flatbuffers::Verifier &verifier) {
-  return verifier.VerifyBuffer<FetchGame::Scene>(nullptr);
+  return verifier.VerifyBuffer<FetchGame::Server>(nullptr);
 }
 
-inline bool VerifySizePrefixedSceneBuffer(
+inline bool VerifySizePrefixedServerBuffer(
     ::flatbuffers::Verifier &verifier) {
-  return verifier.VerifySizePrefixedBuffer<FetchGame::Scene>(nullptr);
+  return verifier.VerifySizePrefixedBuffer<FetchGame::Server>(nullptr);
 }
 
-inline void FinishSceneBuffer(
+inline void FinishServerBuffer(
     ::flatbuffers::FlatBufferBuilder &fbb,
-    ::flatbuffers::Offset<FetchGame::Scene> root) {
+    ::flatbuffers::Offset<FetchGame::Server> root) {
   fbb.Finish(root);
 }
 
-inline void FinishSizePrefixedSceneBuffer(
+inline void FinishSizePrefixedServerBuffer(
     ::flatbuffers::FlatBufferBuilder &fbb,
-    ::flatbuffers::Offset<FetchGame::Scene> root) {
+    ::flatbuffers::Offset<FetchGame::Server> root) {
   fbb.FinishSizePrefixed(root);
 }
 

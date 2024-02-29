@@ -1,6 +1,5 @@
 mkdir -p targets;
 rm -f targets/cbot;
-DIR_ENET="third_party/EnetCsharp"
 DIR_MUJOCO=$HOME/build/mujoco-2.3.7
 
 # g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui.o ./third_party/imgui/imgui.cpp
@@ -16,7 +15,6 @@ g++ -Ofast -ffast-math -std=c++17 \
     -o targets/cbot src/cbot.cpp include/glad/gl.cpp src/FrameBuffer.cpp src/robot_gripper.cpp src/robot_control.cpp \
     -I include \
     -lrtde \
-    -I$DIR_ENET \
     -I./third_party/IconFontCppHeaders \
     -I./third_party/flatbuffers/include \
     -I./third_party/imgui-filebrowser \
