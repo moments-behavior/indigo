@@ -161,7 +161,10 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                                 
                                 action = {PlaceObjectAt, &ramps[i]};
                                 robot_rig->robots[i].queue->push(action);
-                                                                
+
+                                action =  {CloseGripper, NULL};
+                                robot_rig->robots[i].queue->push(action);
+
                                 action = {PlaceBallRamp, &balls[i]};
                                 robot_rig->robots[i].queue->push(action);
                                 
@@ -202,7 +205,10 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                                     const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
                                     action = {ReplaceObject, &ramps[i]};
                                     robot_rig->robots[i].queue->push(action);
-                                                                                                        
+
+                                    action =  {CloseGripper, NULL};
+                                    robot_rig->robots[i].queue->push(action);
+
                                     action = {PlaceBallRamp, &balls[i]};
                                     robot_rig->robots[i].queue->push(action);
                                     
@@ -220,6 +226,9 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                                 robot_rig->robots[i].queue->push(action);
                                 g_robot_state[i] = RobotBusy;  
                             } else if (trial->balls[i].state == ONRAMPFAKE) {
+                                action =  {CloseGripper, NULL};
+                                robot_rig->robots[i].queue->push(action);
+                                
                                 action = {PlaceBallRamp, &balls[i]};
                                 robot_rig->robots[i].queue->push(action);
                                 g_robot_state[i] = RobotBusy;
