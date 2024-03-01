@@ -136,6 +136,13 @@ int main(int argc, const char **argv)
                         auto server_control = FetchGame::GetServer(buffer_pointer);
                         if (server_control->signal_type() == FetchGame::SignalType_CBOT_TRIAL_TRIGGER) {
                             std::cout << "trigger ball drop" << std::endl;
+                            if (trial_data.activate)
+                            {
+                                if (trial_data.state == TR_WAIT_BALL_TRIGGER)
+                                {
+                                    trial_data.state = TR_BALL_DROP;
+                                }
+                            }
                         }
                         // auto enet_scene = FetchGame::GetScene(buffer_pointer);
                         // auto enet_ramp = enet_scene->ramp();
@@ -152,7 +159,12 @@ int main(int argc, const char **argv)
                 //Server has disconnected
                 case ENET_EVENT_TYPE_DISCONNECT:
                     {
-                        printf("Network: Server has disconnected!\n");
+                        if (evnt.peer == orange_connection) {
+                            printf("Network: Orange has disconnected!\n");
+                        } else if (evnt.peer == shelter_context.peer)
+                        {
+                            printf("Network: SimpleShelter has disconnected!\n");
+                        }
                     }
                     break;
                 } });
@@ -375,10 +387,7 @@ int main(int argc, const char **argv)
                 {
                     if (ImGui::Button("Drop Ball"))
                     {
-                        if (trial_data.state == TR_WAIT_BALL_TRIGGER)
-                        {
-                            trial_data.state = TR_BALL_DROP;
-                        }
+                        trial_data.state = TR_BALL_DROP;
                     }
                 }
 
