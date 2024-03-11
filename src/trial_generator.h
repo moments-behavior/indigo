@@ -223,15 +223,15 @@ void generate_two_ramp_exp(Curriculum* curr)
         curr->trials[t_idx].balls[2] = {ONRAMPFAKE, {0, 0, 100.05}};
     }
     curr->num_trials = end_idx;
-
 }
+
 
 void generate_alternating_ramp_locations(Curriculum* curr)
 {
     curr->name = (char*) malloc(100 * sizeof(char));
     strncpy(curr->name, "alternate", 100);
     curr->trials = (Trial*)malloc(sizeof(Trial) * 100);
-    int num_repeats = 25;
+    int num_repeats = 1;
     int start_idx = 0;
     int end_idx = start_idx + num_repeats;
 

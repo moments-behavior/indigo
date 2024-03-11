@@ -98,14 +98,14 @@ struct Trial
 enum TrialState
 {
     TR_IDLE=0,
-    TR_START_NEW=1,
-    TR_WAIT_SETUP=2,
-    TR_WAIT_OPEN_DOOR=3,
-    TR_OPEN_DOOR=4,
-    TR_WAIT_BALL_TRIGGER=5,
-    TR_BALL_DROP=6,
-    TR_WAIT_RAT_FETCH_S=7,
-    TR_WAIT_RAT_FETCH_F=8,
+    TR_SELECT_TRIAL=1,
+    TR_START_NEW=2,
+    TR_WAIT_SETUP=3,
+    TR_WAIT_OPEN_DOOR=4,
+    TR_OPEN_DOOR=5,
+    TR_WAIT_BALL_TRIGGER=6,
+    TR_BALL_DROP=7,
+    TR_WAIT_RAT_FETCH=8,
     TR_GIVE_BALL=9,
     TR_EXIT=10
 };
@@ -115,8 +115,7 @@ struct TrialData
     bool activate = false;
     TrialState state = TR_IDLE;
     int which_trial = -1;
-    int count_succ = 0;
-    int count_fail = 0;
+    int count = 0;
     std::thread *thread;
 };
 

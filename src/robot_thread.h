@@ -114,13 +114,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
         switch (trial_data->state) 
         {
             case TR_START_NEW:
-            {
-                if (trial_data->which_trial < exp_curr->num_trials-1) {
-                    trial_data->which_trial++;
-                } else {
-                    trial_data->which_trial = 0;
-                }
-            
+            {            
                 Trial* trial = &exp_curr->trials[trial_data->which_trial];
 
                 for (int i = 0; i < 3; i++) {
@@ -310,7 +304,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                         g_robot_state[i] = RobotBusy;
                     }
                 }
-                trial_data->state = TR_WAIT_RAT_FETCH_S;
+                trial_data->state = TR_WAIT_RAT_FETCH;
                 break;
             }
             case TR_GIVE_BALL:
@@ -339,7 +333,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                     action = {DropBall, &balls[which_robot]};
                     robot_rig->robots[which_robot].queue->push(action);
                 }
-                trial_data->state = TR_WAIT_RAT_FETCH_F;
+                trial_data->state = TR_WAIT_RAT_FETCH;
                 break;
             }
             case TR_EXIT: 

@@ -98,6 +98,9 @@ int main(int argc, const char **argv)
 
     flatbuffers::FlatBufferBuilder builder(1024);
 
+    Trial create_new_trial;
+
+
     while (!glfwWindowShouldClose(window->render_target))
     {
 
@@ -243,13 +246,33 @@ int main(int argc, const char **argv)
                 else
                 {
                     trial_update_mj_objects(robot_rig, &exp_curr.trials[trial_data.which_trial], &mj_c);
-
                     //     // set mocap wedge
                     //     // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
                     //     // d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
                     //     // d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
                     //     // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
                 }
+            }
+
+            // show possible tunning parameters 
+            if (trial_data.which_trial > -1)
+            {
+                
+                // find active ramp for that trial 
+                int active_ramp = 0;
+                for (int i=0; i<3; i++) {
+                    if (create_new_trial.ramps[i].state==ONARENA) {
+                        active_ramp = i;
+                    }
+                }
+
+                std::cout << exp_curr.trials[trial_data.which_trial].ramps[active_ramp].xyz.x << std::endl;
+                std::cout << create_new_trial.ramps[active_ramp].xyz.x << std::endl;
+
+                if (ImGui::SliderFloat("Ramp X", &create_new_trial.ramps[active_ramp].xyz.x, -512, 512)) {
+                    trial_update_mj_objects(robot_rig, &create_new_trial, &mj_c);
+                }
+                
             }
 
             // if (ImGui::Button("Get ramp pose")) {
@@ -260,6 +283,13 @@ int main(int argc, const char **argv)
             //     ramp_object.mocap = !ramp_object.mocap;
             // }
 
+
+            ImGui::End();
+        }
+
+        {
+            ImGui::Begin("Network");
+
             if (ImGui::Button("Connect to Orange"))
             {
                 orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
@@ -267,6 +297,7 @@ int main(int argc, const char **argv)
 
             ImGui::End();
         }
+
 
         {
             ImGui::Begin("Experiment");
@@ -363,8 +394,7 @@ int main(int argc, const char **argv)
                         trial_data.state = TR_EXIT;
                         trial_data.thread->join();
                         trial_data.activate = false;
-                        trial_data.count_succ = 0;
-                        trial_data.count_fail = 0;
+                        trial_data.count = 0;
                         trial_data.which_trial = -1;
                         trial_data.state = TR_IDLE;
                     }
@@ -374,13 +404,13 @@ int main(int argc, const char **argv)
             if (trial_data.activate)
             {
 
-                ImGui::Text("Success: %d, Fail: %d", trial_data.count_succ, trial_data.count_fail);
+                ImGui::Text("Number of balls fetched: %d.", trial_data.count);
 
                 if (trial_data.state == TR_IDLE)
                 {
                     if (ImGui::Button("Start"))
                     {
-                        trial_data.state = TR_WAIT_RAT_FETCH_S;
+                        trial_data.state = TR_WAIT_RAT_FETCH;
                     }
                 }
 
@@ -399,7 +429,7 @@ int main(int argc, const char **argv)
                     }
                 }
 
-                if (trial_data.state == TR_WAIT_RAT_FETCH_S)
+                if (trial_data.state == TR_WAIT_RAT_FETCH)
                 {
 
                     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
@@ -434,9 +464,9 @@ int main(int argc, const char **argv)
 
                         if (trial_data.which_trial != -1)
                         {
-                            trial_data.count_succ++;
+                            trial_data.count++;
                         }
-                        trial_data.state = TR_START_NEW;
+                        trial_data.state = TR_SELECT_TRIAL;
                     }
 
                     ImGui::PopStyleColor(1);
@@ -474,9 +504,9 @@ int main(int argc, const char **argv)
 
                         if (trial_data.which_trial != -1)
                         {
-                            trial_data.count_fail++;
+                            trial_data.count++;
                         }
-                        trial_data.state = TR_START_NEW;
+                        trial_data.state = TR_SELECT_TRIAL;
                     }
                     ImGui::PopStyleColor(1);
                     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.3, 0, 1.0f));
@@ -505,9 +535,9 @@ int main(int argc, const char **argv)
 
                         if (trial_data.which_trial != -1)
                         {
-                            trial_data.count_fail++;
+                            trial_data.count++;
                         }
-                        trial_data.state = TR_START_NEW;
+                        trial_data.state = TR_SELECT_TRIAL;
                     }
                     ImGui::PopStyleColor(1);
 
@@ -526,12 +556,7 @@ int main(int argc, const char **argv)
                                 enet_peer_send(shelter_context.peer, 0, packet);
                             }
                         }
-
-                        if (trial_data.which_trial != -1)
-                        {
-                            trial_data.count_fail++;
-                        }
-                        trial_data.state = TR_START_NEW;
+                        trial_data.state = TR_SELECT_TRIAL;
                     }
                     ImGui::PopStyleColor(1);
 
@@ -543,150 +568,27 @@ int main(int argc, const char **argv)
                     ImGui::PopStyleColor(1);
                 }
 
-                if (trial_data.state == TR_WAIT_RAT_FETCH_F)
+
+                if (trial_data.state == TR_SELECT_TRIAL)
                 {
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
-                    if (ImGui::Button("Reward/CloseDoor/BallDoorToggle"))
-                    {
-                        // condition for start new trial is to close the door
-                        // TODO: make sure get the state from the door using enet
-                        if (!shelter_context.offline)
-                        {
-                            {
-                                ENetPacket *packet = enet_packet_create("reward",
-                                                                        strlen("reward") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
 
-                            if (shelter_context.entry_open)
-                            {
-                                ENetPacket *packet = enet_packet_create("Close Door",
-                                                                        strlen("Close Door") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
+                    if (ImGui::Button("Previous")) {
 
-                            {
-                                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-                                                                        strlen("Ball Door Toggle") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-                        }
-
-                        if (trial_data.which_trial != -1)
-                        {
-                            trial_data.count_succ++;
-                        }
-                        trial_data.state = TR_START_NEW;
                     }
 
-                    ImGui::PopStyleColor(1);
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.5, 0, 1.0f));
+                    ImGui::SameLine();
 
-                    if (ImGui::Button("RewardLittle/CloseDoor/BallDoorToggle"))
-                    {
-                        // condition for start new trial is to close the door
-                        // TODO: make sure get the state from the door using enet
-                        // add reward omit
-                        if (!shelter_context.offline)
-                        {
-                            {
-                                ENetPacket *packet = enet_packet_create("reward_lit",
-                                                                        strlen("reward_lit") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-
-                            if (shelter_context.entry_open)
-                            {
-                                ENetPacket *packet = enet_packet_create("Close Door",
-                                                                        strlen("Close Door") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-
-                            {
-                                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-                                                                        strlen("Ball Door Toggle") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
+                    if (ImGui::Button("Next")) {
+                        if (trial_data.which_trial < exp_curr.num_trials-1) {
+                            trial_data.which_trial++;
+                        } else {
+                            trial_data.which_trial = 0;
                         }
-
-                        if (trial_data.which_trial != -1)
-                        {
-                            trial_data.count_fail++;
-                        }
-                        trial_data.state = TR_START_NEW;
+                        trial_update_mj_objects(robot_rig, &exp_curr.trials[trial_data.which_trial], &mj_c);
+                        create_new_trial = exp_curr.trials[trial_data.which_trial];
                     }
-                    ImGui::PopStyleColor(1);
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.3, 0, 1.0f));
-
-                    if (ImGui::Button("CloseDoor/BallDoorToggle"))
-                    {
-                        // condition for start new trial is to close the door
-                        // TODO: make sure get the state from the door using enet
-                        if (!shelter_context.offline)
-                        {
-                            if (shelter_context.entry_open)
-                            {
-                                ENetPacket *packet = enet_packet_create("Close Door",
-                                                                        strlen("Close Door") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-
-                            {
-                                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-                                                                        strlen("Ball Door Toggle") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-                        }
-
-                        if (trial_data.which_trial != -1)
-                        {
-                            trial_data.count_fail++;
-                        }
-                        trial_data.state = TR_START_NEW;
-                    }
-                    ImGui::PopStyleColor(1);
-
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.2, 0, 1.0f));
-                    if (ImGui::Button("CloseDoor"))
-                    {
-                        // condition for start new trial is to close the door
-                        // TODO: make sure get the state from the door using enet
-                        if (!shelter_context.offline)
-                        {
-                            if (shelter_context.entry_open)
-                            {
-                                ENetPacket *packet = enet_packet_create("Close Door",
-                                                                        strlen("Close Door") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-                        }
-
-                        if (trial_data.which_trial != -1)
-                        {
-                            trial_data.count_fail++;
-                        }
-                        trial_data.state = TR_START_NEW;
-                    }
-
-                    ImGui::PopStyleColor(1);
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
-                    if (ImGui::Button("Give Ball"))
-                    {
-                        trial_data.state = TR_GIVE_BALL;
-                    }
-                    ImGui::PopStyleColor(1);
                 }
             }
-
             ImGui::End();
         }
 
