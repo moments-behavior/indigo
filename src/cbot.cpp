@@ -80,10 +80,8 @@ int main(int argc, const char **argv)
     initialize_scene_objects(robot_rig, &mj_c);
 
     load_robot_configs(robot_rig, "config/2c349_robots2");
-    Curriculum exp_curr;
-    // generate_curriculum_object_state_pangpang(&exp_curr);
-    // generate_two_ramp_exp(&exp_curr);
-    generate_alternating_ramp_locations(&exp_curr);
+    std::vector<Trial> exp_curr;
+    generate_alternating_ramp_locations(exp_curr);
     
     TrialData trial_data;
     bool show_debug_window = false;
@@ -99,7 +97,6 @@ int main(int argc, const char **argv)
     flatbuffers::FlatBufferBuilder builder(1024);
 
     Trial create_new_trial;
-
 
     while (!glfwWindowShouldClose(window->render_target))
     {
@@ -232,7 +229,7 @@ int main(int argc, const char **argv)
         {
             ImGui::Begin("Curriculum");
 
-            if (ImGui::SliderInt("Curriculum", &trial_data.which_trial, -1, exp_curr.num_trials - 1))
+            if (ImGui::SliderInt("Curriculum", &trial_data.which_trial, -1, exp_curr.size() - 1))
             {
                 if (trial_data.which_trial == -1)
                 {
@@ -245,7 +242,7 @@ int main(int argc, const char **argv)
                 }
                 else
                 {
-                    trial_update_mj_objects(robot_rig, &exp_curr.trials[trial_data.which_trial], &mj_c);
+                    trial_update_mj_objects(robot_rig, &exp_curr[trial_data.which_trial], &mj_c);
                     //     // set mocap wedge
                     //     // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
                     //     // d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
@@ -266,11 +263,12 @@ int main(int argc, const char **argv)
                     }
                 }
 
-                std::cout << exp_curr.trials[trial_data.which_trial].ramps[active_ramp].xyz.x << std::endl;
-                std::cout << create_new_trial.ramps[active_ramp].xyz.x << std::endl;
-
                 if (ImGui::SliderFloat("Ramp X", &create_new_trial.ramps[active_ramp].xyz.x, -512, 512)) {
                     trial_update_mj_objects(robot_rig, &create_new_trial, &mj_c);
+                }
+
+                if (ImGui::Button("Insert New Trial")) {
+                    exp_curr.insert(exp_curr.begin() + trial_data.which_trial, create_new_trial);
                 }
                 
             }
@@ -383,7 +381,7 @@ int main(int argc, const char **argv)
                 {
                     if (!trial_data.activate)
                     {
-                        trial_data.thread = new std::thread(&robot_manager, &trial_data, &exp_curr, robot_rig, &shelter_context);
+                        trial_data.thread = new std::thread(&robot_manager, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context);
                         trial_data.activate = true;
                         trial_data.which_trial = -1;
                     }
@@ -579,13 +577,13 @@ int main(int argc, const char **argv)
                     ImGui::SameLine();
 
                     if (ImGui::Button("Next")) {
-                        if (trial_data.which_trial < exp_curr.num_trials-1) {
+                        if (trial_data.which_trial < exp_curr.size()-1) {
                             trial_data.which_trial++;
                         } else {
                             trial_data.which_trial = 0;
                         }
-                        trial_update_mj_objects(robot_rig, &exp_curr.trials[trial_data.which_trial], &mj_c);
-                        create_new_trial = exp_curr.trials[trial_data.which_trial];
+                        trial_update_mj_objects(robot_rig, &exp_curr[trial_data.which_trial], &mj_c);
+                        create_new_trial = exp_curr[trial_data.which_trial];
                     }
                 }
             }

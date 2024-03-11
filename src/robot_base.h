@@ -119,13 +119,6 @@ struct TrialData
     std::thread *thread;
 };
 
-struct Curriculum
-{
-    char *name;
-    Trial *trials;
-    int num_trials;
-};
-
 vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
 {
     return (rotation_matrix * coord + tv);

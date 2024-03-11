@@ -98,7 +98,7 @@ bool object_moved(ObjectVariables* current_state_v, ObjectVariables* next_state_
     }
 }
 
-void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context)
+void robot_manager(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context)
 {
     trial_data->state = TR_IDLE;
     printf("Trial manager started.\n");
@@ -115,7 +115,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
         {
             case TR_START_NEW:
             {            
-                Trial* trial = &exp_curr->trials[trial_data->which_trial];
+                Trial* trial = &exp_curr[trial_data->which_trial];
 
                 for (int i = 0; i < 3; i++) {
                     // go through each robot to send robot action
@@ -294,7 +294,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
             }
             case TR_BALL_DROP:
             {
-                Trial* trial = &exp_curr->trials[trial_data->which_trial];
+                Trial* trial = &exp_curr[trial_data->which_trial];
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE ) 
                     {
@@ -309,7 +309,7 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
             }
             case TR_GIVE_BALL:
             {
-                Trial* trial = &exp_curr->trials[trial_data->which_trial];
+                Trial* trial = &exp_curr[trial_data->which_trial];
                 // // get the idle robot to drop a ball
                 std::vector<int> idle_robot;
                 for (uint i = 0; i<3; i++) {
