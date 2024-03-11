@@ -82,8 +82,9 @@ int main(int argc, const char **argv)
     load_robot_configs(robot_rig, "config/2c349_robots2");
     Curriculum exp_curr;
     // generate_curriculum_object_state_pangpang(&exp_curr);
-    generate_two_ramp_exp(&exp_curr);
-
+    // generate_two_ramp_exp(&exp_curr);
+    generate_alternating_ramp_locations(&exp_curr);
+    
     TrialData trial_data;
     bool show_debug_window = false;
     bool robot_offline = false;
@@ -380,6 +381,13 @@ int main(int argc, const char **argv)
                     if (ImGui::Button("Start"))
                     {
                         trial_data.state = TR_WAIT_RAT_FETCH_S;
+                    }
+                }
+
+                if (trial_data.state == TR_WAIT_OPEN_DOOR) {
+                    if (ImGui::Button("Open Door"))
+                    {
+                        trial_data.state = TR_OPEN_DOOR;
                     }
                 }
 
@@ -701,6 +709,49 @@ int main(int argc, const char **argv)
                                                         ENET_PACKET_FLAG_RELIABLE);
                 enet_peer_send(shelter_context.peer, 0, packet);
             }
+
+            ImGui::End();
+        }
+
+        if (shelter_context.network_on)
+        {  
+            ImGui::Begin("Shelter Control");
+            if (ImGui::Button(shelter_context.entry_open ? "Close Door" : "Open Door"))
+            {
+                if (shelter_context.entry_open)
+                {
+                    ENetPacket *packet = enet_packet_create("Close Door",
+                                                            strlen("Close Door") + 1,
+                                                            ENET_PACKET_FLAG_RELIABLE);
+                    enet_peer_send(shelter_context.peer, 0, packet);
+                }
+                else
+                {
+                    ENetPacket *packet = enet_packet_create("Open Door",
+                                                            strlen("Open Door") + 1,
+                                                            ENET_PACKET_FLAG_RELIABLE);
+                    enet_peer_send(shelter_context.peer, 0, packet);
+                }
+                shelter_context.entry_open = !shelter_context.entry_open;
+            }
+
+            if (ImGui::Button("Ball Door Toggle"))
+            {
+
+                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+                                                        strlen("Ball Door Toggle") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+            }
+
+            if (ImGui::Button("Restart Motors"))
+            {
+                ENetPacket *packet = enet_packet_create("Restart Motors",
+                                                        strlen("Restart Motors") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+            }
+
 
             ImGui::End();
         }

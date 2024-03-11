@@ -97,15 +97,17 @@ struct Trial
 
 enum TrialState
 {
-    TR_IDLE,
-    TR_START_NEW,
-    TR_WAIT_SETUP,
-    TR_WAIT_BALL_TRIGGER,
-    TR_BALL_DROP,
-    TR_WAIT_RAT_FETCH_S,
-    TR_WAIT_RAT_FETCH_F,
-    TR_GIVE_BALL,
-    TR_EXIT
+    TR_IDLE=0,
+    TR_START_NEW=1,
+    TR_WAIT_SETUP=2,
+    TR_WAIT_OPEN_DOOR=3,
+    TR_OPEN_DOOR=4,
+    TR_WAIT_BALL_TRIGGER=5,
+    TR_BALL_DROP=6,
+    TR_WAIT_RAT_FETCH_S=7,
+    TR_WAIT_RAT_FETCH_F=8,
+    TR_GIVE_BALL=9,
+    TR_EXIT=10
 };
 
 struct TrialData

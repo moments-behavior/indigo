@@ -226,6 +226,43 @@ void generate_two_ramp_exp(Curriculum* curr)
 
 }
 
+void generate_alternating_ramp_locations(Curriculum* curr)
+{
+    curr->name = (char*) malloc(100 * sizeof(char));
+    strncpy(curr->name, "alternate", 100);
+    curr->trials = (Trial*)malloc(sizeof(Trial) * 100);
+    int num_repeats = 25;
+    int start_idx = 0;
+    int end_idx = start_idx + num_repeats;
+
+    for (int t_idx=start_idx; t_idx<end_idx; t_idx++) {
+        curr->trials[t_idx].ramps[0] = {OFFARENA};
+        curr->trials[t_idx].ramps[1] = {ONARENA, {-253, -509, 75.05}, radians(75)};
+        curr->trials[t_idx].ramps[2] = {OFFARENA};
+        curr->trials[t_idx].obstacles[0] = {OFFARENA};
+        curr->trials[t_idx].obstacles[1] = {OFFARENA};
+        curr->trials[t_idx].obstacles[2] = {OFFARENA};
+        curr->trials[t_idx].balls[0] = {ONARENA, {0, -309, 180}};
+        curr->trials[t_idx].balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+        curr->trials[t_idx].balls[2] = {ONARENA, {0, 309, 180}};
+    }
+
+    start_idx += num_repeats;
+    end_idx = start_idx + num_repeats;
+    for (int t_idx=start_idx; t_idx<end_idx; t_idx++) {
+        curr->trials[t_idx].ramps[0] = {OFFARENA};
+        curr->trials[t_idx].ramps[1] = {ONARENA, {-253, 509, 75.05}, radians(-75)};
+        curr->trials[t_idx].ramps[2] = {OFFARENA};
+        curr->trials[t_idx].obstacles[0] = {OFFARENA};
+        curr->trials[t_idx].obstacles[1] = {OFFARENA};
+        curr->trials[t_idx].obstacles[2] = {OFFARENA};
+        curr->trials[t_idx].balls[0] = {ONARENA, {0, -309, 180}};
+        curr->trials[t_idx].balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+        curr->trials[t_idx].balls[2] = {ONARENA, {0, 309, 180}};
+    }
+    curr->num_trials = end_idx;
+}
+
 
 void generate_curriculum_object_state_pangpang(Curriculum* curr)
 {

@@ -285,6 +285,11 @@ void robot_manager(TrialData* trial_data,  Curriculum* exp_curr, RobotRig* robot
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
                 }
+                trial_data->state = TR_WAIT_OPEN_DOOR;
+                break;
+            }
+            case TR_OPEN_DOOR:
+            {
                 if (!shelter_context->offline) {
                     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context->peer, 0, packet);
