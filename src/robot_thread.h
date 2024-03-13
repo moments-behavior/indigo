@@ -115,6 +115,7 @@ void robot_manager(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig
         {
             case TR_START_NEW:
             {            
+
                 Trial* trial = &exp_curr[trial_data->which_trial];
 
                 for (int i = 0; i < 3; i++) {
@@ -211,6 +212,9 @@ void robot_manager(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig
                             }
                         } else {
                             if (trial->balls[i].state == ONRAMP) {
+                                if (fabs(balls[i].t_state.xyz.z - trial->balls[i].xyz.z) > 1e-5) {
+                                    set_next_ramp_ball_tcp(&ramps[i], &balls[i], &trial->balls[i], &robot_rig->robots[i]);
+                                }
                                 // grab ball only
                                 const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
                                 action = {GrabBall, NULL};

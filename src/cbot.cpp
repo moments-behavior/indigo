@@ -95,9 +95,9 @@ int main(int argc, const char **argv)
     f32 current_time = tick();
 
     flatbuffers::FlatBufferBuilder builder(1024);
-
-    Trial create_new_trial;
-
+    Trial interactive_trial; 
+    int selected_trial = -1;
+    
     while (!glfwWindowShouldClose(window->render_target))
     {
 
@@ -228,51 +228,109 @@ int main(int argc, const char **argv)
 
         {
             ImGui::Begin("Curriculum");
-
-            if (ImGui::SliderInt("Curriculum", &trial_data.which_trial, -1, exp_curr.size() - 1))
+            if (ImGui::Button("Initial Position")) 
             {
-                if (trial_data.which_trial == -1)
+                for (int i = 0; i < 3; i++)
                 {
-                    for (int i = 0; i < 3; i++)
-                    {
-                        mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c, false);
-                        mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c, false);
-                        // mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
-                    }
-                }
-                else
-                {
-                    trial_update_mj_objects(robot_rig, &exp_curr[trial_data.which_trial], &mj_c);
-                    //     // set mocap wedge
-                    //     // d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
-                    //     // d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
-                    //     // d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
-                    //     // mju_axisAngle2Quat(d->mocap_quat, z_axis, curriculum_ramp_rz[ramp_object.state] - 3.14159);
+                    mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c, false);
+                    mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c, false);
+                    // mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
                 }
             }
 
-            // show possible tunning parameters 
-            if (trial_data.which_trial > -1)
+
+            if (ImGui::BeginTable("TrialTable", 3, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
             {
-                
-                // find active ramp for that trial 
-                int active_ramp = 0;
-                for (int i=0; i<3; i++) {
-                    if (create_new_trial.ramps[i].state==ONARENA) {
-                        active_ramp = i;
+
+                for (int i = 0; i < exp_curr.size(); i++)
+                {
+                    char label[32];
+                    if  (i == trial_data.which_trial) {
+                        sprintf(label, "Current: Trial %d", i);
+                    } else {
+                        sprintf(label, "Trial %d", i);
+                    }
+
+                    ImGui::TableNextRow();
+                    ImGui::TableNextColumn();
+                    
+                    if (ImGui::Selectable(label, selected_trial == i, ImGuiSelectableFlags_SpanAllColumns)) {
+                        selected_trial = i;
+                        trial_update_mj_objects(robot_rig, &exp_curr[i], &mj_c);
+                        interactive_trial = exp_curr[selected_trial];
+                    };
+                    ImGui::TableNextColumn();
+                    ImGui::Text("Ramp");
+                    ImGui::TableNextColumn();
+                    ImGui::Text("Ball");
+                }
+                ImGui::EndTable();
+            }
+            ImGui::End();
+        }
+
+        {
+            ImGui::Begin("Parameters");
+            // find active ramp for that trial
+            int active_ramp = -1;
+            for (int i=0; i<3; i++) {
+                if (interactive_trial.ramps[i].state==ONARENA) {
+                    active_ramp = i;
+                }
+            }
+
+            if (active_ramp > -1) {
+                if (ImGui::SliderFloat("Ramp X", &interactive_trial.ramps[active_ramp].xyz.x, -512, 512)) {
+                    trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                }
+
+                if (ImGui::SliderFloat("Ramp Y", &interactive_trial.ramps[active_ramp].xyz.y, -512, 512)) {
+                    trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                }
+
+                f32 ramp_angle = degrees(interactive_trial.ramps[active_ramp].rz);
+                if (ImGui::SliderFloat("Ramp Angle", &ramp_angle, -90, 90)) {
+                    interactive_trial.ramps[active_ramp].rz = radians(ramp_angle);
+                    trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                }
+
+                if (ImGui::SliderFloat("Ball Drop Height", &interactive_trial.balls[active_ramp].xyz.z, 75.05, 110.05)) {
+                    trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                }
+
+                if (ImGui::Button("Update Drop Height")) {
+                    exp_curr[selected_trial].balls[active_ramp].xyz.z = interactive_trial.balls[active_ramp].xyz.z;
+                }
+
+                if (ImGui::Button("Update Drop Height All")) {
+                    for (int i = 0; i < exp_curr.size(); i++) {
+                        exp_curr[i].balls[active_ramp].xyz.z = interactive_trial.balls[active_ramp].xyz.z;
                     }
                 }
 
-                if (ImGui::SliderFloat("Ramp X", &create_new_trial.ramps[active_ramp].xyz.x, -512, 512)) {
-                    trial_update_mj_objects(robot_rig, &create_new_trial, &mj_c);
+                if (ImGui::Button("Create New Trial")) {
+                    selected_trial++;
+                    exp_curr.insert(exp_curr.begin() + selected_trial, interactive_trial);
+                    if (trial_data.which_trial >= selected_trial) {
+                        trial_data.which_trial++;
+                    }
                 }
 
-                if (ImGui::Button("Insert New Trial")) {
-                    exp_curr.insert(exp_curr.begin() + trial_data.which_trial, create_new_trial);
+                if (ImGui::Button("Delete Trial")) { 
+                    exp_curr.erase(exp_curr.begin() + selected_trial);
+                    selected_trial--;
+                    if (selected_trial == -1) {
+                        selected_trial = 0;
+                    }
+                    interactive_trial = exp_curr[selected_trial];
+                    trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+
+                    if (selected_trial < trial_data.which_trial) {
+                        trial_data.which_trial--;
+                    }
                 }
-                
             }
-
+                
             // if (ImGui::Button("Get ramp pose")) {
             //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1, 7);
             // }
@@ -569,21 +627,28 @@ int main(int argc, const char **argv)
 
                 if (trial_data.state == TR_SELECT_TRIAL)
                 {
-
                     if (ImGui::Button("Previous")) {
+                        trial_data.which_trial--;
+                        if (trial_data.which_trial == -1) {
+                            trial_data.which_trial = exp_curr.size()-1;
+                        }
 
+                        trial_data.state = TR_START_NEW; 
                     }
+                    ImGui::SameLine();
 
+
+                    if (ImGui::Button("Repeat")) {
+                        trial_data.state = TR_START_NEW; 
+                    }
                     ImGui::SameLine();
 
                     if (ImGui::Button("Next")) {
-                        if (trial_data.which_trial < exp_curr.size()-1) {
-                            trial_data.which_trial++;
-                        } else {
+                        trial_data.which_trial++;
+                        if (trial_data.which_trial == exp_curr.size()) {
                             trial_data.which_trial = 0;
                         }
-                        trial_update_mj_objects(robot_rig, &exp_curr[trial_data.which_trial], &mj_c);
-                        create_new_trial = exp_curr[trial_data.which_trial];
+                        trial_data.state = TR_START_NEW; 
                     }
                 }
             }
@@ -656,19 +721,6 @@ int main(int argc, const char **argv)
             ImGui::End();
         }
 
-
-        // if (ramp_object.mocap) {
-        //     mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
-        //     vec3 rig2mujoco_tv = {0, 0, 457.468};
-        //     vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, ramp_object.pos);
-
-        //     mj_c.d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
-        //     mj_c.d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
-        //     mj_c.d->mocap_pos[2] = mujoco_ramp_loc.z / 1000;
-
-        //     mjtNum z_axis[3] = {0, 0, 1};
-        //     mju_axisAngle2Quat(mj_c.d->mocap_quat, z_axis, ramp_object.orien - 3.14159);
-        // }
 
         if (show_debug_window)
         {
