@@ -81,8 +81,9 @@ int main(int argc, const char **argv)
 
     load_robot_configs(robot_rig, "config/2c349_robots2");
     std::vector<Trial> exp_curr;
-    generate_alternating_ramp_locations(exp_curr);
-    
+    generate_obstacle_ramp(exp_curr);
+    // generate_ramp_orientation_locations(exp_curr);
+
     TrialData trial_data;
     bool show_debug_window = false;
     bool robot_offline = false;
@@ -289,7 +290,7 @@ int main(int argc, const char **argv)
                 }
 
                 f32 ramp_angle = degrees(interactive_trial.ramps[active_ramp].rz);
-                if (ImGui::SliderFloat("Ramp Angle", &ramp_angle, -90, 90)) {
+                if (ImGui::SliderFloat("Ramp Angle", &ramp_angle, -180, 180)) {
                     interactive_trial.ramps[active_ramp].rz = radians(ramp_angle);
                     trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                 }
