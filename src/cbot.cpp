@@ -236,7 +236,7 @@ int main(int argc, const char **argv)
                 {
                     mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c, false);
                     mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c, false);
-                    // mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
+                    mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
                 }
             }
 
@@ -246,11 +246,11 @@ int main(int argc, const char **argv)
 
                 for (int i = 0; i < exp_curr.size(); i++)
                 {
-                    char label[32];
+                    char label[64];
                     if  (i == trial_data.which_trial) {
-                        sprintf(label, "Current: Trial %d", i);
+                        sprintf(label, "Curr: %s", exp_curr[i].name.c_str());
                     } else {
-                        sprintf(label, "Trial %d", i);
+                        strcpy(label, exp_curr[i].name.c_str());
                     }
 
                     ImGui::TableNextRow();
@@ -268,6 +268,30 @@ int main(int argc, const char **argv)
                 }
                 ImGui::EndTable();
             }
+
+            if (ImGui::Button(ICON_FK_ARROW_UP))
+            {
+                if (selected_trial > 0) {
+                    Trial temp_trial = exp_curr[selected_trial-1];
+                    exp_curr[selected_trial-1] = exp_curr[selected_trial];
+                    exp_curr[selected_trial] = temp_trial;
+                    selected_trial--;
+                }
+            }
+
+            ImGui::SameLine();
+
+
+            if (ImGui::Button(ICON_FK_ARROW_DOWN))
+            {
+                if (selected_trial < exp_curr.size()-1) {
+                    Trial temp_trial = exp_curr[selected_trial+1];
+                    exp_curr[selected_trial+1] = exp_curr[selected_trial];
+                    exp_curr[selected_trial] = temp_trial;
+                    selected_trial++;
+                }
+            }
+            
             ImGui::End();
         }
 
@@ -296,7 +320,7 @@ int main(int argc, const char **argv)
                     trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                 }
 
-                if (ImGui::SliderFloat("Ball Drop Height", &interactive_trial.balls[active_ramp].xyz.z, 75.05, 110.05)) {
+                if (ImGui::SliderFloat("Ball Drop Height", &interactive_trial.balls[active_ramp].xyz.z, 0, 110.05)) {
                     trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                 }
 
