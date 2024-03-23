@@ -81,8 +81,9 @@ int main(int argc, const char **argv)
 
     load_robot_configs(robot_rig, "config/2c349_robots2");
     std::vector<Trial> exp_curr;
-    generate_obstacle_ramp(exp_curr);
+    // generate_obstacle_ramp(exp_curr);
     // generate_ramp_orientation_locations(exp_curr);
+    generate_4_ramp_locations(exp_curr);
 
     TrialData trial_data;
     bool show_debug_window = false;
