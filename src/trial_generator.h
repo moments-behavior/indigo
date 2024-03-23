@@ -56,8 +56,6 @@ void generate_obstacle_ramp(std::vector<Trial>& curr)
 }
 
 
-
-
 void generate_increasing_speed(std::vector<Trial>& curr)
 {
     Trial one_trial;
@@ -114,6 +112,7 @@ void generate_ramp_orientation_locations(std::vector<Trial>& curr)
 {
     Trial one_trial;
 
+    one_trial.name = "-29";
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(-29.545)};
     one_trial.ramps[2] = {OFFARENA};
@@ -125,6 +124,7 @@ void generate_ramp_orientation_locations(std::vector<Trial>& curr)
     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
     curr.push_back(one_trial);
 
+    one_trial.name = "-19";
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(-19.545)};
     one_trial.ramps[2] = {OFFARENA};
@@ -136,6 +136,7 @@ void generate_ramp_orientation_locations(std::vector<Trial>& curr)
     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
     curr.push_back(one_trial);
     
+    one_trial.name = "0";
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(0)};
     one_trial.ramps[2] = {OFFARENA};
@@ -148,7 +149,7 @@ void generate_ramp_orientation_locations(std::vector<Trial>& curr)
     curr.push_back(one_trial);
 
 
-
+    one_trial.name = "19";
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(19.545)};
     one_trial.ramps[2] = {OFFARENA};
@@ -160,7 +161,7 @@ void generate_ramp_orientation_locations(std::vector<Trial>& curr)
     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
     curr.push_back(one_trial);
 
-
+    one_trial.name = "29";
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(29.545)};
     one_trial.ramps[2] = {OFFARENA};
