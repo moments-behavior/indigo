@@ -1,16 +1,16 @@
 <mujoco>
   <worldbody>
-    <body name="ball_grab_b" pos="-1.607358032 -0.796099121 0.009525" quat="0 0 0 0">
+    <body name="ball_grab_b" pos="-1.607358032 -0.796099121 0.009525">
         <freejoint name="ball_jnt_b"/>
         <geom type="sphere" size="0.01905" rgba="1 .4 .7 1" mass="1" friction="0.8"/>
     </body>
 
-    <body name="ball_grab_o" pos="-0.777152710 1.586245972 0.009525" quat="0 0 0 0">
+    <body name="ball_grab_o" pos="-0.777152710 1.586245972 0.009525">
         <freejoint name="ball_jnt_o"/>
         <geom type="sphere" size="0.01905" rgba="1 .4 .7 1" mass="1" friction="0.8"/>
     </body>
   
-    <body name="ball_grab_g" pos="1.599268 0.77942 0.009525" quat="0 0 0 0">
+    <body name="ball_grab_g" pos="1.599268 0.77942 0.009525">
         <freejoint name="ball_jnt_g"/>
         <geom type="sphere" size="0.01905" rgba="1 .4 .7 1" mass="1" friction="0.8"/>
     </body>

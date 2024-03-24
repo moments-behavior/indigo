@@ -453,10 +453,18 @@ void mj_ball_update(RigidObject *ball, ObjectVariables *ramp_variables, ObjectVa
     if (object_variables->state == ONRAMP) {
         // object variable is relative to ramp, depends on the height 
         vec3 ball_drop_rig_space = get_ball_drop_ramp_world(object_variables->xyz.z, ramp_variables->xyz, ramp_variables->rz);
-        std::cout << "here: " << ball_drop_rig_space.z << std::endl;
+        // std::cout << "here: " << ball_drop_rig_space.z << std::endl;
         vec3 mujoco_object_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, ball_drop_rig_space);
-        std::cout << mujoco_object_loc.z << std::endl;
+        // std::cout << mujoco_object_loc.z << std::endl;
 
+        mjtNum z_axis[3] = {0, 0, 1};
+        mjtNum new_wedge_pos[3] = {mujoco_object_loc.x / 1000, mujoco_object_loc.y / 1000, mujoco_object_loc.z / 1000};
+        mjtNum new_wedge_quat[4];
+        mju_axisAngle2Quat(new_wedge_quat, z_axis, object_variables->rz - 3.14159);
+        mjtNum pose_new_wedge[7] = {new_wedge_pos[0], new_wedge_pos[1], new_wedge_pos[2], new_wedge_quat[0], new_wedge_quat[1], new_wedge_quat[2], new_wedge_quat[3]};
+        mju_copy(&mj_c->d->qpos[ball->mju_id], pose_new_wedge, 7);
+    } else if (object_variables->state == ONARENA) {
+        vec3 mujoco_object_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, object_variables->xyz);
         mjtNum z_axis[3] = {0, 0, 1};
         mjtNum new_wedge_pos[3] = {mujoco_object_loc.x / 1000, mujoco_object_loc.y / 1000, mujoco_object_loc.z / 1000};
         mjtNum new_wedge_quat[4];
