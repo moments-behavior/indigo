@@ -23,7 +23,6 @@ enum ObjectState
     ONRAMPFAKE = 3 // for distractor ramp ball
 };
 
-
 struct ObjectVariables
 {
     ObjectState state;

@@ -308,7 +308,20 @@ int main(int argc, const char **argv)
                     ImGui::TableNextColumn();
                     if (ImGui::Selectable(buf, ramp_selected == n))
                         ramp_selected = n;
+
+                    if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
+                        ImGui::OpenPopup("ObjectStatePopup");
+                    } 
+
                 }
+
+                if (ImGui::BeginPopup("ObjectStatePopup")) {
+                    static int e = 0;
+                    ImGui::RadioButton("OFFARENA", &e, OFFARENA); ImGui::SameLine();
+                    ImGui::RadioButton("ONARENA", &e, ONARENA); ImGui::SameLine();
+                    ImGui::EndPopup();
+                }
+
                 ImGui::EndTable();
             }
 
