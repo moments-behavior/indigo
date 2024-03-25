@@ -6,6 +6,8 @@
 #include <pthread.h>
 #include <enet/enet.h>
 #include "fetch_curr_generated.h"
+#include "json.hpp"
+using json = nlohmann::json;
 
 // robot basis
 struct RobotTCP
@@ -170,6 +172,24 @@ void initialize_mujoco_ball_qv(RigidObject *rigid_object, mj_context *mj_c, int 
 int get_object_mj_offset(mj_context *mj_c, std::string start_object_name)
 {
     return mj_name2id(mj_c->m, mjOBJ_JOINT, start_object_name.c_str());
+}
+
+void load_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& builder)
+{
+    curr.clear();
+    
+    const std::string inputFile = "curriculum/data.bin";
+    std::ifstream infile;
+	infile.open(inputFile, std::ios::binary | std::ios::in);
+	infile.seekg(0, std::ios::end);
+	int length = infile.tellg();
+	infile.seekg(0, std::ios::beg);
+	char* data = new char[length];
+	infile.read(data, length);
+	infile.close();
+
+    auto load_curr = FetchCurr::GetCurr(data);
+
 }
 
 

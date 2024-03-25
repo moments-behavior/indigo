@@ -299,7 +299,7 @@ int main(int argc, const char **argv)
 
             if (ImGui::Button("Load Curriculum")) 
             {
-                
+                load_curriculum(exp_curr, builder);
             }
 
             ImGui::End();
