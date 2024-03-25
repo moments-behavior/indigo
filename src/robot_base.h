@@ -188,8 +188,65 @@ void load_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& b
 	infile.read(data, length);
 	infile.close();
 
-    auto load_curr = FetchCurr::GetCurr(data);
+    auto curr_flat = FetchCurr::GetCurr(data);
+    auto trials = curr_flat->trials();
+    int num_trials = trials->size();
+    std::cout << "Load trials -- total trials: " << num_trials << std::endl;
 
+    for (int i=0; i<num_trials; i++) {
+        Trial one_trial;
+        auto trial_flat = trials->Get(i);
+        one_trial.name = trial_flat->name()->str();
+
+        auto ramps_flat = trial_flat->ramps();
+        for (int j=0; j<3; j++) {
+            auto ramp_flat = ramps_flat->Get(j);
+            if (ramp_flat->state() == FetchCurr::ObjectState_OFFARENA) {
+                one_trial.ramps[j].state = OFFARENA;
+            } else {
+                one_trial.ramps[j].state = ONARENA;
+                one_trial.ramps[j].xyz.x = ramp_flat->xyz()->x();
+                one_trial.ramps[j].xyz.y = ramp_flat->xyz()->y();
+                one_trial.ramps[j].xyz.z = ramp_flat->xyz()->z();
+                one_trial.ramps[j].rz = ramp_flat->rz();
+            }
+        }
+     
+        auto obstacles_flat = trial_flat->obstacles();
+        for (int j=0; j<3; j++) {
+            auto obstacle_flat = obstacles_flat->Get(j);
+            if (obstacle_flat->state() == FetchCurr::ObjectState_OFFARENA) {
+                one_trial.obstacles[j].state = OFFARENA;
+            } else {
+                one_trial.obstacles[j].state = ONARENA;
+                one_trial.obstacles[j].xyz.x = obstacle_flat->xyz()->x();
+                one_trial.obstacles[j].xyz.y = obstacle_flat->xyz()->y();
+                one_trial.obstacles[j].xyz.z = obstacle_flat->xyz()->z();
+                one_trial.obstacles[j].rz = obstacle_flat->rz(); 
+            }
+        }
+
+        auto balls_flat = trial_flat->balls();
+        for (int j=0; j<3; j++) {
+            auto ball_flat = balls_flat->Get(j);
+            if (ball_flat->state() == FetchCurr::ObjectState_OFFARENA) {
+                one_trial.balls[j].state = OFFARENA;
+            } else if (ball_flat->state() == FetchCurr::ObjectState_ONRAMP) {
+                one_trial.balls[j].state = ONRAMP;
+                one_trial.balls[j].xyz.x = ball_flat->xyz()->x();
+                one_trial.balls[j].xyz.y = ball_flat->xyz()->y();
+                one_trial.balls[j].xyz.z = ball_flat->xyz()->z();
+                one_trial.balls[j].rz = ball_flat->rz(); 
+            } else {
+                one_trial.balls[j].state = ONARENA;
+                one_trial.balls[j].xyz.x = ball_flat->xyz()->x();
+                one_trial.balls[j].xyz.y = ball_flat->xyz()->y();
+                one_trial.balls[j].xyz.z = ball_flat->xyz()->z();
+                one_trial.balls[j].rz = ball_flat->rz(); 
+            }
+        }
+        curr.push_back(one_trial);
+    }
 }
 
 
@@ -225,6 +282,7 @@ void save_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& b
             } else {
                 one_obstacle = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_OFFARENA);
             }
+            obstacles_vector.push_back(one_obstacle);
         }
         auto obstacles = builder.CreateVector(obstacles_vector);
 
@@ -234,9 +292,13 @@ void save_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& b
             if (trial->balls[j].state==ONARENA) {
                 auto xyz =  FetchCurr::Vec3(trial->balls[j].xyz.x, trial->balls[j].xyz.y, trial->balls[j].xyz.z);
                 one_ball = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_ONARENA, &xyz, trial->balls[j].rz);
+            } else if (trial->balls[j].state==ONRAMP) {
+                auto xyz =  FetchCurr::Vec3(trial->balls[j].xyz.x, trial->balls[j].xyz.y, trial->balls[j].xyz.z);
+                one_ball = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_ONRAMP, &xyz, trial->balls[j].rz);
             } else {
                 one_ball = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_OFFARENA);
             }
+            balls_vector.push_back(one_ball);
         }
         auto balls = builder.CreateVector(balls_vector);
 
