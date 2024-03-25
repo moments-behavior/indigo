@@ -106,6 +106,4 @@ void cbot_send_bringup_message(EnetContext* enet_context, flatbuffers::FlatBuffe
     ENetPacket* enet_packet = enet_packet_create(server_buffer, server_buf_size, 0);
     enet_peer_send(server_connection, 0, enet_packet);
 }
-
-
 #endif

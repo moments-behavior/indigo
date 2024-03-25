@@ -1,5 +1,6 @@
 .vscode/
 /targets
+/curriculum
 imgui.ini
 .ipynb_checkpoints
 MUJOCO_LOG.TXT

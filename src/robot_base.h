@@ -3,10 +3,9 @@
 #include "robot_control.h"
 #include <fstream>
 #include "math.h"
-#include "json.hpp"
-using json = nlohmann::json;
 #include <pthread.h>
 #include <enet/enet.h>
+#include "fetch_curr_generated.h"
 
 // robot basis
 struct RobotTCP
@@ -173,44 +172,69 @@ int get_object_mj_offset(mj_context *mj_c, std::string start_object_name)
     return mj_name2id(mj_c->m, mjOBJ_JOINT, start_object_name.c_str());
 }
 
-// void load_exp_three_robots(std::string file_name, Curriculum *curr)
-// {
-//     std::ifstream f(file_name);
-//     json curriculum_json = json::parse(f);
-//     curr->num_trials = curriculum_json.size();
-//     curr->name = (char *)malloc(100 * sizeof(char));
-//     strncpy(curr->name, file_name.c_str(), 100);
-//     curr->trials = (Trial *)malloc(sizeof(Trial) * curr->num_trials);
 
-//     for (int i = 0; i < curr->num_trials; i++)
-//     {
-//         std::string idx_str = std::to_string(i);
-//         curr->trials[i].robot_id = curriculum_json[idx_str]["robot_id"];
-//         if (curriculum_json[idx_str]["object_type"] == "ramp")
-//         {
-//             curr->trials[i].object_type = RAMP_T;
-//         }
-//         else if (curriculum_json[idx_str]["object_type"] == "obstacle")
-//         {
-//             curr->trials[i].object_type = CUBE_T;
-//         }
-//         else if (curriculum_json[idx_str]["object_type"] == "ball")
-//         {
-//             curr->trials[i].object_type = SPHERE_T;
-//         }
-//         else
-//         {
-//             std::cout << "Object type not supported." << std::endl;
-//         }
-//         curr->trials[i].object_idx = curriculum_json[idx_str]["object_idx"];
-//         curr->trials[i].object_xyz.x = curriculum_json[idx_str]["xyz"][0];
-//         curr->trials[i].object_xyz.y = curriculum_json[idx_str]["xyz"][1];
-//         curr->trials[i].object_xyz.z = curriculum_json[idx_str]["xyz"][2];
-//         curr->trials[i].object_rz = radians(curriculum_json[idx_str]["rz"]);
-//         curr->trials[i].drop_height = curriculum_json[idx_str]["drop_height"];
-//     }
-// }
+void save_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& builder)
+{
+    builder.Clear();
 
+    std::vector<flatbuffers::Offset<FetchCurr::Trial>> trials_vector;
+
+    for (int i=0; i < curr.size(); i++) {
+        Trial* trial = &curr[i];
+        auto trial_name = builder.CreateString(trial->name);
+
+        std::vector<flatbuffers::Offset<FetchCurr::ObjectVariables>> ramps_vector;
+        for (int j=0; j<3; j++) {
+            flatbuffers::Offset<FetchCurr::ObjectVariables> one_ramp;
+            if (trial->ramps[j].state==ONARENA) {
+                auto xyz = FetchCurr::Vec3(trial->ramps[j].xyz.x, trial->ramps[j].xyz.y, trial->ramps[j].xyz.z);
+                one_ramp = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_ONARENA, &xyz, trial->ramps[j].rz);
+            } else {
+                one_ramp = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_OFFARENA);
+            }
+            ramps_vector.push_back(one_ramp);
+        }
+        auto ramps = builder.CreateVector(ramps_vector);
+
+        std::vector<flatbuffers::Offset<FetchCurr::ObjectVariables>> obstacles_vector;
+        for (int j=0; j<3; j++) {
+            flatbuffers::Offset<FetchCurr::ObjectVariables> one_obstacle;
+            if (trial->obstacles[j].state==ONARENA) {
+                auto xyz =  FetchCurr::Vec3(trial->obstacles[j].xyz.x, trial->obstacles[j].xyz.y, trial->obstacles[j].xyz.z);
+                one_obstacle = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_ONARENA, &xyz, trial->obstacles[j].rz);
+            } else {
+                one_obstacle = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_OFFARENA);
+            }
+        }
+        auto obstacles = builder.CreateVector(obstacles_vector);
+
+        std::vector<flatbuffers::Offset<FetchCurr::ObjectVariables>> balls_vector;
+        for (int j=0; j<3; j++) {
+            flatbuffers::Offset<FetchCurr::ObjectVariables> one_ball;
+            if (trial->balls[j].state==ONARENA) {
+                auto xyz =  FetchCurr::Vec3(trial->balls[j].xyz.x, trial->balls[j].xyz.y, trial->balls[j].xyz.z);
+                one_ball = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_ONARENA, &xyz, trial->balls[j].rz);
+            } else {
+                one_ball = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_OFFARENA);
+            }
+        }
+        auto balls = builder.CreateVector(balls_vector);
+
+        auto one_trial = FetchCurr::CreateTrial(builder, trial_name, ramps, obstacles, balls);
+        trials_vector.push_back(one_trial);
+    }
+    auto trials = builder.CreateVector(trials_vector);
+    auto curr_flat = FetchCurr::CreateCurr(builder, trials);
+    builder.Finish(curr_flat);
+
+    uint8_t *buf = builder.GetBufferPointer();
+    int size = builder.GetSize();
+
+    std::ofstream ofile("curriculum/data.bin", std::ios::binary);
+    ofile.write((char *)buf, size);
+    ofile.close();
+    builder.Clear();
+}
 
 std::vector<std::string> string_split(std::string s, std::string delimiter)
 {

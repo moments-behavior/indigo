@@ -100,6 +100,8 @@ int main(int argc, const char **argv)
     Trial interactive_trial; 
     int selected_trial = -1;
     
+    ImGui::FileBrowser file_dialog(ImGuiFileBrowserFlags_CreateNewDir);
+
     while (!glfwWindowShouldClose(window->render_target))
     {
 
@@ -230,6 +232,7 @@ int main(int argc, const char **argv)
 
         {
             ImGui::Begin("Curriculum");
+
             if (ImGui::Button("Initial Position")) 
             {
                 for (int i = 0; i < 3; i++)
@@ -289,6 +292,16 @@ int main(int argc, const char **argv)
                 }
             }
             
+            if (ImGui::Button("Save Curriculum")) 
+            {
+                save_curriculum(exp_curr, builder);
+            }
+
+            if (ImGui::Button("Load Curriculum")) 
+            {
+                
+            }
+
             ImGui::End();
         }
 
