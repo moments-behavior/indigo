@@ -157,7 +157,6 @@ void initialize_mujoco_object(RigidObject *rigid_object, mj_context *mj_c, int r
     rigid_object->t_state.state = OFFARENA;
     rigid_object->mocap = false;
     rigid_object->mju_id = robot_id * 7 + object_type_offset;
-    std::cout << rigid_object->mju_id << std::endl;
     for (int i = 0; i < 7; i++)
     {
         rigid_object->initial_pose[i] = mj_c->d->qpos[rigid_object->mju_id + i];
@@ -524,8 +523,6 @@ void mj_objects_to_initial_pose(RigidObject *object, mj_context *mj_c, bool zero
     {
         pose_new_wedge[j] = object->initial_pose[j];
     }
-    std::cout << object->mju_id << std::endl;
-    std::cout << object->mju_id_qv << std::endl;
     mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
 
     if (zero_qvel)
@@ -582,21 +579,17 @@ void mj_ball_update(RigidObject *ball, ObjectVariables *ramp_variables, ObjectVa
 
 void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial, mj_context *mj_c)
 {
-    std::cout << "mj_object_ramps" << std::endl;
     for (int i = 0; i < 3; i++) {
         mj_object_type_update(&robot_rig->ramps[i], &trial->ramps[i], mj_c);
     }
 
-    std::cout << "mj_object_obstacle" << std::endl;
     for (int i = 0; i < 3; i++) {
         mj_object_type_update(&robot_rig->obstacles[i], &trial->obstacles[i], mj_c);
     }
 
-    std::cout << "mj_object_balls" << std::endl;
     for (int i = 0; i < 3; i++) {
         mj_ball_update(&robot_rig->balls[i], &trial->ramps[i], &trial->balls[i], mj_c);
     }
-    std::cout << "Done" << std::endl;
 }
 
 #endif

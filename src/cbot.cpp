@@ -80,10 +80,12 @@ int main(int argc, const char **argv)
     initialize_scene_objects(robot_rig, &mj_c);
 
     load_robot_configs(robot_rig, "config/2c349_robots2");
+
     std::vector<Trial> exp_curr;
     generate_obstacle_ramp(exp_curr);
     // generate_ramp_orientation_locations(exp_curr);
     // generate_4_ramp_locations(exp_curr);
+
 
     TrialData trial_data;
     bool show_debug_window = false;
@@ -102,9 +104,9 @@ int main(int argc, const char **argv)
     
     ImGui::FileBrowser file_dialog(ImGuiFileBrowserFlags_CreateNewDir);
 
+
     while (!glfwWindowShouldClose(window->render_target))
     {
-
         // networking
         current_time = tick();
         // Handle All Incoming Packets and Send any enqued packets, does this need to be on another thread?

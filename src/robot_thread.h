@@ -53,11 +53,10 @@ std::mutex g_robot_mutex[3];
 void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
 {
     robot_rig->ramps = (RigidObject *)malloc(sizeof(RigidObject) * 3);
-    robot_rig->balls = (RigidObject *)malloc(sizeof(RigidObject) * 3);
     robot_rig->obstacles = (RigidObject *)malloc(sizeof(RigidObject) * 3);
+    robot_rig->balls = (RigidObject *)malloc(sizeof(RigidObject) * 3);
 
     int ramp_offset = get_object_mj_offset(mj_c, "wedge_jnt_b");
-    std::cout << "ramp" << std::endl;
     initialize_mujoco_object(&robot_rig->ramps[0], mj_c, 0, ramp_offset);
     initialize_mujoco_object(&robot_rig->ramps[1], mj_c, 1, ramp_offset);
     initialize_mujoco_object(&robot_rig->ramps[2], mj_c, 2, ramp_offset);
@@ -67,7 +66,6 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
         }    
     }
 
-    std::cout << "obstacle" << std::endl;
     int obstacle_offset = ramp_offset + 3 * 7;
     initialize_mujoco_object(&robot_rig->obstacles[0], mj_c, 0, obstacle_offset);
     initialize_mujoco_object(&robot_rig->obstacles[1], mj_c, 1, obstacle_offset);
@@ -78,7 +76,6 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
         }    
     }
 
-    std::cout << "ball" << std::endl;
     int ball_offset = ramp_offset + 6 * 7;
     initialize_mujoco_object(&robot_rig->balls[0], mj_c, 0, ball_offset);
     initialize_mujoco_object(&robot_rig->balls[1], mj_c, 1, ball_offset);
