@@ -334,12 +334,21 @@ int main(int argc, const char **argv)
                     if (ImGui::RadioButton("OFFARENA", &e, OFFARENA)) {
                         interactive_trial.ramps[ramp_selected].state = OFFARENA;
                         mj_object_type_update(&robot_rig->ramps[ramp_selected], &interactive_trial.ramps[ramp_selected], &mj_c);
+
+                        // set ball off arena as well
+                        interactive_trial.balls[ramp_selected].state = OFFARENA;
+                        mj_object_type_update(&robot_rig->balls[ramp_selected], &interactive_trial.balls[ramp_selected], &mj_c);
                     }
                     ImGui::SameLine();
                     if (ImGui::RadioButton("ONARENA", &e, ONARENA)) {
                         interactive_trial.ramps[ramp_selected].state = ONARENA;
                         interactive_trial.ramps[ramp_selected].xyz = {512, 0, 75.05};
                         mj_object_type_update(&robot_rig->ramps[ramp_selected], &interactive_trial.ramps[ramp_selected], &mj_c);
+
+                        // set ball on ramp 
+                        interactive_trial.balls[ramp_selected].state = ONRAMP;
+                        interactive_trial.balls[ramp_selected].xyz = {0, 0, 100.00};
+                        mj_ball_update(&robot_rig->balls[ramp_selected], &interactive_trial.ramps[ramp_selected], &interactive_trial.balls[ramp_selected], &mj_c);
                     }
                     ImGui::EndPopup();
                 }

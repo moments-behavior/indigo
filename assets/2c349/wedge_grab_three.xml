@@ -4,7 +4,7 @@
     <body name="wedge_grab_b" pos="-1.36801407 -0.38220983 0.07489225" quat= "0.72959645 0.0 0.0 -0.68387793">
         <freejoint name="wedge_jnt_b"/>
         <geom type="mesh" name="w_b_0" mesh="w0" />
-        <geom type="mesh" name="w_b_1" mesh="w1" />
+        <geom type="mesh" name="w_b_1" mesh="w1" rgba="0.62 0.52 0.3 1"/>
         <geom type="mesh" name="w_b_2" mesh="w2" />
         <geom type="mesh" name="w_b_3" mesh="w3" />
     </body>
@@ -12,7 +12,7 @@
     <body name="wedge_grab_o" pos="-0.35154152 1.34749302 0.07488848" quat="0.02731464 0 0 -0.99962686">
         <freejoint name="wedge_jnt_o"/>
         <geom type="mesh" name="w_o_0" mesh="w0" />
-        <geom type="mesh" name="w_o_1" mesh="w1" />
+        <geom type="mesh" name="w_o_1" mesh="w1" rgba="0.6 0.3 0.3 1"/>
         <geom type="mesh" name="w_o_2" mesh="w2" />
         <geom type="mesh" name="w_o_3" mesh="w3" />
     </body>
@@ -20,7 +20,7 @@
     <body name="wedge_grab_g" pos="1.35946715 0.36349142 0.07488854" quat= "-0.68335639 0 0 -0.73008492">
         <freejoint name="wedge_jnt_g"/>
         <geom type="mesh" name="w_g_0" mesh="w0" />
-        <geom type="mesh" name="w_g_1" mesh="w1" />
+        <geom type="mesh" name="w_g_1" mesh="w1" rgba="0.3 0.5 0.3 1"/>
         <geom type="mesh" name="w_g_2" mesh="w2" />
         <geom type="mesh" name="w_g_3" mesh="w3" />
     </body>

@@ -30,6 +30,10 @@
   <worldbody>
     <light pos="0.0 0.0 2.0" dir="0 0 -1" directional="false"/>
     <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+    <geom name="wall0" pos="0 -1.8 0.05" size="1.8 0.01 0.03" type="box"/>
+    <geom name="wall1" pos="1.8 0 0.05" size="0.01 1.8 0.03" type="box"/>
+    <geom name="wall2" pos="0 1.8 0.05" size="1.8 0.01 0.03" type="box"/>
+    <geom name="wall3" pos="-1.8 0 0.05" size="0.01 1.8 0.03" type="box"/>
     <body name="arena" pos="0.0 0.0 0.174625" quat="1.0 0.0 0.0 0.0">
       <geom type="box" size="0.762 0.762 0.174625" material="wood"/>
     </body>
