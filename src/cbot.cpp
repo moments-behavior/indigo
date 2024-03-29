@@ -342,6 +342,7 @@ int main(int argc, const char **argv)
         {
             curr_name = file_dialog.GetSelected().string();
             load_curriculum(exp_curr, builder, curr_name);
+            file_dialog.ClearSelected();
         }
 
 
