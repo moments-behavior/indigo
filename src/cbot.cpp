@@ -31,6 +31,18 @@ std::string CurrentTimeStr()
 }
 #define CURRENT_TIME_STR CurrentTimeStr().c_str()
 
+
+// Get current date/time, format is YYYY-MM-DD.HH:mm:ss
+const std::string current_date_time() {
+    time_t     now = time(0);
+    struct tm  tstruct;
+    char       buf[80];
+    tstruct = *localtime(&now);
+    strftime(buf, sizeof(buf), "%Y_%m_%d_%X", &tstruct);
+    return buf;
+}
+
+
 // Main code
 int main(int argc, const char **argv)
 {
@@ -104,7 +116,13 @@ int main(int argc, const char **argv)
     int selected_trial = -1;
     
     ImGui::FileBrowser file_dialog(ImGuiFileBrowserFlags_CreateNewDir);
-
+    std::filesystem::path cwd = std::filesystem::current_path();
+    std::string delimiter = "/";
+    std::vector<std::string> tokenized_path = string_split(cwd, delimiter);
+    std::string start_folder_name = "/home/" + tokenized_path[2] + "/curriculum";
+    file_dialog.SetPwd(start_folder_name);
+    std::string input_folder = file_dialog.GetPwd();
+    std::string curr_name;
 
     while (!glfwWindowShouldClose(window->render_target))
     {
@@ -295,18 +313,37 @@ int main(int argc, const char **argv)
                 }
             }
             
+            static char prefix_buf[64] = ""; 
+            ImGui::InputText("Curr Name", prefix_buf, 64);
+            std::string curr_name(prefix_buf);
+            if (curr_name.size() == 0) {
+                std::string temp_string = current_date_time();
+                curr_name = file_dialog.GetSelected().string() + "/" + temp_string + ".bin";
+            } else {
+                curr_name = file_dialog.GetSelected().string() + "/" + curr_name + ".bin";
+            }
+
+
             if (ImGui::Button("Save Curriculum")) 
             {
-                save_curriculum(exp_curr, builder);
+                save_curriculum(exp_curr, builder, curr_name);
             }
 
             if (ImGui::Button("Load Curriculum")) 
             {
-                load_curriculum(exp_curr, builder);
+                file_dialog.Open();
             }
 
             ImGui::End();
         }
+
+        file_dialog.Display();
+        if (file_dialog.HasSelected())
+        {
+            curr_name = file_dialog.GetSelected().string();
+            load_curriculum(exp_curr, builder, curr_name);
+        }
+
 
         {
             ImGui::Begin("Parameters");
@@ -503,7 +540,7 @@ int main(int argc, const char **argv)
             }
 
             static char trial_name[32] = ""; 
-            if (ImGui::InputText("name", trial_name, 32)) {
+            if (ImGui::InputText("Trial name", trial_name, 32)) {
                 interactive_trial.name = trial_name;
             };
             
