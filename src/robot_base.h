@@ -173,13 +173,12 @@ int get_object_mj_offset(mj_context *mj_c, std::string start_object_name)
     return mj_name2id(mj_c->m, mjOBJ_JOINT, start_object_name.c_str());
 }
 
-void load_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& builder)
+void load_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& builder, std::string curr_name)
 {
     curr.clear();
     
-    const std::string inputFile = "curriculum/data.bin";
     std::ifstream infile;
-	infile.open(inputFile, std::ios::binary | std::ios::in);
+	infile.open(curr_name, std::ios::binary | std::ios::in);
 	infile.seekg(0, std::ios::end);
 	int length = infile.tellg();
 	infile.seekg(0, std::ios::beg);
@@ -190,7 +189,6 @@ void load_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& b
     auto curr_flat = FetchCurr::GetCurr(data);
     auto trials = curr_flat->trials();
     int num_trials = trials->size();
-    std::cout << "Load trials -- total trials: " << num_trials << std::endl;
 
     for (int i=0; i<num_trials; i++) {
         Trial one_trial;
@@ -249,7 +247,7 @@ void load_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& b
 }
 
 
-void save_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& builder)
+void save_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& builder, std::string curr_name)
 {
     builder.Clear();
 
@@ -311,7 +309,7 @@ void save_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& b
     uint8_t *buf = builder.GetBufferPointer();
     int size = builder.GetSize();
 
-    std::ofstream ofile("curriculum/data.bin", std::ios::binary);
+    std::ofstream ofile(curr_name, std::ios::binary);
     ofile.write((char *)buf, size);
     ofile.close();
     builder.Clear();

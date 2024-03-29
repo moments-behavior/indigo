@@ -18,11 +18,10 @@
 #include "fetch_generated.h"
 #include "math.h"
 #include "mujoco_helper.h"
-#include "robot_base.h"
-#include "robot_thread.h"
 #include "network.h"
 #include <imfilebrowser.h>
 #include "trial_generator.h"
+#include "task_gui.h"
 
 // A nice way of printing out the system time
 std::string CurrentTimeStr()
@@ -31,6 +30,18 @@ std::string CurrentTimeStr()
     return std::string(ctime(&now));
 }
 #define CURRENT_TIME_STR CurrentTimeStr().c_str()
+
+
+// Get current date/time, format is YYYY-MM-DD.HH:mm:ss
+const std::string current_date_time() {
+    time_t     now = time(0);
+    struct tm  tstruct;
+    char       buf[80];
+    tstruct = *localtime(&now);
+    strftime(buf, sizeof(buf), "%Y_%m_%d_%X", &tstruct);
+    return buf;
+}
+
 
 // Main code
 int main(int argc, const char **argv)
@@ -82,7 +93,8 @@ int main(int argc, const char **argv)
     load_robot_configs(robot_rig, "config/2c349_robots2");
 
     std::vector<Trial> exp_curr;
-    generate_corner_locations(exp_curr);
+    // generate_obstacle_ramp(exp_curr);
+    generate_simple_ball_drop_locations(exp_curr);
     // generate_ramp_orientation_locations(exp_curr);
     // generate_4_ramp_locations(exp_curr);
 
@@ -91,6 +103,7 @@ int main(int argc, const char **argv)
     bool show_debug_window = false;
     bool robot_offline = false;
     bool robot_activate = false;
+    int exp_selected = -1;
 
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
@@ -103,7 +116,13 @@ int main(int argc, const char **argv)
     int selected_trial = -1;
     
     ImGui::FileBrowser file_dialog(ImGuiFileBrowserFlags_CreateNewDir);
-
+    std::filesystem::path cwd = std::filesystem::current_path();
+    std::string delimiter = "/";
+    std::vector<std::string> tokenized_path = string_split(cwd, delimiter);
+    std::string start_folder_name = "/home/" + tokenized_path[2] + "/curriculum";
+    file_dialog.SetPwd(start_folder_name);
+    std::string input_folder = file_dialog.GetPwd();
+    std::string curr_name;
 
     while (!glfwWindowShouldClose(window->render_target))
     {
@@ -294,18 +313,37 @@ int main(int argc, const char **argv)
                 }
             }
             
+            static char prefix_buf[64] = ""; 
+            ImGui::InputText("Curr Name", prefix_buf, 64);
+            std::string curr_name(prefix_buf);
+            if (curr_name.size() == 0) {
+                std::string temp_string = current_date_time();
+                curr_name = file_dialog.GetSelected().string() + "/" + temp_string + ".bin";
+            } else {
+                curr_name = file_dialog.GetSelected().string() + "/" + curr_name + ".bin";
+            }
+
+
             if (ImGui::Button("Save Curriculum")) 
             {
-                save_curriculum(exp_curr, builder);
+                save_curriculum(exp_curr, builder, curr_name);
             }
 
             if (ImGui::Button("Load Curriculum")) 
             {
-                load_curriculum(exp_curr, builder);
+                file_dialog.Open();
             }
 
             ImGui::End();
         }
+
+        file_dialog.Display();
+        if (file_dialog.HasSelected())
+        {
+            curr_name = file_dialog.GetSelected().string();
+            load_curriculum(exp_curr, builder, curr_name);
+        }
+
 
         {
             ImGui::Begin("Parameters");
@@ -334,12 +372,21 @@ int main(int argc, const char **argv)
                     if (ImGui::RadioButton("OFFARENA", &e, OFFARENA)) {
                         interactive_trial.ramps[ramp_selected].state = OFFARENA;
                         mj_object_type_update(&robot_rig->ramps[ramp_selected], &interactive_trial.ramps[ramp_selected], &mj_c);
+
+                        // set ball off arena as well
+                        interactive_trial.balls[ramp_selected].state = OFFARENA;
+                        mj_object_type_update(&robot_rig->balls[ramp_selected], &interactive_trial.balls[ramp_selected], &mj_c);
                     }
                     ImGui::SameLine();
                     if (ImGui::RadioButton("ONARENA", &e, ONARENA)) {
                         interactive_trial.ramps[ramp_selected].state = ONARENA;
                         interactive_trial.ramps[ramp_selected].xyz = {512, 0, 75.05};
                         mj_object_type_update(&robot_rig->ramps[ramp_selected], &interactive_trial.ramps[ramp_selected], &mj_c);
+
+                        // set ball on ramp 
+                        interactive_trial.balls[ramp_selected].state = ONRAMP;
+                        interactive_trial.balls[ramp_selected].xyz = {0, 0, 100.00};
+                        mj_ball_update(&robot_rig->balls[ramp_selected], &interactive_trial.ramps[ramp_selected], &interactive_trial.balls[ramp_selected], &mj_c);
                     }
                     ImGui::EndPopup();
                 }
@@ -493,7 +540,7 @@ int main(int argc, const char **argv)
             }
 
             static char trial_name[32] = ""; 
-            if (ImGui::InputText("name", trial_name, 32)) {
+            if (ImGui::InputText("Trial name", trial_name, 32)) {
                 interactive_trial.name = trial_name;
             };
             
@@ -627,225 +674,30 @@ int main(int argc, const char **argv)
                 }
             }
 
-            if (robot_activate)
-            {
-                if (ImGui::Button(trial_data.activate ? "End Session" : "Start New Session"))
+            if (robot_activate) {
+                const char* items[] = {"ramp obstacle task", "single ball drop task"};
+                if (ImGui::BeginListBox("Fetch tasks"))
                 {
-                    if (!trial_data.activate)
+                    for (int n = 0; n < IM_ARRAYSIZE(items); n++)
                     {
-                        trial_data.thread = new std::thread(&robot_manager, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context);
-                        trial_data.activate = true;
-                        trial_data.which_trial = -1;
+                        const bool is_selected = (exp_selected == n);
+                        if (ImGui::Selectable(items[n], is_selected))
+                            exp_selected = n;
+
+                        // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
+                        if (is_selected)
+                            ImGui::SetItemDefaultFocus();
                     }
-                    else
-                    {
-                        // end session
-                        // put the ramp away
-                        trial_data.state = TR_EXIT;
-                        trial_data.thread->join();
-                        trial_data.activate = false;
-                        trial_data.count = 0;
-                        trial_data.which_trial = -1;
-                        trial_data.state = TR_IDLE;
-                    }
+                    ImGui::EndListBox();
                 }
             }
 
-            if (trial_data.activate)
-            {
-
-                ImGui::Text("Number of balls fetched: %d.", trial_data.count);
-
-                if (trial_data.state == TR_IDLE)
-                {
-                    if (ImGui::Button("Start"))
-                    {
-                        trial_data.state = TR_WAIT_RAT_FETCH;
-                    }
-                }
-
-                if (trial_data.state == TR_WAIT_OPEN_DOOR) {
-                    if (ImGui::Button("Open Door"))
-                    {
-                        trial_data.state = TR_OPEN_DOOR;
-                    }
-                }
-
-                if (trial_data.state == TR_WAIT_BALL_TRIGGER)
-                {
-                    if (ImGui::Button("Drop Ball"))
-                    {
-                        trial_data.state = TR_BALL_DROP;
-                    }
-                }
-
-                if (trial_data.state == TR_WAIT_RAT_FETCH)
-                {
-
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
-                    if (ImGui::Button("Reward/CloseDoor/BallDoorToggle"))
-                    {
-                        // condition for start new trial is to close the door
-                        // TODO: make sure get the state from the door using enet
-                        if (!shelter_context.offline)
-                        {
-                            {
-                                ENetPacket *packet = enet_packet_create("reward",
-                                                                        strlen("reward") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-
-                            if (shelter_context.entry_open)
-                            {
-                                ENetPacket *packet = enet_packet_create("Close Door",
-                                                                        strlen("Close Door") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-
-                            {
-                                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-                                                                        strlen("Ball Door Toggle") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-                        }
-
-                        if (trial_data.which_trial != -1)
-                        {
-                            trial_data.count++;
-                        }
-                        trial_data.state = TR_SELECT_TRIAL;
-                    }
-
-                    ImGui::PopStyleColor(1);
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.5, 0, 1.0f));
-
-                    if (ImGui::Button("RewardLittle/CloseDoor/BallDoorToggle"))
-                    {
-                        // condition for start new trial is to close the door
-                        // TODO: make sure get the state from the door using enet
-                        // add reward omit
-                        if (!shelter_context.offline)
-                        {
-                            {
-                                ENetPacket *packet = enet_packet_create("reward_lit",
-                                                                        strlen("reward_lit") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-
-                            if (shelter_context.entry_open)
-                            {
-                                ENetPacket *packet = enet_packet_create("Close Door",
-                                                                        strlen("Close Door") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-
-                            {
-                                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-                                                                        strlen("Ball Door Toggle") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-                        }
-
-                        if (trial_data.which_trial != -1)
-                        {
-                            trial_data.count++;
-                        }
-                        trial_data.state = TR_SELECT_TRIAL;
-                    }
-                    ImGui::PopStyleColor(1);
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.3, 0, 1.0f));
-
-                    if (ImGui::Button("CloseDoor/BallDoorToggle"))
-                    {
-                        // condition for start new trial is to close the door
-                        // TODO: make sure get the state from the door using enet
-                        if (!shelter_context.offline)
-                        {
-                            if (shelter_context.entry_open)
-                            {
-                                ENetPacket *packet = enet_packet_create("Close Door",
-                                                                        strlen("Close Door") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-
-                            {
-                                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-                                                                        strlen("Ball Door Toggle") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-                        }
-
-                        if (trial_data.which_trial != -1)
-                        {
-                            trial_data.count++;
-                        }
-                        trial_data.state = TR_SELECT_TRIAL;
-                    }
-                    ImGui::PopStyleColor(1);
-
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.2, 0, 1.0f));
-                    if (ImGui::Button("CloseDoor"))
-                    {
-                        // condition for start new trial is to close the door
-                        // TODO: make sure get the state from the door using enet
-                        if (!shelter_context.offline)
-                        {
-                            if (shelter_context.entry_open)
-                            {
-                                ENetPacket *packet = enet_packet_create("Close Door",
-                                                                        strlen("Close Door") + 1,
-                                                                        ENET_PACKET_FLAG_RELIABLE);
-                                enet_peer_send(shelter_context.peer, 0, packet);
-                            }
-                        }
-                        trial_data.state = TR_SELECT_TRIAL;
-                    }
-                    ImGui::PopStyleColor(1);
-
-                    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
-                    if (ImGui::Button("Give Ball"))
-                    {
-                        trial_data.state = TR_GIVE_BALL;
-                    }
-                    ImGui::PopStyleColor(1);
-                }
-
-
-                if (trial_data.state == TR_SELECT_TRIAL)
-                {
-                    if (ImGui::Button("Previous")) {
-                        trial_data.which_trial--;
-                        if (trial_data.which_trial == -1) {
-                            trial_data.which_trial = exp_curr.size()-1;
-                        }
-
-                        trial_data.state = TR_START_NEW; 
-                    }
-                    ImGui::SameLine();
-
-
-                    if (ImGui::Button("Repeat")) {
-                        trial_data.state = TR_START_NEW; 
-                    }
-                    ImGui::SameLine();
-
-                    if (ImGui::Button("Next")) {
-                        trial_data.which_trial++;
-                        if (trial_data.which_trial == exp_curr.size()) {
-                            trial_data.which_trial = 0;
-                        }
-                        trial_data.state = TR_START_NEW; 
-                    }
-                }
+            if (exp_selected == ramp_obstacle_task) {
+                ramp_obstacle_task_gui(trial_data, exp_curr, robot_rig, shelter_context);
+            } else if (exp_selected == single_ball_drop_task) {
+                single_ball_drop_task_gui(trial_data, exp_curr, robot_rig, shelter_context);
             }
+
             ImGui::End();
         }
 
