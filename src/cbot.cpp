@@ -638,7 +638,7 @@ int main(int argc, const char **argv)
 
                 if (orange_connection != nullptr) {
                     if (orange_connection->state == ENET_PEER_STATE_CONNECTED) {
-                        sprintf(orange_connection_label, "connected");
+                        sprintf(orange_connection_label, "Connected");
                     }
                 }
 

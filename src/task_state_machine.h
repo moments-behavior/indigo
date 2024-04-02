@@ -217,18 +217,23 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
             }
             case TR_GIVE_BALL:
             {
-                Trial* trial = &exp_curr[trial_data->which_trial];
+                // Trial* trial = &exp_curr[trial_data->which_trial];
                 // // get the idle robot to drop a ball
-                std::vector<int> idle_robot;
-                for (uint i = 0; i<3; i++) {
-                    if (trial->balls[i].state == ONARENA) {
-                        idle_robot.push_back(i);
-                    }
-                }
-                int select_idx = rand() % idle_robot.size();
-                int which_robot = idle_robot[select_idx];
+                // std::vector<int> idle_robot;
+                // for (uint i = 0; i<3; i++) {
+                //     if (trial->balls[i].state == ONARENA) {
+                //         idle_robot.push_back(i);
+                //     }
+                // }
+                // int select_idx = rand() % idle_robot.size();
+                // int which_robot = idle_robot[select_idx];
+
+                int which_robot = 1;
+                ObjectVariables give_ball_state = {ONARENA, {-500, 0, 180}}; 
+                
                 // need to update ball tcp 
-                set_next_ball_tcp(&balls[which_robot], &trial->balls[which_robot], &robot_rig->robots[which_robot]);
+                // set_next_ball_tcp(&balls[which_robot], &trial->balls[which_robot], &robot_rig->robots[which_robot]);
+                set_next_ball_tcp(&balls[which_robot], &give_ball_state, &robot_rig->robots[which_robot]);
                 {
                     const std::lock_guard<std::mutex> lock(g_robot_mutex[which_robot]);
 
