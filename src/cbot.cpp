@@ -551,11 +551,6 @@ int main(int argc, const char **argv)
                     //     exp_curr[selected_trial].balls[ramp_selected].xyz.z = interactive_trial.balls[ramp_selected].xyz.z;
                     // }
 
-                    // if (ImGui::Button("Update Drop Height All")) {
-                    //     for (int i = 0; i < exp_curr.size(); i++) {
-                    //         exp_curr[i].balls[ramp_selected].xyz.z = interactive_trial.balls[ramp_selected].xyz.z;
-                    //     }
-                    // }
                 } else if (interactive_trial.balls[ball_selected].state==ONARENA) {
                     if (ImGui::SliderFloat("Ball X", &interactive_trial.balls[ball_selected].xyz.x, -600, 600)) {
                         trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
@@ -603,6 +598,11 @@ int main(int argc, const char **argv)
                 }
             }
         
+            if (ImGui::Button("Update Ball Height All")) {
+                for (int i = 0; i < exp_curr.size(); i++) {
+                    exp_curr[i].balls[ball_selected].xyz.z = interactive_trial.balls[ball_selected].xyz.z;
+                }
+            }
                 
             // if (ImGui::Button("Get ramp pose")) {
             //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1, 7);
