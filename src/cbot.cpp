@@ -93,8 +93,8 @@ int main(int argc, const char **argv)
     load_robot_configs(robot_rig, "config/2c349_robots2");
 
     std::vector<Trial> exp_curr;
-    // generate_obstacle_ramp(exp_curr);
-    generate_simple_ball_drop_locations(exp_curr);
+    generate_obstacle_ramp(exp_curr);
+    // generate_simple_ball_drop_locations(exp_curr);
     // generate_ramp_orientation_locations(exp_curr);
     // generate_4_ramp_locations(exp_curr);
 
@@ -470,11 +470,11 @@ int main(int argc, const char **argv)
 
             if (ramp_selected > -1) {
                 if (interactive_trial.ramps[ramp_selected].state==ONARENA) {
-                    if (ImGui::SliderFloat("Ramp X", &interactive_trial.ramps[ramp_selected].xyz.x, -512, 512)) {
+                    if (ImGui::SliderFloat("Ramp X", &interactive_trial.ramps[ramp_selected].xyz.x, -600, 600)) {
                         trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                     }
 
-                    if (ImGui::SliderFloat("Ramp Y", &interactive_trial.ramps[ramp_selected].xyz.y, -512, 512)) {
+                    if (ImGui::SliderFloat("Ramp Y", &interactive_trial.ramps[ramp_selected].xyz.y, -600, 600)) {
                         trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                     }
 
@@ -491,17 +491,17 @@ int main(int argc, const char **argv)
             if (obstacle_selected > -1) {
                 {
                     if (interactive_trial.obstacles[obstacle_selected].state==ONARENA) {
-                        if (ImGui::SliderFloat("Obstacle X", &interactive_trial.obstacles[obstacle_selected].xyz.x, -512, 512)) {
+                        if (ImGui::SliderFloat("Obstacle X", &interactive_trial.obstacles[obstacle_selected].xyz.x, -600, 600)) {
                             trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                         }
 
-                        if (ImGui::SliderFloat("Obstacle Y", &interactive_trial.obstacles[obstacle_selected].xyz.y, -512, 512)) {
+                        if (ImGui::SliderFloat("Obstacle Y", &interactive_trial.obstacles[obstacle_selected].xyz.y, -600, 600)) {
                             trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                         }
 
                         f32 object_angle = degrees(interactive_trial.obstacles[obstacle_selected].rz);
                         if (ImGui::SliderFloat("Obstacle Angle", &object_angle, -180, 180)) {
-                            interactive_trial.ramps[obstacle_selected].rz = radians(object_angle);
+                            interactive_trial.obstacles[obstacle_selected].rz = radians(object_angle);
                             trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                         }
                     }
@@ -525,11 +525,11 @@ int main(int argc, const char **argv)
                     //     }
                     // }
                 } else if (interactive_trial.balls[ball_selected].state==ONARENA) {
-                    if (ImGui::SliderFloat("Ball X", &interactive_trial.balls[ball_selected].xyz.x, -512, 512)) {
+                    if (ImGui::SliderFloat("Ball X", &interactive_trial.balls[ball_selected].xyz.x, -600, 600)) {
                         trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                     }
 
-                    if (ImGui::SliderFloat("Ball Y", &interactive_trial.balls[ball_selected].xyz.y, -512, 512)) {
+                    if (ImGui::SliderFloat("Ball Y", &interactive_trial.balls[ball_selected].xyz.y, -600, 600)) {
                         trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                     }
 
