@@ -264,30 +264,39 @@ int main(int argc, const char **argv)
                 }
             }
 
-        
+            static ImGuiTableFlags scroll_table_flags = ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV | ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable | ImGuiTableFlags_Hideable;
+            const float TEXT_BASE_HEIGHT = ImGui::GetTextLineHeightWithSpacing();
+            ImVec2 outer_size = ImVec2(0.0f, TEXT_BASE_HEIGHT * 8);
 
-            if (ImGui::BeginTable("TrialSelectionTable", 1, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
+
+            if (ImGui::BeginTable("TrialSelectionTable", 1, scroll_table_flags, outer_size))
             {
+                ImGui::TableSetupScrollFreeze(0, 1); // Make top row always visible
+                ImGui::TableSetupColumn("##trial_in_curr", ImGuiTableColumnFlags_None);
 
-                for (int i = 0; i < exp_curr.size(); i++)
-                {
-                    char label[64];
-                    if  (i == trial_data.which_trial) {
-                        sprintf(label, "Curr: %s", exp_curr[i].name.c_str());
-                    } else {
-                        strcpy(label, exp_curr[i].name.c_str());
+                ImGuiListClipper clipper;
+                clipper.Begin(exp_curr.size());
+
+                while (clipper.Step()) {
+                    for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
+                    {
+                        char label[64];
+                        if  (i == trial_data.which_trial) {
+                            sprintf(label, "Curr: %s", exp_curr[i].name.c_str());
+                        } else {
+                            strcpy(label, exp_curr[i].name.c_str());
+                        }
+
+                        ImGui::TableNextRow();
+                        ImGui::TableSetColumnIndex(0);
+                        
+                        if (ImGui::Selectable(label, selected_trial == i, ImGuiSelectableFlags_SpanAllColumns)) {
+                            selected_trial = i;
+                            trial_update_mj_objects(robot_rig, &exp_curr[i], &mj_c);
+                            interactive_trial = exp_curr[selected_trial];
+                        };
                     }
-
-                    ImGui::TableNextRow();
-                    ImGui::TableNextColumn();
-                    
-                    if (ImGui::Selectable(label, selected_trial == i, ImGuiSelectableFlags_SpanAllColumns)) {
-                        selected_trial = i;
-                        trial_update_mj_objects(robot_rig, &exp_curr[i], &mj_c);
-                        interactive_trial = exp_curr[selected_trial];
-                    };
-                }
-
+                }            
                 ImGui::EndTable();
             }
 
@@ -336,7 +345,7 @@ int main(int argc, const char **argv)
             }
             
             static char prefix_buf[64] = ""; 
-            ImGui::InputText("Curr Name", prefix_buf, 64);
+            ImGui::InputText("##Curr Name", prefix_buf, 64);
             std::string curr_name(prefix_buf);
             if (curr_name.size() == 0) {
                 std::string temp_string = current_date_time();
@@ -345,7 +354,7 @@ int main(int argc, const char **argv)
                 curr_name = file_dialog.GetSelected().string() + "/" + curr_name + ".bin";
             }
 
-
+            ImGui::SameLine();
             if (ImGui::Button("Save Curriculum")) 
             {
                 save_curriculum(exp_curr, builder, curr_name);
@@ -615,6 +624,28 @@ int main(int argc, const char **argv)
                 orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
             }
 
+            if (ImGui::BeginTable("##Network Apps", 3, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
+            {
+                ImGui::TableNextRow();
+                ImGui::TableNextColumn();
+                ImGui::Text("App");
+                ImGui::TableNextColumn();
+                ImGui::Text("Orange");
+                ImGui::TableNextColumn();
+                
+                char orange_connection_label[16];
+                sprintf(orange_connection_label, "Not connected");
+
+                if (orange_connection != nullptr) {
+                    if (orange_connection->state == ENET_PEER_STATE_CONNECTED) {
+                        sprintf(orange_connection_label, "connected");
+                    }
+                }
+
+                ImGui::Text(orange_connection_label);
+                ImGui::EndTable();
+
+            }
             ImGui::End();
         }
 
