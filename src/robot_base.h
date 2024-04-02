@@ -185,7 +185,7 @@ void load_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& b
 	char* data = new char[length];
 	infile.read(data, length);
 	infile.close();
-
+    std::cout << "load curriculum: " << curr_name << std::endl;
     auto curr_flat = FetchCurr::GetCurr(data);
     auto trials = curr_flat->trials();
     int num_trials = trials->size();
