@@ -264,7 +264,8 @@ int main(int argc, const char **argv)
                 }
             }
 
-            
+        
+
             if (ImGui::BeginTable("TrialSelectionTable", 1, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
             {
 
@@ -289,6 +290,27 @@ int main(int argc, const char **argv)
 
                 ImGui::EndTable();
             }
+
+            if (ImGui::IsKeyPressed(ImGuiKey_LeftBracket, true))
+            {
+                if (selected_trial > 0)
+                {
+                    selected_trial--;
+                    trial_update_mj_objects(robot_rig, &exp_curr[selected_trial], &mj_c);
+                    interactive_trial = exp_curr[selected_trial];
+                }
+            };
+
+            if (ImGui::IsKeyPressed(ImGuiKey_RightBracket, true))
+            {
+                if (selected_trial < (exp_curr.size() - 1))
+                {
+                    selected_trial++;
+                    trial_update_mj_objects(robot_rig, &exp_curr[selected_trial], &mj_c);
+                    interactive_trial = exp_curr[selected_trial];
+                }
+            };
+
 
             if (ImGui::Button(ICON_FK_ARROW_UP))
             {
