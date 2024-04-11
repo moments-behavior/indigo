@@ -122,7 +122,7 @@ void give_ball(RTDEControlInterface *robot_control, RobotGripper *gripper, Contr
     current_object_tcp[0] = robot_tcp->pos.x;
     current_object_tcp[1] = robot_tcp->pos.y;
     current_object_tcp[2] = robot_tcp->pos.z;
-    std::cout << current_object_tcp[2] << std::endl;
+    // std::cout << current_object_tcp[2] << std::endl;
 
     double drop_ball_tcp_up[6];
     memcpy(drop_ball_tcp_up, current_object_tcp, sizeof(drop_ball_tcp_up));

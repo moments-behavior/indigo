@@ -848,14 +848,14 @@ int main(int argc, const char **argv)
                     }
                 }
 
-                if (ImGui::Button("Robot Jnts"))
-                {
-                    u32 joint_start_pos = i * 7;
-                    for (int j = 0; j < 6; j++)
-                    {
-                        std::cout << joint_position[joint_start_pos + j] << std::endl;
-                    }
-                }
+                // if (ImGui::Button("Robot Jnts"))
+                // {
+                //     u32 joint_start_pos = i * 7;
+                //     for (int j = 0; j < 6; j++)
+                //     {
+                //         std::cout << joint_position[joint_start_pos + j] << std::endl;
+                //     }
+                // }
 
                 if (ImGui::Button("Open gripper"))
                 {
@@ -887,73 +887,98 @@ int main(int argc, const char **argv)
 
                 if (ImGui::Button("Give ball"))
                 {
+                    // hard coded stateless ball dropping locations
+                    RigidObject* balls = robot_rig->balls;
+                    
+                    Trial one_trial;
+                    one_trial.ramps[0] = {OFFARENA};
+                    one_trial.ramps[1] = {OFFARENA};
+                    one_trial.ramps[2] = {OFFARENA};
+                    one_trial.obstacles[0] = {OFFARENA};
+                    one_trial.obstacles[1] = {OFFARENA};
+                    one_trial.obstacles[2] = {OFFARENA};
+                    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+                    one_trial.balls[1] = {ONARENA, {-309, 0, 180}}; 
+                    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+
+                    set_next_ball_tcp(&balls[i], &one_trial.balls[i], &robot_rig->robots[i]);
+                    
                     ThreadMessage action;
-                    action = {GiveBall, NULL};
+                    action = {GiveBall, &balls[i]};
                     robot_rig->robots[i].queue->push(action);
                 }
 
                 if (ImGui::Button("Drop ball"))
                 {
+                    // hard coded stateless ball dropping locations
+                    RigidObject* balls = robot_rig->balls;
+                    
+                    Trial one_trial;
+                    one_trial.ramps[0] = {OFFARENA};
+                    one_trial.ramps[1] = {OFFARENA};
+                    one_trial.ramps[2] = {OFFARENA};
+                    one_trial.obstacles[0] = {OFFARENA};
+                    one_trial.obstacles[1] = {OFFARENA};
+                    one_trial.obstacles[2] = {OFFARENA};
+                    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+                    one_trial.balls[1] = {ONARENA, {-309, 0, 180}}; 
+                    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+
+                    set_next_ball_tcp(&balls[i], &one_trial.balls[i], &robot_rig->robots[i]);
+
                     ThreadMessage action;
-                    action = {DropBall, NULL};
+                    action = {DropBall, &balls[i]};
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                if (ImGui::Button("Grab ramp floor"))
-                {
-                    ThreadMessage action;
-                    action = {GrabObjectFloor, &robot_rig->ramps[i]};
-                    robot_rig->robots[i].queue->push(action);
-                }
+                // if (ImGui::Button("Grab ramp floor"))
+                // {
+                //     ThreadMessage action;
+                //     action = {GrabObjectFloor, &robot_rig->ramps[i]};
+                //     robot_rig->robots[i].queue->push(action);
+                // }
 
-                if (ImGui::Button("Place ramp at"))
-                {
-                    ThreadMessage action;
-                    action = {PlaceObjectAt, &robot_rig->ramps[i]};
-                    robot_rig->robots[i].queue->push(action);
-                }
+                // if (ImGui::Button("Place ramp at"))
+                // {
+                //     ThreadMessage action;
+                //     action = {PlaceObjectAt, &robot_rig->ramps[i]};
+                //     robot_rig->robots[i].queue->push(action);
+                // }
 
-                if (ImGui::Button("Grab obstacle floor"))
-                {
-                    ThreadMessage action;
-                    action = {GrabObjectFloor, &robot_rig->obstacles[i]};
-                    robot_rig->robots[i].queue->push(action);
-                }
+                // if (ImGui::Button("Grab obstacle floor"))
+                // {
+                //     ThreadMessage action;
+                //     action = {GrabObjectFloor, &robot_rig->obstacles[i]};
+                //     robot_rig->robots[i].queue->push(action);
+                // }
 
-                if (ImGui::Button("Place obstacle at"))
-                {
-                    ThreadMessage action;
-                    action = {PlaceObjectAt, &robot_rig->obstacles[i]};
-                    robot_rig->robots[i].queue->push(action);
-                }
+                // if (ImGui::Button("Place obstacle at"))
+                // {
+                //     ThreadMessage action;
+                //     action = {PlaceObjectAt, &robot_rig->obstacles[i]};
+                //     robot_rig->robots[i].queue->push(action);
+                // }
 
-                if (ImGui::Button("Place ball ramp"))
-                {
-                    ThreadMessage action;
-                    action = {PlaceBallRamp, &robot_rig->balls[i]};
-                    robot_rig->robots[i].queue->push(action);
-                }
+                // if (ImGui::Button("Place ball ramp"))
+                // {
+                //     ThreadMessage action;
+                //     action = {PlaceBallRamp, &robot_rig->balls[i]};
+                //     robot_rig->robots[i].queue->push(action);
+                // }
 
-                if (ImGui::Button("Drop ball"))
-                {
-                    ThreadMessage action;
-                    action = {DropBall, NULL};
-                    robot_rig->robots[i].queue->push(action);
-                }
+                // if (ImGui::Button("Put ramp floor"))
+                // {
+                //     ThreadMessage action;
+                //     action = {PutObjectFloor, &robot_rig->ramps[i]};
+                //     robot_rig->robots[i].queue->push(action);
+                // }
 
-                if (ImGui::Button("Put ramp floor"))
-                {
-                    ThreadMessage action;
-                    action = {PutObjectFloor, &robot_rig->ramps[i]};
-                    robot_rig->robots[i].queue->push(action);
-                }
-
-                if (ImGui::Button("Get pose"))
-                {
-                    ThreadMessage action;
-                    action = {GetPose, NULL};
-                    robot_rig->robots[i].queue->push(action);
-                }
+                // if (ImGui::Button("Get pose"))
+                // {
+                //     ThreadMessage action;
+                //     action = {GetPose, NULL};
+                //     robot_rig->robots[i].queue->push(action);
+                // }
 
                 ImGui::End();
             }
