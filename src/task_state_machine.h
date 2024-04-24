@@ -193,10 +193,12 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
             case TR_OPEN_DOOR:
             {
                 if (!shelter_context->offline) {
-                    ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context->peer, 0, packet);
+                    if (!shelter_context->entry_open) {
+                        ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
+                        enet_peer_send(shelter_context->peer, 0, packet);
+                        shelter_context->entry_open = !shelter_context->entry_open;
+                    }
                 }
-                
                 trial_data->state = TR_WAIT_BALL_TRIGGER;
                 break;
             }
