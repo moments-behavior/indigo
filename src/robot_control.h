@@ -27,6 +27,7 @@ enum ActionPrimitives {
     OpenGripper,
     CloseGripper,
     StopJ,
+    GoAboveArena,
     GrabBall,
     GiveBall,
     DropBall,
