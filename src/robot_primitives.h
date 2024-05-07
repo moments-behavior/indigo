@@ -57,7 +57,7 @@ void grab_ball(RTDEControlInterface *robot_control, RobotGripper *gripper, Contr
         dispenser_tcp[i] = ball_tcp[i] + ball_to_dispenser_tcp[i];
     }
 
-    // PathPoint p1 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p1 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
     PathPoint p2 = {dispenser_tcp, PathEntry::MoveJ, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
     PathPoint p3 = {ball_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
 

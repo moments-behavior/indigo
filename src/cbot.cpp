@@ -946,17 +946,18 @@ int main(int argc, const char **argv)
                 //     robot_rig->robots[i].queue->push(action);
                 // }
 
-                // if (ImGui::Button("Place ramp at"))
-                // {
-                //     ThreadMessage action;
-                //     action = {PlaceObjectAt, &robot_rig->ramps[i]};
-                //     robot_rig->robots[i].queue->push(action);
-                // }
 
                 // if (ImGui::Button("Grab obstacle floor"))
                 // {
                 //     ThreadMessage action;
                 //     action = {GrabObjectFloor, &robot_rig->obstacles[i]};
+                //     robot_rig->robots[i].queue->push(action);
+                // }
+
+                // if (ImGui::Button("Place ramp at"))
+                // {
+                //     ThreadMessage action;
+                //     action = {PlaceObjectAt, &robot_rig->ramps[i]};
                 //     robot_rig->robots[i].queue->push(action);
                 // }
 
