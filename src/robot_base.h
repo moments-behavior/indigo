@@ -111,6 +111,22 @@ enum TrialState
     TR_EXIT=10
 };
 
+
+static const char * const TrialStateNames[] = {
+	[TR_IDLE] = "TR_IDLE",
+	[TR_SELECT_TRIAL] = "TR_SELECT_TRIAL",
+	[TR_START_NEW] = "TR_START_NEW",
+	[TR_WAIT_SETUP] = "TR_WAIT_SETUP",
+	[TR_WAIT_OPEN_DOOR] = "TR_WAIT_OPEN_DOOR",
+	[TR_OPEN_DOOR] = "TR_OPEN_DOOR",
+	[TR_WAIT_BALL_TRIGGER] = "TR_WAIT_BALL_TRIGGER",
+	[TR_BALL_DROP] = "TR_BALL_DROP",
+	[TR_WAIT_RAT_FETCH] = "TR_WAIT_RAT_FETCH",
+	[TR_GIVE_BALL] = "TR_GIVE_BALL",
+	[TR_EXIT] = "TR_EXIT"
+};
+
+
 struct TrialData
 {
     bool activate = false;

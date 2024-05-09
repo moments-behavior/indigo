@@ -6,6 +6,7 @@
 
 void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
 {
+    my_logger->write("ramp_obstacle_task");
     trial_data->state = TR_IDLE;
 
     RigidObject* ramps = robot_rig->ramps;
@@ -21,7 +22,8 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
         {
             case TR_START_NEW:
             {
-                my_logger->write("New");
+                my_logger->write(TrialStateNames[trial_data->state]);
+
                 Trial* trial = &exp_curr[trial_data->which_trial];
 
                 for (int i = 0; i < 3; i++) {
@@ -184,6 +186,8 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
             }
             case TR_WAIT_SETUP:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
+
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -194,18 +198,17 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
             }
             case TR_OPEN_DOOR:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 if (!shelter_context->offline) {
-                    if (!shelter_context->entry_open) {
-                        ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
-                        enet_peer_send(shelter_context->peer, 0, packet);
-                        shelter_context->entry_open = !shelter_context->entry_open;
-                    }
+                    ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
+                    enet_peer_send(shelter_context->peer, 0, packet);
                 }
                 trial_data->state = TR_WAIT_BALL_TRIGGER;
                 break;
             }
             case TR_BALL_DROP:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 Trial* trial = &exp_curr[trial_data->which_trial];
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE ) 
@@ -231,6 +234,7 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
                 // }
                 // int select_idx = rand() % idle_robot.size();
                 // int which_robot = idle_robot[select_idx];
+                my_logger->write(TrialStateNames[trial_data->state]);
 
                 int which_robot = 1;
                 ObjectVariables give_ball_state = {ONARENA, {-500, 0, 180}}; 
@@ -255,6 +259,7 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
             }
             case TR_EXIT: 
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 printf("Exit trial manager.\n");
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
@@ -296,8 +301,9 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
 
 
 // TODO: reduce code copy
-void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context)
+void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
 {
+    my_logger->write("single_ramp_task");
     trial_data->state = TR_IDLE;
 
     RigidObject* ramps = robot_rig->ramps;
@@ -312,6 +318,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
         {
             case TR_START_NEW:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 Trial* trial = &exp_curr[trial_data->which_trial];
 
                 for (int i = 0; i < 3; i++) {
@@ -474,6 +481,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
             }
             case TR_WAIT_SETUP:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -484,6 +492,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
             }
             case TR_OPEN_DOOR:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 if (!shelter_context->offline) {
                     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context->peer, 0, packet);
@@ -494,6 +503,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
             }
             case TR_BALL_DROP:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 Trial* trial = &exp_curr[trial_data->which_trial];
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE ) 
@@ -509,6 +519,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
             }
             case TR_GIVE_BALL:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 Trial* trial = &exp_curr[trial_data->which_trial];
                 // get the idle robot to drop a ball
                 std::vector<int> idle_robot;
@@ -543,6 +554,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
             }
             case TR_EXIT: 
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 printf("Exit trial manager.\n");
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
@@ -583,8 +595,9 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
 }
 
 
-void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context)
+void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
 {
+    my_logger->write("single_ramp_task");
     trial_data->state = TR_IDLE;
     RigidObject* balls = robot_rig->balls;
 
@@ -595,6 +608,7 @@ void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Tria
         {
             case TR_START_NEW:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 Trial* trial = &exp_curr[trial_data->which_trial];
                 int which_robot = -1;
                 for (uint i = 0; i<3; i++) {
@@ -617,6 +631,7 @@ void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Tria
             }
             case TR_WAIT_SETUP:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -627,6 +642,7 @@ void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Tria
             }
             case TR_OPEN_DOOR:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 if (!shelter_context->offline) {
                     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context->peer, 0, packet);
@@ -637,6 +653,7 @@ void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Tria
             }
             case TR_BALL_DROP:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 Trial* trial = &exp_curr[trial_data->which_trial];
                 int which_robot = -1;
                 for (uint i = 0; i<3; i++) {
@@ -655,6 +672,7 @@ void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Tria
             }
             case TR_EXIT:
             {
+                my_logger->write(TrialStateNames[trial_data->state]);
                 printf("Exit trial manager.\n");
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {

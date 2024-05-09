@@ -12,7 +12,7 @@ enum TaskType {
     single_ramp_task = 2
 };
 
-static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_context)
+static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_context, bool give_ball)
 {
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
     if (ImGui::Button("Reward/CloseDoor/BallDoorToggle"))
@@ -34,7 +34,7 @@ static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_co
                                                         strlen("Close Door") + 1,
                                                         ENET_PACKET_FLAG_RELIABLE);
                 enet_peer_send(shelter_context.peer, 0, packet);
-                shelter_context.entry_open = !shelter_context.entry_open;
+                shelter_context.entry_open = false;
             }
 
             {
@@ -75,7 +75,7 @@ static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_co
                                                         strlen("Close Door") + 1,
                                                         ENET_PACKET_FLAG_RELIABLE);
                 enet_peer_send(shelter_context.peer, 0, packet);
-                shelter_context.entry_open = !shelter_context.entry_open;
+                shelter_context.entry_open = false;
             }
 
             {
@@ -107,7 +107,7 @@ static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_co
                                                         strlen("Close Door") + 1,
                                                         ENET_PACKET_FLAG_RELIABLE);
                 enet_peer_send(shelter_context.peer, 0, packet);
-                shelter_context.entry_open = !shelter_context.entry_open;
+                shelter_context.entry_open = false;
             }
 
             {
@@ -139,17 +139,26 @@ static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_co
                                                         strlen("Close Door") + 1,
                                                         ENET_PACKET_FLAG_RELIABLE);
                 enet_peer_send(shelter_context.peer, 0, packet);
-                shelter_context.entry_open = !shelter_context.entry_open;
+                shelter_context.entry_open = false;
             }
         }
         trial_data.state = TR_SELECT_TRIAL;
     }
     ImGui::PopStyleColor(1);
+
+    if (give_ball) {
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
+        if (ImGui::Button("Give Ball"))
+        {
+            trial_data.state = TR_GIVE_BALL;
+        }
+        ImGui::PopStyleColor(1);
+    }
 }
 
 
 
-static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context,  MyLogger* my_logger) 
+static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
 {
     if (ImGui::Button(trial_data.activate ? "End Session" : "Start New Session"))
     {
@@ -189,6 +198,7 @@ static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& ex
             if (ImGui::Button("Open Door"))
             {
                 trial_data.state = TR_OPEN_DOOR;
+                shelter_context.entry_open = true;
             }
         }
 
@@ -202,7 +212,7 @@ static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& ex
 
         if (trial_data.state == TR_WAIT_RAT_FETCH)
         {
-            fetch_reaction_gui(trial_data, shelter_context);
+            fetch_reaction_gui(trial_data, shelter_context, true);
         }
 
 
@@ -236,13 +246,13 @@ static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& ex
 }
 
 
-static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context) 
+static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
 {
     if (ImGui::Button(trial_data.activate ? "End Session" : "Start New Session"))
     {
         if (!trial_data.activate)
         {
-            trial_data.thread = new std::thread(&single_ball_drop_task_state_machine, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context);
+            trial_data.thread = new std::thread(&single_ball_drop_task_state_machine, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context, my_logger);
             trial_data.activate = true;
             trial_data.which_trial = -1;
         }
@@ -276,6 +286,7 @@ static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>&
             if (ImGui::Button("Open Door"))
             {
                 trial_data.state = TR_OPEN_DOOR;
+                shelter_context.entry_open = true;
             }
 
             if (ImGui::Button("Next State"))
@@ -294,7 +305,7 @@ static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>&
 
         if (trial_data.state == TR_WAIT_RAT_FETCH)
         {
-            fetch_reaction_gui(trial_data, shelter_context);
+            fetch_reaction_gui(trial_data, shelter_context, false);
             if (ImGui::Button("Next State")) {
                 trial_data.state = TR_SELECT_TRIAL;
             }
@@ -330,13 +341,13 @@ static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>&
 }
 
 
-static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context) 
+static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
 {
     if (ImGui::Button(trial_data.activate ? "End Session" : "Start New Session"))
     {
         if (!trial_data.activate)
         {
-            trial_data.thread = new std::thread(&single_ramp_task_state_machine, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context);
+            trial_data.thread = new std::thread(&single_ramp_task_state_machine, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context, my_logger);
             trial_data.activate = true;
             trial_data.which_trial = -1;
         }
@@ -370,6 +381,7 @@ static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_
             if (ImGui::Button("Open Door"))
             {
                 trial_data.state = TR_OPEN_DOOR;
+                shelter_context.entry_open = true;
             }
         }
 
@@ -383,7 +395,7 @@ static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_
 
         if (trial_data.state == TR_WAIT_RAT_FETCH)
         {
-            fetch_reaction_gui(trial_data, shelter_context);
+            fetch_reaction_gui(trial_data, shelter_context, true);
         }
 
         if (trial_data.state == TR_SELECT_TRIAL)
