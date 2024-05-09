@@ -259,6 +259,8 @@ int main(int argc, const char **argv)
                 }
             }
 
+            ImGui::Text("Total number: %d", exp_curr.size());
+
             static ImGuiTableFlags scroll_table_flags = ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV | ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable | ImGuiTableFlags_Hideable;
             const float TEXT_BASE_HEIGHT = ImGui::GetTextLineHeightWithSpacing();
             ImVec2 outer_size = ImVec2(0.0f, TEXT_BASE_HEIGHT * 8);

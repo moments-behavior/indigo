@@ -134,6 +134,7 @@ struct TrialData
     TrialState state = TR_IDLE;
     int which_trial = -1;
     int count = 0;
+    int trial_repeat_counter = 0;
     std::thread *thread;
 };
 

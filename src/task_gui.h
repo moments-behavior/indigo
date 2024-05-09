@@ -188,6 +188,7 @@ static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& ex
             trial_data.activate = false;
             trial_data.count = 0;
             trial_data.which_trial = -1;
+            trial_data.trial_repeat_counter = 0;
             trial_data.state = TR_IDLE;
         }
     }
@@ -195,7 +196,9 @@ static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& ex
     if (trial_data.activate)
     {
 
-        ImGui::Text("Number of balls fetched: %d.", trial_data.count);
+        ImGui::Text("Balls fetched: %d", trial_data.count); 
+        ImGui::SameLine();
+        ImGui::Text("Repeats: %d", trial_data.trial_repeat_counter);
 
         if (trial_data.state == TR_IDLE)
         {
@@ -229,27 +232,28 @@ static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& ex
 
         if (trial_data.state == TR_SELECT_TRIAL)
         {
-            if (ImGui::Button("Previous")) {
-                trial_data.which_trial--;
-                if (trial_data.which_trial == -1) {
+            if (trial_data.which_trial != -1) {
+                if (ImGui::Button("Previous")) {
+                    trial_data.which_trial--;
                     trial_data.which_trial = exp_curr.size()-1;
+                    trial_data.trial_repeat_counter = 0;
+                    trial_data.state = TR_START_NEW; 
                 }
+                ImGui::SameLine();
 
-                trial_data.state = TR_START_NEW; 
+                if (ImGui::Button("Repeat")) {
+                    trial_data.trial_repeat_counter++;
+                    trial_data.state = TR_START_NEW; 
+                }
+                ImGui::SameLine();
             }
-            ImGui::SameLine();
-
-
-            if (ImGui::Button("Repeat")) {
-                trial_data.state = TR_START_NEW; 
-            }
-            ImGui::SameLine();
-
+            
             if (ImGui::Button("Next")) {
                 trial_data.which_trial++;
                 if (trial_data.which_trial == exp_curr.size()) {
                     trial_data.which_trial = 0;
                 }
+                trial_data.trial_repeat_counter = 0;
                 trial_data.state = TR_START_NEW; 
             }
         }
@@ -287,6 +291,7 @@ static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>&
             trial_data.activate = false;
             trial_data.count = 0;
             trial_data.which_trial = -1;
+            trial_data.trial_repeat_counter = 0;
             trial_data.state = TR_IDLE;
         }
     }
@@ -294,7 +299,9 @@ static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>&
     if (trial_data.activate)
     {
 
-        ImGui::Text("Number of balls fetched: %d.", trial_data.count);
+        ImGui::Text("Ball fetched: %d", trial_data.count);
+        ImGui::SameLine();
+        ImGui::Text("Repeats: %d", trial_data.trial_repeat_counter);
 
         if (trial_data.state == TR_IDLE)
         {
@@ -335,27 +342,28 @@ static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>&
 
         if (trial_data.state == TR_SELECT_TRIAL)
         {
-            if (ImGui::Button("Previous")) {
-                trial_data.which_trial--;
-                if (trial_data.which_trial == -1) {
+            if (trial_data.which_trial != -1) {
+                if (ImGui::Button("Previous")) {
+                    trial_data.which_trial--;
                     trial_data.which_trial = exp_curr.size()-1;
+                    trial_data.trial_repeat_counter = 0;
+                    trial_data.state = TR_START_NEW; 
                 }
+                ImGui::SameLine();
 
-                trial_data.state = TR_START_NEW; 
+                if (ImGui::Button("Repeat")) {
+                    trial_data.trial_repeat_counter++;
+                    trial_data.state = TR_START_NEW; 
+                }
+                ImGui::SameLine();
             }
-            ImGui::SameLine();
-
-
-            if (ImGui::Button("Repeat")) {
-                trial_data.state = TR_START_NEW; 
-            }
-            ImGui::SameLine();
-
+            
             if (ImGui::Button("Next")) {
                 trial_data.which_trial++;
                 if (trial_data.which_trial == exp_curr.size()) {
                     trial_data.which_trial = 0;
                 }
+                trial_data.trial_repeat_counter = 0;
                 trial_data.state = TR_START_NEW; 
             }
         }
@@ -392,6 +400,7 @@ static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_
             trial_data.thread->join();
             trial_data.activate = false;
             trial_data.count = 0;
+            trial_data.trial_repeat_counter = 0;
             trial_data.which_trial = -1;
             trial_data.state = TR_IDLE;
         }
@@ -400,7 +409,9 @@ static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_
     if (trial_data.activate)
     {
 
-        ImGui::Text("Number of balls fetched: %d.", trial_data.count);
+        ImGui::Text("Ball fetched: %d", trial_data.count);
+        ImGui::SameLine();
+        ImGui::Text("Repeats: %d", trial_data.trial_repeat_counter);
 
         if (trial_data.state == TR_IDLE)
         {
@@ -431,29 +442,30 @@ static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_
             fetch_reaction_gui(trial_data, shelter_context, true);
         }
 
-        if (trial_data.state == TR_SELECT_TRIAL)
+       if (trial_data.state == TR_SELECT_TRIAL)
         {
-            if (ImGui::Button("Previous")) {
-                trial_data.which_trial--;
-                if (trial_data.which_trial == -1) {
+            if (trial_data.which_trial != -1) {
+                if (ImGui::Button("Previous")) {
+                    trial_data.which_trial--;
                     trial_data.which_trial = exp_curr.size()-1;
+                    trial_data.trial_repeat_counter = 0;
+                    trial_data.state = TR_START_NEW; 
                 }
+                ImGui::SameLine();
 
-                trial_data.state = TR_START_NEW; 
+                if (ImGui::Button("Repeat")) {
+                    trial_data.trial_repeat_counter++;
+                    trial_data.state = TR_START_NEW; 
+                }
+                ImGui::SameLine();
             }
-            ImGui::SameLine();
-
-
-            if (ImGui::Button("Repeat")) {
-                trial_data.state = TR_START_NEW; 
-            }
-            ImGui::SameLine();
-
+            
             if (ImGui::Button("Next")) {
                 trial_data.which_trial++;
                 if (trial_data.which_trial == exp_curr.size()) {
                     trial_data.which_trial = 0;
                 }
+                trial_data.trial_repeat_counter = 0;
                 trial_data.state = TR_START_NEW; 
             }
         }
