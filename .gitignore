@@ -6,3 +6,4 @@ imgui.ini
 MUJOCO_LOG.TXT
 MJMODEL.TXT
 MUJOCO_LOG.TXT
+logs/
