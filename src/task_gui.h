@@ -149,13 +149,13 @@ static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_co
 
 
 
-static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context) 
+static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context,  MyLogger* my_logger) 
 {
     if (ImGui::Button(trial_data.activate ? "End Session" : "Start New Session"))
     {
         if (!trial_data.activate)
         {
-            trial_data.thread = new std::thread(&ramp_obstacle_task_state_machine, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context);
+            trial_data.thread = new std::thread(&ramp_obstacle_task_state_machine, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context, my_logger);
             trial_data.activate = true;
             trial_data.which_trial = -1;
         }

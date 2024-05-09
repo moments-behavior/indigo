@@ -2,9 +2,9 @@
 #define TASKSTATEMACHINE
 #include "robot_base.h"
 #include "robot_thread.h"
+#include "utility.h"
 
-
-void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context)
+void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
 {
     trial_data->state = TR_IDLE;
 
@@ -14,12 +14,14 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
 
     ThreadMessage action;
 
-    while(trial_data->activate) {
+    while(trial_data->activate) 
+    {
         // std::cout << trial_data->state << std::endl;
         switch (trial_data->state) 
         {
             case TR_START_NEW:
             {
+                my_logger->write("New");
                 Trial* trial = &exp_curr[trial_data->which_trial];
 
                 for (int i = 0; i < 3; i++) {

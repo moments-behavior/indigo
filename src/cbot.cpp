@@ -23,25 +23,13 @@
 #include "trial_generator.h"
 #include "task_gui.h"
 
-// A nice way of printing out the system time
-std::string CurrentTimeStr()
-{
-    time_t now = time(NULL);
-    return std::string(ctime(&now));
-}
-#define CURRENT_TIME_STR CurrentTimeStr().c_str()
-
-
 // Get current date/time, format is YYYY-MM-DD.HH:mm:ss
-const std::string current_date_time() {
+void current_date_time(char* buf, int size_of_buf) {
     time_t     now = time(0);
     struct tm  tstruct;
-    char       buf[80];
     tstruct = *localtime(&now);
-    strftime(buf, sizeof(buf), "%Y_%m_%d_%X", &tstruct);
-    return buf;
+    strftime(buf, size_of_buf, "%Y_%m_%d_%X", &tstruct);
 }
-
 
 // Main code
 int main(int argc, const char **argv)
@@ -116,7 +104,7 @@ int main(int argc, const char **argv)
     flatbuffers::FlatBufferBuilder builder(1024);
     Trial interactive_trial; 
     int selected_trial = -1;
-    
+
     ImGui::FileBrowser file_dialog(ImGuiFileBrowserFlags_CreateNewDir);
     std::filesystem::path cwd = std::filesystem::current_path();
     std::string delimiter = "/";
@@ -125,6 +113,11 @@ int main(int argc, const char **argv)
     file_dialog.SetPwd(start_folder_name);
     std::string input_folder = file_dialog.GetPwd();
     std::string curr_name;
+
+    char* log_file_name = (char *)malloc(80); 
+    current_date_time(log_file_name, 80);
+    std::string log_file_name_csv = "logs/" + std::string(log_file_name) + ".csv";
+    MyLogger* my_logger = new MyLogger(log_file_name_csv);
 
     while (!glfwWindowShouldClose(window->render_target))
     {
@@ -350,8 +343,9 @@ int main(int argc, const char **argv)
             ImGui::InputText("##Curr Name", prefix_buf, 64);
             std::string curr_name(prefix_buf);
             if (curr_name.size() == 0) {
-                std::string temp_string = current_date_time();
-                curr_name = file_dialog.GetSelected().string() + "/" + temp_string + ".bin";
+                char* temp_string = (char*) malloc(80);
+                current_date_time(temp_string, 80);
+                curr_name = file_dialog.GetSelected().string() + "/" + std::string(temp_string) + ".bin";
             } else {
                 curr_name = file_dialog.GetSelected().string() + "/" + curr_name + ".bin";
             }
@@ -749,7 +743,7 @@ int main(int argc, const char **argv)
             }
 
             if (exp_selected == ramp_obstacle_task) {
-                ramp_obstacle_task_gui(trial_data, exp_curr, robot_rig, shelter_context);
+                ramp_obstacle_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
             } else if (exp_selected == single_ball_drop_task) {
                 single_ball_drop_task_gui(trial_data, exp_curr, robot_rig, shelter_context);
             } else if (exp_selected == single_ramp_task) {
@@ -1063,6 +1057,7 @@ int main(int argc, const char **argv)
 
         render_a_frame(window);
     }
+
 
     if (trial_data.activate)
     {

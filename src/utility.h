@@ -5,7 +5,7 @@
 #include <iostream>
 #include <mutex>
 #include <queue>
-
+#include <fstream>
 
 // Thread-safe queue
 template <typename T>
@@ -81,5 +81,34 @@ inline float tick()
     }
     return ((float)((ts.tv_sec * 1e9) + ts.tv_nsec)) / (float)1.0e9;
 }
+
+
+class MyLogger
+{
+public:
+    std::ofstream* metadata;
+    struct timespec ts_rt1;
+    uint64_t real_time;
+    
+    MyLogger(std::string file_name) {
+        metadata = new std::ofstream();
+        metadata->open(file_name.c_str());
+        if (!(*metadata))
+        {
+            std::cout << "File did not open!";
+            return;
+        }
+    }
+
+    void write(std::string message) {
+        clock_gettime(CLOCK_REALTIME, &ts_rt1);
+        real_time = (ts_rt1.tv_sec * 1000000000LL) + ts_rt1.tv_nsec;
+        *metadata << real_time << "," << message << std::endl;
+    }
+
+    void close() {
+        metadata->close();
+    }
+};
 
 #endif
