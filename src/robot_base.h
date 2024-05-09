@@ -41,6 +41,7 @@ struct RigidObject
     double initial_robot_tcp[6]; // actionalble initial tcp
     RobotTCP robot_tcp;          // future tcp in robot reference system
     double current_robot_tcp[6]; // actionable tcp
+    int counter = 0;
 };
 
 struct ThreadMessage
@@ -189,7 +190,7 @@ int get_object_mj_offset(mj_context *mj_c, std::string start_object_name)
     return mj_name2id(mj_c->m, mjOBJ_JOINT, start_object_name.c_str());
 }
 
-void load_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& builder, std::string curr_name)
+void load_curriculum(std::vector<Trial>& curr, std::string curr_name)
 {
     curr.clear();
     
@@ -263,72 +264,72 @@ void load_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& b
 }
 
 
-void save_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder& builder, std::string curr_name)
+void save_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder* builder, std::string curr_name)
 {
-    builder.Clear();
+    builder->Clear();
 
     std::vector<flatbuffers::Offset<FetchCurr::Trial>> trials_vector;
 
     for (int i=0; i < curr.size(); i++) {
         Trial* trial = &curr[i];
-        auto trial_name = builder.CreateString(trial->name);
+        auto trial_name = builder->CreateString(trial->name);
 
         std::vector<flatbuffers::Offset<FetchCurr::ObjectVariables>> ramps_vector;
         for (int j=0; j<3; j++) {
             flatbuffers::Offset<FetchCurr::ObjectVariables> one_ramp;
             if (trial->ramps[j].state==ONARENA) {
                 auto xyz = FetchCurr::Vec3(trial->ramps[j].xyz.x, trial->ramps[j].xyz.y, trial->ramps[j].xyz.z);
-                one_ramp = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_ONARENA, &xyz, trial->ramps[j].rz);
+                one_ramp = FetchCurr::CreateObjectVariables(*builder, FetchCurr::ObjectState_ONARENA, &xyz, trial->ramps[j].rz);
             } else {
-                one_ramp = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_OFFARENA);
+                one_ramp = FetchCurr::CreateObjectVariables(*builder, FetchCurr::ObjectState_OFFARENA);
             }
             ramps_vector.push_back(one_ramp);
         }
-        auto ramps = builder.CreateVector(ramps_vector);
+        auto ramps = builder->CreateVector(ramps_vector);
 
         std::vector<flatbuffers::Offset<FetchCurr::ObjectVariables>> obstacles_vector;
         for (int j=0; j<3; j++) {
             flatbuffers::Offset<FetchCurr::ObjectVariables> one_obstacle;
             if (trial->obstacles[j].state==ONARENA) {
                 auto xyz =  FetchCurr::Vec3(trial->obstacles[j].xyz.x, trial->obstacles[j].xyz.y, trial->obstacles[j].xyz.z);
-                one_obstacle = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_ONARENA, &xyz, trial->obstacles[j].rz);
+                one_obstacle = FetchCurr::CreateObjectVariables(*builder, FetchCurr::ObjectState_ONARENA, &xyz, trial->obstacles[j].rz);
             } else {
-                one_obstacle = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_OFFARENA);
+                one_obstacle = FetchCurr::CreateObjectVariables(*builder, FetchCurr::ObjectState_OFFARENA);
             }
             obstacles_vector.push_back(one_obstacle);
         }
-        auto obstacles = builder.CreateVector(obstacles_vector);
+        auto obstacles = builder->CreateVector(obstacles_vector);
 
         std::vector<flatbuffers::Offset<FetchCurr::ObjectVariables>> balls_vector;
         for (int j=0; j<3; j++) {
             flatbuffers::Offset<FetchCurr::ObjectVariables> one_ball;
             if (trial->balls[j].state==ONARENA) {
                 auto xyz =  FetchCurr::Vec3(trial->balls[j].xyz.x, trial->balls[j].xyz.y, trial->balls[j].xyz.z);
-                one_ball = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_ONARENA, &xyz, trial->balls[j].rz);
+                one_ball = FetchCurr::CreateObjectVariables(*builder, FetchCurr::ObjectState_ONARENA, &xyz, trial->balls[j].rz);
             } else if (trial->balls[j].state==ONRAMP) {
                 auto xyz =  FetchCurr::Vec3(trial->balls[j].xyz.x, trial->balls[j].xyz.y, trial->balls[j].xyz.z);
-                one_ball = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_ONRAMP, &xyz, trial->balls[j].rz);
+                one_ball = FetchCurr::CreateObjectVariables(*builder, FetchCurr::ObjectState_ONRAMP, &xyz, trial->balls[j].rz);
             } else {
-                one_ball = FetchCurr::CreateObjectVariables(builder, FetchCurr::ObjectState_OFFARENA);
+                one_ball = FetchCurr::CreateObjectVariables(*builder, FetchCurr::ObjectState_OFFARENA);
             }
             balls_vector.push_back(one_ball);
         }
-        auto balls = builder.CreateVector(balls_vector);
+        auto balls = builder->CreateVector(balls_vector);
 
-        auto one_trial = FetchCurr::CreateTrial(builder, trial_name, ramps, obstacles, balls);
+        auto one_trial = FetchCurr::CreateTrial(*builder, trial_name, ramps, obstacles, balls);
         trials_vector.push_back(one_trial);
     }
-    auto trials = builder.CreateVector(trials_vector);
-    auto curr_flat = FetchCurr::CreateCurr(builder, trials);
-    builder.Finish(curr_flat);
+    auto trials = builder->CreateVector(trials_vector);
+    auto curr_flat = FetchCurr::CreateCurr(*builder, trials);
+    builder->Finish(curr_flat);
 
-    uint8_t *buf = builder.GetBufferPointer();
-    int size = builder.GetSize();
+    uint8_t *buf = builder->GetBufferPointer();
+    int size = builder->GetSize();
 
     std::ofstream ofile(curr_name, std::ios::binary);
     ofile.write((char *)buf, size);
     ofile.close();
-    builder.Clear();
+    builder->Clear();
 }
 
 std::vector<std::string> string_split(std::string s, std::string delimiter)

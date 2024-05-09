@@ -109,6 +109,10 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
     initialize_mujoco_ball_qv(&robot_rig->balls[0], mj_c, 0, ball_qv_offset);
     initialize_mujoco_ball_qv(&robot_rig->balls[1], mj_c, 1, ball_qv_offset);
     initialize_mujoco_ball_qv(&robot_rig->balls[2], mj_c, 2, ball_qv_offset);
+
+    for (int i=0; i < 3; i++) {
+        robot_rig->balls[i].counter = 0;
+    }
 }
 
 
@@ -170,7 +174,12 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case GrabBall:
                 {
-                    grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_close[robot_idx], above_arena_j[robot_idx], robot_speed, robot_acc);
+                    if (message.object->counter < 25) {
+                        grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_close[robot_idx], above_arena_j[robot_idx], robot_speed, robot_acc);
+                    } else {
+                        grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_far[robot_idx], above_arena_j[robot_idx], robot_speed, robot_acc);
+                    }
+                    message.object->counter++;
                     break;
                 }
                 case GiveBall:

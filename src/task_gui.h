@@ -160,6 +160,17 @@ static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_co
 
 static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
 {
+    for (int i=0; i<3; i++) {
+        ImGui::Text("%d", robot_rig->balls[i].counter); ImGui::SameLine();
+    }
+
+    if(ImGui::Button("Reload")) 
+    {
+        for (int i=0; i<3; i++) {
+            robot_rig->balls[i].counter = 0;
+        }
+    }
+
     if (ImGui::Button(trial_data.activate ? "End Session" : "Start New Session"))
     {
         if (!trial_data.activate)
@@ -248,6 +259,17 @@ static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& ex
 
 static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
 {
+    for (int i=0; i<3; i++) {
+        ImGui::Text("%d", robot_rig->balls[i].counter); ImGui::SameLine();
+    }
+    
+    if(ImGui::Button("Reload")) 
+    {
+        for (int i=0; i<3; i++) {
+            robot_rig->balls[i].counter = 0;
+        }
+    }
+
     if (ImGui::Button(trial_data.activate ? "End Session" : "Start New Session"))
     {
         if (!trial_data.activate)
@@ -343,6 +365,17 @@ static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>&
 
 static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
 {
+    for (int i=0; i<3; i++) {
+        ImGui::Text("%d", robot_rig->balls[i].counter); ImGui::SameLine();
+    }
+    
+    if(ImGui::Button("Reload")) 
+    {
+        for (int i=0; i<3; i++) {
+            robot_rig->balls[i].counter = 0;
+        }
+    }
+
     if (ImGui::Button(trial_data.activate ? "End Session" : "Start New Session"))
     {
         if (!trial_data.activate)

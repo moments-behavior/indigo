@@ -49,7 +49,7 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
                                 
                                 action = {GrabBall, &balls[i]};
                                 robot_rig->robots[i].queue->push(action);
-                                
+
                                 action = {PlaceBallRamp, &balls[i]};
                                 robot_rig->robots[i].queue->push(action);
                                 
@@ -94,9 +94,9 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
                                     action = {ReplaceObject, &ramps[i]};
                                     robot_rig->robots[i].queue->push(action);
 
-                                    action = {GrabBall, NULL};
+                                    action = {GrabBall, &balls[i]};
                                     robot_rig->robots[i].queue->push(action);
-                                    
+
                                     action = {PlaceBallRamp, &balls[i]};
                                     robot_rig->robots[i].queue->push(action);
 
@@ -125,7 +125,7 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
                                 }
                                 // grab ball only
                                 const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                                action = {GrabBall, NULL};
+                                action = {GrabBall, &balls[i]};
                                 robot_rig->robots[i].queue->push(action);
                                 
                                 action = {PlaceBallRamp, &balls[i]};
@@ -245,7 +245,7 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
                 {
                     const std::lock_guard<std::mutex> lock(g_robot_mutex[which_robot]);
 
-                    action = {GrabBall, NULL};
+                    action = {GrabBall, &balls[which_robot]};
                     robot_rig->robots[which_robot].queue->push(action);
                     
                     action = {GiveBall, &balls[which_robot]};
@@ -389,7 +389,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
                                     action = {ReplaceObject, &ramps[i]};
                                     robot_rig->robots[i].queue->push(action);
 
-                                    action = {GrabBall, NULL};
+                                    action = {GrabBall, &balls[i]};
                                     robot_rig->robots[i].queue->push(action);
                                     
                                     action = {PlaceBallRamp, &balls[i]};
@@ -420,7 +420,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
                                 }
                                 // grab ball only
                                 const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                                action = {GrabBall, NULL};
+                                action = {GrabBall, &balls[i]};
                                 robot_rig->robots[i].queue->push(action);
                                 
                                 action = {PlaceBallRamp, &balls[i]};
@@ -540,7 +540,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
                 {
                     const std::lock_guard<std::mutex> lock(g_robot_mutex[which_robot]);
 
-                    action = {GrabBall, NULL};
+                    action = {GrabBall, &balls[which_robot]};
                     robot_rig->robots[which_robot].queue->push(action);
                     
                     action = {GiveBall, &balls[which_robot]};
@@ -620,7 +620,7 @@ void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Tria
                 {
                     const std::lock_guard<std::mutex> lock(g_robot_mutex[which_robot]);
 
-                    action = {GrabBall, NULL};
+                    action = {GrabBall, &balls[which_robot]};
                     robot_rig->robots[which_robot].queue->push(action);
                     
                     action = {GiveBall, &balls[which_robot]};

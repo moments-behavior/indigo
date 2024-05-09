@@ -101,7 +101,7 @@ int main(int argc, const char **argv)
     f32 last_time = tick();
     f32 current_time = tick();
 
-    flatbuffers::FlatBufferBuilder builder(1024);
+    flatbuffers::FlatBufferBuilder* builder = new flatbuffers::FlatBufferBuilder(1024);
     Trial interactive_trial; 
     int selected_trial = -1;
 
@@ -368,7 +368,7 @@ int main(int argc, const char **argv)
         if (file_dialog.HasSelected())
         {
             curr_name = file_dialog.GetSelected().string();
-            load_curriculum(exp_curr, builder, curr_name);
+            load_curriculum(exp_curr, curr_name);
             file_dialog.ClearSelected();
         }
 
@@ -740,14 +740,13 @@ int main(int argc, const char **argv)
                     }
                     ImGui::EndListBox();
                 }
-            }
-
-            if (exp_selected == ramp_obstacle_task) {
-                ramp_obstacle_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
-            } else if (exp_selected == single_ball_drop_task) {
-                single_ball_drop_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
-            } else if (exp_selected == single_ramp_task) {
-                single_ramp_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
+                if (exp_selected == ramp_obstacle_task) {
+                    ramp_obstacle_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
+                } else if (exp_selected == single_ball_drop_task) {
+                    single_ball_drop_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
+                } else if (exp_selected == single_ramp_task) {
+                    single_ramp_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
+                }
             }
             ImGui::End();
         }
