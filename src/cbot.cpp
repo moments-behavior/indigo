@@ -601,6 +601,18 @@ int main(int argc, const char **argv)
                     exp_curr[i].balls[ball_selected].xyz.z = interactive_trial.balls[ball_selected].xyz.z;
                 }
             }
+
+            static float ramp_height_all = 100;
+            if (ImGui::SliderFloat("Ramp Ball Height", &ramp_height_all, 0, 110.05)) {
+                for (int i = 0; i < exp_curr.size(); i++) {
+                    // need to find the ramp ball first 
+                    for (int j=0; j< 3; j++) {
+                        if (exp_curr[i].balls[j].state == ONRAMP) {
+                            exp_curr[i].balls[j].xyz.z = ramp_height_all;
+                        }
+                    }
+                }
+            }
                 
             // if (ImGui::Button("Get ramp pose")) {
             //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1, 7);
