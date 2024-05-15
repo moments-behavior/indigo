@@ -250,6 +250,7 @@ static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& ex
             
             if (ImGui::Button("Next")) {
                 trial_data.which_trial++;
+                // trial_data.which_trial = rand() % exp_curr.size();
                 if (trial_data.which_trial == exp_curr.size()) {
                     trial_data.which_trial = 0;
                 }
@@ -315,7 +316,6 @@ static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>&
             if (ImGui::Button("Open Door"))
             {
                 trial_data.state = TR_OPEN_DOOR;
-                shelter_context.entry_open = true;
             }
 
             if (ImGui::Button("Next State"))
@@ -461,7 +461,8 @@ static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_
             }
             
             if (ImGui::Button("Next")) {
-                trial_data.which_trial++;
+                // trial_data.which_trial++;
+                trial_data.which_trial = rand() % exp_curr.size();
                 if (trial_data.which_trial == exp_curr.size()) {
                     trial_data.which_trial = 0;
                 }

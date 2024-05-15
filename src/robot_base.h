@@ -7,6 +7,7 @@
 #include <enet/enet.h>
 #include "fetch_curr_generated.h"
 #include "json.hpp"
+#include <atomic>
 using json = nlohmann::json;
 
 // robot basis
@@ -54,7 +55,7 @@ struct ShelterContext
 {
     bool offline = false;
     bool network_on = false;
-    bool entry_open = true;
+    std::atomic_bool entry_open = true;
     ENetPeer *peer;
 };
 

@@ -629,9 +629,20 @@ int main(int argc, const char **argv)
         {
             ImGui::Begin("Network");
 
-            if (ImGui::Button("Connect to Orange"))
-            {
-                orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
+            bool orange_connected = false;
+            if (orange_connection != nullptr) {
+                if (orange_connection->state == ENET_PEER_STATE_CONNECTED) {
+                    orange_connected = true;
+                }
+            }
+
+            if (ImGui::Button(orange_connected?"Disconnect Orange":"Connect to Orange"))
+            {   
+                if (orange_connected) { 
+                    enet_peer_disconnect(orange_connection, 0);
+                } else {
+                    orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
+                }
             }
 
             if (ImGui::BeginTable("##Network Apps", 3, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
@@ -644,13 +655,13 @@ int main(int argc, const char **argv)
                 ImGui::TableNextColumn();
                 
                 char orange_connection_label[16];
-                sprintf(orange_connection_label, "Not connected");
-
-                if (orange_connection != nullptr) {
-                    if (orange_connection->state == ENET_PEER_STATE_CONNECTED) {
-                        sprintf(orange_connection_label, "Connected");
-                    }
+                
+                if (orange_connected) {
+                    sprintf(orange_connection_label, "Connected");
+                } else {
+                    sprintf(orange_connection_label, "Not connected");
                 }
+                    
 
                 ImGui::Text(orange_connection_label);
                 ImGui::EndTable();
@@ -896,7 +907,7 @@ int main(int argc, const char **argv)
                 if (ImGui::Button("Grab ball"))
                 {
                     ThreadMessage action;
-                    action = {GrabBall, NULL};
+                    action = {GrabBall, &robot_rig->balls[i]};
                     robot_rig->robots[i].queue->push(action);
                 }
 

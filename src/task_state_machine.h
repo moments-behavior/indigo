@@ -193,7 +193,7 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
                 }
-                trial_data->state = TR_WAIT_OPEN_DOOR;
+                trial_data->state = TR_OPEN_DOOR;
                 break;
             }
             case TR_OPEN_DOOR:
@@ -203,6 +203,7 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
                     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context->peer, 0, packet);
                 }
+                shelter_context->entry_open = true;
                 trial_data->state = TR_WAIT_BALL_TRIGGER;
                 break;
             }
@@ -487,7 +488,8 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
                 }
-                trial_data->state = TR_WAIT_OPEN_DOOR;
+                shelter_context->entry_open = true;
+                trial_data->state = TR_OPEN_DOOR;
                 break;
             }
             case TR_OPEN_DOOR:
@@ -647,7 +649,7 @@ void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Tria
                     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context->peer, 0, packet);
                 }
-                
+                shelter_context->entry_open = true;
                 trial_data->state = TR_WAIT_BALL_TRIGGER;
                 break;
             }
