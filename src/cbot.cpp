@@ -34,6 +34,8 @@ void current_date_time(char* buf, int size_of_buf) {
 // Main code
 int main(int argc, const char **argv)
 {
+    srand ( time(NULL) );
+
     // enet
     if (enet_initialize() != 0)
     {
