@@ -510,6 +510,10 @@ int main(int argc, const char **argv)
                         trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                     }
 
+                    if (ImGui::SliderFloat("Ramp Z", &interactive_trial.ramps[ramp_selected].xyz.z, 0, 100)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    }
+
                     f32 object_angle = degrees(interactive_trial.ramps[ramp_selected].rz);
                     if (ImGui::SliderFloat("Ramp Angle", &object_angle, -180, 180)) {
                         interactive_trial.ramps[ramp_selected].rz = radians(object_angle);
@@ -528,6 +532,11 @@ int main(int argc, const char **argv)
                         }
 
                         if (ImGui::SliderFloat("Obstacle Y", &interactive_trial.obstacles[obstacle_selected].xyz.y, -600, 600)) {
+                            trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                        }
+
+
+                        if (ImGui::SliderFloat("Obstacle Z", &interactive_trial.obstacles[obstacle_selected].xyz.z, 0, 100)) {
                             trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                         }
 
