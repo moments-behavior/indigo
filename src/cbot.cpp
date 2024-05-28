@@ -281,7 +281,7 @@ int main(int argc, const char **argv)
                     for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
                     {
                         char label[64];
-                        if  (i == trial_data.which_trial) {
+                        if  (i == trial_data.trial_order[trial_data.which_trial]) {
                             sprintf(label, "Curr: %s", exp_curr[i].name.c_str());
                         } else {
                             strcpy(label, exp_curr[i].name.c_str());
@@ -589,9 +589,6 @@ int main(int argc, const char **argv)
             if (ImGui::Button("Create New Trial")) {
                 selected_trial++;
                 exp_curr.insert(exp_curr.begin() + selected_trial, interactive_trial);
-                if (trial_data.which_trial >= selected_trial) {
-                    trial_data.which_trial++;
-                }
             }
 
             if (ImGui::Button("Delete Trial")) { 
@@ -602,10 +599,6 @@ int main(int argc, const char **argv)
                 }
                 interactive_trial = exp_curr[selected_trial];
                 trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
-
-                if (selected_trial < trial_data.which_trial) {
-                    trial_data.which_trial--;
-                }
             }
         
             if (ImGui::Button("Update Ball Height All")) {

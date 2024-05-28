@@ -229,13 +229,15 @@ static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& ex
             fetch_reaction_gui(trial_data, shelter_context, true);
         }
 
-
         if (trial_data.state == TR_SELECT_TRIAL)
         {
             if (trial_data.which_trial != -1) {
                 if (ImGui::Button("Previous")) {
-                    trial_data.which_trial--;
-                    trial_data.which_trial = exp_curr.size()-1;
+                    if (trial_data.which_trial == 0) {
+                        trial_data.which_trial = exp_curr.size()-1;
+                    } else {
+                        trial_data.which_trial--;
+                    }
                     trial_data.trial_repeat_counter = 0;
                     trial_data.state = TR_START_NEW; 
                 }
@@ -249,9 +251,9 @@ static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& ex
             }
             
             if (ImGui::Button("Next")) {
-                // trial_data.which_trial++;
-                trial_data.which_trial = rand() % exp_curr.size();
+                trial_data.which_trial++;
                 if (trial_data.which_trial == exp_curr.size()) {
+                    generate_random_permutation(trial_data.trial_order, exp_curr.size());
                     trial_data.which_trial = 0;
                 }
                 trial_data.trial_repeat_counter = 0;
@@ -344,8 +346,11 @@ static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>&
         {
             if (trial_data.which_trial != -1) {
                 if (ImGui::Button("Previous")) {
-                    trial_data.which_trial--;
-                    trial_data.which_trial = exp_curr.size()-1;
+                    if (trial_data.which_trial == 0) {
+                        trial_data.which_trial = exp_curr.size()-1;
+                    } else {
+                        trial_data.which_trial--;
+                    }
                     trial_data.trial_repeat_counter = 0;
                     trial_data.state = TR_START_NEW; 
                 }
@@ -359,8 +364,9 @@ static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>&
             }
             
             if (ImGui::Button("Next")) {
-                trial_data.which_trial = rand() % exp_curr.size();
+                trial_data.which_trial++;
                 if (trial_data.which_trial == exp_curr.size()) {
+                    generate_random_permutation(trial_data.trial_order, exp_curr.size());
                     trial_data.which_trial = 0;
                 }
                 trial_data.trial_repeat_counter = 0;
@@ -442,12 +448,15 @@ static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_
             fetch_reaction_gui(trial_data, shelter_context, true);
         }
 
-       if (trial_data.state == TR_SELECT_TRIAL)
+        if (trial_data.state == TR_SELECT_TRIAL)
         {
             if (trial_data.which_trial != -1) {
                 if (ImGui::Button("Previous")) {
-                    trial_data.which_trial--;
-                    trial_data.which_trial = exp_curr.size()-1;
+                    if (trial_data.which_trial == 0) {
+                        trial_data.which_trial = exp_curr.size()-1;
+                    } else {
+                        trial_data.which_trial--;
+                    }
                     trial_data.trial_repeat_counter = 0;
                     trial_data.state = TR_START_NEW; 
                 }
@@ -462,8 +471,8 @@ static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_
             
             if (ImGui::Button("Next")) {
                 trial_data.which_trial++;
-                // trial_data.which_trial = rand() % exp_curr.size();
                 if (trial_data.which_trial == exp_curr.size()) {
+                    generate_random_permutation(trial_data.trial_order, exp_curr.size());
                     trial_data.which_trial = 0;
                 }
                 trial_data.trial_repeat_counter = 0;

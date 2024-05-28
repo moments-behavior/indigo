@@ -4,6 +4,27 @@
 #include "robot_thread.h"
 #include "utility.h"
 
+void shuffle(int* arr, int n) {
+    for(int i = n-1; i >= 1; i--) {
+        int j = rand() % (i+1);
+        int temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+    }
+}
+
+void generate_random_permutation(int* arr, int num_uniq_trials) {
+    for(int i = 0; i < num_uniq_trials; i++) {
+        arr[i] = i;
+    }
+
+    srand(time(NULL));
+    shuffle(arr, num_uniq_trials);
+    for (int i = 0; i < num_uniq_trials; i++) {
+        std::cout << arr[i] << std::endl;;
+    }
+}
+
 void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
 {
     my_logger->write("ramp_obstacle_task");
@@ -24,7 +45,7 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
             {
                 my_logger->write(TrialStateNames[trial_data->state]);
 
-                Trial* trial = &exp_curr[trial_data->which_trial];
+                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
 
                 for (int i = 0; i < 3; i++) {
                     // go through each robot to send robot action
@@ -210,7 +231,7 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
             case TR_BALL_DROP:
             {
                 my_logger->write(TrialStateNames[trial_data->state]);
-                Trial* trial = &exp_curr[trial_data->which_trial];
+                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE ) 
                     {
@@ -225,7 +246,7 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
             }
             case TR_GIVE_BALL:
             {
-                // Trial* trial = &exp_curr[trial_data->which_trial];
+                // Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
                 // // get the idle robot to drop a ball
                 // std::vector<int> idle_robot;
                 // for (uint i = 0; i<3; i++) {
@@ -300,13 +321,18 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
     }
 }
 
-
 // TODO: reduce code copy
 void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
 {
     my_logger->write("single_ramp_task");
     trial_data->state = TR_IDLE;
 
+    // allocate memory for trial order
+    int num_uniq_trials = exp_curr.size();
+    trial_data->trial_order = (int *)malloc(num_uniq_trials * sizeof(int));
+    
+    generate_random_permutation(trial_data->trial_order, num_uniq_trials);
+    
     RigidObject* ramps = robot_rig->ramps;
     RigidObject* balls = robot_rig->balls;
     RigidObject* obstacles = robot_rig->obstacles;
@@ -314,13 +340,13 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
     ThreadMessage action;
 
     while(trial_data->activate) {
-        // std::cout << trial_data->state << std::endl;
+        // std::cout << trial_data->state << std::endl;        
         switch (trial_data->state) 
         {
             case TR_START_NEW:
             {
                 my_logger->write(TrialStateNames[trial_data->state]);
-                Trial* trial = &exp_curr[trial_data->which_trial];
+                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
 
                 for (int i = 0; i < 3; i++) {
                     // go through each robot to send robot action
@@ -506,7 +532,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
             case TR_BALL_DROP:
             {
                 my_logger->write(TrialStateNames[trial_data->state]);
-                Trial* trial = &exp_curr[trial_data->which_trial];
+                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE ) 
                     {
@@ -522,7 +548,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
             case TR_GIVE_BALL:
             {
                 my_logger->write(TrialStateNames[trial_data->state]);
-                Trial* trial = &exp_curr[trial_data->which_trial];
+                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
                 // get the idle robot to drop a ball
                 std::vector<int> idle_robot;
                 for (uint i = 0; i<3; i++) {
@@ -611,7 +637,7 @@ void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Tria
             case TR_START_NEW:
             {
                 my_logger->write(TrialStateNames[trial_data->state]);
-                Trial* trial = &exp_curr[trial_data->which_trial];
+                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
                 int which_robot = -1;
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONARENA) {
@@ -656,7 +682,7 @@ void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Tria
             case TR_BALL_DROP:
             {
                 my_logger->write(TrialStateNames[trial_data->state]);
-                Trial* trial = &exp_curr[trial_data->which_trial];
+                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
                 int which_robot = -1;
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONARENA) {

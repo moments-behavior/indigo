@@ -136,6 +136,7 @@ struct TrialData
     int which_trial = -1;
     int count = 0;
     int trial_repeat_counter = 0;
+    int* trial_order;
     std::thread *thread;
 };
 
