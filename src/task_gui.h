@@ -461,8 +461,8 @@ static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_
             }
             
             if (ImGui::Button("Next")) {
-                // trial_data.which_trial++;
-                trial_data.which_trial = rand() % exp_curr.size();
+                trial_data.which_trial++;
+                // trial_data.which_trial = rand() % exp_curr.size();
                 if (trial_data.which_trial == exp_curr.size()) {
                     trial_data.which_trial = 0;
                 }

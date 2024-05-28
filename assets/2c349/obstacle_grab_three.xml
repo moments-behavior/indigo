@@ -5,7 +5,7 @@
         <geom type="box" size="0.05 0.1 0.05" mass="0.1" friction="0.8" rgba="0.62 0.52 0.3 1"/>
     </body>
 
-    <body name="obstacle_grab_o" pos="-0.530874695 1.323371948 0.025" quat="0.02731464 0 0 -0.99962686">
+    <body name="obstacle_grab_o" pos="-0.630874695 1.323371948 0.025" quat="0.02731464 0 0 -0.99962686">
         <freejoint name="obstacle_jnt_o"/>
         <geom type="box" size="0.05 0.1 0.05" mass="0.1" friction="0.8" rgba="0.6 0.3 0.3 1"/>
     </body>

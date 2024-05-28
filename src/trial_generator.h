@@ -326,6 +326,86 @@ void generate_corner_locations(std::vector<Trial>& curr)
 }
 
 
+void generate_6_ramp_locations(std::vector<Trial>& curr)
+{
+    Trial one_trial;
+    one_trial.name = "0";
+    one_trial.ramps[0] = {OFFARENA};
+    one_trial.ramps[1] = {OFFARENA};
+    one_trial.ramps[2] = {ONARENA, {0.0, 597.0, 75.05}, radians(-60.0)};
+    one_trial.obstacles[0] = {OFFARENA};
+    one_trial.obstacles[1] = {OFFARENA};
+    one_trial.obstacles[2] = {OFFARENA};
+    one_trial.balls[0] = {OFFARENA};
+    one_trial.balls[1] = {OFFARENA};
+    one_trial.balls[2] = {ONRAMP, {0, 0, 104.5}};
+    curr.push_back(one_trial);
+
+    one_trial.name = "1";
+    one_trial.ramps[0] = {OFFARENA};
+    one_trial.ramps[1] = {OFFARENA};
+    one_trial.ramps[2] = {ONARENA, {210.0, 597.0, 75.05}, radians(-120.0)};
+    one_trial.obstacles[0] = {OFFARENA};
+    one_trial.obstacles[1] = {OFFARENA};
+    one_trial.obstacles[2] = {OFFARENA};
+    one_trial.balls[0] = {OFFARENA};
+    one_trial.balls[1] = {OFFARENA};
+    one_trial.balls[2] = {ONRAMP, {0, 0, 104.5}};
+    curr.push_back(one_trial);
+
+    one_trial.name = "2";
+    one_trial.ramps[0] = {OFFARENA};
+    one_trial.ramps[1] = {ONARENA, {-556.0, 0.0, 75.05}, radians(-15.0)};
+    one_trial.ramps[2] = {OFFARENA};
+    one_trial.obstacles[0] = {OFFARENA};
+    one_trial.obstacles[1] = {OFFARENA};
+    one_trial.obstacles[2] = {OFFARENA};
+    one_trial.balls[0] = {OFFARENA};
+    one_trial.balls[1] = {ONRAMP, {0, 0, 104.5}}; 
+    one_trial.balls[2] = {OFFARENA};
+    curr.push_back(one_trial);
+
+    one_trial.name = "3";
+    one_trial.ramps[0] = {OFFARENA};
+    one_trial.ramps[1] = {ONARENA, {-556.0, 0.0, 75.05}, radians(15.0)};
+    one_trial.ramps[2] = {OFFARENA};
+    one_trial.obstacles[0] = {OFFARENA};
+    one_trial.obstacles[1] = {OFFARENA};
+    one_trial.obstacles[2] = {OFFARENA};
+    one_trial.balls[0] = {OFFARENA};
+    one_trial.balls[1] = {ONRAMP, {0, 0, 104.05}}; 
+    one_trial.balls[2] = {OFFARENA};
+    curr.push_back(one_trial);
+
+
+    one_trial.name = "4";
+    one_trial.ramps[0] = {ONARENA, {-253.0, -509.0, 75.05}, radians(90.0)};
+    one_trial.ramps[1] = {OFFARENA};
+    one_trial.ramps[2] = {OFFARENA};
+    one_trial.obstacles[0] = {OFFARENA};
+    one_trial.obstacles[1] = {OFFARENA};
+    one_trial.obstacles[2] = {OFFARENA};
+    one_trial.balls[0] = {ONRAMP, {0, 0, 104.05}};
+    one_trial.balls[1] = {OFFARENA}; 
+    one_trial.balls[2] = {OFFARENA};
+    curr.push_back(one_trial);
+
+
+    one_trial.name = "5";
+    one_trial.ramps[0] = {ONARENA, {153.0, -509.0, 75.05}, radians(15.0)};
+    one_trial.ramps[1] = {OFFARENA};
+    one_trial.ramps[2] = {OFFARENA};
+    one_trial.obstacles[0] = {OFFARENA};
+    one_trial.obstacles[1] = {OFFARENA};
+    one_trial.obstacles[2] = {OFFARENA};
+    one_trial.balls[0] = {ONRAMP, {0, 0, 104.05}};
+    one_trial.balls[1] = {OFFARENA}; 
+    one_trial.balls[2] = {OFFARENA};
+    curr.push_back(one_trial);
+}
+
+
+
 void generate_4_ramp_locations(std::vector<Trial>& curr)
 {
     Trial one_trial;

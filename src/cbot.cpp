@@ -89,7 +89,8 @@ int main(int argc, const char **argv)
     // generate_4_ramp_locations(exp_curr);
     // generate_4_ramp_locations_old(exp_curr);
     // generate_corner_locations(exp_curr);
-    generate_single_ramp_locations(exp_curr);
+    // generate_single_ramp_locations(exp_curr);
+    generate_6_ramp_locations(exp_curr);
 
     TrialData trial_data;
     bool show_debug_window = false;
