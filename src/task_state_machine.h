@@ -30,6 +30,11 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
     my_logger->write("ramp_obstacle_task");
     trial_data->state = TR_IDLE;
 
+    // allocate memory for trial order
+    int num_uniq_trials = exp_curr.size();
+    trial_data->trial_order = (int *)malloc(num_uniq_trials * sizeof(int));    
+    generate_random_permutation(trial_data->trial_order, num_uniq_trials);
+
     RigidObject* ramps = robot_rig->ramps;
     RigidObject* balls = robot_rig->balls;
     RigidObject* obstacles = robot_rig->obstacles;
@@ -329,8 +334,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
 
     // allocate memory for trial order
     int num_uniq_trials = exp_curr.size();
-    trial_data->trial_order = (int *)malloc(num_uniq_trials * sizeof(int));
-    
+    trial_data->trial_order = (int *)malloc(num_uniq_trials * sizeof(int));    
     generate_random_permutation(trial_data->trial_order, num_uniq_trials);
     
     RigidObject* ramps = robot_rig->ramps;
@@ -627,6 +631,12 @@ void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Tria
 {
     my_logger->write("single_ramp_task");
     trial_data->state = TR_IDLE;
+
+    // allocate memory for trial order
+    int num_uniq_trials = exp_curr.size();
+    trial_data->trial_order = (int *)malloc(num_uniq_trials * sizeof(int));    
+    generate_random_permutation(trial_data->trial_order, num_uniq_trials);
+
     RigidObject* balls = robot_rig->balls;
 
     ThreadMessage action;
