@@ -90,7 +90,7 @@ int main(int argc, const char **argv)
     // generate_4_ramp_locations_old(exp_curr);
     // generate_corner_locations(exp_curr);
     // generate_single_ramp_locations(exp_curr);
-    // generate_6_ramp_locations(exp_curr);
+    generate_6_ramp_locations(exp_curr);
 
     TrialData trial_data;
     bool show_debug_window = false;
@@ -117,12 +117,17 @@ int main(int argc, const char **argv)
     std::string input_folder = file_dialog.GetPwd();
     std::string curr_name;
 
-    char* log_file_name = (char *)malloc(80); 
-    current_date_time(log_file_name, 80);
+    char* log_file_name = (char *)malloc(64); 
+    current_date_time(log_file_name, 64);
     std::string log_file_name_csv = "logs/" + std::string(log_file_name) + ".csv";
     MyLogger* my_logger = new MyLogger(log_file_name_csv);
 
-    std::cout << "why segfalut" << std::endl;
+    char* prefix_buf = (char *)malloc(32);
+    strcpy(prefix_buf, "");
+    char* trial_name = (char *)malloc(32); 
+    strcpy(trial_name, "");
+    char* temp_string = (char*) malloc(32);
+
     while (!glfwWindowShouldClose(window->render_target))
     {
         // networking
@@ -269,7 +274,6 @@ int main(int argc, const char **argv)
             const float TEXT_BASE_HEIGHT = ImGui::GetTextLineHeightWithSpacing();
             ImVec2 outer_size = ImVec2(0.0f, TEXT_BASE_HEIGHT * 8);
 
-
             if (ImGui::BeginTable("TrialSelectionTable", 1, scroll_table_flags, outer_size))
             {
                 ImGui::TableSetupScrollFreeze(0, 1); // Make top row always visible
@@ -281,21 +285,24 @@ int main(int argc, const char **argv)
                 while (clipper.Step()) {
                     for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
                     {
-                        char label[64];
-                        if  (i == trial_data.trial_order[trial_data.which_trial]) {
-                            sprintf(label, "Curr: %s", exp_curr[i].name.c_str());
-                        } else {
-                            strcpy(label, exp_curr[i].name.c_str());
-                        }
-
                         ImGui::TableNextRow();
                         ImGui::TableSetColumnIndex(0);
-                        
-                        if (ImGui::Selectable(label, selected_trial == i, ImGuiSelectableFlags_SpanAllColumns)) {
+
+                        bool style_changed = false;
+                        if  (i == trial_data.trial_order[trial_data.which_trial]) {
+                            ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,255,0,255));
+                            style_changed = true;
+                        }
+
+                        if (ImGui::Selectable(exp_curr[i].name.c_str(), selected_trial == i, ImGuiSelectableFlags_SpanAllColumns)) {
                             selected_trial = i;
                             trial_update_mj_objects(robot_rig, &exp_curr[i], &mj_c);
                             interactive_trial = exp_curr[selected_trial];
                         };
+
+                        if (style_changed) {
+                            ImGui::PopStyleColor();
+                        }
                     }
                 }            
                 ImGui::EndTable();
@@ -345,12 +352,12 @@ int main(int argc, const char **argv)
                 }
             }
             
-            static char prefix_buf[64] = ""; 
             ImGui::InputText("##Curr Name", prefix_buf, 64);
+
             std::string curr_name(prefix_buf);
+
             if (curr_name.size() == 0) {
-                char* temp_string = (char*) malloc(80);
-                current_date_time(temp_string, 80);
+                current_date_time(temp_string, 32);
                 curr_name = file_dialog.GetSelected().string() + "/" + std::string(temp_string) + ".bin";
             } else {
                 curr_name = file_dialog.GetSelected().string() + "/" + curr_name + ".bin";
@@ -390,10 +397,9 @@ int main(int argc, const char **argv)
             {
                 for (int n = 0; n < 3; n++)
                 {
-                    char buf[32];
-                    sprintf(buf, "Ramp %d", n);
+                    sprintf(temp_string, "Ramp %d", n);
                     ImGui::TableNextColumn();
-                    if (ImGui::Selectable(buf, ramp_selected == n))
+                    if (ImGui::Selectable(temp_string, ramp_selected == n))
                         ramp_selected = n;
 
                     if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
@@ -433,10 +439,9 @@ int main(int argc, const char **argv)
             {
                 for (int n = 0; n < 3; n++)
                 {
-                    char buf[32];
-                    sprintf(buf, "Obstacle %d", n);
+                    sprintf(temp_string, "Obstacle %d", n);
                     ImGui::TableNextColumn();
-                    if (ImGui::Selectable(buf, obstacle_selected == n))
+                    if (ImGui::Selectable(temp_string, obstacle_selected == n))
                         obstacle_selected = n;
                     
                     if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
@@ -467,10 +472,9 @@ int main(int argc, const char **argv)
             {
                 for (int n = 0; n < 3; n++)
                 {
-                    char buf[32];
-                    sprintf(buf, "Ball %d", n);
+                    sprintf(temp_string, "Ball %d", n);
                     ImGui::TableNextColumn();
-                    if (ImGui::Selectable(buf, ball_selected == n))
+                    if (ImGui::Selectable(temp_string, ball_selected == n))
                         ball_selected = n;
 
                     if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
@@ -577,7 +581,6 @@ int main(int argc, const char **argv)
                 }
             }
 
-            static char trial_name[32] = ""; 
             if (ImGui::InputText("Trial name", trial_name, 32)) {
                 interactive_trial.name = trial_name;
             };
@@ -659,23 +662,19 @@ int main(int argc, const char **argv)
                 ImGui::TableNextColumn();
                 ImGui::Text("Orange");
                 ImGui::TableNextColumn();
-                
-                char orange_connection_label[16];
-                
+                                
                 if (orange_connected) {
-                    sprintf(orange_connection_label, "Connected");
+                    sprintf(temp_string, "Connected");
                 } else {
-                    sprintf(orange_connection_label, "Not connected");
+                    sprintf(temp_string, "Not connected");
                 }
                     
-
-                ImGui::Text(orange_connection_label);
+                ImGui::Text(temp_string);
                 ImGui::EndTable();
 
             }
             ImGui::End();
         }
-
 
         {
             ImGui::Begin("Experiment");
