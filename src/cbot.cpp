@@ -89,8 +89,8 @@ int main(int argc, const char **argv)
     // generate_4_ramp_locations(exp_curr);
     // generate_4_ramp_locations_old(exp_curr);
     // generate_corner_locations(exp_curr);
-    // generate_single_ramp_locations(exp_curr);
-    generate_6_ramp_locations(exp_curr);
+    generate_single_ramp_locations(exp_curr);
+    // generate_6_ramp_locations(exp_curr);
 
     TrialData trial_data;
     bool show_debug_window = false;
@@ -122,6 +122,7 @@ int main(int argc, const char **argv)
     std::string log_file_name_csv = "logs/" + std::string(log_file_name) + ".csv";
     MyLogger* my_logger = new MyLogger(log_file_name_csv);
 
+    std::cout << "why segfalut" << std::endl;
     while (!glfwWindowShouldClose(window->render_target))
     {
         // networking
