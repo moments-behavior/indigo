@@ -264,7 +264,7 @@ static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& ex
 }
 
 
-static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
+static void ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
 {
     for (int i=0; i<3; i++) {
         ImGui::Text("%d", robot_rig->balls[i].counter); ImGui::SameLine();
@@ -281,7 +281,7 @@ static void single_ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>&
     {
         if (!trial_data.activate)
         {
-            trial_data.thread = new std::thread(&single_ball_drop_task_state_machine, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context, my_logger);
+            trial_data.thread = new std::thread(&ball_drop_task_state_machine, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context, my_logger);
             trial_data.activate = true;
             trial_data.which_trial = -1;
         }

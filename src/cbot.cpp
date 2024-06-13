@@ -755,7 +755,7 @@ int main(int argc, const char **argv)
             }
 
             if (robot_activate) {
-                const char* items[] = {"ramp obstacle task", "single ball drop task", "single ramp task"};
+                const char* items[] = {"ramp obstacle task", "ball drop task", "single ramp task"};
                 if (ImGui::BeginListBox("Fetch tasks"))
                 {
                     for (int n = 0; n < IM_ARRAYSIZE(items); n++)
@@ -773,7 +773,7 @@ int main(int argc, const char **argv)
                 if (exp_selected == ramp_obstacle_task) {
                     ramp_obstacle_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
                 } else if (exp_selected == single_ball_drop_task) {
-                    single_ball_drop_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
+                    ball_drop_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
                 } else if (exp_selected == single_ramp_task) {
                     single_ramp_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
                 }

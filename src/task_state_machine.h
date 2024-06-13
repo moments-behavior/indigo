@@ -623,10 +623,17 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
 }
 
 
-void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
+void ball_drop_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
 {
     my_logger->write("single_ramp_task");
     trial_data->state = TR_IDLE;
+
+    // allocate memory for trial order
+    int num_uniq_trials = exp_curr.size();
+    trial_data->trial_order = (int *)malloc(num_uniq_trials * sizeof(int));
+
+    generate_random_permutation(trial_data->trial_order, num_uniq_trials);
+
     RigidObject* balls = robot_rig->balls;
 
     ThreadMessage action;
@@ -638,23 +645,27 @@ void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Tria
             {
                 my_logger->write(TrialStateNames[trial_data->state]);
                 Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
-                int which_robot = -1;
+                std::vector<int> active_robots;
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONARENA) {
-                        which_robot = i;
+                        active_robots.push_back(i);
                     }
                 }
-                set_next_ball_tcp(&balls[which_robot], &trial->balls[which_robot], &robot_rig->robots[which_robot]);
-                {
-                    const std::lock_guard<std::mutex> lock(g_robot_mutex[which_robot]);
 
-                    action = {GrabBall, &balls[which_robot]};
-                    robot_rig->robots[which_robot].queue->push(action);
-                    
-                    action = {GiveBall, &balls[which_robot]};
-                    robot_rig->robots[which_robot].queue->push(action);
+                for (uint i=0; i < active_robots.size(); i++) {
+                    uint which_robot = active_robots[i]; 
+                    set_next_ball_tcp(&balls[which_robot], &trial->balls[which_robot], &robot_rig->robots[which_robot]);
+                    {
+                        const std::lock_guard<std::mutex> lock(g_robot_mutex[which_robot]);
 
+                        action = {GrabBall, &balls[which_robot]};
+                        robot_rig->robots[which_robot].queue->push(action);
+                        
+                        action = {GiveBall, &balls[which_robot]};
+                        robot_rig->robots[which_robot].queue->push(action);
+                    }
                 }
+
                 trial_data->state = TR_WAIT_SETUP;
             }
             case TR_WAIT_SETUP:
@@ -683,14 +694,17 @@ void single_ball_drop_task_state_machine(TrialData* trial_data, std::vector<Tria
             {
                 my_logger->write(TrialStateNames[trial_data->state]);
                 Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
-                int which_robot = -1;
+
+                std::vector<int> active_robots;
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONARENA) {
-                        which_robot = i;
+                        active_robots.push_back(i);
                     }
                 }
-                
+
+                for (uint i=0; i < active_robots.size(); i++)
                 {
+                    uint which_robot = active_robots[i]; 
                     action = {DropBall, &balls[which_robot]};
                     robot_rig->robots[which_robot].queue->push(action);
                 }
