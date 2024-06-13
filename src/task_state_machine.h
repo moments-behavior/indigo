@@ -634,12 +634,7 @@ void ball_drop_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp
 
     // allocate memory for trial order
     int num_uniq_trials = exp_curr.size();
-<<<<<<< HEAD
     trial_data->trial_order = (int *)malloc(num_uniq_trials * sizeof(int));    
-=======
-    trial_data->trial_order = (int *)malloc(num_uniq_trials * sizeof(int));
-
->>>>>>> a5ece178ab3c6628b5ecb3c43c18556dd62a2c73
     generate_random_permutation(trial_data->trial_order, num_uniq_trials);
 
     RigidObject* balls = robot_rig->balls;
