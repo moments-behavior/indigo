@@ -629,7 +629,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
 
 void ball_drop_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
 {
-    my_logger->write("single_ramp_task");
+    my_logger->write("ball_drop_task");
     trial_data->state = TR_IDLE;
 
     // allocate memory for trial order

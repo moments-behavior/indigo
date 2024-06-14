@@ -276,7 +276,7 @@ int main(int argc, const char **argv)
 
             if (ImGui::BeginTable("TrialSelectionTable", 1, scroll_table_flags, outer_size))
             {
-                ImGui::TableSetupScrollFreeze(0, 1); // Make top row always visible
+                // ImGui::TableSetupScrollFreeze(0, 1); // Make top row always visible
                 ImGui::TableSetupColumn("##trial_in_curr", ImGuiTableColumnFlags_None);
 
                 ImGuiListClipper clipper;

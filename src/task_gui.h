@@ -320,7 +320,7 @@ static void ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>& exp_cu
                 trial_data.state = TR_OPEN_DOOR;
             }
 
-            if (ImGui::Button("Next State"))
+            if (ImGui::Button("Skip"))
             {
                 trial_data.state = TR_OPEN_DOOR;
             }
@@ -337,7 +337,7 @@ static void ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>& exp_cu
         if (trial_data.state == TR_WAIT_RAT_FETCH)
         {
             fetch_reaction_gui(trial_data, shelter_context, false);
-            if (ImGui::Button("Next State")) {
+            if (ImGui::Button("Skip")) {
                 trial_data.state = TR_SELECT_TRIAL;
             }
         }
