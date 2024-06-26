@@ -666,6 +666,8 @@ void ball_drop_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp
                         
                         action = {GiveBall, &balls[which_robot]};
                         robot_rig->robots[which_robot].queue->push(action);
+                        
+                        g_robot_state[i] = RobotBusy;
                     }
                 }
 
@@ -679,7 +681,7 @@ void ball_drop_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
                 }
-                trial_data->state = TR_WAIT_OPEN_DOOR;
+                trial_data->state = TR_OPEN_DOOR;
                 break;
             }
             case TR_OPEN_DOOR:
