@@ -12,7 +12,7 @@ DIR_MUJOCO=$HOME/build/mujoco-3.1.6
 
 g++ -Ofast -ffast-math -std=c++17 \
     -o targets/*.o \
-    -o targets/cbot src/cbot.cpp include/glad/gl.cpp src/FrameBuffer.cpp src/robot_gripper.cpp src/robot_control.cpp \
+    -o targets/cbot src/cbot.cpp include/glad/gl.cpp src/FrameBuffer.cpp src/robot_gripper.cpp src/robot_control.cpp src/utility.cpp \
     -I include \
     -lrtde \
     -I./third_party/IconFontCppHeaders \

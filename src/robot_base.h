@@ -193,19 +193,29 @@ int get_object_mj_offset(mj_context *mj_c, std::string start_object_name)
     return mj_name2id(mj_c->m, mjOBJ_JOINT, start_object_name.c_str());
 }
 
-void load_curriculum(std::vector<Trial>& curr, std::string curr_name)
+void load_curriculum(std::vector<Trial>& curr, std::string curr_file_name, bool merge_load)
 {
-    curr.clear();
+    if (!merge_load) {
+        curr.clear();
+    }
     
     std::ifstream infile;
-	infile.open(curr_name, std::ios::binary | std::ios::in);
+	infile.open(curr_file_name, std::ios::binary | std::ios::in);
 	infile.seekg(0, std::ios::end);
 	int length = infile.tellg();
 	infile.seekg(0, std::ios::beg);
 	char* data = new char[length];
 	infile.read(data, length);
 	infile.close();
-    std::cout << "load curriculum: " << curr_name << std::endl;
+    std::cout << "load curriculum: " << curr_file_name << std::endl;
+    
+    std::string delimiter = "/";
+    std::vector<std::string> tokenized_path = string_split(curr_file_name, delimiter);
+
+    std::string last_element = tokenized_path.back();
+    int pos = last_element.find(".");
+    std::string curr_name = last_element.substr(0, pos);
+
     auto curr_flat = FetchCurr::GetCurr(data);
     auto trials = curr_flat->trials();
     int num_trials = trials->size();
@@ -213,7 +223,12 @@ void load_curriculum(std::vector<Trial>& curr, std::string curr_name)
     for (int i=0; i<num_trials; i++) {
         Trial one_trial;
         auto trial_flat = trials->Get(i);
-        one_trial.name = trial_flat->name()->str();
+
+        if (merge_load) {
+            one_trial.name = curr_name + "_" + trial_flat->name()->str();
+        } else {
+            one_trial.name = trial_flat->name()->str();
+        }
 
         auto ramps_flat = trial_flat->ramps();
         for (int j=0; j<3; j++) {
@@ -335,22 +350,6 @@ void save_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder* b
     builder->Clear();
 }
 
-std::vector<std::string> string_split(std::string s, std::string delimiter)
-{
-    size_t pos_start = 0, pos_end, delim_len = delimiter.length();
-    std::string token;
-    std::vector<std::string> res;
-
-    while ((pos_end = s.find(delimiter, pos_start)) != std::string::npos)
-    {
-        token = s.substr(pos_start, pos_end - pos_start);
-        pos_start = pos_end + delim_len;
-        res.push_back(token);
-    }
-
-    res.push_back(s.substr(pos_start));
-    return res;
-}
 
 void load_robot_configs(RobotRig *robot_rig, const char *folder_name)
 {

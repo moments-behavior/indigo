@@ -102,6 +102,7 @@ int main(int argc, const char **argv)
     bool robot_offline = false;
     bool robot_activate = false;
     int exp_selected = -1;
+    bool merge_load = false;
 
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
@@ -475,16 +476,18 @@ int main(int argc, const char **argv)
             }
 
             ImGui::SameLine();
-            if (ImGui::Button("Save Curriculum")) 
+            if (ImGui::Button("Save")) 
             {
                 save_curriculum(exp_curr, builder, curr_name);
             }
 
-            if (ImGui::Button("Load Curriculum")) 
+            if (ImGui::Button("Load")) 
             {
                 file_dialog.Open();
-            }
+            } 
 
+            ImGui::SameLine();
+            ImGui::Checkbox("Merge", &merge_load);
             ImGui::End();
         }
 
@@ -492,7 +495,7 @@ int main(int argc, const char **argv)
         if (file_dialog.HasSelected())
         {
             curr_name = file_dialog.GetSelected().string();
-            load_curriculum(exp_curr, curr_name);
+            load_curriculum(exp_curr, curr_name, merge_load);
             file_dialog.ClearSelected();
         }
 

@@ -392,7 +392,7 @@ void generate_6_ramp_locations(std::vector<Trial>& curr)
 
 
     one_trial.name = "5";
-    one_trial.ramps[0] = {ONARENA, {153.0, -509.0, 75.05}, radians(15.0)};
+    one_trial.ramps[0] = {ONARENA, {153.0, -509.0, 75.05}, radians(110.0)};
     one_trial.ramps[1] = {OFFARENA};
     one_trial.ramps[2] = {OFFARENA};
     one_trial.obstacles[0] = {OFFARENA};

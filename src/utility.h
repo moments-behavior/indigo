@@ -7,6 +7,9 @@
 #include <queue>
 #include <fstream>
 
+std::vector<std::string> string_split(std::string s, std::string delimiter);
+
+
 // Thread-safe queue
 template <typename T>
 class TSQueue {
