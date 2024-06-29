@@ -43,7 +43,7 @@ int main(int argc, const char **argv)
         printf("Network innitialize failed.");
     }
 
-    ENetPeer *orange_connection;
+    ENetPeer *orange_connection = NULL;
 
     EnetContext client;
     if (enet_initialize(&client, 0, 2))
@@ -52,9 +52,14 @@ int main(int argc, const char **argv)
     }
 
     // for simple shelter
-    ShelterContext shelter_context;
+    ShelterContext shelter_context =  {
+        .offline = false,
+        .network_on = false,
+        .entry_open = true,
+        .peer = NULL
+    };
 
-    JoystickState* joystick_state = new JoystickState;
+    JoystickState* joystick_state = (JoystickState *)malloc(sizeof(JoystickState));
     joystick_state->is_connected = false;
     joystick_state->is_enabled = false;
 
@@ -134,6 +139,7 @@ int main(int argc, const char **argv)
     strcpy(trial_name, "");
     char* temp_string = (char*) malloc(32);
 
+printf("0\n");
     while (!glfwWindowShouldClose(window->render_target))
     {
         // networking
@@ -211,6 +217,7 @@ int main(int argc, const char **argv)
         sceneBuffer.Unbind();
         create_new_frame();
 
+printf("1\n");
         {
             ImGui::Begin("Scene");
             ImGui::BeginChild("GameRender");
@@ -250,6 +257,7 @@ int main(int argc, const char **argv)
             ImGui::EndChild();
             ImGui::End();
         }
+printf("2\n");
 
         {
             if (ImGui::Begin("Robot Control"))
@@ -317,7 +325,7 @@ int main(int argc, const char **argv)
                 }
             }
 
-
+printf("3\n");
             if (ImGui::BeginTable("Apps", 2, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
             {
                 ImGui::TableNextRow();
@@ -361,6 +369,7 @@ int main(int argc, const char **argv)
             ImGui::End();
         }
 
+printf("4\n");
         // poll joystick
         if(joystick_state->is_connected && joystick_state->is_enabled)
         {
@@ -499,7 +508,7 @@ int main(int argc, const char **argv)
             file_dialog.ClearSelected();
         }
 
-
+printf("5\n");
         {
             ImGui::Begin("Parameters");
             
