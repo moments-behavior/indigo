@@ -12,7 +12,7 @@ enum TaskType {
     single_ramp_task = 2
 };
 
-static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_context, bool give_ball)
+static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_context, bool give_ball)
 {
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
     if (ImGui::Button("Reward/CloseDoor/BallDoorToggle"))
@@ -45,11 +45,11 @@ static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_co
             }
         }
 
-        if (trial_data.which_trial != -1)
+        if (curriculum->which_trial != -1)
         {
-            trial_data.count++;
+            curriculum->count++;
         }
-        trial_data.state = TR_SELECT_TRIAL;
+        curriculum->state = TR_SELECT_TRIAL;
     }
 
     ImGui::PopStyleColor(1);
@@ -86,11 +86,11 @@ static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_co
             }
         }
 
-        if (trial_data.which_trial != -1)
+        if (curriculum->which_trial != -1)
         {
-            trial_data.count++;
+            curriculum->count++;
         }
-        trial_data.state = TR_SELECT_TRIAL;
+        curriculum->state = TR_SELECT_TRIAL;
     }
     ImGui::PopStyleColor(1);
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.3, 0, 1.0f));
@@ -118,11 +118,11 @@ static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_co
             }
         }
 
-        if (trial_data.which_trial != -1)
+        if (curriculum->which_trial != -1)
         {
-            trial_data.count++;
+            curriculum->count++;
         }
-        trial_data.state = TR_SELECT_TRIAL;
+        curriculum->state = TR_SELECT_TRIAL;
     }
     ImGui::PopStyleColor(1);
 
@@ -142,7 +142,7 @@ static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_co
                 shelter_context.entry_open = false;
             }
         }
-        trial_data.state = TR_SELECT_TRIAL;
+        curriculum->state = TR_SELECT_TRIAL;
     }
     ImGui::PopStyleColor(1);
 
@@ -150,7 +150,7 @@ static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_co
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
         if (ImGui::Button("Give Ball"))
         {
-            trial_data.state = TR_GIVE_BALL;
+            curriculum->state = TR_GIVE_BALL;
         }
         ImGui::PopStyleColor(1);
     }
@@ -158,7 +158,7 @@ static void fetch_reaction_gui(TrialData& trial_data, ShelterContext& shelter_co
 
 
 
-static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
+static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
 {
     for (int i=0; i<3; i++) {
         ImGui::Text("%d", robot_rig->balls[i].counter); ImGui::SameLine();
@@ -171,100 +171,99 @@ static void ramp_obstacle_task_gui(TrialData& trial_data, std::vector<Trial>& ex
         }
     }
 
-    if (ImGui::Button(trial_data.activate ? "End Session" : "Start New Session"))
+    if (ImGui::Button(curriculum->activate ? "End Session" : "Start New Session"))
     {
-        if (!trial_data.activate)
+        if (!curriculum->activate)
         {
-            trial_data.thread = new std::thread(&ramp_obstacle_task_state_machine, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context, my_logger);
-            trial_data.activate = true;
-            trial_data.which_trial = -1;
+            curriculum->thread = new std::thread(&ramp_obstacle_task_state_machine, curriculum, robot_rig, &shelter_context, my_logger);
+            curriculum->activate = true;
+            curriculum->which_trial = -1;
         }
         else
         {
             // end session
             // put the ramp away
-            trial_data.state = TR_EXIT;
-            trial_data.thread->join();
-            trial_data.activate = false;
-            trial_data.count = 0;
-            trial_data.which_trial = -1;
-            trial_data.trial_repeat_counter = 0;
-            trial_data.state = TR_IDLE;
+            curriculum->state = TR_EXIT;
+            curriculum->thread->join();
+            curriculum->activate = false;
+            curriculum->count = 0;
+            curriculum->which_trial = -1;
+            curriculum->trial_repeat_counter = 0;
         }
     }
 
-    if (trial_data.activate)
+    if (curriculum->activate)
     {
 
-        ImGui::Text("Balls fetched: %d", trial_data.count); 
+        ImGui::Text("Balls fetched: %d", curriculum->count); 
         ImGui::SameLine();
-        ImGui::Text("Repeats: %d", trial_data.trial_repeat_counter);
+        ImGui::Text("Repeats: %d", curriculum->trial_repeat_counter);
 
-        if (trial_data.state == TR_IDLE)
+        if (curriculum->state == TR_IDLE)
         {
             if (ImGui::Button("Start"))
             {
-                trial_data.state = TR_WAIT_RAT_FETCH;
+                curriculum->state = TR_WAIT_RAT_FETCH;
             }
         }
 
-        if (trial_data.state == TR_WAIT_OPEN_DOOR) {
+        if (curriculum->state == TR_WAIT_OPEN_DOOR) {
             if (ImGui::Button("Open Door"))
             {
-                trial_data.state = TR_OPEN_DOOR;
+                curriculum->state = TR_OPEN_DOOR;
                 shelter_context.entry_open = true;
             }
         }
 
-        if (trial_data.state == TR_WAIT_BALL_TRIGGER)
+        if (curriculum->state == TR_WAIT_BALL_TRIGGER)
         {
             if (ImGui::Button("Drop Ball"))
             {
-                trial_data.state = TR_BALL_DROP;
+                curriculum->state = TR_BALL_DROP;
             }
         }
 
-        if (trial_data.state == TR_WAIT_RAT_FETCH)
+        if (curriculum->state == TR_WAIT_RAT_FETCH)
         {
-            fetch_reaction_gui(trial_data, shelter_context, true);
+            fetch_reaction_gui(curriculum, shelter_context, true);
         }
 
-        if (trial_data.state == TR_SELECT_TRIAL)
+        if (curriculum->state == TR_SELECT_TRIAL)
         {
-            if (trial_data.which_trial != -1) {
+            if (curriculum->which_trial != -1) {
                 if (ImGui::Button("Previous")) {
-                    if (trial_data.which_trial == 0) {
-                        trial_data.which_trial = exp_curr.size()-1;
+                    if (curriculum->which_trial == 0) {
+                        curriculum->which_trial = curriculum->num_trials-1;
                     } else {
-                        trial_data.which_trial--;
+                        curriculum->which_trial--;
                     }
-                    trial_data.trial_repeat_counter = 0;
-                    trial_data.state = TR_START_NEW; 
+                    curriculum->trial_repeat_counter = 0;
+                    curriculum->state = TR_START_NEW; 
                 }
                 ImGui::SameLine();
 
                 if (ImGui::Button("Repeat")) {
-                    trial_data.trial_repeat_counter++;
-                    trial_data.state = TR_START_NEW; 
+                    curriculum->trial_repeat_counter++;
+                    curriculum->state = TR_START_NEW; 
                 }
                 ImGui::SameLine();
             }
             
             if (ImGui::Button("Next")) {
-                trial_data.which_trial++;
-                if (trial_data.which_trial == exp_curr.size()) {
-                    generate_random_permutation(trial_data.trial_order, exp_curr.size());
-                    trial_data.which_trial = 0;
+                curriculum->which_trial++;
+                if (curriculum->which_trial == curriculum->num_trials) {
+                    generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
+                    curriculum->which_trial = 0;
                 }
-                trial_data.trial_repeat_counter = 0;
-                trial_data.state = TR_START_NEW; 
+                curriculum->trial_repeat_counter = 0;
+                curriculum->state = TR_START_NEW; 
             }
         }
     }
 }
 
 
-static void ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
+static void ball_drop_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
 {
     for (int i=0; i<3; i++) {
         ImGui::Text("%d", robot_rig->balls[i].counter); ImGui::SameLine();
@@ -277,107 +276,106 @@ static void ball_drop_task_gui(TrialData& trial_data, std::vector<Trial>& exp_cu
         }
     }
 
-    if (ImGui::Button(trial_data.activate ? "End Session" : "Start New Session"))
+    if (ImGui::Button(curriculum->activate ? "End Session" : "Start New Session"))
     {
-        if (!trial_data.activate)
+        if (!curriculum->activate)
         {
-            trial_data.thread = new std::thread(&ball_drop_task_state_machine, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context, my_logger);
-            trial_data.activate = true;
-            trial_data.which_trial = -1;
+            curriculum->thread = new std::thread(&ball_drop_task_state_machine, curriculum, robot_rig, &shelter_context, my_logger);
+            curriculum->activate = true;
+            curriculum->which_trial = -1;
         }
         else
         {
             // end session
             // put the ramp away
-            trial_data.state = TR_EXIT;
-            trial_data.thread->join();
-            trial_data.activate = false;
-            trial_data.count = 0;
-            trial_data.which_trial = -1;
-            trial_data.trial_repeat_counter = 0;
-            trial_data.state = TR_IDLE;
+            curriculum->state = TR_EXIT;
+            curriculum->thread->join();
+            curriculum->activate = false;
+            curriculum->count = 0;
+            curriculum->which_trial = -1;
+            curriculum->trial_repeat_counter = 0;
         }
     }
 
-    if (trial_data.activate)
+    if (curriculum->activate)
     {
 
-        ImGui::Text("Ball fetched: %d", trial_data.count);
+        ImGui::Text("Ball fetched: %d", curriculum->count);
         ImGui::SameLine();
-        ImGui::Text("Repeats: %d", trial_data.trial_repeat_counter);
+        ImGui::Text("Repeats: %d", curriculum->trial_repeat_counter);
 
-        if (trial_data.state == TR_IDLE)
+        if (curriculum->state == TR_IDLE)
         {
             if (ImGui::Button("Start"))
             {
-                trial_data.state = TR_WAIT_RAT_FETCH;
+                curriculum->state = TR_WAIT_RAT_FETCH;
             }
         }
 
-        if (trial_data.state == TR_WAIT_OPEN_DOOR) {
+        if (curriculum->state == TR_WAIT_OPEN_DOOR) {
             if (ImGui::Button("Open Door"))
             {
-                trial_data.state = TR_OPEN_DOOR;
+                curriculum->state = TR_OPEN_DOOR;
             }
 
             if (ImGui::Button("Skip"))
             {
-                trial_data.state = TR_OPEN_DOOR;
+                curriculum->state = TR_OPEN_DOOR;
             }
         }
 
-        if (trial_data.state == TR_WAIT_BALL_TRIGGER)
+        if (curriculum->state == TR_WAIT_BALL_TRIGGER)
         {
             if (ImGui::Button("Drop Ball"))
             {
-                trial_data.state = TR_BALL_DROP;
+                curriculum->state = TR_BALL_DROP;
             }
         }
 
-        if (trial_data.state == TR_WAIT_RAT_FETCH)
+        if (curriculum->state == TR_WAIT_RAT_FETCH)
         {
-            fetch_reaction_gui(trial_data, shelter_context, false);
+            fetch_reaction_gui(curriculum, shelter_context, false);
             if (ImGui::Button("Skip")) {
-                trial_data.state = TR_SELECT_TRIAL;
+                curriculum->state = TR_SELECT_TRIAL;
             }
         }
 
-        if (trial_data.state == TR_SELECT_TRIAL)
+        if (curriculum->state == TR_SELECT_TRIAL)
         {
-            if (trial_data.which_trial != -1) {
+            if (curriculum->which_trial != -1) {
                 if (ImGui::Button("Previous")) {
-                    if (trial_data.which_trial == 0) {
-                        trial_data.which_trial = exp_curr.size()-1;
+                    if (curriculum->which_trial == 0) {
+                        curriculum->which_trial = curriculum->num_trials-1;
                     } else {
-                        trial_data.which_trial--;
+                        curriculum->which_trial--;
                     }
-                    trial_data.trial_repeat_counter = 0;
-                    trial_data.state = TR_START_NEW; 
+                    curriculum->trial_repeat_counter = 0;
+                    curriculum->state = TR_START_NEW; 
                 }
                 ImGui::SameLine();
 
                 if (ImGui::Button("Repeat")) {
-                    trial_data.trial_repeat_counter++;
-                    trial_data.state = TR_START_NEW; 
+                    curriculum->trial_repeat_counter++;
+                    curriculum->state = TR_START_NEW; 
                 }
                 ImGui::SameLine();
             }
             
             if (ImGui::Button("Next")) {
-                trial_data.which_trial++;
-                if (trial_data.which_trial == exp_curr.size()) {
-                    generate_random_permutation(trial_data.trial_order, exp_curr.size());
-                    trial_data.which_trial = 0;
+                curriculum->which_trial++;
+                if (curriculum->which_trial == curriculum->num_trials) {
+                    generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
+                    curriculum->which_trial = 0;
                 }
-                trial_data.trial_repeat_counter = 0;
-                trial_data.state = TR_START_NEW; 
+                curriculum->trial_repeat_counter = 0;
+                curriculum->state = TR_START_NEW; 
             }
         }
     }
 }
 
 
-static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_curr, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
+static void single_ramp_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
 {
     for (int i=0; i<3; i++) {
         ImGui::Text("%d", robot_rig->balls[i].counter); ImGui::SameLine();
@@ -390,93 +388,92 @@ static void single_ramp_task_gui(TrialData& trial_data, std::vector<Trial>& exp_
         }
     }
 
-    if (ImGui::Button(trial_data.activate ? "End Session" : "Start New Session"))
+    if (ImGui::Button(curriculum->activate ? "End Session" : "Start New Session"))
     {
-        if (!trial_data.activate)
+        if (!curriculum->activate)
         {
-            trial_data.thread = new std::thread(&single_ramp_task_state_machine, &trial_data, std::ref(exp_curr), robot_rig, &shelter_context, my_logger);
-            trial_data.activate = true;
-            trial_data.which_trial = -1;
+            curriculum->thread = new std::thread(&single_ramp_task_state_machine, curriculum, robot_rig, &shelter_context, my_logger);
+            curriculum->activate = true;
+            curriculum->which_trial = -1;
         }
         else
         {
             // end session
             // put the ramp away
-            trial_data.state = TR_EXIT;
-            trial_data.thread->join();
-            trial_data.activate = false;
-            trial_data.count = 0;
-            trial_data.trial_repeat_counter = 0;
-            trial_data.which_trial = -1;
-            trial_data.state = TR_IDLE;
+            curriculum->state = TR_EXIT;
+            curriculum->thread->join();
+            curriculum->activate = false;
+            curriculum->count = 0;
+            curriculum->trial_repeat_counter = 0;
+            curriculum->which_trial = -1;
         }
     }
 
-    if (trial_data.activate)
+    if (curriculum->activate)
     {
 
-        ImGui::Text("Ball fetched: %d", trial_data.count);
+        ImGui::Text("Ball fetched: %d", curriculum->count);
         ImGui::SameLine();
-        ImGui::Text("Repeats: %d", trial_data.trial_repeat_counter);
+        ImGui::Text("Repeats: %d", curriculum->trial_repeat_counter);
 
-        if (trial_data.state == TR_IDLE)
+        if (curriculum->state == TR_IDLE)
         {
             if (ImGui::Button("Start"))
             {
-                trial_data.state = TR_WAIT_RAT_FETCH;
+                curriculum->state = TR_WAIT_RAT_FETCH;
             }
         }
 
-        if (trial_data.state == TR_WAIT_OPEN_DOOR) {
+        if (curriculum->state == TR_WAIT_OPEN_DOOR) {
             if (ImGui::Button("Open Door"))
             {
-                trial_data.state = TR_OPEN_DOOR;
+                curriculum->state = TR_OPEN_DOOR;
                 shelter_context.entry_open = true;
             }
         }
 
-        if (trial_data.state == TR_WAIT_BALL_TRIGGER)
+        if (curriculum->state == TR_WAIT_BALL_TRIGGER)
         {
             if (ImGui::Button("Drop Ball"))
             {
-                trial_data.state = TR_BALL_DROP;
+                curriculum->state = TR_BALL_DROP;
             }
         }
 
-        if (trial_data.state == TR_WAIT_RAT_FETCH)
+        if (curriculum->state == TR_WAIT_RAT_FETCH)
         {
-            fetch_reaction_gui(trial_data, shelter_context, true);
+            fetch_reaction_gui(curriculum, shelter_context, true);
         }
 
-        if (trial_data.state == TR_SELECT_TRIAL)
+        if (curriculum->state == TR_SELECT_TRIAL)
         {
-            if (trial_data.which_trial != -1) {
+            if (curriculum->which_trial != -1) {
                 if (ImGui::Button("Previous")) {
-                    if (trial_data.which_trial == 0) {
-                        trial_data.which_trial = exp_curr.size()-1;
+                    if (curriculum->which_trial == 0) {
+                        curriculum->which_trial = curriculum->num_trials-1;
                     } else {
-                        trial_data.which_trial--;
+                        curriculum->which_trial--;
                     }
-                    trial_data.trial_repeat_counter = 0;
-                    trial_data.state = TR_START_NEW; 
+                    curriculum->trial_repeat_counter = 0;
+                    curriculum->state = TR_START_NEW; 
                 }
                 ImGui::SameLine();
 
                 if (ImGui::Button("Repeat")) {
-                    trial_data.trial_repeat_counter++;
-                    trial_data.state = TR_START_NEW; 
+                    curriculum->trial_repeat_counter++;
+                    curriculum->state = TR_START_NEW; 
                 }
                 ImGui::SameLine();
             }
             
             if (ImGui::Button("Next")) {
-                trial_data.which_trial++;
-                if (trial_data.which_trial == exp_curr.size()) {
-                    generate_random_permutation(trial_data.trial_order, exp_curr.size());
-                    trial_data.which_trial = 0;
+                curriculum->which_trial++;
+                if (curriculum->which_trial == curriculum->num_trials) {
+                    generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
+                    curriculum->which_trial = 0;
                 }
-                trial_data.trial_repeat_counter = 0;
-                trial_data.state = TR_START_NEW; 
+                curriculum->trial_repeat_counter = 0;
+                curriculum->state = TR_START_NEW; 
             }
         }
     }

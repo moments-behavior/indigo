@@ -2,331 +2,331 @@
 #define TRIAL_GENERATOR
 #include "robot_base.h"
 
-void generate_alternating_ramp_locations(std::vector<Trial>& curr)
-{
-    Trial one_trial;
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-253, -509, 75.05}, radians(75)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+// void generate_alternating_ramp_locations(std::vector<Trial>& curr)
+// {
+//     Trial one_trial;
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-253, -509, 75.05}, radians(75)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-253, 509, 75.05}, radians(-75)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-}
-
-
-
-void generate_corner_locations(std::vector<Trial>& curr)
-{
-    Trial one_trial;
-    one_trial.name = "top_left_89";
-    one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(89)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "top_left_60";
-    one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(60)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "top_left_30";
-    one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(30)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "top_left_0";
-    one_trial.ramps[0] = {ONARENA, {-353, -509, 75.05}, radians(0)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "top_left_89_obs";
-    one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(89)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "top_left_60_obs";
-    one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(60)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "top_left_30_obs";
-    one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(30)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "top_left_0_obs";
-    one_trial.ramps[0] = {ONARENA, {-353, -509, 75.05}, radians(0)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "bottom_left_90";
-    one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(89)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "bottom_left_120";
-    one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(120)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "bottom_left_150";
-    one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(150)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "bottom_left_180";
-    one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(180)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-253, 509, 75.05}, radians(-75)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+// }
 
 
-    one_trial.name = "bottom_left_90_obs";
-    one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(89)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
 
-    one_trial.name = "bottom_left_120_obs";
-    one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(120)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+// void generate_corner_locations(std::vector<Trial>& curr)
+// {
+//     Trial one_trial;
+//     one_trial.name = "top_left_89";
+//     one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(89)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "bottom_left_150_obs";
-    one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(150)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_left_60";
+//     one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(60)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "bottom_left_180_obs";
-    one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(180)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_left_30";
+//     one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(30)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "top_right_minus_89";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-89)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_left_0";
+//     one_trial.ramps[0] = {ONARENA, {-353, -509, 75.05}, radians(0)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "top_right_minus_60";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-60)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_left_89_obs";
+//     one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(89)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "top_right_minus_30";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-30)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_left_60_obs";
+//     one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(60)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "top_right_0";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(0)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_left_30_obs";
+//     one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(30)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "top_left_0_obs";
+//     one_trial.ramps[0] = {ONARENA, {-353, -509, 75.05}, radians(0)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "bottom_left_90";
+//     one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(89)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "bottom_left_120";
+//     one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(120)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "bottom_left_150";
+//     one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(150)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "bottom_left_180";
+//     one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(180)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
 
-    one_trial.name = "top_right_minus_89_obs";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-89)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);
+//     one_trial.name = "bottom_left_90_obs";
+//     one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(89)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "top_right_minus_60_obs";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-60)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);
+//     one_trial.name = "bottom_left_120_obs";
+//     one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(120)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "top_right_minus_30_obs";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-30)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);
+//     one_trial.name = "bottom_left_150_obs";
+//     one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(150)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "top_right_0_obs";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(0)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);    
+//     one_trial.name = "bottom_left_180_obs";
+//     one_trial.ramps[0] = {ONARENA, {353, -509, 75.05}, radians(180)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-}
+//     one_trial.name = "top_right_minus_89";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-89)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "top_right_minus_60";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-60)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "top_right_minus_30";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-30)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "top_right_0";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(0)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);
 
 
-void generate_6_ramp_locations(std::vector<Trial>& curr)
+//     one_trial.name = "top_right_minus_89_obs";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-89)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "top_right_minus_60_obs";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-60)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "top_right_minus_30_obs";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-30)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "top_right_0_obs";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(0)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);    
+
+// }
+
+
+void generate_6_ramp_locations(Curriculum* curr)
 {
     Trial one_trial;
     one_trial.name = "0";
@@ -339,7 +339,7 @@ void generate_6_ramp_locations(std::vector<Trial>& curr)
     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
     one_trial.balls[1] = {OFFARENA};
     one_trial.balls[2] = {ONRAMP, {0, 0, 104.5}};
-    curr.push_back(one_trial);
+    curr->exp_curr.push_back(one_trial);
 
     one_trial.name = "1";
     one_trial.ramps[0] = {OFFARENA};
@@ -351,7 +351,7 @@ void generate_6_ramp_locations(std::vector<Trial>& curr)
     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
     one_trial.balls[1] = {OFFARENA};
     one_trial.balls[2] = {ONRAMP, {0, 0, 104.5}};
-    curr.push_back(one_trial);
+    curr->exp_curr.push_back(one_trial);
 
     one_trial.name = "2";
     one_trial.ramps[0] = {OFFARENA};
@@ -363,7 +363,7 @@ void generate_6_ramp_locations(std::vector<Trial>& curr)
     one_trial.balls[0] = {OFFARENA};
     one_trial.balls[1] = {ONRAMP, {0, 0, 104.5}}; 
     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+    curr->exp_curr.push_back(one_trial);
 
     one_trial.name = "3";
     one_trial.ramps[0] = {OFFARENA};
@@ -375,7 +375,7 @@ void generate_6_ramp_locations(std::vector<Trial>& curr)
     one_trial.balls[0] = {OFFARENA};
     one_trial.balls[1] = {ONRAMP, {0, 0, 104.05}}; 
     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+    curr->exp_curr.push_back(one_trial);
 
 
     one_trial.name = "4";
@@ -388,7 +388,7 @@ void generate_6_ramp_locations(std::vector<Trial>& curr)
     one_trial.balls[0] = {ONRAMP, {0, 0, 104.05}};
     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
     one_trial.balls[2] = {OFFARENA};
-    curr.push_back(one_trial);
+    curr->exp_curr.push_back(one_trial);
 
 
     one_trial.name = "5";
@@ -401,484 +401,485 @@ void generate_6_ramp_locations(std::vector<Trial>& curr)
     one_trial.balls[0] = {ONRAMP, {0, 0, 104.05}};
     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
     one_trial.balls[2] = {OFFARENA};
-    curr.push_back(one_trial);
+    curr->exp_curr.push_back(one_trial);
+
+    initialize_fields_in_curriculum(curr);
 }
 
 
+// void generate_4_ramp_locations(std::vector<Trial>& curr)
+// {
+//     Trial one_trial;
+//     one_trial.name = "0";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-500.770, -509, 75.05}, radians(55.0)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 110.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-void generate_4_ramp_locations(std::vector<Trial>& curr)
-{
-    Trial one_trial;
-    one_trial.name = "0";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-500.770, -509, 75.05}, radians(55.0)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 110.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "1";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-500.770, 509, 75.05}, radians(-55.0)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 110.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "1";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-500.770, 509, 75.05}, radians(-55.0)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 110.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "2";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-59.086, 335.734, 75.05}, radians(-62.0)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {OFFARENA}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 110.05}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "2";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-59.086, 335.734, 75.05}, radians(-62.0)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {OFFARENA}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 110.05}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "3";
-    one_trial.ramps[0] = {ONARENA, {-59.086, -335.734, 75.05}, radians(62.0)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 110.05}};
-    one_trial.balls[1] = {OFFARENA}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-}
-
-
-void generate_4_ramp_locations_old(std::vector<Trial>& curr)
-{
-    Trial one_trial;
-    one_trial.name = "0";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-500.770, -509, 75.05}, radians(55.0)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 110.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "1";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-500.770, 509, 75.05}, radians(-55.0)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 110.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "2";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-15.770, 425.832, 75.05}, radians(-128.0)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {OFFARENA}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 110.05}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "3";
-    one_trial.ramps[0] = {ONARENA, {-15.770, -425.832, 75.05}, radians(128.0)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 110.05}};
-    one_trial.balls[1] = {OFFARENA}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-}
+//     one_trial.name = "3";
+//     one_trial.ramps[0] = {ONARENA, {-59.086, -335.734, 75.05}, radians(62.0)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 110.05}};
+//     one_trial.balls[1] = {OFFARENA}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+// }
 
 
-void generate_obstacle_ramp(std::vector<Trial>& curr)
-{
-    Trial one_trial;
+// void generate_4_ramp_locations_old(std::vector<Trial>& curr)
+// {
+//     Trial one_trial;
+//     one_trial.name = "0";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-500.770, -509, 75.05}, radians(55.0)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 110.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "ramp";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-253, -509, 75.05}, radians(75)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "1";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-500.770, 509, 75.05}, radians(-55.0)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 110.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "2";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-15.770, 425.832, 75.05}, radians(-128.0)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {OFFARENA}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 110.05}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "3";
+//     one_trial.ramps[0] = {ONARENA, {-15.770, -425.832, 75.05}, radians(128.0)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 110.05}};
+//     one_trial.balls[1] = {OFFARENA}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+// }
+
+
+// void generate_obstacle_ramp(std::vector<Trial>& curr)
+// {
+//     Trial one_trial;
+
+//     one_trial.name = "ramp";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-253, -509, 75.05}, radians(75)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
     
-    one_trial.name = "obstacle";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-253, -509, 75.05}, radians(75)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {ONARENA, {0, -100, 50}, radians(90)};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-}
+//     one_trial.name = "obstacle";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-253, -509, 75.05}, radians(75)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {ONARENA, {0, -100, 50}, radians(90)};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+// }
 
 
-void generate_simple_ball_drop_locations(std::vector<Trial>& curr)
-{
-    Trial one_trial;
+// void generate_simple_ball_drop_locations(std::vector<Trial>& curr)
+// {
+//     Trial one_trial;
 
-    one_trial.name = "ball0";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {OFFARENA}; 
-    one_trial.balls[2] = {OFFARENA};
-    curr.push_back(one_trial);
+//     one_trial.name = "ball0";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {OFFARENA}; 
+//     one_trial.balls[2] = {OFFARENA};
+//     curr.push_back(one_trial);
     
-    one_trial.name = "ball1";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {OFFARENA};
-    one_trial.balls[1] = {OFFARENA}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-}
+//     one_trial.name = "ball1";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {OFFARENA};
+//     one_trial.balls[1] = {OFFARENA}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+// }
 
 
-void generate_increasing_speed(std::vector<Trial>& curr)
-{
-    Trial one_trial;
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-200, -509, 75.05}, radians(91)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {200, 0, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 50.00}}; 
-    one_trial.balls[2] = {ONARENA, {200, 0, 180}};
-    curr.push_back(one_trial);
+// void generate_increasing_speed(std::vector<Trial>& curr)
+// {
+//     Trial one_trial;
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-200, -509, 75.05}, radians(91)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {200, 0, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 50.00}}; 
+//     one_trial.balls[2] = {ONARENA, {200, 0, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-200, 509, 75.05}, radians(-90)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {200, 0, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 50.00}}; 
-    one_trial.balls[2] = {ONARENA, {200, 0, 180}};
-    curr.push_back(one_trial);
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-200, 509, 75.05}, radians(-90)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {200, 0, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 50.00}}; 
+//     one_trial.balls[2] = {ONARENA, {200, 0, 180}};
+//     curr.push_back(one_trial);
 
    
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-200, -509, 75.05}, radians(91)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {200, 0, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 100.00}}; 
-    one_trial.balls[2] = {ONARENA, {200, 0, 180}};
-    curr.push_back(one_trial);
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-200, -509, 75.05}, radians(91)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {200, 0, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 100.00}}; 
+//     one_trial.balls[2] = {ONARENA, {200, 0, 180}};
+//     curr.push_back(one_trial);
 
 
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-200, 509, 75.05}, radians(-90)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {200, 0, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 100.00}}; 
-    one_trial.balls[2] = {ONARENA, {200, 0, 180}};
-    curr.push_back(one_trial);
-}
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-200, 509, 75.05}, radians(-90)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {200, 0, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 100.00}}; 
+//     one_trial.balls[2] = {ONARENA, {200, 0, 180}};
+//     curr.push_back(one_trial);
+// }
 
 
-void generate_single_ramp_locations(std::vector<Trial>& curr)
-{
-    Trial one_trial;
-    one_trial.name = "-29";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(-29.545)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+// void generate_single_ramp_locations(std::vector<Trial>& curr)
+// {
+//     Trial one_trial;
+//     one_trial.name = "-29";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(-29.545)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "-19";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(-19.545)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "-19";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(-19.545)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
     
-    one_trial.name = "0";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(0)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "0";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(0)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
 
-    one_trial.name = "19";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(19.545)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "19";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(19.545)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "29";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(29.545)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "29";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(29.545)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "top_left_89";
-    one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(89)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_left_89";
+//     one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(89)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "top_left_67";
-    one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(67)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_left_67";
+//     one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(67)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "top_left_45";
-    one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(45)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-
-
-    one_trial.name = "top_left_23";
-    one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(23)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_left_45";
+//     one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(45)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
 
-    one_trial.name = "top_left_1";
-    one_trial.ramps[0] = {ONARENA, {-353, -509, 75.05}, radians(1)};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_left_23";
+//     one_trial.ramps[0] = {ONARENA, {-453, -509, 75.05}, radians(23)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
 
-    one_trial.name = "top_right_minus_89";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-89)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "top_right_minus_67";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-67)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_left_1";
+//     one_trial.ramps[0] = {ONARENA, {-353, -509, 75.05}, radians(1)};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONRAMP, {0, 0, 95.05}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
 
-    one_trial.name = "top_right_minus_45";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-45)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_right_minus_89";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-89)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "top_right_minus_67";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-67)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);
 
 
-    one_trial.name = "top_right_minus_23";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-23)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);
-
-    one_trial.name = "top_right_minus_1";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-1)};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
-    one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
-    curr.push_back(one_trial);
-}
+//     one_trial.name = "top_right_minus_45";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-45)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);
 
 
+//     one_trial.name = "top_right_minus_23";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-23)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);
 
-void generate_ramp_orientation_locations(std::vector<Trial>& curr)
-{
-    Trial one_trial;
-    one_trial.name = "-29";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(-29.545)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "top_right_minus_1";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {OFFARENA};
+//     one_trial.ramps[2] = {ONARENA, {-453, 509, 75.05}, radians(-1)};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONARENA, {-350, 0, 180}}; 
+//     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
+//     curr.push_back(one_trial);
+// }
 
-    one_trial.name = "-19";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(-19.545)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+
+
+// void generate_ramp_orientation_locations(std::vector<Trial>& curr)
+// {
+//     Trial one_trial;
+//     one_trial.name = "-29";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(-29.545)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+
+//     one_trial.name = "-19";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(-19.545)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
     
-    one_trial.name = "0";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(0)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "0";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(0)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
 
-    one_trial.name = "19";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(19.545)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
+//     one_trial.name = "19";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(19.545)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
 
-    one_trial.name = "29";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(29.545)};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-    one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
-    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
-    curr.push_back(one_trial);
-}
+//     one_trial.name = "29";
+//     one_trial.ramps[0] = {OFFARENA};
+//     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 75.05}, radians(29.545)};
+//     one_trial.ramps[2] = {OFFARENA};
+//     one_trial.obstacles[0] = {OFFARENA};
+//     one_trial.obstacles[1] = {OFFARENA};
+//     one_trial.obstacles[2] = {OFFARENA};
+//     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+//     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
+//     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
+//     curr.push_back(one_trial);
+// }
 
 
 #endif

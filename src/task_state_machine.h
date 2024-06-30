@@ -25,15 +25,11 @@ void generate_random_permutation(int* arr, int num_uniq_trials) {
     }
 }
 
-void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
+void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
 {
     my_logger->write("ramp_obstacle_task");
-    trial_data->state = TR_IDLE;
-
-    // allocate memory for trial order
-    int num_uniq_trials = exp_curr.size();
-    trial_data->trial_order = (int *)malloc(num_uniq_trials * sizeof(int));    
-    generate_random_permutation(trial_data->trial_order, num_uniq_trials);
+    curriculum->state = TR_IDLE;
+    generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
 
     RigidObject* ramps = robot_rig->ramps;
     RigidObject* balls = robot_rig->balls;
@@ -41,16 +37,16 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
 
     ThreadMessage action;
 
-    while(trial_data->activate) 
+    while(curriculum->activate) 
     {
-        // std::cout << trial_data->state << std::endl;
-        switch (trial_data->state) 
+        // std::cout << curriculum->state << std::endl;
+        switch (curriculum->state) 
         {
             case TR_START_NEW:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
+                my_logger->write(TrialStateNames[curriculum->state]);
 
-                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
+                Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
 
                 for (int i = 0; i < 3; i++) {
                     // go through each robot to send robot action
@@ -207,36 +203,36 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
                     }
                 }
 
-                trial_data->state = TR_WAIT_SETUP;
+                curriculum->state = TR_WAIT_SETUP;
                 break;
             }
             case TR_WAIT_SETUP:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
+                my_logger->write(TrialStateNames[curriculum->state]);
 
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
                 }
-                trial_data->state = TR_OPEN_DOOR;
+                curriculum->state = TR_OPEN_DOOR;
                 break;
             }
             case TR_OPEN_DOOR:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
+                my_logger->write(TrialStateNames[curriculum->state]);
                 if (!shelter_context->offline) {
                     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context->peer, 0, packet);
                 }
                 shelter_context->entry_open = true;
-                trial_data->state = TR_WAIT_BALL_TRIGGER;
+                curriculum->state = TR_WAIT_BALL_TRIGGER;
                 break;
             }
             case TR_BALL_DROP:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
-                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
+                my_logger->write(TrialStateNames[curriculum->state]);
+                Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE ) 
                     {
@@ -246,12 +242,12 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
                         g_robot_state[i] = RobotBusy;
                     }
                 }
-                trial_data->state = TR_WAIT_RAT_FETCH;
+                curriculum->state = TR_WAIT_RAT_FETCH;
                 break;
             }
             case TR_GIVE_BALL:
             {
-                // Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
+                // Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
                 // // get the idle robot to drop a ball
                 // std::vector<int> idle_robot;
                 // for (uint i = 0; i<3; i++) {
@@ -261,7 +257,7 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
                 // }
                 // int select_idx = rand() % idle_robot.size();
                 // int which_robot = idle_robot[select_idx];
-                my_logger->write(TrialStateNames[trial_data->state]);
+                my_logger->write(TrialStateNames[curriculum->state]);
 
                 int which_robot = 1;
                 ObjectVariables give_ball_state = {ONARENA, {-500, 0, 180}}; 
@@ -281,12 +277,12 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
                     action = {DropBall, &balls[which_robot]};
                     robot_rig->robots[which_robot].queue->push(action);
                 }
-                trial_data->state = TR_WAIT_RAT_FETCH;
+                curriculum->state = TR_WAIT_RAT_FETCH;
                 break;
             }
             case TR_EXIT: 
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
+                my_logger->write(TrialStateNames[curriculum->state]);
                 printf("Exit trial manager.\n");
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
@@ -315,7 +311,7 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
                     }
                 }
 
-                trial_data->state = TR_IDLE;
+                curriculum->state = TR_IDLE;
                 return;
             }
             default:
@@ -327,15 +323,11 @@ void ramp_obstacle_task_state_machine(TrialData* trial_data, std::vector<Trial>&
 }
 
 // TODO: reduce code copy
-void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
+void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
 {
     my_logger->write("single_ramp_task");
-    trial_data->state = TR_IDLE;
-
-    // allocate memory for trial order
-    int num_uniq_trials = exp_curr.size();
-    trial_data->trial_order = (int *)malloc(num_uniq_trials * sizeof(int));    
-    generate_random_permutation(trial_data->trial_order, num_uniq_trials);
+    curriculum->state = TR_IDLE;
+    generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
     
     RigidObject* ramps = robot_rig->ramps;
     RigidObject* balls = robot_rig->balls;
@@ -343,14 +335,14 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
 
     ThreadMessage action;
 
-    while(trial_data->activate) {
-        // std::cout << trial_data->state << std::endl;        
-        switch (trial_data->state) 
+    while(curriculum->activate) {
+        // std::cout << curriculum->state << std::endl;        
+        switch (curriculum->state) 
         {
             case TR_START_NEW:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
-                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
+                my_logger->write(TrialStateNames[curriculum->state]);
+                Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
 
                 for (int i = 0; i < 3; i++) {
                     // go through each robot to send robot action
@@ -507,36 +499,36 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
                     }
                 }
 
-                trial_data->state = TR_WAIT_SETUP;
+                curriculum->state = TR_WAIT_SETUP;
                 break;
             }
             case TR_WAIT_SETUP:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
+                my_logger->write(TrialStateNames[curriculum->state]);
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
                 }
                 shelter_context->entry_open = true;
-                trial_data->state = TR_OPEN_DOOR;
+                curriculum->state = TR_OPEN_DOOR;
                 break;
             }
             case TR_OPEN_DOOR:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
+                my_logger->write(TrialStateNames[curriculum->state]);
                 if (!shelter_context->offline) {
                     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context->peer, 0, packet);
                 }
                 
-                trial_data->state = TR_WAIT_BALL_TRIGGER;
+                curriculum->state = TR_WAIT_BALL_TRIGGER;
                 break;
             }
             case TR_BALL_DROP:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
-                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
+                my_logger->write(TrialStateNames[curriculum->state]);
+                Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE ) 
                     {
@@ -546,13 +538,13 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
                         g_robot_state[i] = RobotBusy;
                     }
                 }
-                trial_data->state = TR_WAIT_RAT_FETCH;
+                curriculum->state = TR_WAIT_RAT_FETCH;
                 break;
             }
             case TR_GIVE_BALL:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
-                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
+                my_logger->write(TrialStateNames[curriculum->state]);
+                Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
                 // get the idle robot to drop a ball
                 std::vector<int> idle_robot;
                 for (uint i = 0; i<3; i++) {
@@ -581,12 +573,12 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
                     action = {DropBall, &balls[which_robot]};
                     robot_rig->robots[which_robot].queue->push(action);
                 }
-                trial_data->state = TR_WAIT_RAT_FETCH;
+                curriculum->state = TR_WAIT_RAT_FETCH;
                 break;
             }
             case TR_EXIT: 
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
+                my_logger->write(TrialStateNames[curriculum->state]);
                 printf("Exit trial manager.\n");
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
@@ -615,7 +607,7 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
                     }
                 }
 
-                trial_data->state = TR_IDLE;
+                curriculum->state = TR_IDLE;
                 return;
             }
             default:
@@ -627,27 +619,24 @@ void single_ramp_task_state_machine(TrialData* trial_data, std::vector<Trial>& e
 }
 
 
-void ball_drop_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp_curr, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
+void ball_drop_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
 {
     my_logger->write("ball_drop_task");
-    trial_data->state = TR_IDLE;
+    curriculum->state = TR_IDLE;
 
-    // allocate memory for trial order
-    int num_uniq_trials = exp_curr.size();
-    trial_data->trial_order = (int *)malloc(num_uniq_trials * sizeof(int));    
-    generate_random_permutation(trial_data->trial_order, num_uniq_trials);
+    generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
 
     RigidObject* balls = robot_rig->balls;
 
     ThreadMessage action;
 
-    while(trial_data->activate) {
-        switch (trial_data->state) 
+    while(curriculum->activate) {
+        switch (curriculum->state) 
         {
             case TR_START_NEW:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
-                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
+                my_logger->write(TrialStateNames[curriculum->state]);
+                Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
                 std::vector<int> active_robots;
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONARENA) {
@@ -671,34 +660,34 @@ void ball_drop_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp
                     }
                 }
 
-                trial_data->state = TR_WAIT_SETUP;
+                curriculum->state = TR_WAIT_SETUP;
             }
             case TR_WAIT_SETUP:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
+                my_logger->write(TrialStateNames[curriculum->state]);
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
                 }
-                trial_data->state = TR_OPEN_DOOR;
+                curriculum->state = TR_OPEN_DOOR;
                 break;
             }
             case TR_OPEN_DOOR:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
+                my_logger->write(TrialStateNames[curriculum->state]);
                 if (!shelter_context->offline) {
                     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context->peer, 0, packet);
                 }
                 shelter_context->entry_open = true;
-                trial_data->state = TR_WAIT_BALL_TRIGGER;
+                curriculum->state = TR_WAIT_BALL_TRIGGER;
                 break;
             }
             case TR_BALL_DROP:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
-                Trial* trial = &exp_curr[trial_data->trial_order[trial_data->which_trial]];
+                my_logger->write(TrialStateNames[curriculum->state]);
+                Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
 
                 std::vector<int> active_robots;
                 for (uint i = 0; i<3; i++) {
@@ -714,19 +703,19 @@ void ball_drop_task_state_machine(TrialData* trial_data, std::vector<Trial>& exp
                     robot_rig->robots[which_robot].queue->push(action);
                 }
                 
-                trial_data->state = TR_WAIT_RAT_FETCH;
+                curriculum->state = TR_WAIT_RAT_FETCH;
                 break;
             }
             case TR_EXIT:
             {
-                my_logger->write(TrialStateNames[trial_data->state]);
+                my_logger->write(TrialStateNames[curriculum->state]);
                 printf("Exit trial manager.\n");
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
                 }
-                trial_data->state = TR_IDLE;
+                curriculum->state = TR_IDLE;
                 return;
             }
             default:

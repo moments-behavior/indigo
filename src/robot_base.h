@@ -129,7 +129,7 @@ static const char * const TrialStateNames[] = {
 };
 
 
-struct TrialData
+struct Curriculum
 {
     bool activate = false;
     TrialState state = TR_IDLE;
@@ -138,7 +138,23 @@ struct TrialData
     int trial_repeat_counter = 0;
     int* trial_order;
     std::thread *thread;
+    std::vector<Trial> exp_curr;
+    int num_trials;
 };
+
+void initialize_fields_in_curriculum(Curriculum* curr)
+{
+    curr->num_trials = curr->exp_curr.size();
+    curr->trial_order = (int *)malloc(curr->num_trials * sizeof(int));
+    for(int i = 0; i < curr->num_trials; i++) {
+        curr->trial_order[i] = i;
+    }
+    curr->activate = false;
+    curr->state = TR_IDLE;
+    curr->which_trial = -1;
+    curr->count = 0;
+    curr->trial_repeat_counter = 0;
+}
 
 vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
 {
@@ -193,10 +209,11 @@ int get_object_mj_offset(mj_context *mj_c, std::string start_object_name)
     return mj_name2id(mj_c->m, mjOBJ_JOINT, start_object_name.c_str());
 }
 
-void load_curriculum(std::vector<Trial>& curr, std::string curr_file_name, bool merge_load)
+void load_curriculum(Curriculum* curr, std::string curr_file_name, bool merge_load)
 {
     if (!merge_load) {
-        curr.clear();
+        curr->exp_curr.clear();
+        free(curr->trial_order);
     }
     
     std::ifstream infile;
@@ -277,19 +294,20 @@ void load_curriculum(std::vector<Trial>& curr, std::string curr_file_name, bool 
                 one_trial.balls[j].rz = ball_flat->rz(); 
             }
         }
-        curr.push_back(one_trial);
+        curr->exp_curr.push_back(one_trial);
     }
+    initialize_fields_in_curriculum(curr);
 }
 
 
-void save_curriculum(std::vector<Trial>& curr, flatbuffers::FlatBufferBuilder* builder, std::string curr_name)
+void save_curriculum(Curriculum* curr, flatbuffers::FlatBufferBuilder* builder, std::string curr_name)
 {
     builder->Clear();
 
     std::vector<flatbuffers::Offset<FetchCurr::Trial>> trials_vector;
 
-    for (int i=0; i < curr.size(); i++) {
-        Trial* trial = &curr[i];
+    for (int i=0; i < curr->num_trials; i++) {
+        Trial* trial = &curr->exp_curr[i];
         auto trial_name = builder->CreateString(trial->name);
 
         std::vector<flatbuffers::Offset<FetchCurr::ObjectVariables>> ramps_vector;

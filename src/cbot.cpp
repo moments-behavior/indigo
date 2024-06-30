@@ -92,7 +92,9 @@ int main(int argc, const char **argv)
 
     load_robot_configs(robot_rig, "config/2c349_robots2");
 
-    std::vector<Trial> exp_curr;
+    Curriculum *curriculum = new Curriculum;
+    generate_6_ramp_locations(curriculum);
+
     // generate_obstacle_ramp(exp_curr);
     // generate_simple_ball_drop_locations(exp_curr);
     // generate_ramp_orientation_locations(exp_curr);
@@ -100,9 +102,7 @@ int main(int argc, const char **argv)
     // generate_4_ramp_locations_old(exp_curr);
     // generate_corner_locations(exp_curr);
     // generate_single_ramp_locations(exp_curr);
-    generate_6_ramp_locations(exp_curr);
 
-    TrialData trial_data;
     bool show_debug_window = false;
     bool robot_offline = false;
     bool robot_activate = false;
@@ -133,13 +133,12 @@ int main(int argc, const char **argv)
     std::string log_file_name_csv = "logs/" + std::string(log_file_name) + ".csv";
     MyLogger* my_logger = new MyLogger(log_file_name_csv);
 
-    char* prefix_buf = (char *)malloc(32);
+    char* prefix_buf = (char *)malloc(64);
     strcpy(prefix_buf, "");
-    char* trial_name = (char *)malloc(32); 
+    char* trial_name = (char *)malloc(64); 
     strcpy(trial_name, "");
-    char* temp_string = (char*) malloc(32);
+    char* temp_string = (char*) malloc(64);
 
-printf("0\n");
     while (!glfwWindowShouldClose(window->render_target))
     {
         // networking
@@ -178,11 +177,11 @@ printf("0\n");
                         auto server_control = FetchGame::GetServer(buffer_pointer);
                         if (server_control->signal_type() == FetchGame::SignalType_CBOT_TRIAL_TRIGGER) {
                             std::cout << "trigger ball drop" << std::endl;
-                            if (trial_data.activate)
+                            if (curriculum->activate)
                             {
-                                if (trial_data.state == TR_WAIT_BALL_TRIGGER)
+                                if (curriculum->state == TR_WAIT_BALL_TRIGGER)
                                 {
-                                    trial_data.state = TR_BALL_DROP;
+                                    curriculum->state = TR_BALL_DROP;
                                 }
                             }
                         }
@@ -217,7 +216,6 @@ printf("0\n");
         sceneBuffer.Unbind();
         create_new_frame();
 
-printf("1\n");
         {
             ImGui::Begin("Scene");
             ImGui::BeginChild("GameRender");
@@ -257,7 +255,6 @@ printf("1\n");
             ImGui::EndChild();
             ImGui::End();
         }
-printf("2\n");
 
         {
             if (ImGui::Begin("Robot Control"))
@@ -325,7 +322,6 @@ printf("2\n");
                 }
             }
 
-printf("3\n");
             if (ImGui::BeginTable("Apps", 2, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
             {
                 ImGui::TableNextRow();
@@ -369,7 +365,6 @@ printf("3\n");
             ImGui::End();
         }
 
-printf("4\n");
         // poll joystick
         if(joystick_state->is_connected && joystick_state->is_enabled)
         {
@@ -389,7 +384,7 @@ printf("4\n");
                 }
             }
 
-            ImGui::Text("Total number: %d", exp_curr.size());
+            ImGui::Text("Total number: %d", curriculum->num_trials);
 
             static ImGuiTableFlags scroll_table_flags = ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV | ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable | ImGuiTableFlags_Hideable;
             const float TEXT_BASE_HEIGHT = ImGui::GetTextLineHeightWithSpacing();
@@ -401,7 +396,7 @@ printf("4\n");
                 ImGui::TableSetupColumn("##trial_in_curr", ImGuiTableColumnFlags_None);
 
                 ImGuiListClipper clipper;
-                clipper.Begin(exp_curr.size());
+                clipper.Begin(curriculum->num_trials);
 
                 while (clipper.Step()) {
                     for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
@@ -410,15 +405,17 @@ printf("4\n");
                         ImGui::TableSetColumnIndex(0);
 
                         bool style_changed = false;
-                        if  (i == trial_data.trial_order[trial_data.which_trial]) {
-                            ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,255,0,255));
-                            style_changed = true;
+                        if (curriculum->activate) {
+                            if  (i == curriculum->trial_order[curriculum->which_trial]) {
+                                ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,255,0,255));
+                                style_changed = true;
+                            }
                         }
 
-                        if (ImGui::Selectable(exp_curr[i].name.c_str(), selected_trial == i, ImGuiSelectableFlags_SpanAllColumns)) {
+                        if (ImGui::Selectable(curriculum->exp_curr[i].name.c_str(), selected_trial == i, ImGuiSelectableFlags_SpanAllColumns)) {
                             selected_trial = i;
-                            trial_update_mj_objects(robot_rig, &exp_curr[i], &mj_c);
-                            interactive_trial = exp_curr[selected_trial];
+                            trial_update_mj_objects(robot_rig, &curriculum->exp_curr[i], &mj_c);
+                            interactive_trial = curriculum->exp_curr[selected_trial];
                         };
 
                         if (style_changed) {
@@ -434,18 +431,18 @@ printf("4\n");
                 if (selected_trial > 0)
                 {
                     selected_trial--;
-                    trial_update_mj_objects(robot_rig, &exp_curr[selected_trial], &mj_c);
-                    interactive_trial = exp_curr[selected_trial];
+                    trial_update_mj_objects(robot_rig, &curriculum->exp_curr[selected_trial], &mj_c);
+                    interactive_trial = curriculum->exp_curr[selected_trial];
                 }
             };
 
             if (ImGui::IsKeyPressed(ImGuiKey_RightBracket, true))
             {
-                if (selected_trial < (exp_curr.size() - 1))
+                if (selected_trial < (curriculum->num_trials - 1))
                 {
                     selected_trial++;
-                    trial_update_mj_objects(robot_rig, &exp_curr[selected_trial], &mj_c);
-                    interactive_trial = exp_curr[selected_trial];
+                    trial_update_mj_objects(robot_rig, &curriculum->exp_curr[selected_trial], &mj_c);
+                    interactive_trial = curriculum->exp_curr[selected_trial];
                 }
             };
 
@@ -453,9 +450,9 @@ printf("4\n");
             if (ImGui::Button(ICON_FK_ARROW_UP))
             {
                 if (selected_trial > 0) {
-                    Trial temp_trial = exp_curr[selected_trial-1];
-                    exp_curr[selected_trial-1] = exp_curr[selected_trial];
-                    exp_curr[selected_trial] = temp_trial;
+                    Trial temp_trial = curriculum->exp_curr[selected_trial-1];
+                    curriculum->exp_curr[selected_trial-1] = curriculum->exp_curr[selected_trial];
+                    curriculum->exp_curr[selected_trial] = temp_trial;
                     selected_trial--;
                 }
             }
@@ -465,10 +462,10 @@ printf("4\n");
 
             if (ImGui::Button(ICON_FK_ARROW_DOWN))
             {
-                if (selected_trial < exp_curr.size()-1) {
-                    Trial temp_trial = exp_curr[selected_trial+1];
-                    exp_curr[selected_trial+1] = exp_curr[selected_trial];
-                    exp_curr[selected_trial] = temp_trial;
+                if (selected_trial < curriculum->exp_curr.size()-1) {
+                    Trial temp_trial = curriculum->exp_curr[selected_trial+1];
+                    curriculum->exp_curr[selected_trial+1] = curriculum->exp_curr[selected_trial];
+                    curriculum->exp_curr[selected_trial] = temp_trial;
                     selected_trial++;
                 }
             }
@@ -487,7 +484,7 @@ printf("4\n");
             ImGui::SameLine();
             if (ImGui::Button("Save")) 
             {
-                save_curriculum(exp_curr, builder, curr_name);
+                save_curriculum(curriculum, builder, curr_name);
             }
 
             if (ImGui::Button("Load")) 
@@ -504,11 +501,10 @@ printf("4\n");
         if (file_dialog.HasSelected())
         {
             curr_name = file_dialog.GetSelected().string();
-            load_curriculum(exp_curr, curr_name, merge_load);
+            load_curriculum(curriculum, curr_name, merge_load);
             file_dialog.ClearSelected();
         }
 
-printf("5\n");
         {
             ImGui::Begin("Parameters");
             
@@ -710,37 +706,37 @@ printf("5\n");
             
 
             if (ImGui::Button("Update Selected Trial")) {
-                exp_curr[selected_trial] = interactive_trial;
+                curriculum->exp_curr[selected_trial] = interactive_trial;
             }
 
             if (ImGui::Button("Create New Trial")) {
                 selected_trial++;
-                exp_curr.insert(exp_curr.begin() + selected_trial, interactive_trial);
+                curriculum->exp_curr.insert(curriculum->exp_curr.begin() + selected_trial, interactive_trial);
             }
 
             if (ImGui::Button("Delete Trial")) { 
-                exp_curr.erase(exp_curr.begin() + selected_trial);
+                curriculum->exp_curr.erase(curriculum->exp_curr.begin() + selected_trial);
                 selected_trial--;
                 if (selected_trial == -1) {
                     selected_trial = 0;
                 }
-                interactive_trial = exp_curr[selected_trial];
+                interactive_trial = curriculum->exp_curr[selected_trial];
                 trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
             }
         
             if (ImGui::Button("Update Ball Height All")) {
-                for (int i = 0; i < exp_curr.size(); i++) {
-                    exp_curr[i].balls[ball_selected].xyz.z = interactive_trial.balls[ball_selected].xyz.z;
+                for (int i = 0; i < curriculum->num_trials; i++) {
+                    curriculum->exp_curr[i].balls[ball_selected].xyz.z = interactive_trial.balls[ball_selected].xyz.z;
                 }
             }
 
             static float ramp_height_all = 100;
             if (ImGui::SliderFloat("Ramp Ball Height", &ramp_height_all, 0, 110.05)) {
-                for (int i = 0; i < exp_curr.size(); i++) {
+                for (int i = 0; i < curriculum->num_trials; i++) {
                     // need to find the ramp ball first 
                     for (int j=0; j< 3; j++) {
-                        if (exp_curr[i].balls[j].state == ONRAMP) {
-                            exp_curr[i].balls[j].xyz.z = ramp_height_all;
+                        if (curriculum->exp_curr[i].balls[j].state == ONRAMP) {
+                            curriculum->exp_curr[i].balls[j].xyz.z = ramp_height_all;
                         }
                     }
                 }
@@ -854,11 +850,11 @@ printf("5\n");
                     ImGui::EndListBox();
                 }
                 if (exp_selected == ramp_obstacle_task) {
-                    ramp_obstacle_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
+                    ramp_obstacle_task_gui(curriculum, robot_rig, shelter_context, my_logger);
                 } else if (exp_selected == single_ball_drop_task) {
-                    ball_drop_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
+                    ball_drop_task_gui(curriculum, robot_rig, shelter_context, my_logger);
                 } else if (exp_selected == single_ramp_task) {
-                    single_ramp_task_gui(trial_data, exp_curr, robot_rig, shelter_context, my_logger);
+                    single_ramp_task_gui(curriculum, robot_rig, shelter_context, my_logger);
                 }
             }
             ImGui::End();
@@ -1120,10 +1116,10 @@ printf("5\n");
     }
 
 
-    if (trial_data.activate)
+    if (curriculum->activate)
     {
-        trial_data.activate = false;
-        trial_data.thread->join();
+        curriculum->activate = false;
+        curriculum->thread->join();
     }
 
     for (u32 i = 0; i < robot_rig->num_robots; i++)
