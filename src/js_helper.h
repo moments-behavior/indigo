@@ -37,6 +37,8 @@ void init_joystick(JoystickState* js)
     if(!js->is_connected)
     {
         js->port_fd = open(JS_PORT,O_NONBLOCK);
+        if (js->port_fd == -1)
+            perror("Could not open joystick\n");
         if (js->port_fd == -1)  {
             js->is_connected = false;
             js->evt_name = "last event: no connection";
@@ -51,7 +53,7 @@ void init_joystick(JoystickState* js)
 void ping_joystick(JoystickState* js)
 {
     uint8_t n_buttons;
-    if(js->is_connected)    {
+    if(js->is_connected) {
         if(ioctl(js->port_fd, JSIOCGBUTTONS, &n_buttons)<0) {
             js->is_connected = false;
             init_joystick(js);
