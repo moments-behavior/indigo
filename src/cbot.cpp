@@ -91,7 +91,7 @@ int main(int argc, const char **argv)
         .peer = NULL
     };
 
-    JoystickState* joystick_state = (JoystickState *)malloc(sizeof(JoystickState));
+    JoystickState* joystick_state = new JoystickState;
     joystick_state->is_connected = false;
     joystick_state->is_enabled = false;
 
@@ -348,14 +348,14 @@ int main(int argc, const char **argv)
                 if (joystick_state->is_enabled) {
                     joystick_state->is_enabled = false;
                 } else {
-                    poll_joystick(joystick_state);
-                    joystick_state->evt_queued = false;
-                    joystick_state->btn_id = JS_BTN_NULL;
-                    init_joystick(joystick_state);
-                    joystick_state->show_button_events = false;
-
-                    if(joystick_state->is_connected) {
+                    if (joystick_state->is_connected) {
+                        poll_joystick(joystick_state);
+                        joystick_state->evt_queued = false;
+                        joystick_state->btn_id = JS_BTN_NULL;
                         joystick_state->is_enabled = true;
+                    } else {
+                        init_joystick(joystick_state);
+                        joystick_state->show_button_events = false;                        
                     }
                 }
             }
