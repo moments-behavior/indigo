@@ -158,7 +158,7 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
 
 
 
-static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
+static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, std::shared_ptr<spdlog::logger> my_logger) 
 {
     for (int i=0; i<3; i++) {
         ImGui::Text("%d", robot_rig->balls[i].counter); ImGui::SameLine();
@@ -263,7 +263,7 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
 }
 
 
-static void ball_drop_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
+static void ball_drop_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, std::shared_ptr<spdlog::logger> my_logger) 
 {
     for (int i=0; i<3; i++) {
         ImGui::Text("%d", robot_rig->balls[i].counter); ImGui::SameLine();
@@ -375,7 +375,7 @@ static void ball_drop_task_gui(Curriculum* curriculum, RobotRig *robot_rig, Shel
 }
 
 
-static void single_ramp_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, MyLogger* my_logger) 
+static void single_ramp_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, std::shared_ptr<spdlog::logger> my_logger) 
 {
     for (int i=0; i<3; i++) {
         ImGui::Text("%d", robot_rig->balls[i].counter); ImGui::SameLine();

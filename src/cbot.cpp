@@ -23,6 +23,10 @@
 #include "trial_generator.h"
 #include "task_gui.h"
 #include "js_helper.h"
+#include "spdlog/spdlog.h"
+#include "spdlog/async.h"
+#include "spdlog/sinks/basic_file_sink.h"
+#include "spdlog/pattern_formatter.h"
 
 // Get current date/time, format is YYYY-MM-DD.HH:mm:ss
 void current_date_time(char* buf, int size_of_buf) {
@@ -30,6 +34,34 @@ void current_date_time(char* buf, int size_of_buf) {
     struct tm  tstruct;
     tstruct = *localtime(&now);
     strftime(buf, size_of_buf, "%Y_%m_%d_%X", &tstruct);
+}
+
+
+class my_formatter_flag : public spdlog::custom_flag_formatter
+{
+public:
+    struct timespec ts_rt1;
+    uint64_t real_time;
+
+    void format(const spdlog::details::log_msg &, const std::tm &, spdlog::memory_buf_t &dest) override
+    {
+        clock_gettime(CLOCK_REALTIME, &ts_rt1);
+        real_time = (ts_rt1.tv_sec * 1000000000LL) + ts_rt1.tv_nsec;
+        auto real_time_string = std::to_string(real_time);
+        dest.append(real_time_string.data(), real_time_string.data() + real_time_string.size());
+    }
+
+    std::unique_ptr<custom_flag_formatter> clone() const override
+    {
+        return spdlog::details::make_unique<my_formatter_flag>();
+    }
+};
+
+void my_custom_flags()
+{    
+    auto formatter = std::make_unique<spdlog::pattern_formatter>();
+    formatter->add_flag<my_formatter_flag>('*').set_pattern("[%n] [%*] [%^%l%$] %v");
+    spdlog::set_formatter(std::move(formatter));
 }
 
 // Main code
@@ -130,14 +162,20 @@ int main(int argc, const char **argv)
 
     char* log_file_name = (char *)malloc(64); 
     current_date_time(log_file_name, 64);
-    std::string log_file_name_csv = "logs/" + std::string(log_file_name) + ".csv";
-    MyLogger* my_logger = new MyLogger(log_file_name_csv);
 
+    std::string log_file_name_csv = "logs/cbot_log_" + std::string(log_file_name) + ".csv";
+    // MyLogger* my_logger = new MyLogger(log_file_name_csv);
+
+    auto my_logger = spdlog::basic_logger_mt<spdlog::async_factory>("cbot", log_file_name_csv);
+    my_custom_flags();
+    
     char* prefix_buf = (char *)malloc(64);
     strcpy(prefix_buf, "");
     char* trial_name = (char *)malloc(64); 
     strcpy(trial_name, "");
     char* temp_string = (char*) malloc(64);
+
+    my_logger->info("init: cbot");
 
     while (!glfwWindowShouldClose(window->render_target))
     {
@@ -1113,8 +1151,10 @@ int main(int argc, const char **argv)
         }
 
         render_a_frame(window);
+        my_logger->flush();
     }
 
+    my_logger->flush();
 
     if (curriculum->activate)
     {

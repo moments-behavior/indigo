@@ -3,6 +3,9 @@
 #include "robot_base.h"
 #include "robot_thread.h"
 #include "utility.h"
+#include "spdlog/spdlog.h"
+#include "spdlog/async.h"
+#include "spdlog/sinks/basic_file_sink.h"
 
 void shuffle(int* arr, int n) {
     for(int i = n-1; i >= 1; i--) {
@@ -25,9 +28,9 @@ void generate_random_permutation(int* arr, int num_uniq_trials) {
     }
 }
 
-void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
+void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, std::shared_ptr<spdlog::logger> my_logger)
 {
-    my_logger->write("ramp_obstacle_task");
+    my_logger->info("ramp_obstacle_task");
     curriculum->state = TR_IDLE;
     generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
 
@@ -44,7 +47,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
         {
             case TR_START_NEW:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
 
                 Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
 
@@ -208,7 +211,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
             }
             case TR_WAIT_SETUP:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
 
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
@@ -220,7 +223,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
             }
             case TR_OPEN_DOOR:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 if (!shelter_context->offline) {
                     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context->peer, 0, packet);
@@ -231,7 +234,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
             }
             case TR_BALL_DROP:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE ) 
@@ -257,7 +260,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                 // }
                 // int select_idx = rand() % idle_robot.size();
                 // int which_robot = idle_robot[select_idx];
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
 
                 int which_robot = 1;
                 ObjectVariables give_ball_state = {ONARENA, {-500, 0, 180}}; 
@@ -282,7 +285,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
             }
             case TR_EXIT: 
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 printf("Exit trial manager.\n");
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
@@ -323,9 +326,9 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
 }
 
 // TODO: reduce code copy
-void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
+void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, std::shared_ptr<spdlog::logger> my_logger)
 {
-    my_logger->write("single_ramp_task");
+    my_logger->info("single_ramp_task");
     curriculum->state = TR_IDLE;
     generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
     
@@ -341,7 +344,7 @@ void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig,
         {
             case TR_START_NEW:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
 
                 for (int i = 0; i < 3; i++) {
@@ -504,7 +507,7 @@ void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig,
             }
             case TR_WAIT_SETUP:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -516,7 +519,7 @@ void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig,
             }
             case TR_OPEN_DOOR:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 if (!shelter_context->offline) {
                     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context->peer, 0, packet);
@@ -527,7 +530,7 @@ void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig,
             }
             case TR_BALL_DROP:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE ) 
@@ -543,7 +546,7 @@ void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig,
             }
             case TR_GIVE_BALL:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
                 // get the idle robot to drop a ball
                 std::vector<int> idle_robot;
@@ -578,7 +581,7 @@ void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig,
             }
             case TR_EXIT: 
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 printf("Exit trial manager.\n");
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
@@ -619,9 +622,9 @@ void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig,
 }
 
 
-void ball_drop_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, MyLogger* my_logger)
+void ball_drop_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, std::shared_ptr<spdlog::logger> my_logger)
 {
-    my_logger->write("ball_drop_task");
+    my_logger->info("ball_drop_task");
     curriculum->state = TR_IDLE;
 
     generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
@@ -635,7 +638,7 @@ void ball_drop_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, S
         {
             case TR_START_NEW:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
                 std::vector<int> active_robots;
                 for (uint i = 0; i<3; i++) {
@@ -664,7 +667,7 @@ void ball_drop_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, S
             }
             case TR_WAIT_SETUP:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -675,7 +678,7 @@ void ball_drop_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, S
             }
             case TR_OPEN_DOOR:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 if (!shelter_context->offline) {
                     ENetPacket *packet = enet_packet_create("Open Door", strlen("Open Door") + 1, ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context->peer, 0, packet);
@@ -686,7 +689,7 @@ void ball_drop_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, S
             }
             case TR_BALL_DROP:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
 
                 std::vector<int> active_robots;
@@ -708,7 +711,7 @@ void ball_drop_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, S
             }
             case TR_EXIT:
             {
-                my_logger->write(TrialStateNames[curriculum->state]);
+                my_logger->info(TrialStateNames[curriculum->state]);
                 printf("Exit trial manager.\n");
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
