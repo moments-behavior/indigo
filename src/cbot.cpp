@@ -319,6 +319,7 @@ int main(int argc, const char **argv)
                     } else {
                         init_joystick(joystick_state);
                         joystick_state->show_button_events = false;                        
+                        joystick_state->is_enabled = true;
                     }
                 }
             }
@@ -1121,7 +1122,7 @@ int main(int argc, const char **argv)
         my_logger->flush();
     }
 
-    my_logger.info("exit")
+    my_logger->info("exit");
     my_logger->flush();
 
     if (curriculum->activate)
