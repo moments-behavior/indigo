@@ -30,7 +30,7 @@ void generate_random_permutation(int* arr, int num_uniq_trials) {
 
 void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, std::shared_ptr<spdlog::logger> my_logger)
 {
-    my_logger->info("ramp_obstacle_task");
+    my_logger->info(curriculum->name);
     curriculum->state = TR_IDLE;
     generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
 
@@ -50,6 +50,8 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                 my_logger->info(TrialStateNames[curriculum->state]);
 
                 Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
+                my_logger->info(trial->name);
+                my_logger->info("ball height: {:03.2f}, {:03.2f}, {:03.2f}", trial->balls[0].xyz.z, trial->balls[1].xyz.z, trial->balls[2].xyz.z);
 
                 for (int i = 0; i < 3; i++) {
                     // go through each robot to send robot action
@@ -204,8 +206,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                             }
                         }
                     }
-                }
-
+                }                
                 curriculum->state = TR_WAIT_SETUP;
                 break;
             }
@@ -328,7 +329,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
 // TODO: reduce code copy
 void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, std::shared_ptr<spdlog::logger> my_logger)
 {
-    my_logger->info("single_ramp_task");
+    my_logger->info(curriculum->name);
     curriculum->state = TR_IDLE;
     generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
     
@@ -346,7 +347,9 @@ void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig,
             {
                 my_logger->info(TrialStateNames[curriculum->state]);
                 Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
-
+                my_logger->info(trial->name);
+                my_logger->info("ball height: {:03.2f}, {:03.2f}, {:03.2f}", trial->balls[0].xyz.z, trial->balls[1].xyz.z, trial->balls[2].xyz.z);
+                
                 for (int i = 0; i < 3; i++) {
                     // go through each robot to send robot action
                     
@@ -624,9 +627,8 @@ void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig,
 
 void ball_drop_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, std::shared_ptr<spdlog::logger> my_logger)
 {
-    my_logger->info("ball_drop_task");
+    my_logger->info(curriculum->name);
     curriculum->state = TR_IDLE;
-
     generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
 
     RigidObject* balls = robot_rig->balls;
@@ -640,6 +642,9 @@ void ball_drop_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, S
             {
                 my_logger->info(TrialStateNames[curriculum->state]);
                 Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
+                my_logger->info(trial->name);
+                my_logger->info("ball height: {:03.2f}, {:03.2f}, {:03.2f}", trial->balls[0].xyz.z, trial->balls[1].xyz.z, trial->balls[2].xyz.z);
+                
                 std::vector<int> active_robots;
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONARENA) {

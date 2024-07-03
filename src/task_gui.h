@@ -12,11 +12,12 @@ enum TaskType {
     single_ramp_task = 2
 };
 
-static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_context, bool give_ball)
+static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_context, bool give_ball, std::shared_ptr<spdlog::logger> my_logger)
 {
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
     if (ImGui::Button("Reward/CloseDoor/BallDoorToggle"))
     {
+        my_logger->info("Reward/CloseDoor/BallDoorToggle");
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
         if (!shelter_context.offline)
@@ -60,6 +61,7 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
         // add reward omit
+        my_logger->info("RewardLittle/CloseDoor/BallDoorToggle");
         if (!shelter_context.offline)
         {
             {
@@ -99,6 +101,7 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
     {
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
+        my_logger->info("CloseDoor/BallDoorToggle");
         if (!shelter_context.offline)
         {
             if (shelter_context.entry_open)
@@ -131,6 +134,7 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
     {
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
+        my_logger->info("CloseDoor");
         if (!shelter_context.offline)
         {
             if (shelter_context.entry_open)
@@ -148,8 +152,9 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
 
     if (give_ball) {
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
-        if (ImGui::Button("Give Ball"))
+        if (ImGui::Button("GiveBall"))
         {
+            my_logger->info("GiveBall");
             curriculum->state = TR_GIVE_BALL;
         }
         ImGui::PopStyleColor(1);
@@ -225,7 +230,7 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
 
         if (curriculum->state == TR_WAIT_RAT_FETCH)
         {
-            fetch_reaction_gui(curriculum, shelter_context, true);
+            fetch_reaction_gui(curriculum, shelter_context, true, my_logger);
         }
 
         if (curriculum->state == TR_SELECT_TRIAL)
@@ -334,7 +339,7 @@ static void ball_drop_task_gui(Curriculum* curriculum, RobotRig *robot_rig, Shel
 
         if (curriculum->state == TR_WAIT_RAT_FETCH)
         {
-            fetch_reaction_gui(curriculum, shelter_context, false);
+            fetch_reaction_gui(curriculum, shelter_context, false, my_logger);
             if (ImGui::Button("Skip")) {
                 curriculum->state = TR_SELECT_TRIAL;
             }
@@ -442,7 +447,7 @@ static void single_ramp_task_gui(Curriculum* curriculum, RobotRig *robot_rig, Sh
 
         if (curriculum->state == TR_WAIT_RAT_FETCH)
         {
-            fetch_reaction_gui(curriculum, shelter_context, true);
+            fetch_reaction_gui(curriculum, shelter_context, true, my_logger);
         }
 
         if (curriculum->state == TR_SELECT_TRIAL)

@@ -328,6 +328,8 @@
 
 void generate_6_ramp_locations(Curriculum* curr)
 {
+    curr->name = "6_ramp_locations";
+
     Trial one_trial;
     one_trial.name = "0";
     one_trial.ramps[0] = {OFFARENA};

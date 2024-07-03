@@ -6,8 +6,12 @@
 #include <mutex>
 #include <queue>
 #include <fstream>
+#include "spdlog/pattern_formatter.h"
+#include "spdlog/spdlog.h"
 
 std::vector<std::string> string_split(std::string s, std::string delimiter);
+void current_date_time(char* buf, int size_of_buf);
+void my_spdlog_custom_flags();
 
 
 // Thread-safe queue
@@ -111,6 +115,27 @@ public:
 
     void close() {
         metadata->close();
+    }
+};
+
+
+class my_formatter_flag : public spdlog::custom_flag_formatter
+{
+public:
+    struct timespec ts_rt1;
+    uint64_t real_time;
+
+    void format(const spdlog::details::log_msg &, const std::tm &, spdlog::memory_buf_t &dest) override
+    {
+        clock_gettime(CLOCK_REALTIME, &ts_rt1);
+        real_time = (ts_rt1.tv_sec * 1000000000LL) + ts_rt1.tv_nsec;
+        auto real_time_string = std::to_string(real_time);
+        dest.append(real_time_string.data(), real_time_string.data() + real_time_string.size());
+    }
+
+    std::unique_ptr<custom_flag_formatter> clone() const override
+    {
+        return spdlog::details::make_unique<my_formatter_flag>();
     }
 };
 

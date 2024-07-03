@@ -26,48 +26,20 @@
 #include "spdlog/spdlog.h"
 #include "spdlog/async.h"
 #include "spdlog/sinks/basic_file_sink.h"
-#include "spdlog/pattern_formatter.h"
-
-// Get current date/time, format is YYYY-MM-DD.HH:mm:ss
-void current_date_time(char* buf, int size_of_buf) {
-    time_t     now = time(0);
-    struct tm  tstruct;
-    tstruct = *localtime(&now);
-    strftime(buf, size_of_buf, "%Y_%m_%d_%X", &tstruct);
-}
-
-
-class my_formatter_flag : public spdlog::custom_flag_formatter
-{
-public:
-    struct timespec ts_rt1;
-    uint64_t real_time;
-
-    void format(const spdlog::details::log_msg &, const std::tm &, spdlog::memory_buf_t &dest) override
-    {
-        clock_gettime(CLOCK_REALTIME, &ts_rt1);
-        real_time = (ts_rt1.tv_sec * 1000000000LL) + ts_rt1.tv_nsec;
-        auto real_time_string = std::to_string(real_time);
-        dest.append(real_time_string.data(), real_time_string.data() + real_time_string.size());
-    }
-
-    std::unique_ptr<custom_flag_formatter> clone() const override
-    {
-        return spdlog::details::make_unique<my_formatter_flag>();
-    }
-};
-
-void my_custom_flags()
-{    
-    auto formatter = std::make_unique<spdlog::pattern_formatter>();
-    formatter->add_flag<my_formatter_flag>('*').set_pattern("[%n] [%*] [%^%l%$] %v");
-    spdlog::set_formatter(std::move(formatter));
-}
 
 // Main code
 int main(int argc, const char **argv)
 {
     srand ( time(NULL) );
+ 
+    char* log_file_name = (char *)malloc(64); 
+    current_date_time(log_file_name, 64);
+
+    std::string log_file_name_csv = "logs/cbot_log_" + std::string(log_file_name) + ".csv";
+    // MyLogger* my_logger = new MyLogger(log_file_name_csv);
+
+    auto my_logger = spdlog::basic_logger_mt<spdlog::async_factory>("cbot", log_file_name_csv);
+    my_spdlog_custom_flags();
 
     // enet
     if (enet_initialize() != 0)
@@ -159,15 +131,6 @@ int main(int argc, const char **argv)
     file_dialog.SetPwd(start_folder_name);
     std::string input_folder = file_dialog.GetPwd();
     std::string curr_name;
-
-    char* log_file_name = (char *)malloc(64); 
-    current_date_time(log_file_name, 64);
-
-    std::string log_file_name_csv = "logs/cbot_log_" + std::string(log_file_name) + ".csv";
-    // MyLogger* my_logger = new MyLogger(log_file_name_csv);
-
-    auto my_logger = spdlog::basic_logger_mt<spdlog::async_factory>("cbot", log_file_name_csv);
-    my_custom_flags();
     
     char* prefix_buf = (char *)malloc(64);
     strcpy(prefix_buf, "");
@@ -175,7 +138,7 @@ int main(int argc, const char **argv)
     strcpy(trial_name, "");
     char* temp_string = (char*) malloc(64);
 
-    my_logger->info("init: cbot");
+    my_logger->info("init");
 
     while (!glfwWindowShouldClose(window->render_target))
     {
@@ -421,8 +384,8 @@ int main(int argc, const char **argv)
                     mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
                 }
             }
-
-            ImGui::Text("Total number: %d", curriculum->num_trials);
+            std::string curriculum_info = curriculum->name + ": " + std::to_string(curriculum->num_trials);
+            ImGui::Text(curriculum_info.c_str());
 
             static ImGuiTableFlags scroll_table_flags = ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV | ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable | ImGuiTableFlags_Hideable;
             const float TEXT_BASE_HEIGHT = ImGui::GetTextLineHeightWithSpacing();
@@ -744,6 +707,7 @@ int main(int argc, const char **argv)
             
 
             if (ImGui::Button("Update Selected Trial")) {
+                my_logger->info("Update Ball Height All");
                 curriculum->exp_curr[selected_trial] = interactive_trial;
             }
 
@@ -763,6 +727,7 @@ int main(int argc, const char **argv)
             }
         
             if (ImGui::Button("Update Ball Height All")) {
+                my_logger->info("Update Ball Height All");
                 for (int i = 0; i < curriculum->num_trials; i++) {
                     curriculum->exp_curr[i].balls[ball_selected].xyz.z = interactive_trial.balls[ball_selected].xyz.z;
                 }
@@ -906,6 +871,7 @@ int main(int argc, const char **argv)
 
                 if (ImGui::Button("Reward") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_A))
                 {
+                    my_logger->info("reward");
                     ENetPacket *packet = enet_packet_create("reward",
                                                             strlen("reward") + 1,
                                                             ENET_PACKET_FLAG_RELIABLE);
@@ -917,6 +883,7 @@ int main(int argc, const char **argv)
 
                 if (ImGui::Button("Sound") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_Y))
                 {
+                    my_logger->info("sound cue");
                     ENetPacket *packet = enet_packet_create("sound",
                                                             strlen("sound") + 1,
                                                             ENET_PACKET_FLAG_RELIABLE);
@@ -928,6 +895,7 @@ int main(int argc, const char **argv)
 
                 if (ImGui::Button("Reward Little"))
                 {
+                    my_logger->info("reward little");
                     ENetPacket *packet = enet_packet_create("reward_lit",
                                                             strlen("reward_lit") + 1,
                                                             ENET_PACKET_FLAG_RELIABLE);
@@ -958,7 +926,6 @@ int main(int argc, const char **argv)
 
                 if (ImGui::Button("Ball Door Toggle") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_B))
                 {
-
                     ENetPacket *packet = enet_packet_create("Ball Door Toggle",
                                                             strlen("Ball Door Toggle") + 1,
                                                             ENET_PACKET_FLAG_RELIABLE);
@@ -1154,6 +1121,7 @@ int main(int argc, const char **argv)
         my_logger->flush();
     }
 
+    my_logger.info("exit")
     my_logger->flush();
 
     if (curriculum->activate)

@@ -140,6 +140,7 @@ struct Curriculum
     std::thread *thread;
     std::vector<Trial> exp_curr;
     int num_trials;
+    std::string name;
 };
 
 void initialize_fields_in_curriculum(Curriculum* curr)
@@ -296,6 +297,11 @@ void load_curriculum(Curriculum* curr, std::string curr_file_name, bool merge_lo
         }
         curr->exp_curr.push_back(one_trial);
     }
+
+    if (!merge_load) {
+        curr->name = curr_name;
+    }
+    
     initialize_fields_in_curriculum(curr);
 }
 

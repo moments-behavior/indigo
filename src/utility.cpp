@@ -16,3 +16,19 @@ std::vector<std::string> string_split(std::string s, std::string delimiter)
     res.push_back(s.substr(pos_start));
     return res;
 }
+
+
+// Get current date/time, format is YYYY-MM-DD.HH:mm:ss
+void current_date_time(char* buf, int size_of_buf) {
+    time_t     now = time(0);
+    struct tm  tstruct;
+    tstruct = *localtime(&now);
+    strftime(buf, size_of_buf, "%Y_%m_%d_%X", &tstruct);
+}
+
+void my_spdlog_custom_flags()
+{    
+    auto formatter = std::make_unique<spdlog::pattern_formatter>();
+    formatter->add_flag<my_formatter_flag>('*').set_pattern("[%n] [%*] [%^%l%$] %v");
+    spdlog::set_formatter(std::move(formatter));
+}
