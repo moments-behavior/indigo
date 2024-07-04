@@ -1,6 +1,6 @@
 # cbot
 
-A GUI-based C/C++ library for Robot Control
+A robot control GUI application for Universal Robots in C++
 
 ![gui](cbot.png)
 
