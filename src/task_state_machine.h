@@ -7,7 +7,7 @@
 #include "spdlog/async.h"
 #include "spdlog/sinks/basic_file_sink.h"
 
-void shuffle(int* arr, int n) {
+void shuffle(std::vector<int>& arr, int n) {
     for(int i = n-1; i >= 1; i--) {
         int j = rand() % (i+1);
         int temp = arr[i];
@@ -16,7 +16,7 @@ void shuffle(int* arr, int n) {
     }
 }
 
-void generate_random_permutation(int* arr, int num_uniq_trials) {
+void generate_random_permutation(std::vector<int>& arr, int num_uniq_trials) {
     for(int i = 0; i < num_uniq_trials; i++) {
         arr[i] = i;
     }
@@ -32,7 +32,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
 {
     my_logger->info(curriculum->name);
     curriculum->state = TR_IDLE;
-    generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
+    generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
 
     RigidObject* ramps = robot_rig->ramps;
     RigidObject* balls = robot_rig->balls;
@@ -331,7 +331,7 @@ void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig,
 {
     my_logger->info(curriculum->name);
     curriculum->state = TR_IDLE;
-    generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
+    generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
     
     RigidObject* ramps = robot_rig->ramps;
     RigidObject* balls = robot_rig->balls;
@@ -629,7 +629,7 @@ void ball_drop_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, S
 {
     my_logger->info(curriculum->name);
     curriculum->state = TR_IDLE;
-    generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
+    generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
 
     RigidObject* balls = robot_rig->balls;
 

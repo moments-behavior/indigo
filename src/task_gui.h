@@ -238,7 +238,7 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             if (curriculum->which_trial != -1) {
                 if (ImGui::Button("Previous")) {
                     if (curriculum->which_trial == 0) {
-                        curriculum->which_trial = curriculum->num_trials-1;
+                        curriculum->which_trial = curriculum->exp_curr.size()-1;
                     } else {
                         curriculum->which_trial--;
                     }
@@ -256,8 +256,8 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             
             if (ImGui::Button("Next")) {
                 curriculum->which_trial++;
-                if (curriculum->which_trial == curriculum->num_trials) {
-                    generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
+                if (curriculum->which_trial == curriculum->exp_curr.size()) {
+                    generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
                     curriculum->which_trial = 0;
                 }
                 curriculum->trial_repeat_counter = 0;
@@ -350,7 +350,7 @@ static void ball_drop_task_gui(Curriculum* curriculum, RobotRig *robot_rig, Shel
             if (curriculum->which_trial != -1) {
                 if (ImGui::Button("Previous")) {
                     if (curriculum->which_trial == 0) {
-                        curriculum->which_trial = curriculum->num_trials-1;
+                        curriculum->which_trial = curriculum->exp_curr.size()-1;
                     } else {
                         curriculum->which_trial--;
                     }
@@ -368,8 +368,8 @@ static void ball_drop_task_gui(Curriculum* curriculum, RobotRig *robot_rig, Shel
             
             if (ImGui::Button("Next")) {
                 curriculum->which_trial++;
-                if (curriculum->which_trial == curriculum->num_trials) {
-                    generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
+                if (curriculum->which_trial == curriculum->exp_curr.size()) {
+                    generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
                     curriculum->which_trial = 0;
                 }
                 curriculum->trial_repeat_counter = 0;
@@ -455,7 +455,7 @@ static void single_ramp_task_gui(Curriculum* curriculum, RobotRig *robot_rig, Sh
             if (curriculum->which_trial != -1) {
                 if (ImGui::Button("Previous")) {
                     if (curriculum->which_trial == 0) {
-                        curriculum->which_trial = curriculum->num_trials-1;
+                        curriculum->which_trial = curriculum->exp_curr.size()-1;
                     } else {
                         curriculum->which_trial--;
                     }
@@ -473,8 +473,8 @@ static void single_ramp_task_gui(Curriculum* curriculum, RobotRig *robot_rig, Sh
             
             if (ImGui::Button("Next")) {
                 curriculum->which_trial++;
-                if (curriculum->which_trial == curriculum->num_trials) {
-                    generate_random_permutation(curriculum->trial_order, curriculum->num_trials);
+                if (curriculum->which_trial == curriculum->exp_curr.size()) {
+                    generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
                     curriculum->which_trial = 0;
                 }
                 curriculum->trial_repeat_counter = 0;

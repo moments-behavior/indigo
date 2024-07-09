@@ -385,7 +385,7 @@ int main(int argc, const char **argv)
                     mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
                 }
             }
-            std::string curriculum_info = curriculum->name + ": " + std::to_string(curriculum->num_trials);
+            std::string curriculum_info = curriculum->name + ": " + std::to_string(curriculum->exp_curr.size());
             ImGui::Text(curriculum_info.c_str());
 
             static ImGuiTableFlags scroll_table_flags = ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV | ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable | ImGuiTableFlags_Hideable;
@@ -398,7 +398,7 @@ int main(int argc, const char **argv)
                 ImGui::TableSetupColumn("##trial_in_curr", ImGuiTableColumnFlags_None);
 
                 ImGuiListClipper clipper;
-                clipper.Begin(curriculum->num_trials);
+                clipper.Begin(curriculum->exp_curr.size());
 
                 while (clipper.Step()) {
                     for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
@@ -440,7 +440,7 @@ int main(int argc, const char **argv)
 
             if (ImGui::IsKeyPressed(ImGuiKey_RightBracket, true))
             {
-                if (selected_trial < (curriculum->num_trials - 1))
+                if (selected_trial < (curriculum->exp_curr.size() - 1))
                 {
                     selected_trial++;
                     trial_update_mj_objects(robot_rig, &curriculum->exp_curr[selected_trial], &mj_c);
@@ -714,7 +714,10 @@ int main(int argc, const char **argv)
 
             if (ImGui::Button("Create New Trial")) {
                 selected_trial++;
+                int new_trial_idx = curriculum->exp_curr.size()-1;
+                interactive_trial.name = std::to_string(new_trial_idx);
                 curriculum->exp_curr.insert(curriculum->exp_curr.begin() + selected_trial, interactive_trial);
+                curriculum->trial_order.insert(curriculum->trial_order.begin() + selected_trial, new_trial_idx);
             }
 
             if (ImGui::Button("Delete Trial")) { 
@@ -729,14 +732,14 @@ int main(int argc, const char **argv)
         
             if (ImGui::Button("Update Ball Height All")) {
                 my_logger->info("Update Ball Height All");
-                for (int i = 0; i < curriculum->num_trials; i++) {
+                for (int i = 0; i < curriculum->exp_curr.size(); i++) {
                     curriculum->exp_curr[i].balls[ball_selected].xyz.z = interactive_trial.balls[ball_selected].xyz.z;
                 }
             }
 
             static float ramp_height_all = 100;
             if (ImGui::SliderFloat("Ramp Ball Height", &ramp_height_all, 0, 110.05)) {
-                for (int i = 0; i < curriculum->num_trials; i++) {
+                for (int i = 0; i < curriculum->exp_curr.size(); i++) {
                     // need to find the ramp ball first 
                     for (int j=0; j< 3; j++) {
                         if (curriculum->exp_curr[i].balls[j].state == ONRAMP) {

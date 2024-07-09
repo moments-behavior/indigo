@@ -136,19 +136,17 @@ struct Curriculum
     int which_trial = -1;
     int count = 0;
     int trial_repeat_counter = 0;
-    int* trial_order;
+    std::vector<int> trial_order;
     std::thread *thread;
     std::vector<Trial> exp_curr;
-    int num_trials;
     std::string name;
 };
 
 void initialize_fields_in_curriculum(Curriculum* curr)
 {
-    curr->num_trials = curr->exp_curr.size();
-    curr->trial_order = (int *)malloc(curr->num_trials * sizeof(int));
-    for(int i = 0; i < curr->num_trials; i++) {
-        curr->trial_order[i] = i;
+    int num_trials = curr->exp_curr.size();
+    for(int i = 0; i < num_trials; i++) {
+        curr->trial_order.push_back(i);
     }
     curr->activate = false;
     curr->state = TR_IDLE;
@@ -214,7 +212,7 @@ void load_curriculum(Curriculum* curr, std::string curr_file_name, bool merge_lo
 {
     if (!merge_load) {
         curr->exp_curr.clear();
-        free(curr->trial_order);
+        curr->trial_order.clear();
     }
     
     std::ifstream infile;
@@ -312,7 +310,7 @@ void save_curriculum(Curriculum* curr, flatbuffers::FlatBufferBuilder* builder, 
 
     std::vector<flatbuffers::Offset<FetchCurr::Trial>> trials_vector;
 
-    for (int i=0; i < curr->num_trials; i++) {
+    for (int i=0; i < curr->exp_curr.size(); i++) {
         Trial* trial = &curr->exp_curr[i];
         auto trial_name = builder->CreateString(trial->name);
 
