@@ -714,7 +714,7 @@ int main(int argc, const char **argv)
 
             if (ImGui::Button("Create New Trial")) {
                 selected_trial++;
-                int new_trial_idx = curriculum->exp_curr.size()-1;
+                int new_trial_idx = curriculum->exp_curr.size();
                 interactive_trial.name = std::to_string(new_trial_idx);
                 curriculum->exp_curr.insert(curriculum->exp_curr.begin() + selected_trial, interactive_trial);
                 curriculum->trial_order.insert(curriculum->trial_order.begin() + selected_trial, new_trial_idx);
