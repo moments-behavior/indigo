@@ -15,6 +15,7 @@ enum TaskType {
 static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_context, bool give_ball, std::shared_ptr<spdlog::logger> my_logger)
 {
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
+    ImGui::Spacing();
     if (ImGui::Button("Reward/CloseDoor/BallDoorToggle"))
     {
         my_logger->info("Reward/CloseDoor/BallDoorToggle");
