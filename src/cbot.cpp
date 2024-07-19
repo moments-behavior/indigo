@@ -262,12 +262,6 @@ int main(int argc, const char **argv)
             {
                 ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
             }
-            ImGui::Checkbox("Debug Window", &show_debug_window); // Edit bools storing our window open/close state
-            ImGui::End();
-        }
-
-        {
-            ImGui::Begin("Devices");
 
             bool orange_connected = false;
             if (orange_connection != nullptr) {
@@ -363,7 +357,7 @@ int main(int argc, const char **argv)
 
             }
 
-
+            ImGui::Checkbox("Debug Window", &show_debug_window); // Edit bools storing our window open/close state
             ImGui::End();
         }
 
