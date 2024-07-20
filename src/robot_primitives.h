@@ -40,7 +40,7 @@ void sync_virtual_robot_thread(RTDEReceiveInterface *robot_receive, RobotGripper
 
             if (!robot->control_state.offline_mode)
             {
-                joint_position[6] = robot_gripper->getCurrentPosition();
+                joint_position[6] = robot_gripper->get_position_from_robot();
             }
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -606,7 +606,7 @@ void get_pose(RTDEReceiveInterface *robot_receive, mat3 rotation_matrix, vec3 tv
         std::cout << actual_joint_q.at(i) << ' ';
     std::cout << std::endl;
 
-    vec3 tcp_pos = {actual_tcp_pose[0] * 1000.0f, actual_tcp_pose[1] * 1000.0f, actual_tcp_pose[2] * 1000.0f};
+    vec3 tcp_pos = {(float)actual_tcp_pose[0] * 1000.0f, (float) actual_tcp_pose[1] * 1000.0f, (float) actual_tcp_pose[2] * 1000.0f};
     vec3 rig_tcp_pos = inverse_coordinate_transfer(rotation_matrix, tvec, tcp_pos);
     printf("rig space: ");
     print_vec(rig_tcp_pos);

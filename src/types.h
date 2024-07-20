@@ -1,5 +1,5 @@
-#ifndef CBOT_TYPES
-#define CBOT_TYPES
+#ifndef INDIGO_TYPES
+#define INDIGO_TYPES
 #include <stdint.h>
 
 typedef double f64;

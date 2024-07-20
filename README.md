@@ -1,8 +1,8 @@
-# cbot
+# indigo
 
 A GUI-based C/C++ library for Robot Control
 
-![gui](cbot_image.png)
+![gui](indigo_image.png)
 
 ## Dependencies
 

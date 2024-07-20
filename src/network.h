@@ -1,5 +1,5 @@
-#ifndef CBOT_NETWORK
-#define CBOT_NETWORK
+#ifndef INDIGO_NETWORK
+#define INDIGO_NETWORK
 #include <enet/enet.h>
 #include <iostream>
 #include <functional>
@@ -34,6 +34,20 @@ bool enet_initialize(EnetContext* enet_context, uint16_t external_port_number, s
 
     return true;
 }
+
+void enet_release(EnetContext* enet_context)
+{
+    if (enet_context->m_pNetwork != NULL)
+    {
+        enet_host_destroy(enet_context->m_pNetwork);
+        enet_context->m_pNetwork = NULL;
+
+        enet_context->m_IncomingKb = 0.0f;
+        enet_context->m_OutgoingKb = 0.0f;
+        enet_context->m_SecondTimer = 0.0f;
+    }
+}
+
 
 ENetPeer* connect_peer(EnetContext* enet_context, uint8_t ip_part1, uint8_t ip_part2, uint8_t ip_part3, uint8_t ip_part4, uint16_t port_number)
 {
@@ -92,13 +106,13 @@ void service_network(EnetContext* enet_context, float dt, std::function<void(con
 }
 
 
-void cbot_send_bringup_message(EnetContext* enet_context, flatbuffers::FlatBufferBuilder* builder, ENetPeer *server_connection)
+void indigo_send_bringup_message(EnetContext* enet_context, flatbuffers::FlatBufferBuilder* builder, ENetPeer *server_connection)
 {
     char hostname[100];
     gethostname(hostname, 100);
     builder->Clear();
     FetchGame::ServerBuilder server_builder(*builder);
-    server_builder.add_signal_type(FetchGame::SignalType_CBOT);
+    server_builder.add_signal_type(FetchGame::SignalType_INDIGO);
     auto server_fb = server_builder.Finish();
     builder->Finish(server_fb);
     uint8_t *server_buffer = builder->GetBufferPointer();

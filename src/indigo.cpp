@@ -30,32 +30,33 @@
 // Main code
 int main(int argc, const char **argv)
 {
-    srand ( time(NULL) );
- 
     char* log_file_name = (char *)malloc(64); 
     current_date_time(log_file_name, 64);
+    std::string log_file_name_csv = "logs/indigo_log_" + std::string(log_file_name) + ".csv";
 
-    std::string log_file_name_csv = "logs/cbot_log_" + std::string(log_file_name) + ".csv";
-    // MyLogger* my_logger = new MyLogger(log_file_name_csv);
-
-    auto my_logger = spdlog::basic_logger_mt<spdlog::async_factory>("cbot", log_file_name_csv);
+    auto my_logger = spdlog::basic_logger_mt<spdlog::async_factory>("indigo", log_file_name_csv);
     my_spdlog_custom_flags();
 
-    // enet
     if (enet_initialize() != 0)
     {
         printf("Network innitialize failed.");
     }
 
-    ENetPeer *orange_connection = NULL;
+    ImGui::FileBrowser file_dialog(ImGuiFileBrowserFlags_CreateNewDir);
+    std::filesystem::path cwd = std::filesystem::current_path();
+    std::string delimiter = "/";
+    std::vector<std::string> tokenized_path = string_split(cwd, delimiter);
+    std::string start_folder_name = "/home/" + tokenized_path[2] + "/curriculum";
+    file_dialog.SetPwd(start_folder_name);
+    std::string input_folder = file_dialog.GetPwd();
+    std::string curr_name;
 
+    ENetPeer *orange_connection = NULL;
     EnetContext client;
     if (enet_initialize(&client, 0, 2))
     {
         printf("Network Initialized!\n");
     }
-
-    // for simple shelter
     ShelterContext shelter_context =  {
         .offline = false,
         .network_on = false,
@@ -66,9 +67,6 @@ int main(int argc, const char **argv)
     JoystickState* joystick_state = new JoystickState;
     joystick_state->is_connected = false;
     joystick_state->is_enabled = false;
-
-    mj_context mj_c;
-    initialize_mujoco_data(&mj_c);
 
     u32 win_width = 1920;
     u32 win_height = 1080;
@@ -81,31 +79,14 @@ int main(int argc, const char **argv)
         .render_target_title = (char *)malloc(100), // window title
         .glsl_version = (char *)malloc(100)};
     render_initialize_target(window);
-
     FrameBuffer sceneBuffer(win_width, win_height);
-    sceneBuffer.Bind();
-    set_mujoco_scene(&mj_c);
-    mjrRect viewport = mjr_maxViewport(&mj_c.con);
-    sceneBuffer.Unbind();
-    set_mujoco_camera(&mj_c);
-    mjcb_control = my_controller;
-
+    
     RobotRig *robot_rig = (RobotRig *)malloc(sizeof(robot_rig));
     initialize_robot_rig_2c349(robot_rig);
-    initialize_scene_objects(robot_rig, &mj_c);
-
     load_robot_configs(robot_rig, "config/2c349_robots2");
 
     Curriculum *curriculum = new Curriculum;
     generate_6_ramp_locations(curriculum);
-
-    // generate_obstacle_ramp(exp_curr);
-    // generate_simple_ball_drop_locations(exp_curr);
-    // generate_ramp_orientation_locations(exp_curr);
-    // generate_4_ramp_locations(exp_curr);
-    // generate_4_ramp_locations_old(exp_curr);
-    // generate_corner_locations(exp_curr);
-    // generate_single_ramp_locations(exp_curr);
 
     bool show_debug_window = false;
     bool robot_offline = false;
@@ -113,24 +94,9 @@ int main(int argc, const char **argv)
     int exp_selected = -1;
     bool merge_load = false;
 
-    ImGuiIO &io = ImGui::GetIO();
-    (void)io;
-
-    f32 last_time = tick();
-    f32 current_time = tick();
-
     flatbuffers::FlatBufferBuilder* builder = new flatbuffers::FlatBufferBuilder(1024);
     Trial interactive_trial; 
     int selected_trial = -1;
-
-    ImGui::FileBrowser file_dialog(ImGuiFileBrowserFlags_CreateNewDir);
-    std::filesystem::path cwd = std::filesystem::current_path();
-    std::string delimiter = "/";
-    std::vector<std::string> tokenized_path = string_split(cwd, delimiter);
-    std::string start_folder_name = "/home/" + tokenized_path[2] + "/curriculum";
-    file_dialog.SetPwd(start_folder_name);
-    std::string input_folder = file_dialog.GetPwd();
-    std::string curr_name;
     
     char* prefix_buf = (char *)malloc(64);
     strcpy(prefix_buf, "");
@@ -138,6 +104,22 @@ int main(int argc, const char **argv)
     strcpy(trial_name, "");
     char* temp_string = (char*) malloc(64);
 
+    mj_context mj_c;
+    initialize_mujoco_data(&mj_c, "assets/2c349/full_scene.xml");
+
+    sceneBuffer.Bind();
+    set_mujoco_scene(&mj_c);
+    mjrRect viewport = mjr_maxViewport(&mj_c.con);
+    sceneBuffer.Unbind();
+    set_mujoco_camera(&mj_c);
+    mjcb_control = my_controller;
+
+    initialize_scene_objects(robot_rig, &mj_c);
+
+    ImGuiIO &io = ImGui::GetIO();
+    (void)io;
+    f32 last_time = tick();
+    f32 current_time = tick();
     my_logger->info("init");
 
     while (!glfwWindowShouldClose(window->render_target))
@@ -155,7 +137,7 @@ int main(int argc, const char **argv)
                         if (evnt.peer == orange_connection)
                         {
                             printf("Network: Successfully connected to Orange! \n");
-                            cbot_send_bringup_message(&client, builder, orange_connection);
+                            indigo_send_bringup_message(&client, builder, orange_connection);
                         }
                         if (evnt.peer == shelter_context.peer)
                         {
@@ -168,15 +150,12 @@ int main(int argc, const char **argv)
                 //Server has sent us a new packet
                 case ENET_EVENT_TYPE_RECEIVE:
                     {
-                        printf ("\n A packet of length %u was received from %s on channel %u.\n",
-                                evnt.packet -> dataLength,
-                                evnt.peer -> data,
-                                evnt.channelID);
+                        printf ("\n A packet of length %zu was received on channel %u.\n",
+                                evnt.packet -> dataLength, evnt.channelID);
 
                         uint8_t* buffer_pointer = evnt.packet->data;
-                        // parse data
                         auto server_control = FetchGame::GetServer(buffer_pointer);
-                        if (server_control->signal_type() == FetchGame::SignalType_CBOT_TRIAL_TRIGGER) {
+                        if (server_control->signal_type() == FetchGame::SignalType_INDIGO_TRIAL_TRIGGER) {
                             std::cout << "trigger ball drop" << std::endl;
                             if (curriculum->activate)
                             {
@@ -215,8 +194,8 @@ int main(int argc, const char **argv)
         sceneBuffer.Bind();
         mujoco_update_render_scene(&mj_c, viewport);
         sceneBuffer.Unbind();
-        create_new_frame();
 
+        create_new_frame();
         {
             ImGui::Begin("Scene");
             ImGui::BeginChild("GameRender");
@@ -224,7 +203,7 @@ int main(int argc, const char **argv)
             float height = ImGui::GetContentRegionAvail().y;
 
             ImGui::ImageButton(
-                (ImTextureID)sceneBuffer.getFrameTexture(),
+                (ImTextureID)((intptr_t)sceneBuffer.getFrameTexture()),
                 ImGui::GetContentRegionAvail(),
                 ImVec2(0, 1),
                 ImVec2(1, 0));
@@ -329,7 +308,7 @@ int main(int argc, const char **argv)
                 } else {
                     sprintf(temp_string, "Not connected");
                 }   
-                ImGui::Text(temp_string);
+                ImGui::TextUnformatted(temp_string);
 
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
@@ -340,7 +319,7 @@ int main(int argc, const char **argv)
                 } else {
                     sprintf(temp_string, "Not connected");
                 }
-                ImGui::Text(temp_string);
+                ImGui::TextUnformatted(temp_string);
 
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
@@ -351,7 +330,7 @@ int main(int argc, const char **argv)
                 } else {
                     sprintf(temp_string, "Not connected");
                 }
-                ImGui::Text(temp_string);
+                ImGui::TextUnformatted(temp_string);
 
                 ImGui::EndTable();
 
@@ -380,7 +359,7 @@ int main(int argc, const char **argv)
                 }
             }
             std::string curriculum_info = curriculum->name + ": " + std::to_string(curriculum->exp_curr.size());
-            ImGui::Text(curriculum_info.c_str());
+            ImGui::TextUnformatted(curriculum_info.c_str());
 
             static ImGuiTableFlags scroll_table_flags = ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV | ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable | ImGuiTableFlags_Hideable;
             const float TEXT_BASE_HEIGHT = ImGui::GetTextLineHeightWithSpacing();
@@ -1137,6 +1116,8 @@ int main(int argc, const char **argv)
         }
     }
 
+    enet_release(&client);
+    deinitialize_mujoco(&mj_c);
     gx_cleanup(window);
     return 0;
 }

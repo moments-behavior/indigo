@@ -76,9 +76,9 @@ struct RobotRig
 {
     u32 num_robots;
     RobotData *robots;
-    RigidObject *ramps;
-    RigidObject *obstacles;
-    RigidObject *balls;
+    RigidObject ramps[3];
+    RigidObject obstacles[3];
+    RigidObject balls[3];
 };
 
 enum ActionType

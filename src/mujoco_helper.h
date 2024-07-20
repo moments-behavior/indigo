@@ -22,14 +22,13 @@ struct mj_context
     mjData *d;
 };
 
-void load_model(mjModel* &model)
+void load_model(mjModel* &model, std::string model_path)
 {
 
     // load and compile model
-    char error[1000] = "Could not load binary model";
-
-    std::string full_path = "assets/2c349/full_scene.xml";
-    model = mj_loadXML(full_path.c_str(), 0, error, 1000);
+    char error[32];
+    strcpy(error, "Could not load binary model");
+    model = mj_loadXML(model_path.c_str(), 0, error, 1000);
 
     if (!model)
         mju_error_s("Load model error: %s", error);
@@ -37,12 +36,22 @@ void load_model(mjModel* &model)
 }
 
 
-void initialize_mujoco_data(mj_context* mj_c) 
+void initialize_mujoco_data(mj_context* mj_c, std::string model_path) 
 {
-    load_model(mj_c->m);
+    load_model(mj_c->m, model_path);
     mj_c->d = mj_makeData(mj_c->m);
     mj_resetData(mj_c->m, mj_c->d);
     mj_forward(mj_c->m, mj_c->d);
+}
+
+void deinitialize_mujoco(mj_context* mj_c)
+{
+    mjv_freeScene(&mj_c->scn);
+    mjr_freeContext(&mj_c->con);
+
+    // free MuJoCo model and data, deactivate
+    mj_deleteData(mj_c->d);
+    mj_deleteModel(mj_c->m);
 }
 
 void set_mujoco_scene(mj_context* mj_c) 
@@ -53,7 +62,7 @@ void set_mujoco_scene(mj_context* mj_c)
     mjv_defaultOption(&mj_c->opt);
     mjv_defaultScene(&mj_c->scn);
     mjr_defaultContext(&mj_c->con);
-    mjv_makeScene(mj_c->m, &mj_c->scn, 2000);    // space for 1000 objects
+    mjv_makeScene(mj_c->m, &mj_c->scn, 1000);    // space for 1000 objects
     mjr_makeContext(mj_c->m, &mj_c->con, mjFONTSCALE_150);   // model-specific context
 }
 

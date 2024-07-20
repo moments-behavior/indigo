@@ -77,10 +77,6 @@ std::mutex g_robot_mutex[3];
 
 void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
 {
-    robot_rig->ramps = (RigidObject *)malloc(sizeof(RigidObject) * 3);
-    robot_rig->obstacles = (RigidObject *)malloc(sizeof(RigidObject) * 3);
-    robot_rig->balls = (RigidObject *)malloc(sizeof(RigidObject) * 3);
-
     int ramp_offset = get_object_mj_offset(mj_c, "wedge_jnt_b");
     initialize_mujoco_object(&robot_rig->ramps[0], mj_c, 0, ramp_offset);
     initialize_mujoco_object(&robot_rig->ramps[1], mj_c, 1, ramp_offset);

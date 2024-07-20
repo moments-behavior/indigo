@@ -14,7 +14,7 @@ public:
     void close_async(ControlState* control_state);
     void open_sync(ControlState* control_state, int open_mm);
     int gripper_unnormalized(f32 x);
-    f32 getCurrentPosition();
+    f32 get_position_from_robot();
 private:
     float open_pos;
     float close_pos;

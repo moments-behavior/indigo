@@ -92,10 +92,8 @@ void RobotGripper::open_sync(ControlState* control_state, int open_mm)
 }
 
 
-f32 RobotGripper::getCurrentPosition()
+f32 RobotGripper::get_position_from_robot()
 {
-    if (!m_offline_mode) {
-        f32 pos = gripper->getCurrentPosition();
-        return gripper_unnormalized(pos);
-    }
+    f32 pos = gripper->getCurrentPosition();
+    return gripper_unnormalized(pos);
 }

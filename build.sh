@@ -1,5 +1,5 @@
 mkdir -p targets;
-rm -f targets/cbot;
+rm -f targets/indigo;
 DIR_MUJOCO=$HOME/build/mujoco-3.1.6
 
 # g++ -std=c++11 -I./third_party/imgui -I./third_party/imgui/backends -g -Wall -Wformat `pkg-config --cflags glfw3` -c -o targets/imgui.o ./third_party/imgui/imgui.cpp
@@ -12,7 +12,7 @@ DIR_MUJOCO=$HOME/build/mujoco-3.1.6
 
 g++ -Ofast -ffast-math -std=c++17 \
     -o targets/*.o \
-    -o targets/cbot src/cbot.cpp include/glad/gl.cpp src/FrameBuffer.cpp src/robot_gripper.cpp src/robot_control.cpp src/utility.cpp \
+    -o targets/indigo src/indigo.cpp include/glad/gl.cpp src/FrameBuffer.cpp src/robot_gripper.cpp src/robot_control.cpp src/utility.cpp \
     -I include \
     -lrtde \
     -I./third_party/IconFontCppHeaders \
@@ -25,4 +25,4 @@ g++ -Ofast -ffast-math -std=c++17 \
     -lenet \
     -I/usr/local/include/ -I./third_party/imgui -I./third_party/imgui/backends -lGLEW -lGLU -lGL `pkg-config --static --libs glfw3`
 
-./targets/cbot
+./targets/indigo

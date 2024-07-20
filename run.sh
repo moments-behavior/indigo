@@ -1,1 +1,1 @@
-./targets/cbot
+./targets/indigo
