@@ -25,16 +25,18 @@
 #include "js_helper.h"
 #include "spdlog/spdlog.h"
 #include "spdlog/async.h"
-#include "spdlog/sinks/basic_file_sink.h"
+// #include "spdlog/sinks/basic_file_sink.h"
+#include "spdlog/sinks/daily_file_sink.h"
 
 // Main code
 int main(int argc, const char **argv)
 {
-    char* log_file_name = (char *)malloc(64); 
-    current_date_time(log_file_name, 64);
-    std::string log_file_name_csv = "logs/indigo_log_" + std::string(log_file_name) + ".csv";
-
-    auto my_logger = spdlog::basic_logger_mt<spdlog::async_factory>("indigo", log_file_name_csv);
+    // char* log_file_name = (char *)malloc(64); 
+    // current_date_time(log_file_name, 64);
+    // std::string log_file_name_csv = "logs/indigo_log_" + std::string(log_file_name) + ".csv";
+    // auto my_logger = spdlog::basic_logger_mt<spdlog::async_factory>("indigo", log_file_name_csv);
+    auto my_logger = spdlog::daily_logger_mt<spdlog::async_factory>("indigo", "logs/indigo.csv");
+   
     my_spdlog_custom_flags();
 
     if (enet_initialize() != 0)
