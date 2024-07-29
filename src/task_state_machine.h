@@ -558,26 +558,28 @@ void ramp_only_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, S
                         idle_robot.push_back(i);
                     }
                 }
-                int select_idx = rand() % idle_robot.size();
-                int which_robot = idle_robot[select_idx];
+                if (idle_robot.size() != 0) {
+                    int select_idx = rand() % idle_robot.size();
+                    int which_robot = idle_robot[select_idx];
 
-                // int which_robot = 1;
-                // ObjectVariables give_ball_state = {ONARENA, {-500, 0, 180}}; 
-                
-                // need to update ball tcp 
-                set_next_ball_tcp(&balls[which_robot], &trial->balls[which_robot], &robot_rig->robots[which_robot]);
-                // set_next_ball_tcp(&balls[which_robot], &give_ball_state, &robot_rig->robots[which_robot]);
-                {
-                    const std::lock_guard<std::mutex> lock(g_robot_mutex[which_robot]);
-
-                    action = {GrabBall, &balls[which_robot]};
-                    robot_rig->robots[which_robot].queue->push(action);
+                    // int which_robot = 1;
+                    // ObjectVariables give_ball_state = {ONARENA, {-500, 0, 180}}; 
                     
-                    action = {GiveBall, &balls[which_robot]};
-                    robot_rig->robots[which_robot].queue->push(action);
+                    // need to update ball tcp 
+                    set_next_ball_tcp(&balls[which_robot], &trial->balls[which_robot], &robot_rig->robots[which_robot]);
+                    // set_next_ball_tcp(&balls[which_robot], &give_ball_state, &robot_rig->robots[which_robot]);
+                    {
+                        const std::lock_guard<std::mutex> lock(g_robot_mutex[which_robot]);
 
-                    action = {DropBall, &balls[which_robot]};
-                    robot_rig->robots[which_robot].queue->push(action);
+                        action = {GrabBall, &balls[which_robot]};
+                        robot_rig->robots[which_robot].queue->push(action);
+                        
+                        action = {GiveBall, &balls[which_robot]};
+                        robot_rig->robots[which_robot].queue->push(action);
+
+                        action = {DropBall, &balls[which_robot]};
+                        robot_rig->robots[which_robot].queue->push(action);
+                    }
                 }
                 curriculum->state = TR_WAIT_RAT_FETCH;
                 break;
