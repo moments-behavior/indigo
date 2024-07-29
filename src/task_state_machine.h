@@ -327,7 +327,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
 }
 
 // TODO: reduce code copy
-void single_ramp_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, std::shared_ptr<spdlog::logger> my_logger)
+void ramp_only_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, std::shared_ptr<spdlog::logger> my_logger)
 {
     my_logger->info(curriculum->name);
     curriculum->state = TR_IDLE;

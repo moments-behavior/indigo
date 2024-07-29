@@ -8,8 +8,8 @@
 // state machines for different task
 enum TaskType {
     ramp_obstacle_task = 0,
-    single_ball_drop_task = 1,
-    single_ramp_task = 2
+    ball_drop_task = 1,
+    ramp_only_task = 2
 };
 
 static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_context, bool give_ball, std::shared_ptr<spdlog::logger> my_logger)
@@ -381,7 +381,7 @@ static void ball_drop_task_gui(Curriculum* curriculum, RobotRig *robot_rig, Shel
 }
 
 
-static void single_ramp_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, std::shared_ptr<spdlog::logger> my_logger) 
+static void ramp_only_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, std::shared_ptr<spdlog::logger> my_logger) 
 {
     for (int i=0; i<3; i++) {
         ImGui::Text("%d", robot_rig->balls[i].counter); ImGui::SameLine();
@@ -398,7 +398,7 @@ static void single_ramp_task_gui(Curriculum* curriculum, RobotRig *robot_rig, Sh
     {
         if (!curriculum->activate)
         {
-            curriculum->thread = new std::thread(&single_ramp_task_state_machine, curriculum, robot_rig, &shelter_context, my_logger);
+            curriculum->thread = new std::thread(&ramp_only_task_state_machine, curriculum, robot_rig, &shelter_context, my_logger);
             curriculum->activate = true;
             curriculum->which_trial = -1;
         }
