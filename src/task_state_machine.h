@@ -32,7 +32,9 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
 {
     my_logger->info(curriculum->name);
     curriculum->state = TR_IDLE;
-    generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
+    if (curriculum->random_permutation) {
+        generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
+    }
 
     RigidObject* ramps = robot_rig->ramps;
     RigidObject* balls = robot_rig->balls;
@@ -331,8 +333,10 @@ void ramp_only_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, S
 {
     my_logger->info(curriculum->name);
     curriculum->state = TR_IDLE;
-    generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
-    
+    if (curriculum->random_permutation) {
+        generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
+    }
+
     RigidObject* ramps = robot_rig->ramps;
     RigidObject* balls = robot_rig->balls;
     RigidObject* obstacles = robot_rig->obstacles;
@@ -631,8 +635,10 @@ void ball_drop_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, S
 {
     my_logger->info(curriculum->name);
     curriculum->state = TR_IDLE;
-    generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
-
+    if (curriculum->random_permutation) {
+        generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
+    }
+    
     RigidObject* balls = robot_rig->balls;
 
     ThreadMessage action;

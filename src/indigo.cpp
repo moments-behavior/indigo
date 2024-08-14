@@ -360,6 +360,7 @@ int main(int argc, const char **argv)
                     mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
                 }
             }
+            
             std::string curriculum_info = curriculum->name + ": " + std::to_string(curriculum->exp_curr.size());
             ImGui::TextUnformatted(curriculum_info.c_str());
 
