@@ -733,7 +733,6 @@ int main(int argc, const char **argv)
             //     ramp_object.mocap = !ramp_object.mocap;
             // }
 
-
             ImGui::End();
         }
 
