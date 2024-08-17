@@ -93,7 +93,6 @@ int main(int argc, const char **argv)
     bool show_debug_window = false;
     bool robot_offline = false;
     bool robot_activate = false;
-    int exp_selected = -1;
     bool merge_load = false;
 
     flatbuffers::FlatBufferBuilder* builder = new flatbuffers::FlatBufferBuilder(1024);
@@ -592,6 +591,12 @@ int main(int argc, const char **argv)
                         interactive_trial.balls[ball_selected].xyz = {0, 0, 100.00};
                         mj_ball_update(&robot_rig->balls[ball_selected], &interactive_trial.ramps[ball_selected], &interactive_trial.balls[ball_selected], &mj_c);
                     }
+                    ImGui::SameLine();
+                    if (ImGui::RadioButton("ONARENA", &object_state, ONARENA)) {
+                        interactive_trial.give_balls[ball_selected].state = ONARENA;
+                        interactive_trial.give_balls[ball_selected].xyz = {512, 0, 180};
+                        mj_ball_update(&robot_rig->balls[ball_selected], &interactive_trial.ramps[ball_selected], &interactive_trial.give_balls[ball_selected], &mj_c);
+                    }
                     ImGui::EndPopup();
                 }
                 ImGui::EndTable();
@@ -841,28 +846,7 @@ int main(int argc, const char **argv)
             }
 
             if (robot_activate) {
-                const char* items[] = {"ramp obstacle task", "ball drop task", "ramp only task"};
-                if (ImGui::BeginListBox("Fetch tasks"))
-                {
-                    for (int n = 0; n < IM_ARRAYSIZE(items); n++)
-                    {
-                        const bool is_selected = (exp_selected == n);
-                        if (ImGui::Selectable(items[n], is_selected))
-                            exp_selected = n;
-
-                        // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
-                        if (is_selected)
-                            ImGui::SetItemDefaultFocus();
-                    }
-                    ImGui::EndListBox();
-                }
-                if (exp_selected == ramp_obstacle_task) {
-                    ramp_obstacle_task_gui(curriculum, robot_rig, shelter_context, my_logger);
-                } else if (exp_selected == ball_drop_task) {
-                    ball_drop_task_gui(curriculum, robot_rig, shelter_context, my_logger);
-                } else if (exp_selected == ramp_only_task) {
-                    ramp_only_task_gui(curriculum, robot_rig, shelter_context, my_logger);
-                }
+                ramp_obstacle_task_gui(curriculum, robot_rig, shelter_context, my_logger);
             }
             ImGui::End();
         }
