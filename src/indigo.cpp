@@ -489,6 +489,7 @@ int main(int argc, const char **argv)
             static int ramp_selected = -1;
             static int obstacle_selected = -1;
             static int ball_selected = -1;
+            static int give_ball_selected = -1;
 
             if (ImGui::BeginTable("Ramp Selection", 3, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
             {
@@ -505,8 +506,8 @@ int main(int argc, const char **argv)
                 }
 
                 if (ImGui::BeginPopup("RampStatePopup")) {
-                    int e =  interactive_trial.ramps[ramp_selected].state;
-                    if (ImGui::RadioButton("OFFARENA", &e, OFFARENA)) {
+                    int object_state =  interactive_trial.ramps[ramp_selected].state;
+                    if (ImGui::RadioButton("OFFARENA", &object_state, OFFARENA)) {
                         interactive_trial.ramps[ramp_selected].state = OFFARENA;
                         mj_object_type_update(&robot_rig->ramps[ramp_selected], &interactive_trial.ramps[ramp_selected], &mj_c);
 
@@ -515,7 +516,7 @@ int main(int argc, const char **argv)
                         mj_object_type_update(&robot_rig->balls[ramp_selected], &interactive_trial.balls[ramp_selected], &mj_c);
                     }
                     ImGui::SameLine();
-                    if (ImGui::RadioButton("ONARENA", &e, ONARENA)) {
+                    if (ImGui::RadioButton("ONARENA", &object_state, ONARENA)) {
                         interactive_trial.ramps[ramp_selected].state = ONARENA;
                         interactive_trial.ramps[ramp_selected].xyz = {512, 0, 75.05};
                         mj_object_type_update(&robot_rig->ramps[ramp_selected], &interactive_trial.ramps[ramp_selected], &mj_c);
@@ -547,13 +548,13 @@ int main(int argc, const char **argv)
                 }
 
                 if (ImGui::BeginPopup("ObstacleStatePopup")) {
-                    int e =  interactive_trial.obstacles[obstacle_selected].state;
-                    if (ImGui::RadioButton("OFFARENA", &e, OFFARENA)) {
+                    int object_state =  interactive_trial.obstacles[obstacle_selected].state;
+                    if (ImGui::RadioButton("OFFARENA", &object_state, OFFARENA)) {
                         interactive_trial.obstacles[obstacle_selected].state = OFFARENA;
                         mj_object_type_update(&robot_rig->obstacles[obstacle_selected], &interactive_trial.obstacles[obstacle_selected], &mj_c);
                     }
                     ImGui::SameLine();
-                    if (ImGui::RadioButton("ONARENA", &e, ONARENA)) {
+                    if (ImGui::RadioButton("ONARENA", &object_state, ONARENA)) {
                         interactive_trial.obstacles[obstacle_selected].state = ONARENA;
                         interactive_trial.obstacles[obstacle_selected].xyz = {512, 0, 50.00};
                         mj_object_type_update(&robot_rig->obstacles[obstacle_selected], &interactive_trial.obstacles[obstacle_selected], &mj_c);
@@ -580,19 +581,13 @@ int main(int argc, const char **argv)
                 }
 
                 if (ImGui::BeginPopup("BallStatePopup")) {
-                    int e =  interactive_trial.balls[ball_selected].state;
-                    if (ImGui::RadioButton("OFFARENA", &e, OFFARENA)) {
+                    int object_state =  interactive_trial.balls[ball_selected].state;
+                    if (ImGui::RadioButton("OFFARENA", &object_state, OFFARENA)) {
                         interactive_trial.balls[ball_selected].state = OFFARENA;
                         mj_object_type_update(&robot_rig->balls[ball_selected], &interactive_trial.balls[ball_selected], &mj_c);
                     }
                     ImGui::SameLine();
-                    if (ImGui::RadioButton("ONARENA", &e, ONARENA)) {
-                        interactive_trial.balls[ball_selected].state = ONARENA;
-                        interactive_trial.balls[ball_selected].xyz = {512, 0, 180};
-                        mj_ball_update(&robot_rig->balls[ball_selected], &interactive_trial.ramps[ball_selected], &interactive_trial.balls[ball_selected], &mj_c);
-                    }
-                    ImGui::SameLine();
-                    if (ImGui::RadioButton("ONRAMP", &e, ONRAMP)) {
+                    if (ImGui::RadioButton("ONRAMP", &object_state, ONRAMP)) {
                         interactive_trial.balls[ball_selected].state = ONRAMP;
                         interactive_trial.balls[ball_selected].xyz = {0, 0, 100.00};
                         mj_ball_update(&robot_rig->balls[ball_selected], &interactive_trial.ramps[ball_selected], &interactive_trial.balls[ball_selected], &mj_c);
@@ -602,6 +597,36 @@ int main(int argc, const char **argv)
                 ImGui::EndTable();
             }
             
+            if (ImGui::BeginTable("Give Ball Selection", 3, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
+            {
+                for (int n = 0; n < 3; n++)
+                {
+                    sprintf(temp_string, "GiveBall %d", n);
+                    ImGui::TableNextColumn();
+                    if (ImGui::Selectable(temp_string, give_ball_selected == n))
+                        give_ball_selected = n;
+
+                    if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
+                        ImGui::OpenPopup("GiveBallStatePopup");
+                    }
+                }
+
+                if (ImGui::BeginPopup("GiveBallStatePopup")) {
+                    int object_state =  interactive_trial.give_balls[give_ball_selected].state;
+                    if (ImGui::RadioButton("OFFARENA", &object_state, OFFARENA)) {
+                        interactive_trial.give_balls[give_ball_selected].state = OFFARENA;
+                        mj_object_type_update(&robot_rig->give_balls[give_ball_selected], &interactive_trial.give_balls[give_ball_selected], &mj_c);
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::RadioButton("ONARENA", &object_state, ONARENA)) {
+                        interactive_trial.give_balls[give_ball_selected].state = ONARENA;
+                        interactive_trial.give_balls[give_ball_selected].xyz = {512, 0, 180};
+                        mj_ball_update(&robot_rig->give_balls[give_ball_selected], &interactive_trial.ramps[give_ball_selected], &interactive_trial.give_balls[give_ball_selected], &mj_c);
+                    }
+                    ImGui::EndPopup();
+                }
+                ImGui::EndTable();
+            }
 
             if (ramp_selected > -1) {
                 if (interactive_trial.ramps[ramp_selected].state==ONARENA) {

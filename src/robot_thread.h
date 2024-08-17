@@ -105,9 +105,20 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
     initialize_mujoco_ball_qv(&robot_rig->balls[0], mj_c, 0, ball_qv_offset);
     initialize_mujoco_ball_qv(&robot_rig->balls[1], mj_c, 1, ball_qv_offset);
     initialize_mujoco_ball_qv(&robot_rig->balls[2], mj_c, 2, ball_qv_offset);
-
     for (int i=0; i < 3; i++) {
         robot_rig->balls[i].counter = 0;
+    }
+
+    int give_ball_offset = ramp_offset + 9 * 7;
+    initialize_mujoco_object(&robot_rig->give_balls[0], mj_c, 0, give_ball_offset);
+    initialize_mujoco_object(&robot_rig->give_balls[1], mj_c, 1, give_ball_offset);
+    initialize_mujoco_object(&robot_rig->give_balls[2], mj_c, 2, give_ball_offset);
+    int give_ball_qv_offset = ramp_offset + 9 * 6;
+    initialize_mujoco_ball_qv(&robot_rig->give_balls[0], mj_c, 0, give_ball_qv_offset);
+    initialize_mujoco_ball_qv(&robot_rig->give_balls[1], mj_c, 1, give_ball_qv_offset);
+    initialize_mujoco_ball_qv(&robot_rig->give_balls[2], mj_c, 2, give_ball_qv_offset);
+    for (int i=0; i < 3; i++) {
+        robot_rig->give_balls[i].counter = 0;
     }
 }
 

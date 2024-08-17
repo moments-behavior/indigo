@@ -17,7 +17,7 @@
         <geom type="mesh" name="w_o_3" mesh="w3" />
     </body>
   
-    <body name="wedge_grab_g" pos="1.35946715 0.36349142 0.07488854" quat= "-0.68335639 0 0 -0.73008492">
+    <body name="wedge_grab_g" pos="1.35946715 -0.36349142 0.07488854" quat= "-0.68335639 0 0 -0.73008492">
         <freejoint name="wedge_jnt_g"/>
         <geom type="mesh" name="w_g_0" mesh="w0" />
         <geom type="mesh" name="w_g_1" mesh="w1" rgba="0.3 0.5 0.3 1"/>

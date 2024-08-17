@@ -78,7 +78,8 @@ struct RobotRig
     RobotData *robots;
     RigidObject ramps[3];
     RigidObject obstacles[3];
-    RigidObject balls[3];
+    RigidObject balls[3];    
+    RigidObject give_balls[3];
 };
 
 enum ActionType
@@ -95,6 +96,7 @@ struct Trial
     ObjectVariables ramps[3];
     ObjectVariables obstacles[3];
     ObjectVariables balls[3];
+    ObjectVariables give_balls[3];
 };
 
 
@@ -592,7 +594,6 @@ void mj_object_type_update(RigidObject *object, ObjectVariables *object_variable
 void mj_ball_update(RigidObject *ball, ObjectVariables *ramp_variables, ObjectVariables *object_variables, mj_context *mj_c)
 {
     mj_objects_to_initial_pose(ball, mj_c, true);
-
     if (object_variables->state == ONRAMP) {
         // object variable is relative to ramp, depends on the height 
         vec3 ball_drop_rig_space = get_ball_drop_ramp_world(object_variables->xyz.z, ramp_variables->xyz, ramp_variables->rz);
@@ -617,7 +618,6 @@ void mj_ball_update(RigidObject *ball, ObjectVariables *ramp_variables, ObjectVa
     }
 }
 
-
 void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial, mj_context *mj_c)
 {
     for (int i = 0; i < 3; i++) {
@@ -630,6 +630,10 @@ void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial, mj_context *mj_c
 
     for (int i = 0; i < 3; i++) {
         mj_ball_update(&robot_rig->balls[i], &trial->ramps[i], &trial->balls[i], mj_c);
+    }
+
+    for (int i = 0; i < 3; i++) {
+        mj_ball_update(&robot_rig->give_balls[i], &trial->ramps[i], &trial->give_balls[i], mj_c);
     }
 }
 
