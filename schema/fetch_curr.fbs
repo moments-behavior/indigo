@@ -24,6 +24,7 @@ table Trial {
     ramps:[ObjectVariables];
     obstacles:[ObjectVariables];
     balls:[ObjectVariables];
+    give_balls:[ObjectVariables];
 }
 
 table Curr {

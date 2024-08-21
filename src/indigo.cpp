@@ -708,13 +708,32 @@ int main(int argc, const char **argv)
                 }
             }
 
+
+            if (give_ball_selected > -1) {
+                if (interactive_trial.give_balls[give_ball_selected].state==ONARENA) {
+                    if (ImGui::SliderFloat("Ball X", &interactive_trial.give_balls[give_ball_selected].xyz.x, -600, 600)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    }
+
+                    if (ImGui::SliderFloat("Ball Y", &interactive_trial.give_balls[give_ball_selected].xyz.y, -600, 600)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    }
+
+                    if (ImGui::SliderFloat("Ball Z", &interactive_trial.give_balls[give_ball_selected].xyz.z, 0, 200)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    }
+                }
+            }
+
+
+
             if (ImGui::InputText("Trial name", trial_name, 32)) {
                 interactive_trial.name = trial_name;
             };
             
 
             if (ImGui::Button("Update Selected Trial")) {
-                my_logger->info("Update Ball Height All");
+                my_logger->info("Update Selected Trial");
                 curriculum->exp_curr[selected_trial] = interactive_trial;
             }
 
@@ -742,6 +761,17 @@ int main(int argc, const char **argv)
                     curriculum->exp_curr[i].balls[ball_selected].xyz.z = interactive_trial.balls[ball_selected].xyz.z;
                 }
             }
+
+            if (ImGui::Button("Update Selected Give Ball All")) {
+                my_logger->info("Update Selected Give Ball All");
+                for (int i = 0; i < curriculum->exp_curr.size(); i++) {
+                    curriculum->exp_curr[i].give_balls[give_ball_selected].state = interactive_trial.give_balls[give_ball_selected].state;
+                    curriculum->exp_curr[i].give_balls[give_ball_selected].xyz.x = interactive_trial.give_balls[give_ball_selected].xyz.x;
+                    curriculum->exp_curr[i].give_balls[give_ball_selected].xyz.y = interactive_trial.give_balls[give_ball_selected].xyz.y;
+                    curriculum->exp_curr[i].give_balls[give_ball_selected].xyz.z = interactive_trial.give_balls[give_ball_selected].xyz.z;
+                }
+            }
+
 
             static float ramp_height_all = 100;
             if (ImGui::SliderFloat("Ramp Ball Height", &ramp_height_all, 0, 110.05)) {

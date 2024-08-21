@@ -158,7 +158,8 @@ struct Trial FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_NAME = 4,
     VT_RAMPS = 6,
     VT_OBSTACLES = 8,
-    VT_BALLS = 10
+    VT_BALLS = 10,
+    VT_GIVE_BALLS = 12
   };
   const ::flatbuffers::String *name() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NAME);
@@ -171,6 +172,9 @@ struct Trial FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   }
   const ::flatbuffers::Vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>> *balls() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>> *>(VT_BALLS);
+  }
+  const ::flatbuffers::Vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>> *give_balls() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>> *>(VT_GIVE_BALLS);
   }
   bool Verify(::flatbuffers::Verifier &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -185,6 +189,9 @@ struct Trial FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_BALLS) &&
            verifier.VerifyVector(balls()) &&
            verifier.VerifyVectorOfTables(balls()) &&
+           VerifyOffset(verifier, VT_GIVE_BALLS) &&
+           verifier.VerifyVector(give_balls()) &&
+           verifier.VerifyVectorOfTables(give_balls()) &&
            verifier.EndTable();
   }
 };
@@ -205,6 +212,9 @@ struct TrialBuilder {
   void add_balls(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>>> balls) {
     fbb_.AddOffset(Trial::VT_BALLS, balls);
   }
+  void add_give_balls(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>>> give_balls) {
+    fbb_.AddOffset(Trial::VT_GIVE_BALLS, give_balls);
+  }
   explicit TrialBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -221,8 +231,10 @@ inline ::flatbuffers::Offset<Trial> CreateTrial(
     ::flatbuffers::Offset<::flatbuffers::String> name = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>>> ramps = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>>> obstacles = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>>> balls = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>>> balls = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>>> give_balls = 0) {
   TrialBuilder builder_(_fbb);
+  builder_.add_give_balls(give_balls);
   builder_.add_balls(balls);
   builder_.add_obstacles(obstacles);
   builder_.add_ramps(ramps);
@@ -235,17 +247,20 @@ inline ::flatbuffers::Offset<Trial> CreateTrialDirect(
     const char *name = nullptr,
     const std::vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>> *ramps = nullptr,
     const std::vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>> *obstacles = nullptr,
-    const std::vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>> *balls = nullptr) {
+    const std::vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>> *balls = nullptr,
+    const std::vector<::flatbuffers::Offset<FetchCurr::ObjectVariables>> *give_balls = nullptr) {
   auto name__ = name ? _fbb.CreateString(name) : 0;
   auto ramps__ = ramps ? _fbb.CreateVector<::flatbuffers::Offset<FetchCurr::ObjectVariables>>(*ramps) : 0;
   auto obstacles__ = obstacles ? _fbb.CreateVector<::flatbuffers::Offset<FetchCurr::ObjectVariables>>(*obstacles) : 0;
   auto balls__ = balls ? _fbb.CreateVector<::flatbuffers::Offset<FetchCurr::ObjectVariables>>(*balls) : 0;
+  auto give_balls__ = give_balls ? _fbb.CreateVector<::flatbuffers::Offset<FetchCurr::ObjectVariables>>(*give_balls) : 0;
   return FetchCurr::CreateTrial(
       _fbb,
       name__,
       ramps__,
       obstacles__,
-      balls__);
+      balls__,
+      give_balls__);
 }
 
 struct Curr FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
