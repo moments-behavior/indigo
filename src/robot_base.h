@@ -297,27 +297,22 @@ void load_curriculum(Curriculum* curr, std::string curr_file_name, bool merge_lo
                 one_trial.balls[j].rz = ball_flat->rz(); 
             }
         }
-
+        
         auto give_balls_flat = trial_flat->give_balls();
-        for (int j=0; j<3; j++) {
-            auto give_ball_flat = give_balls_flat->Get(j);
-            if (give_ball_flat->state() == FetchCurr::ObjectState_OFFARENA) {
-                one_trial.give_balls[j].state = OFFARENA;
-            } else if (give_ball_flat->state() == FetchCurr::ObjectState_ONRAMP) {
-                one_trial.give_balls[j].state = ONRAMP;
-                one_trial.give_balls[j].xyz.x = give_ball_flat->xyz()->x();
-                one_trial.give_balls[j].xyz.y = give_ball_flat->xyz()->y();
-                one_trial.give_balls[j].xyz.z = give_ball_flat->xyz()->z();
-                one_trial.give_balls[j].rz = give_ball_flat->rz(); 
-            } else {
-                one_trial.give_balls[j].state = ONARENA;
-                one_trial.give_balls[j].xyz.x = give_ball_flat->xyz()->x();
-                one_trial.give_balls[j].xyz.y = give_ball_flat->xyz()->y();
-                one_trial.give_balls[j].xyz.z = give_ball_flat->xyz()->z();
-                one_trial.give_balls[j].rz = give_ball_flat->rz(); 
+        if (give_balls_flat!=0) {
+            for (int j=0; j<3; j++) {
+                auto give_ball_flat = give_balls_flat->Get(j);
+                if (give_ball_flat->state() == FetchCurr::ObjectState_OFFARENA) {
+                    one_trial.give_balls[j].state = OFFARENA;
+                } else {
+                    one_trial.give_balls[j].state = ONARENA;
+                    one_trial.give_balls[j].xyz.x = give_ball_flat->xyz()->x();
+                    one_trial.give_balls[j].xyz.y = give_ball_flat->xyz()->y();
+                    one_trial.give_balls[j].xyz.z = give_ball_flat->xyz()->z();
+                    one_trial.give_balls[j].rz = give_ball_flat->rz(); 
+                }
             }
-        }
-
+        }        
         curr->exp_curr.push_back(one_trial);
     }
 
@@ -394,7 +389,7 @@ void save_curriculum(Curriculum* curr, flatbuffers::FlatBufferBuilder* builder, 
         }
         auto give_balls = builder->CreateVector(give_balls_vector);
 
-        auto one_trial = FetchCurr::CreateTrial(*builder, trial_name, ramps, obstacles, balls);
+        auto one_trial = FetchCurr::CreateTrial(*builder, trial_name, ramps, obstacles, balls, give_balls);
         trials_vector.push_back(one_trial);
     }
     auto trials = builder->CreateVector(trials_vector);
