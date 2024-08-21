@@ -755,12 +755,6 @@ int main(int argc, const char **argv)
                 trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
             }
         
-            if (ImGui::Button("Update Ball Height All")) {
-                my_logger->info("Update Ball Height All");
-                for (int i = 0; i < curriculum->exp_curr.size(); i++) {
-                    curriculum->exp_curr[i].balls[ball_selected].xyz.z = interactive_trial.balls[ball_selected].xyz.z;
-                }
-            }
 
             if (ImGui::Button("Update Selected Give Ball All")) {
                 my_logger->info("Update Selected Give Ball All");
@@ -792,6 +786,56 @@ int main(int argc, const char **argv)
             // if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start mocap")) {
             //     ramp_object.mocap = !ramp_object.mocap;
             // }
+
+            if (ImGui::Button("Mirror Selected Trial")) {
+                
+                Trial* trial_to_mirror = &curriculum->exp_curr[selected_trial];
+                // swap left and right ramp                
+                ObjectVariables temp_ramp;
+                memcpy((void*)&temp_ramp, (void*)&trial_to_mirror->ramps[0], sizeof(temp_ramp));
+                memcpy((void*)&trial_to_mirror->ramps[0], (void*)&trial_to_mirror->ramps[2], sizeof(temp_ramp));
+                memcpy((void*)&trial_to_mirror->ramps[2], (void*)&temp_ramp, sizeof(temp_ramp));
+
+                if (trial_to_mirror->ramps[2].state==ONARENA) {
+                    trial_to_mirror->ramps[2].xyz.y = -trial_to_mirror->ramps[2].xyz.y;
+                    trial_to_mirror->ramps[2].rz = -trial_to_mirror->ramps[2].rz;
+                }
+
+                if (trial_to_mirror->ramps[0].state==ONARENA) {
+                    trial_to_mirror->ramps[0].xyz.y = -trial_to_mirror->ramps[0].xyz.y;
+                    trial_to_mirror->ramps[0].rz = -trial_to_mirror->ramps[0].rz;
+                }
+
+                mj_object_type_update(&robot_rig->ramps[0], &trial_to_mirror->ramps[0], &mj_c);
+                mj_object_type_update(&robot_rig->ramps[2], &trial_to_mirror->ramps[2], &mj_c);
+            }
+
+            if (ImGui::Button("Mirror All")) {
+                
+                for (int i = 0; i < curriculum->exp_curr.size(); i++) {
+                    Trial* trial_to_mirror = &curriculum->exp_curr[i];
+                    // swap left and right ramp                
+                    ObjectVariables temp_ramp;
+                    memcpy((void*)&temp_ramp, (void*)&trial_to_mirror->ramps[0], sizeof(temp_ramp));
+                    memcpy((void*)&trial_to_mirror->ramps[0], (void*)&trial_to_mirror->ramps[2], sizeof(temp_ramp));
+                    memcpy((void*)&trial_to_mirror->ramps[2], (void*)&temp_ramp, sizeof(temp_ramp));
+
+                    if (trial_to_mirror->ramps[2].state==ONARENA) {
+                        trial_to_mirror->ramps[2].xyz.y = -trial_to_mirror->ramps[2].xyz.y;
+                        trial_to_mirror->ramps[2].rz = -trial_to_mirror->ramps[2].rz;
+                    }
+
+                    if (trial_to_mirror->ramps[0].state==ONARENA) {
+                        trial_to_mirror->ramps[0].xyz.y = -trial_to_mirror->ramps[0].xyz.y;
+                        trial_to_mirror->ramps[0].rz = -trial_to_mirror->ramps[0].rz;
+                    }
+                }
+                if (selected_trial != -1) {
+                    Trial* trial_to_mirror = &curriculum->exp_curr[selected_trial];
+                    mj_object_type_update(&robot_rig->ramps[0], &trial_to_mirror->ramps[0], &mj_c);
+                    mj_object_type_update(&robot_rig->ramps[2], &trial_to_mirror->ramps[2], &mj_c);
+                }
+            }
 
             ImGui::End();
         }
@@ -846,6 +890,20 @@ int main(int argc, const char **argv)
                         }
                     }
                 }
+
+                bool orange_connected = false;
+                if (orange_connection != nullptr) {
+                    if (orange_connection->state == ENET_PEER_STATE_CONNECTED) {
+                        orange_connected = true;
+                    }
+                }
+
+                if (orange_connected) { 
+                    enet_peer_disconnect(orange_connection, 0);
+                } else {
+                    orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
+                }
+
             }
 
             if (ImGui::Button("Stop All Robots"))
