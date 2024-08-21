@@ -788,13 +788,12 @@ int main(int argc, const char **argv)
             // }
 
             if (ImGui::Button("Mirror Selected Trial")) {
-                
                 Trial* trial_to_mirror = &curriculum->exp_curr[selected_trial];
                 // swap left and right ramp                
-                ObjectVariables temp_ramp;
-                memcpy((void*)&temp_ramp, (void*)&trial_to_mirror->ramps[0], sizeof(temp_ramp));
-                memcpy((void*)&trial_to_mirror->ramps[0], (void*)&trial_to_mirror->ramps[2], sizeof(temp_ramp));
-                memcpy((void*)&trial_to_mirror->ramps[2], (void*)&temp_ramp, sizeof(temp_ramp));
+                ObjectVariables temp_object;
+                memcpy((void*)&temp_object, (void*)&trial_to_mirror->ramps[0], sizeof(temp_object));
+                memcpy((void*)&trial_to_mirror->ramps[0], (void*)&trial_to_mirror->ramps[2], sizeof(temp_object));
+                memcpy((void*)&trial_to_mirror->ramps[2], (void*)&temp_object, sizeof(temp_object));
 
                 if (trial_to_mirror->ramps[2].state==ONARENA) {
                     trial_to_mirror->ramps[2].xyz.y = -trial_to_mirror->ramps[2].xyz.y;
@@ -806,20 +805,23 @@ int main(int argc, const char **argv)
                     trial_to_mirror->ramps[0].rz = -trial_to_mirror->ramps[0].rz;
                 }
 
-                mj_object_type_update(&robot_rig->ramps[0], &trial_to_mirror->ramps[0], &mj_c);
-                mj_object_type_update(&robot_rig->ramps[2], &trial_to_mirror->ramps[2], &mj_c);
+                // mirror the ball on the ramp
+                memcpy((void*)&temp_object, (void*)&trial_to_mirror->balls[0], sizeof(temp_object));
+                memcpy((void*)&trial_to_mirror->balls[0], (void*)&trial_to_mirror->balls[2], sizeof(temp_object));
+                memcpy((void*)&trial_to_mirror->balls[2], (void*)&temp_object, sizeof(temp_object));
+
+                trial_update_mj_objects(robot_rig, trial_to_mirror, &mj_c);
             }
 
             if (ImGui::Button("Mirror All")) {
-                
                 for (int i = 0; i < curriculum->exp_curr.size(); i++) {
                     Trial* trial_to_mirror = &curriculum->exp_curr[i];
                     // swap left and right ramp                
-                    ObjectVariables temp_ramp;
-                    memcpy((void*)&temp_ramp, (void*)&trial_to_mirror->ramps[0], sizeof(temp_ramp));
-                    memcpy((void*)&trial_to_mirror->ramps[0], (void*)&trial_to_mirror->ramps[2], sizeof(temp_ramp));
-                    memcpy((void*)&trial_to_mirror->ramps[2], (void*)&temp_ramp, sizeof(temp_ramp));
-
+                    ObjectVariables temp_object;
+                    memcpy((void*)&temp_object, (void*)&trial_to_mirror->ramps[0], sizeof(temp_object));
+                    memcpy((void*)&trial_to_mirror->ramps[0], (void*)&trial_to_mirror->ramps[2], sizeof(temp_object));
+                    memcpy((void*)&trial_to_mirror->ramps[2], (void*)&temp_object, sizeof(temp_object));
+                
                     if (trial_to_mirror->ramps[2].state==ONARENA) {
                         trial_to_mirror->ramps[2].xyz.y = -trial_to_mirror->ramps[2].xyz.y;
                         trial_to_mirror->ramps[2].rz = -trial_to_mirror->ramps[2].rz;
@@ -829,11 +831,14 @@ int main(int argc, const char **argv)
                         trial_to_mirror->ramps[0].xyz.y = -trial_to_mirror->ramps[0].xyz.y;
                         trial_to_mirror->ramps[0].rz = -trial_to_mirror->ramps[0].rz;
                     }
+
+                    // mirror the ball on the ramp
+                    memcpy((void*)&temp_object, (void*)&trial_to_mirror->balls[0], sizeof(temp_object));
+                    memcpy((void*)&trial_to_mirror->balls[0], (void*)&trial_to_mirror->balls[2], sizeof(temp_object));
+                    memcpy((void*)&trial_to_mirror->balls[2], (void*)&temp_object, sizeof(temp_object));
                 }
                 if (selected_trial != -1) {
-                    Trial* trial_to_mirror = &curriculum->exp_curr[selected_trial];
-                    mj_object_type_update(&robot_rig->ramps[0], &trial_to_mirror->ramps[0], &mj_c);
-                    mj_object_type_update(&robot_rig->ramps[2], &trial_to_mirror->ramps[2], &mj_c);
+                    trial_update_mj_objects(robot_rig, &curriculum->exp_curr[selected_trial], &mj_c);
                 }
             }
 
