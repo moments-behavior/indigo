@@ -30,7 +30,7 @@ void generate_random_permutation(std::vector<int>& arr, int num_uniq_trials) {
 
 void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_rig, ShelterContext* shelter_context, std::shared_ptr<spdlog::logger> my_logger)
 {
-    my_logger->info(curriculum->name);
+    my_logger->info("curriculum name: " + curriculum->name);
     curriculum->state = TR_IDLE;
     if (curriculum->random_permutation) {
         generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
@@ -52,8 +52,8 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
             {
                 my_logger->info(TrialStateNames[curriculum->state]);
                 Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
-                my_logger->info(trial->name);
-                my_logger->info("ball height: {:03.2f}, {:03.2f}, {:03.2f}", trial->balls[0].xyz.z, trial->balls[1].xyz.z, trial->balls[2].xyz.z);
+                my_logger->info("trial name: " + trial->name);
+                my_logger->info("ball height: {:03.2f}; {:03.2f}; {:03.2f}", trial->balls[0].xyz.z, trial->balls[1].xyz.z, trial->balls[2].xyz.z);
 
                 for (int i = 0; i < 3; i++) {
                     // go through each robot to send robot action
