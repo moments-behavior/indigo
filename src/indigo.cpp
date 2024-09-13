@@ -88,7 +88,7 @@ int main(int argc, const char **argv)
     load_robot_configs(robot_rig, "config/2c349_robots2");
 
     Curriculum *curriculum = new Curriculum;
-    generate_6_ramp_locations(curriculum);
+    generate_ramp_orientation_locations(curriculum);
 
     bool show_debug_window = false;
     bool robot_offline = false;
