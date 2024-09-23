@@ -851,9 +851,9 @@ void generate_ramp_orientation_locations(Curriculum* curr)
     one_trial.balls[0] = {OFFARENA};
     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
     one_trial.balls[2] = {OFFARENA};
-    one_trial.give_balls[0] = {OFFARENA, {0, -309, 180}};
+    one_trial.give_balls[0] = {ONARENA, {0, -309, 180}};
     one_trial.give_balls[1] = {OFFARENA}; 
-    one_trial.give_balls[2] = {OFFARENA, {0, 309, 180}};
+    one_trial.give_balls[2] = {ONARENA, {0, 309, 180}};
     curr->exp_curr.push_back(one_trial);
 
     one_trial.name = "-19";
@@ -866,9 +866,9 @@ void generate_ramp_orientation_locations(Curriculum* curr)
     one_trial.balls[0] = {OFFARENA};
     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
     one_trial.balls[2] = {OFFARENA};
-    one_trial.give_balls[0] = {OFFARENA, {0, -309, 180}};
+    one_trial.give_balls[0] = {ONARENA, {0, -309, 180}};
     one_trial.give_balls[1] = {OFFARENA}; 
-    one_trial.give_balls[2] = {OFFARENA, {0, 309, 180}};
+    one_trial.give_balls[2] = {ONARENA, {0, 309, 180}};
     curr->exp_curr.push_back(one_trial);
     
     one_trial.name = "0";
@@ -881,9 +881,9 @@ void generate_ramp_orientation_locations(Curriculum* curr)
     one_trial.balls[0] = {OFFARENA};
     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
     one_trial.balls[2] = {OFFARENA};
-    one_trial.give_balls[0] = {OFFARENA, {0, -309, 180}};
+    one_trial.give_balls[0] = {ONARENA, {0, -309, 180}};
     one_trial.give_balls[1] = {OFFARENA}; 
-    one_trial.give_balls[2] = {OFFARENA, {0, 309, 180}};
+    one_trial.give_balls[2] = {ONARENA, {0, 309, 180}};
     curr->exp_curr.push_back(one_trial);
 
 
@@ -897,9 +897,9 @@ void generate_ramp_orientation_locations(Curriculum* curr)
     one_trial.balls[0] = {OFFARENA};
     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
     one_trial.balls[2] = {OFFARENA};
-    one_trial.give_balls[0] = {OFFARENA, {0, -309, 180}};
+    one_trial.give_balls[0] = {ONARENA, {0, -309, 180}};
     one_trial.give_balls[1] = {OFFARENA}; 
-    one_trial.give_balls[2] = {OFFARENA, {0, 309, 180}};
+    one_trial.give_balls[2] = {ONARENA, {0, 309, 180}};
     curr->exp_curr.push_back(one_trial);
 
     one_trial.name = "29";
@@ -912,9 +912,9 @@ void generate_ramp_orientation_locations(Curriculum* curr)
     one_trial.balls[0] = {OFFARENA};
     one_trial.balls[1] = {ONRAMP, {0, 0, 95.05}}; 
     one_trial.balls[2] = {OFFARENA};
-    one_trial.give_balls[0] = {OFFARENA, {0, -309, 180}};
+    one_trial.give_balls[0] = {ONARENA, {0, -309, 180}};
     one_trial.give_balls[1] = {OFFARENA}; 
-    one_trial.give_balls[2] = {OFFARENA, {0, 309, 180}};
+    one_trial.give_balls[2] = {ONARENA, {0, 309, 180}};
     curr->exp_curr.push_back(one_trial);
     
     initialize_fields_in_curriculum(curr);

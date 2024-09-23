@@ -42,7 +42,6 @@ struct RigidObject
     double initial_robot_tcp[6]; // actionalble initial tcp
     RobotTCP robot_tcp;          // future tcp in robot reference system
     double current_robot_tcp[6]; // actionable tcp
-    int counter = 0;
 };
 
 struct ThreadMessage
@@ -80,6 +79,7 @@ struct RobotRig
     RigidObject obstacles[3];
     RigidObject balls[3];    
     RigidObject give_balls[3];
+    int ball_counter[3];
 };
 
 enum ActionType
