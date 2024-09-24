@@ -384,7 +384,7 @@ int main(int argc, const char **argv)
 
                         bool style_changed = false;
                         if (curriculum->activate) {
-                            if  (i == curriculum->trial_order[curriculum->which_trial]) {
+                            if  (i == curriculum->which_trial) {
                                 ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,255,0,255));
                                 style_changed = true;
                             }
@@ -745,7 +745,6 @@ int main(int argc, const char **argv)
                     interactive_trial.name = std::to_string(new_trial_idx);
                 }
                 curriculum->exp_curr.insert(curriculum->exp_curr.begin() + selected_trial, interactive_trial);
-                curriculum->trial_order.insert(curriculum->trial_order.begin() + selected_trial, new_trial_idx);
             }
 
             if (ImGui::Button("Delete Trial")) { 

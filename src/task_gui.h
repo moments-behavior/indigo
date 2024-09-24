@@ -176,12 +176,6 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             robot_rig->ball_counter[i] = 0;
         }
     }
-
-
-    if (!curriculum->activate) {
-        ImGui::Checkbox("Random", &curriculum->random_permutation); // Edit bools storing our window open/close state
-        ImGui::SameLine();
-    }
     
     if (ImGui::Button(curriculum->activate ? "End Session" : "Start New Session"))
     {
@@ -200,7 +194,6 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             curriculum->activate = false;
             curriculum->count = 0;
             curriculum->which_trial = -1;
-            curriculum->trial_repeat_counter = 0;
         }
     }
 
@@ -208,8 +201,6 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
     {
 
         ImGui::Text("Balls fetched: %d", curriculum->count); 
-        ImGui::SameLine();
-        ImGui::Text("Repeats: %d", curriculum->trial_repeat_counter);
 
         if (curriculum->state == TR_IDLE)
         {
@@ -245,36 +236,11 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
 
         if (curriculum->state == TR_SELECT_TRIAL)
         {
-            if (curriculum->which_trial != -1) {
-                if (ImGui::Button("Previous")) {
-                    if (curriculum->which_trial == 0) {
-                        curriculum->which_trial = curriculum->exp_curr.size()-1;
-                    } else {
-                        curriculum->which_trial--;
-                    }
-                    curriculum->trial_repeat_counter = 0;
-                    curriculum->state = TR_START_NEW; 
-                }
-                ImGui::SameLine();
-
-                if (ImGui::Button("Repeat")) {
-                    curriculum->trial_repeat_counter++;
-                    curriculum->state = TR_START_NEW; 
-                }
-                ImGui::SameLine();
+            curriculum->which_trial++;
+            if (curriculum->which_trial == curriculum->exp_curr.size()) {
+                curriculum->which_trial = 0;
             }
-            
-            if (ImGui::Button("Next")) {
-                curriculum->which_trial++;
-                if (curriculum->which_trial == curriculum->exp_curr.size()) {
-                    if (curriculum->random_permutation) {
-                        generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
-                    }
-                    curriculum->which_trial = 0;
-                }
-                curriculum->trial_repeat_counter = 0;
-                curriculum->state = TR_START_NEW; 
-            }
+            curriculum->state = TR_START_NEW; 
         }
     }
 }

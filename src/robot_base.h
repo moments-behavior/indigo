@@ -137,9 +137,6 @@ struct Curriculum
     TrialState state = TR_IDLE;
     int which_trial = -1;
     int count = 0;
-    int trial_repeat_counter = 0;
-    bool random_permutation = true;
-    std::vector<int> trial_order;
     std::thread *thread;
     std::vector<Trial> exp_curr;
     std::string name;
@@ -148,15 +145,10 @@ struct Curriculum
 void initialize_fields_in_curriculum(Curriculum* curr)
 {
     int num_trials = curr->exp_curr.size();
-    for(int i = 0; i < num_trials; i++) {
-        curr->trial_order.push_back(i);
-    }
     curr->activate = false;
     curr->state = TR_IDLE;
     curr->which_trial = -1;
     curr->count = 0;
-    curr->trial_repeat_counter = 0;
-    curr->random_permutation = false;
 }
 
 vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
@@ -216,7 +208,6 @@ void load_curriculum(Curriculum* curr, std::string curr_file_name, bool merge_lo
 {
     if (!merge_load) {
         curr->exp_curr.clear();
-        curr->trial_order.clear();
     }
     
     std::ifstream infile;

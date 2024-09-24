@@ -32,9 +32,6 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
 {
     my_logger->info("curriculum name: " + curriculum->name);
     curriculum->state = TR_IDLE;
-    if (curriculum->random_permutation) {
-        generate_random_permutation(curriculum->trial_order, curriculum->exp_curr.size());
-    }
 
     RigidObject* ramps = robot_rig->ramps;
     RigidObject* balls = robot_rig->balls;
@@ -51,7 +48,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
             case TR_START_NEW:
             {
                 my_logger->info(TrialStateNames[curriculum->state]);
-                Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
+                Trial* trial = &curriculum->exp_curr[curriculum->which_trial];
                 my_logger->info("trial name: " + trial->name);
                 my_logger->info("ball height: {:03.2f}; {:03.2f}; {:03.2f}", trial->balls[0].xyz.z, trial->balls[1].xyz.z, trial->balls[2].xyz.z);
 
@@ -251,7 +248,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
             case TR_BALL_DROP:
             {
                 my_logger->info(TrialStateNames[curriculum->state]);
-                Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
+                Trial* trial = &curriculum->exp_curr[curriculum->which_trial];
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE || trial->balls[i].state == ONARENA) 
                     {
@@ -267,7 +264,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
             case TR_GIVE_BALL:
             {
                 my_logger->info(TrialStateNames[curriculum->state]);
-                Trial* trial = &curriculum->exp_curr[curriculum->trial_order[curriculum->which_trial]];
+                Trial* trial = &curriculum->exp_curr[curriculum->which_trial];
                 
                 // get the idle robot to drop a ball
                 std::vector<int> idle_robot;
