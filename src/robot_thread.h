@@ -189,7 +189,6 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 case GiveBall:
                 {
                     give_ball(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, above_arena_tcp[robot_idx], robot_speed, robot_acc);
-                    robot_rig->ball_counter[robot_idx]++;
                     break;
                 }
                 case DropBall:

@@ -357,6 +357,7 @@ int main(int argc, const char **argv)
                     mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c, false);
                     mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c, false);
                     mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
+                    mj_objects_to_initial_pose(&robot_rig->give_balls[i], &mj_c, true);
                 }
             }
             
