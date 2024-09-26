@@ -844,6 +844,36 @@ int main(int argc, const char **argv)
                 }
             }
 
+            if (ImGui::TreeNode("Rig Objects"))
+            {
+                {
+                    const char* items[] = { "Ramp0", "Ramp1", "Ramp2", "Obstacle0", "Obstacle1", "Obstacle2"};
+                    static int item_current = 0;
+                    ImGui::Combo("Objects", &item_current, items, IM_ARRAYSIZE(items));
+
+                    int obj_idx; 
+                    RigidObject* selected_obj;
+                    if (item_current < 3) {
+                        obj_idx = item_current; 
+                        selected_obj = &robot_rig->ramps[obj_idx];
+                    } else {
+                        obj_idx = item_current - 3; 
+                        selected_obj = &robot_rig->obstacles[obj_idx];
+                    }
+
+                    std::stringstream ss_qpos;
+                    for (int j=0; j<7; j++) {
+                        if (j!=0) {
+                            ss_qpos << ",";
+                        } 
+                        ss_qpos << std::fixed << std::setprecision(3) << mj_c.d->qpos[selected_obj->mju_id+j];
+                    }
+                    std::string s_qpos = ss_qpos.str();
+                    ImGui::Text("%s", s_qpos.c_str());
+                }
+                ImGui::TreePop();
+            }
+
             ImGui::End();
         }
 
