@@ -51,6 +51,7 @@ void grab_ball(RTDEControlInterface *robot_control, RobotGripper *gripper, Contr
                double *out_of_camera_j_low, double *ball_to_dispenser_tcp, double *ball_tcp, double *above_arena_j,
                f32 robot_speed, f32 robot_acc)
 {
+    
     double dispenser_tcp[6];
     for (u32 i = 0; i < 6; i++)
     {

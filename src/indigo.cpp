@@ -1146,20 +1146,20 @@ int main(int argc, const char **argv)
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                // if (ImGui::Button("Grab ramp floor"))
-                // {
-                //     ThreadMessage action;
-                //     action = {GrabObjectFloor, &robot_rig->ramps[i]};
-                //     robot_rig->robots[i].queue->push(action);
-                // }
+                if (ImGui::Button("Grab ramp floor"))
+                {
+                    ThreadMessage action;
+                    action = {GrabObjectFloor, &robot_rig->ramps[i]};
+                    robot_rig->robots[i].queue->push(action);
+                }
 
 
-                // if (ImGui::Button("Grab obstacle floor"))
-                // {
-                //     ThreadMessage action;
-                //     action = {GrabObjectFloor, &robot_rig->obstacles[i]};
-                //     robot_rig->robots[i].queue->push(action);
-                // }
+                if (ImGui::Button("Grab obstacle floor"))
+                {
+                    ThreadMessage action;
+                    action = {GrabObjectFloor, &robot_rig->obstacles[i]};
+                    robot_rig->robots[i].queue->push(action);
+                }
 
                 // if (ImGui::Button("Place ramp at"))
                 // {
@@ -1189,12 +1189,12 @@ int main(int argc, const char **argv)
                 //     robot_rig->robots[i].queue->push(action);
                 // }
 
-                // if (ImGui::Button("Get pose"))
-                // {
-                //     ThreadMessage action;
-                //     action = {GetPose, NULL};
-                //     robot_rig->robots[i].queue->push(action);
-                // }
+                if (ImGui::Button("Get pose"))
+                {
+                    ThreadMessage action;
+                    action = {GetPose, NULL};
+                    robot_rig->robots[i].queue->push(action);
+                }
 
                 ImGui::End();
             }

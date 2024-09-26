@@ -35,12 +35,25 @@ RobotGripper::RobotGripper(const char* ip, int port_num, bool verbose, double* m
         this->close_pos = gripper->getClosedPosition();
         
         // We preset force and and speed so we don't need to pass it to the following move functions
-        gripper->setForce(0.05);
-        gripper->setSpeed(0.9);
+        gripper->setForce(0.01);
+        gripper->setSpeed(1);
         gripper->move(70);
     }
 }
 
+void RobotGripper::set_speed(f32 speed)
+{
+    if (!m_offline_mode) {
+        gripper->setSpeed(speed);
+    }
+}
+
+void RobotGripper::set_force(f32 force)
+{
+    if (!m_offline_mode) {
+        gripper->setForce(force);
+    }
+}
 
 void RobotGripper::move(f32 pos)
 {
