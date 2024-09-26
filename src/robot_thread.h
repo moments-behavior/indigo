@@ -63,8 +63,8 @@ static double ball_to_dispenser_tcp[6] = {0.0, -0.01206919,  0.05445303, 0.0, 0.
 // height difference, deal with it later
 // static float arena_height = 0.0883; 
 
-static f32 robot_speed = 1.1;
-static f32 robot_acc = 1.1; 
+static f32 robot_speed = 1.5;
+static f32 robot_acc = 1.5; 
 
 
 enum ArmRobotState {
