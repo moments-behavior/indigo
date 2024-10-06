@@ -35,7 +35,7 @@ RobotGripper::RobotGripper(const char* ip, int port_num, bool verbose, double* m
         this->close_pos = gripper->getClosedPosition();
         
         // We preset force and and speed so we don't need to pass it to the following move functions
-        gripper->setForce(0.01);
+        gripper->setForce(0.02);
         gripper->setSpeed(1);
         gripper->move(70);
     }
