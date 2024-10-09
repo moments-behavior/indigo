@@ -5,7 +5,7 @@ A GUI-based C++ library for Robot Control
 ![gui](indigo_image.png)
 
 ## Main Dependencies
-1. [ImGUI] (https://github.com/ocornut/imgui)
+1. [ImGUI](https://github.com/ocornut/imgui)
 2. [UR_RTDE](https://sdurobotics.gitlab.io/ur_rtde/)
 3. [ENET](http://enet.bespin.org/Installation.html)
 4. [MuJoCo](https://mujoco.org/)
@@ -13,7 +13,7 @@ A GUI-based C++ library for Robot Control
 6. [flatbuffer] (https://github.com/google/flatbuffers)
 
 The program is tested on Unbutu Linux
-## Install 
+## Installation 
 ### Install dependencies
 1. Install UR_RTDE following [instructions](https://sdurobotics.gitlab.io/ur_rtde/installation/installation.html) for Linux/Ubuntu. 
 2. Install ENET following [instruction](http://enet.bespin.org/Installation.html).
