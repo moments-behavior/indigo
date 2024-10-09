@@ -15,10 +15,10 @@ A GUI-based C++ library for Robot Control
 The program is tested on Unbutu Linux
 ## Installation 
 ### Install dependencies
-1. Install UR_RTDE following [instructions](https://sdurobotics.gitlab.io/ur_rtde/installation/installation.html) for Linux/Ubuntu. 
+1. Install UR_RTDE following [instruction](https://sdurobotics.gitlab.io/ur_rtde/installation/installation.html) for Linux/Ubuntu. 
 2. Install ENET following [instruction](http://enet.bespin.org/Installation.html).
-3. Install MuJoCo using github [releases] (https://github.com/google-deepmind/mujoco). Currently we are using `3.1.6` as in `build.sh` script. 
-4. Intall spdlog compiled version following [instruction] (https://github.com/gabime/spdlog).
+3. Install MuJoCo using github [releases](https://github.com/google-deepmind/mujoco). Currently we are using `3.1.6` as in `build.sh` script. 
+4. Intall spdlog compiled version following [instruction](https://github.com/gabime/spdlog).
 
 ### Clone the repo with submodules
 ```
