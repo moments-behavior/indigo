@@ -14,20 +14,20 @@ A GUI-based C++ library for Robot Control
 
 The program is tested on Unbutu Linux
 ## Install 
-1. Install dependencies
-Install UR_RTDE following [instructions](https://sdurobotics.gitlab.io/ur_rtde/installation/installation.html) for Linux/Ubuntu. 
-Install ENET following [instruction](http://enet.bespin.org/Installation.html).
-Install MuJoCo using github [releases] (https://github.com/google-deepmind/mujoco). Currently we are using `3.1.6` as in `build.sh` script. 
-Intall spdlog compiled version following [instruction] (https://github.com/gabime/spdlog).
+### Install dependencies
+1. Install UR_RTDE following [instructions](https://sdurobotics.gitlab.io/ur_rtde/installation/installation.html) for Linux/Ubuntu. 
+2. Install ENET following [instruction](http://enet.bespin.org/Installation.html).
+3. Install MuJoCo using github [releases] (https://github.com/google-deepmind/mujoco). Currently we are using `3.1.6` as in `build.sh` script. 
+4. Intall spdlog compiled version following [instruction] (https://github.com/gabime/spdlog).
 
-2. Clone the repo with submodules,
+### Clone the repo with submodules,
 ```
 git clone https://github.com/JohnsonLabJanelia/indigo.git
 cd indigo
 git submodule update --init --recursive
 ```
 
-3. Build the program,
+### Build the program,
 ```
 ./build.sh
 ```
@@ -37,4 +37,7 @@ Note, int the `build.sh` script, line 5-11 is comment out for fast building. If 
 
 The program is saved to `./targets/indigo`
 
-4. To run the program without building, use `./run.sh`
+### To run the program without building, 
+```
+./run.sh
+```
