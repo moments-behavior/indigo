@@ -12,7 +12,7 @@ A GUI-based C++ library for Robot Control
 5. [spdlog](https://github.com/gabime/spdlog)
 6. [flatbuffer](https://github.com/google/flatbuffers)
 
-The program is tested on Unbutu Linux
+The program is tested on Unbutu Linux.
 ## Installation 
 ### Install dependencies
 1. Install UR_RTDE following [instruction](https://sdurobotics.gitlab.io/ur_rtde/installation/installation.html) for Linux/Ubuntu. 
@@ -45,7 +45,7 @@ The program will save a daily log to `./logs`, and save designed curriculum to `
 ./run.sh
 ```
 
-### Use the program
+## Use the program
 To use with real robots, the program assumes the Universal Robots are in remote mode and are connected through Internet to the computer box with ip 192.168.20.30, 192.168.20.31, 192.168.20.32. Please refer to the robot manual for instructions.  
 
 To use with offline simulater, please install docker, and run docker commands in the `start_offline_robots.sh`. The ip for offline robots are 192.168.56.103, 192.168.56.102, 192.168.56.101, which are set when starting the virtual robots. One still needs to put the robots in offline mode with simulater through the virtual tablets. 
