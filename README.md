@@ -1,6 +1,6 @@
 # indigo
 
-A GUI-based C/C++ library for Robot Control
+A GUI-based C++ library for Robot Control
 
 ![gui](indigo_image.png)
 
