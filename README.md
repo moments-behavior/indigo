@@ -37,7 +37,7 @@ Note, int the `build.sh` script, line 5-11 is comment out for fast building. If 
 
 The program is saved to `./targets/indigo`
 
-### To run the program without building 
+### To run the program after building 
 ```
 ./run.sh
 ```
