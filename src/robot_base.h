@@ -135,6 +135,7 @@ struct Curriculum
 {
     bool activate = false;
     TrialState state = TR_IDLE;
+    int start_from = 0;
     int which_trial = -1;
     int count = 0;
     std::thread *thread;
@@ -147,6 +148,7 @@ void initialize_fields_in_curriculum(Curriculum* curr)
     int num_trials = curr->exp_curr.size();
     curr->activate = false;
     curr->state = TR_IDLE;
+    curr->start_from = 0;
     curr->which_trial = -1;
     curr->count = 0;
 }

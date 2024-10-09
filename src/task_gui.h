@@ -184,6 +184,7 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             curriculum->thread = new std::thread(&ramp_obstacle_task_state_machine, curriculum, robot_rig, &shelter_context, my_logger);
             curriculum->activate = true;
             curriculum->which_trial = -1;
+            curriculum->start_from = 0;
         }
         else
         {
@@ -194,6 +195,7 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             curriculum->activate = false;
             curriculum->count = 0;
             curriculum->which_trial = -1;
+            curriculum->start_from = 0;
         }
     }
 
@@ -207,6 +209,10 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             if (ImGui::Button("Start"))
             {
                 curriculum->state = TR_WAIT_RAT_FETCH;
+            }
+
+            if (ImGui::SliderInt("From",&curriculum->start_from,0,curriculum->exp_curr.size()-1)) {
+                curriculum->which_trial = curriculum->start_from-1;
             }
         }
 
