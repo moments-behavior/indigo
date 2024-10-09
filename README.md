@@ -9,8 +9,8 @@ A GUI-based C++ library for Robot Control
 2. [UR_RTDE](https://sdurobotics.gitlab.io/ur_rtde/)
 3. [ENET](http://enet.bespin.org/Installation.html)
 4. [MuJoCo](https://mujoco.org/)
-5. [spdlog] (https://github.com/gabime/spdlog)
-6. [flatbuffer] (https://github.com/google/flatbuffers)
+5. [spdlog](https://github.com/gabime/spdlog)
+6. [flatbuffer](https://github.com/google/flatbuffers)
 
 The program is tested on Unbutu Linux
 ## Installation 
