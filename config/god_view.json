@@ -1,0 +1,14 @@
+{
+    "trials": [
+        {
+            "robot_id": 0,
+            "ramp_xyz": [
+                503,
+                -400,
+                75.05
+            ],
+            "ramp_rz": 120,
+            "drop_height": 130.5
+        }
+    ]
+}

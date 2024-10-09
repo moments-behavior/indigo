@@ -1,0 +1,98 @@
+{
+    "0": {
+        "robot_id": 1,
+        "object_type": "ramp",
+        "object_idx": 1,
+        "xyz": [
+            -353,
+            -509,
+            75.05
+        ],
+        "rz": 60,
+        "drop_height": 130.5
+    },
+    "1": {
+        "robot_id": 0,
+        "object_type": "obstacle",
+        "object_idx": 0,
+        "xyz": [
+            103,
+            -509,
+            50.00
+        ],
+        "rz": 90,
+        "drop_height": 130.5
+    },
+    "2": {
+        "robot_id": 0,
+        "object_type": "obstacle",
+        "object_idx": 0,
+        "xyz": [
+            103,
+            0,
+            50.00
+        ],
+        "rz": 90,
+        "drop_height": 130.5
+    },
+    "3": {
+        "robot_id": 1,
+        "object_type": "obstacle",
+        "object_idx": 1,
+        "xyz": [
+            103,
+            509,
+            50.00
+        ],
+        "rz": 90,
+        "drop_height": 130.5
+    },
+    "4": {
+        "robot_id": 1,
+        "object_type": "ramp",
+        "object_idx": 1,
+        "xyz": [
+            -353,
+            509.0,
+            75.05
+        ],
+        "rz": -60,
+        "drop_height": 130.5
+    },
+    "5": {
+        "robot_id": 1,
+        "object_type": "obstacle",
+        "object_idx": 1,
+        "xyz": [
+            103,
+            509,
+            50.00
+        ],
+        "rz": 90,
+        "drop_height": 130.5
+    },
+    "6": {
+        "robot_id": 0,
+        "object_type": "obstacle",
+        "object_idx": 0,
+        "xyz": [
+            103,
+            0,
+            50.00
+        ],
+        "rz": 90,
+        "drop_height": 130.5
+    },
+    "7": {
+        "robot_id": 0,
+        "object_type": "obstacle",
+        "object_idx": 0,
+        "xyz": [
+            103,
+            -509,
+            50.00
+        ],
+        "rz": 90,
+        "drop_height": 130.5
+    }
+}

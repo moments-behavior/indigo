@@ -1,2 +1,9 @@
 .vscode/
 /targets
+/curriculum
+imgui.ini
+.ipynb_checkpoints
+MUJOCO_LOG.TXT
+MJMODEL.TXT
+MUJOCO_LOG.TXT
+logs/

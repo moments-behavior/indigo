@@ -1,0 +1,34 @@
+namespace FetchCurr;
+
+enum ObjectState: byte {
+    OFFARENA = 0,
+    ONARENA = 1,
+    ONRAMP = 2,
+    ONRAMPFAKE = 3
+}
+
+struct Vec3 {
+  x:float;
+  y:float;
+  z:float;
+}
+
+table ObjectVariables {
+    state:ObjectState;
+    xyz:Vec3;
+    rz:float;
+}
+
+table Trial {
+    name:string;
+    ramps:[ObjectVariables];
+    obstacles:[ObjectVariables];
+    balls:[ObjectVariables];
+    give_balls:[ObjectVariables];
+}
+
+table Curr {
+    trials:[Trial];
+}
+
+root_type Curr;
