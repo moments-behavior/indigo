@@ -258,6 +258,7 @@ void put_object_floor(RTDEControlInterface *robot_control, RobotGripper *gripper
     {
         move_path_async(robot_control, control_state, path0);
     }
+
     if (!control_state->stop)
     {
         gripper->open_sync(control_state, 140);

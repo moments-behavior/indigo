@@ -38,5 +38,8 @@
     <body name="arena" pos="0.0 0.0 0.174625" quat="1.0 0.0 0.0 0.0">
       <geom type="box" size="0.762 0.762 0.174625" material="wood"/>
     </body>
+    <geom name="b_platform" type="box" size="0.25 0.20 0.06" pos="-1.350 -0.45 0.065" quat= "0.707 0.0 0.0 -0.707" material="wood"/>
+    <geom name="o_platform" type="box" size="0.25 0.20 0.06" pos="-0.40 1.34749302 0.065" material="wood"/>
+    <geom name="g_platform" type="box" size="0.25 0.20 0.06" pos="1.350 -0.45 0.065" quat= "-0.707 0 0 -0.707" material="wood"/>
   </worldbody>
 </mujoco>
