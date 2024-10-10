@@ -21,6 +21,8 @@ The program is tested on Unbutu Linux.
 4. Intall spdlog compiled version following [instruction](https://github.com/gabime/spdlog).
 
 ### Clone the repo with submodules
+The repo uses git large file storage for managing mesh objects. Before cloning the repo, make sure you have it [installed](https://git-lfs.com/). Otherwise, mesh objects like `.obj` in the assets folder won't be properly downloaded.  
+
 ```
 git clone https://github.com/JohnsonLabJanelia/indigo.git
 cd indigo
