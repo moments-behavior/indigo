@@ -46,7 +46,7 @@ The build script assumes MuJoCo is located at `$HOME/build/mujoco-3.1.6`, if you
 Note, in the `build.sh` script, line 5-11 is commented out for fast building. If it is your first time building the program, or `ImGUI` needs to be rebuilt, please uncomment line 5-11.
 
 
-The program is saved to `./targets/indigo`
+Once successfully compiled, the application can be found `./targets/indigo`.
 
 
 ### To run the program after building
