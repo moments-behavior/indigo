@@ -25,31 +25,27 @@
 #include "js_helper.h"
 #include "spdlog/spdlog.h"
 #include "spdlog/async.h"
-// #include "spdlog/sinks/basic_file_sink.h"
 #include "spdlog/sinks/daily_file_sink.h"
 
 // Main code
 int main(int argc, const char **argv)
 {
-    // char* log_file_name = (char *)malloc(64); 
-    // current_date_time(log_file_name, 64);
-    // std::string log_file_name_csv = "logs/indigo_log_" + std::string(log_file_name) + ".csv";
-    // auto my_logger = spdlog::basic_logger_mt<spdlog::async_factory>("indigo", log_file_name_csv);
-    auto my_logger = spdlog::daily_logger_mt<spdlog::async_factory>("indigo", "logs/indigo.csv");
-   
-    my_spdlog_custom_flags();
-
-    if (enet_initialize() != 0)
-    {
-        printf("Network innitialize failed.");
-    }
 
     ImGui::FileBrowser file_dialog(ImGuiFileBrowserFlags_CreateNewDir);
     std::filesystem::path cwd = std::filesystem::current_path();
     std::string delimiter = "/";
     std::vector<std::string> tokenized_path = string_split(cwd, delimiter);
-    std::string start_folder_name = "/home/" + tokenized_path[2] + "/curriculum";
-    file_dialog.SetPwd(start_folder_name);
+    std::string indigo_root_dir_str = "/home/" + tokenized_path[2] + "/indigo_data";
+    prepare_application_folders(indigo_root_dir_str);
+    std::string my_logger_name = indigo_root_dir_str + "/logs/indigo.csv";
+    auto my_logger = spdlog::daily_logger_mt<spdlog::async_factory>("indigo", my_logger_name);   
+    my_spdlog_custom_flags();
+    if (enet_initialize() != 0)
+    {
+        printf("Network innitialize failed.");
+    }
+    
+    file_dialog.SetPwd(indigo_root_dir_str + "/curriculum");
     std::string input_folder = file_dialog.GetPwd();
     std::string curr_name;
 
@@ -453,7 +449,7 @@ int main(int argc, const char **argv)
             std::string curr_name(prefix_buf);
 
             if (curr_name.size() == 0) {
-                current_date_time(temp_string, 32);
+                current_date_time(temp_string);
                 curr_name = file_dialog.GetSelected().string() + "/" + std::string(temp_string) + ".bin";
             } else {
                 curr_name = file_dialog.GetSelected().string() + "/" + curr_name + ".bin";

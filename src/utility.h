@@ -10,7 +10,7 @@
 #include "spdlog/spdlog.h"
 
 std::vector<std::string> string_split(std::string s, std::string delimiter);
-void current_date_time(char* buf, int size_of_buf);
+void current_date_time(char* buf);
 void my_spdlog_custom_flags();
 
 

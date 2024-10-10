@@ -8,6 +8,7 @@
 #include "fetch_curr_generated.h"
 #include "json.hpp"
 #include <atomic>
+#include <string>
 using json = nlohmann::json;
 
 // robot basis
@@ -142,6 +143,32 @@ struct Curriculum
     std::vector<Trial> exp_curr;
     std::string name;
 };
+
+
+void prepare_application_folders(std::string indigo_root_dir_str) 
+{
+    std::filesystem::path indigo_root_dir(indigo_root_dir_str);
+
+    std::string curr_path_str = indigo_root_dir_str + "/curriculum";
+    std::filesystem::path curr_path(curr_path_str);
+
+    std::string log_path_str = indigo_root_dir_str + "/logs";
+    std::filesystem::path log_path(log_path_str);
+
+    std::string robot_data_path_str = indigo_root_dir_str + "/programs";
+    std::filesystem::path robot_data_path(robot_data_path_str);
+
+    if (!std::filesystem::exists(indigo_root_dir)) {
+        if(std::filesystem::create_directory(indigo_root_dir)) {
+            if (!std::filesystem::exists(curr_path)) {
+                std::filesystem::create_directories(curr_path);
+            }
+            if (!std::filesystem::exists(robot_data_path)) {
+                std::filesystem::create_directories(robot_data_path);
+            }
+        }
+    }
+}
 
 void initialize_fields_in_curriculum(Curriculum* curr)
 {
