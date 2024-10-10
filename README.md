@@ -7,6 +7,9 @@ A GUI-based C++ library for Robot Control
 ![gui](indigo_image.png)
 
 
+## Video demo 
+Please see this [link](https://youtu.be/AZHLENUmE8U) for a video demo of the app. 
+
 ## Main Dependencies
 1. [ImGUI](https://github.com/ocornut/imgui)
 2. [UR_RTDE](https://sdurobotics.gitlab.io/ur_rtde/)
@@ -65,3 +68,4 @@ To use it with real robots, the program assumes the Universal Robots are in remo
 
 
 To use it with offline simulators, please install docker, and run docker commands as in the `start_offline_robots.sh`. The ip for offline robots are 192.168.56.103, 192.168.56.102, 192.168.56.101, which are set when starting docker. One still needs to put the robots in offline mode with a simulator through the virtual tablets.
+
