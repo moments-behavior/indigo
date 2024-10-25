@@ -1204,7 +1204,7 @@ int main(int argc, const char **argv)
                 // if (ImGui::Button("Place ball ramp"))
                 // {
                 //     ThreadMessage action;
-                //     action = {PlaceBallRamp, &robot_rig->balls[i]};
+                //     action = {PlaceBallOn, &robot_rig->balls[i]};
                 //     robot_rig->robots[i].queue->push(action);
                 // }
 

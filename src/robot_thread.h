@@ -222,9 +222,9 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                     message.object->t_state.state = ONARENA;
                     break;
                 }
-                case PlaceBallRamp:
+                case PlaceBallOn:
                 {
-                    place_ball_ramp(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, above_arena_tcp[robot_idx], robot_speed, robot_acc);
+                    place_ball_on(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, above_arena_tcp[robot_idx], robot_speed, robot_acc);
                     break;
                 }
                 case ReplaceObject:

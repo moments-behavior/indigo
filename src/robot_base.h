@@ -23,7 +23,8 @@ enum ObjectState
     OFFARENA = 0,
     ONARENA = 1,
     ONRAMP = 2,
-    ONRAMPFAKE = 3 // for distractor ramp ball
+    ONRAMPFAKE = 3, // for distractor ramp ball
+    ONCONTAINER = 4
 };
 
 struct ObjectVariables
@@ -72,6 +73,8 @@ struct RobotData
     std::thread *thread;
 };
 
+
+// TODO, more general API to deal with rigid objects 
 struct RobotRig
 {
     u32 num_robots;
@@ -80,6 +83,7 @@ struct RobotRig
     RigidObject obstacles[3];
     RigidObject balls[3];    
     RigidObject give_balls[3];
+    RigidObject containers[3];
     int ball_counter[3];
 };
 
@@ -98,6 +102,7 @@ struct Trial
     ObjectVariables obstacles[3];
     ObjectVariables balls[3];
     ObjectVariables give_balls[3];
+    ObjectVariables containers[3];
 };
 
 
@@ -579,7 +584,7 @@ void set_ramp_ball_drop_tcp(f32 fz, vec3 ramp_pos, f32 ramp_rz, RobotData *robot
     robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, ball_drop_pos) / 1000.0f;
     // std:: cout << "ball robot tcp: " << std::endl;
     // print_vec(robot_tcp->pos);
-    printf("\n");
+    // printf("\n");
     robot_tcp->rz = ramp_rz_robot;
 }
 
@@ -588,6 +593,36 @@ void set_next_ramp_tcp(RigidObject* ramp, ObjectVariables* next_ramp_state_v, Ro
     set_robot_ramp_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz, robot_data, &ramp->robot_tcp);
     ramp->t_state.xyz = next_ramp_state_v->xyz;
     ramp->t_state.rz = next_ramp_state_v->rz;
+}
+
+vec3 get_container_grab_pos_from_center(vec3 object_xyz, f32 container_angle)
+{
+    mat3 ramp_rotation_matrix = get_object_rotation_matrix(container_angle);
+    vec3 marker_to_grap = {50.0f, 0.0f, 0.0f};
+    vec3 ramp_grab_xyz = object_xyz + ramp_rotation_matrix * marker_to_grap;
+    return ramp_grab_xyz;
+}
+
+void set_robot_container_tcp(vec3 container_pos, f32 container_rz, RobotData *robot_data, RobotTCP *robot_tcp)
+{
+    vec3 container_grab_pos = get_container_grab_pos_from_center(container_pos, container_rz);
+    robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, container_grab_pos) / 1000.0f;
+    robot_tcp->rz = world2robot_rz_transfer_2c349(container_rz, robot_data);
+}
+
+void set_next_container_tcp(RigidObject* container, ObjectVariables* next_ramp_state_v, RobotData *robot_data)
+{
+    set_robot_container_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz, robot_data, &container->robot_tcp);
+    container->t_state.xyz = next_ramp_state_v->xyz;
+    container->t_state.rz = next_ramp_state_v->rz;
+}
+
+void set_next_container_ball_tcp(RigidObject* container, RigidObject* ball, ObjectVariables* ball_state_v, RobotData *robot_data) 
+{
+    vec3 ball_drop_pos = container->t_state.xyz;
+    ball_drop_pos.z = ball_state_v->xyz.z; // assume ball in the center, might change this later
+    set_robot_ball_tcp(ball_drop_pos, robot_data, &ball->robot_tcp);
+    ball->t_state.xyz = ball_drop_pos;
 }
 
 void set_next_ramp_ball_tcp(RigidObject* ramp, RigidObject* ball, ObjectVariables* ball_state_v, RobotData *robot_data)
