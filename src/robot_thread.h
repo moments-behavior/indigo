@@ -221,20 +221,20 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case PutObjectFloor:
                 {
-                    pick_up_object(&robot_control, &gripper, &robot->control_state, above_arena_j[robot_idx], message.object->current_robot_tcp, robot_speed, robot_acc);
-                    put_object_floor(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], above_ramp_high_j[robot_idx], message.object->initial_robot_tcp, above_arena_j[robot_idx], robot_speed, robot_acc);
+                    pick_up_object(&robot_control, &gripper, &robot->control_state, above_arena_j[robot_idx], message.object->current_robot_tcp, robot_speed, robot_acc, message.object->gripper_grab_width);
+                    put_object_floor(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], above_ramp_high_j[robot_idx], message.object->initial_robot_tcp, above_arena_j[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
                     message.object->t_state.state = OFFARENA;
                     break;
                 }
                 case PlaceObjectAt:
                 {
-                    place_object_at(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc);
+                    place_object_at(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
                     message.object->t_state.state = ONARENA;
                     break;
                 }
                 case PlaceObjectAtThenHome:
                 {
-                    place_object_at_then_home(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc);
+                    place_object_at_then_home(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
                     message.object->t_state.state = ONARENA;
                     break;
                 }
@@ -245,13 +245,13 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case ReplaceObject:
                 {
-                    replace_object(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc);
+                    replace_object(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
                     message.object->t_state.state = ONARENA;
                     break;
                 }
                 case ReplaceObjectThenHome:
                 {
-                    replace_object_then_home(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc);
+                    replace_object_then_home(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
                     message.object->t_state.state = ONARENA;
                     break;
                 }

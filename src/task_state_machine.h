@@ -60,7 +60,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                     ObjectVariables* current_state_v = &containers[i].t_state; // current ramp state
                     ObjectVariables* next_state_v = &trial->containers[i]; // next ramp state
                     if (current_state_v->state == OFFARENA && next_state_v->state == ONARENA) {
-                        set_next_container_ball_tcp(&containers[i], &balls[i], next_state_v, &robot_rig->robots[i]);
+                        set_next_container_tcp(&containers[i], next_state_v, &robot_rig->robots[i]);
                         set_next_container_ball_tcp(&containers[i], &balls[i], &trial->balls[i], &robot_rig->robots[i]);
 
                         if (trial->balls[i].state == ONCONTAINER) {

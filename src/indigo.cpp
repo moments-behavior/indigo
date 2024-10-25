@@ -1187,12 +1187,45 @@ int main(int argc, const char **argv)
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                // if (ImGui::Button("Place ramp at"))
-                // {
-                //     ThreadMessage action;
-                //     action = {PlaceObjectAt, &robot_rig->ramps[i]};
-                //     robot_rig->robots[i].queue->push(action);
-                // }
+                if (ImGui::Button("Place container at"))
+                {
+                    RigidObject* containers = robot_rig->containers;
+                    RigidObject* balls = robot_rig->balls;
+
+                    Trial one_trial;
+                    one_trial.name = "test";
+                    one_trial.ramps[0] = {OFFARENA};
+                    one_trial.ramps[1] = {OFFARENA};
+                    one_trial.ramps[2] = {OFFARENA};
+                    one_trial.obstacles[0] = {OFFARENA};
+                    one_trial.obstacles[1] = {OFFARENA};
+                    one_trial.obstacles[2] = {OFFARENA};
+                    one_trial.containers[0] = {ONARENA, {0, -300, 50}, radians(90)};
+                    one_trial.containers[1] = {OFFARENA};
+                    one_trial.containers[2] = {OFFARENA};
+                    one_trial.balls[0] = {ONCONTAINER, {0, 0, 180}};
+                    one_trial.balls[1] = {OFFARENA}; 
+                    one_trial.balls[2] = {OFFARENA};
+                    one_trial.give_balls[0] = {OFFARENA};
+                    one_trial.give_balls[1] = {OFFARENA}; 
+                    one_trial.give_balls[2] = {OFFARENA};
+     
+                    ObjectVariables* next_state_v = &one_trial.containers[i]; // next ramp state
+
+                    set_next_container_tcp(&containers[i], next_state_v, &robot_rig->robots[i]);
+                    set_next_container_ball_tcp(&containers[i], &balls[i], &one_trial.balls[i], &robot_rig->robots[i]);
+
+                    ThreadMessage action;
+                    action = {PlaceObjectAt, &robot_rig->containers[i]};
+                    robot_rig->robots[i].queue->push(action);
+                }
+
+                if (ImGui::Button("Place ball on"))
+                {
+                    ThreadMessage action;
+                    action = {PlaceBallOn, &robot_rig->balls[i]};
+                    robot_rig->robots[i].queue->push(action);
+                }
 
                 // if (ImGui::Button("Place obstacle at"))
                 // {
