@@ -66,10 +66,10 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                         if (trial->balls[i].state == ONCONTAINER) {
                             {
                                 const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                                action = {GrabObjectFloor, &ramps[i]};
+                                action = {GrabObjectFloor, &containers[i]};
                                 robot_rig->robots[i].queue->push(action);
                                 
-                                action = {PlaceObjectAt, &ramps[i]};
+                                action = {PlaceObjectAt, &containers[i]};
                                 robot_rig->robots[i].queue->push(action);
                                 
                                 action = {GrabBall, &balls[i]};
@@ -89,14 +89,15 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                             robot_rig->robots[i].queue->push(action);
                             g_robot_state[i] = RobotBusy;
                         }
-                    } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
-                        // routine for removing ball, and then put onto new location
-
                     }
+                    // } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
+                    //     // routine for removing ball, and then put onto new location
+
+                    // }
 
                     // ramp
-                    ObjectVariables* current_state_v = &ramps[i].t_state; // current ramp state
-                    ObjectVariables* next_state_v = &trial->ramps[i]; // next ramp state
+                    current_state_v = &ramps[i].t_state; // current ramp state
+                    next_state_v = &trial->ramps[i]; // next ramp state
                     
                     if (current_state_v->state == OFFARENA && next_state_v->state == ONARENA) {
                         // add object to arena

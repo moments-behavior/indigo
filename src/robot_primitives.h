@@ -196,7 +196,7 @@ void drop_ball(RTDEControlInterface *robot_control, RobotGripper *gripper, Contr
 
 void grab_object_floor(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
                        double *out_of_camera_j_low, double *above_ramp_high_j, double *object_floor_tcp, double *above_arena_j,
-                       f32 robot_speed, f32 robot_acc)
+                       f32 robot_speed, f32 robot_acc, int gripper_width)
 {
     double above_ramp_tcp[6];
     memcpy(above_ramp_tcp, object_floor_tcp, sizeof(above_ramp_tcp));
@@ -212,7 +212,7 @@ void grab_object_floor(RTDEControlInterface *robot_control, RobotGripper *grippe
 
     if (!control_state->stop)
     {
-        gripper->open_sync(control_state, 140);
+        gripper->open_sync(control_state, gripper_width);
     }
 
     if (!control_state->stop)

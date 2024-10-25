@@ -51,6 +51,12 @@ static double obstacle_floor_tcp[3][6] = {
     {0.515058, 0.154103, -0.171675, 0.0, -3.1414, 0.0}
 };
 
+static double container_floor_tcp[3][6] = {
+    {-0.557919, 0.154103, -0.169675, 0.0, -3.14139, 0.0},
+    {-0.557919, 0.154103, -0.169675, 0.0, -3.14139, 0.0},
+    {0.557919, 0.154103, -0.169675, 0.0, -3.14139, 0.0}
+};
+
 // for ball dispensor 2 per robot
 static double ball_tcp_close[3][6] = {
     {-0.7815296667776098, 0.41696434802263094, 0.8526616110694687, 0.08484427498306694, -2.817563239109248, -1.3660432991591152},
@@ -86,7 +92,8 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
     for (int i = 0; i < 3; i++) {
         for(int j=0; j<6; j++) {
             robot_rig->ramps[i].initial_robot_tcp[j] = ramp_floor_tcp[i][j];
-        }    
+        }
+        robot_rig->ramps[i].gripper_grab_width = 140;
     }
 
     int obstacle_offset = ramp_offset + 3 * 7;
@@ -96,7 +103,16 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
     for (int i = 0; i < 3; i++) {
         for(int j=0; j<6; j++) {
             robot_rig->obstacles[i].initial_robot_tcp[j] = obstacle_floor_tcp[i][j];
-        }    
+        }
+        robot_rig->obstacles[i].gripper_grab_width = 140;
+    }
+
+    // seperate mujoco intialization and robot 
+    for (int i = 0; i < 3; i++) {
+        for(int j=0; j<6; j++) {
+            robot_rig->containers[i].initial_robot_tcp[j] = container_floor_tcp[i][j];
+        }
+        robot_rig->containers[i].gripper_grab_width = 80;
     }
 
     int ball_offset = ramp_offset + 6 * 7;
@@ -200,7 +216,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case GrabObjectFloor:
                 {
-                    grab_object_floor(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], above_ramp_high_j[robot_idx], message.object->initial_robot_tcp, above_arena_j[robot_idx], robot_speed, robot_acc);
+                    grab_object_floor(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], above_ramp_high_j[robot_idx], message.object->initial_robot_tcp, above_arena_j[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
                     break;
                 }
                 case PutObjectFloor:

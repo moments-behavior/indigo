@@ -1180,10 +1180,10 @@ int main(int argc, const char **argv)
                 }
 
 
-                if (ImGui::Button("Grab obstacle floor"))
+                if (ImGui::Button("Grab container floor"))
                 {
                     ThreadMessage action;
-                    action = {GrabObjectFloor, &robot_rig->obstacles[i]};
+                    action = {GrabObjectFloor, &robot_rig->containers[i]};
                     robot_rig->robots[i].queue->push(action);
                 }
 
