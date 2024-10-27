@@ -52,9 +52,9 @@ static double obstacle_floor_tcp[3][6] = {
 };
 
 static double container_floor_tcp[3][6] = {
-    {-0.557919, 0.154103, -0.169675, 0.0, -3.14139, 0.0},
-    {-0.557919, 0.154103, -0.169675, 0.0, -3.14139, 0.0},
-    {0.557919, 0.154103, -0.169675, 0.0, -3.14139, 0.0}
+    {-0.557919, 0.154103, -0.135675, 0.0, -3.14139, 0.0},
+    {-0.557919, 0.154103, -0.135675, 0.0, -3.14139, 0.0},
+    {0.557919, 0.154103, -0.135675, 0.0, -3.14139, 0.0}
 };
 
 // for ball dispensor 2 per robot
@@ -112,7 +112,7 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
         for(int j=0; j<6; j++) {
             robot_rig->containers[i].initial_robot_tcp[j] = container_floor_tcp[i][j];
         }
-        robot_rig->containers[i].gripper_grab_width = 80;
+        robot_rig->containers[i].gripper_grab_width = 50;
     }
 
     int ball_offset = ramp_offset + 6 * 7;

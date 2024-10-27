@@ -85,15 +85,48 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                         // remove ojbect from arena
                         {
                             const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                            action = {PutObjectFloor, &ramps[i]};
+                            action = {PutObjectFloor, &containers[i]};
                             robot_rig->robots[i].queue->push(action);
                             g_robot_state[i] = RobotBusy;
                         }
-                    }
-                    // } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
-                    //     // routine for removing ball, and then put onto new location
+                    } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
+                        // routine for removing ball, and then put onto new location
+                        if (object_moved(current_state_v, next_state_v)) {
+                            // replace object
+                            set_next_container_tcp(&containers[i], next_state_v, &robot_rig->robots[i]);
+                            set_next_container_ball_tcp(&containers[i], &balls[i], &trial->balls[i], &robot_rig->robots[i]);
+                           
+                            if (trial->balls[i].state == ONCONTAINER) {
+                                {
+                                    const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                                    action = {ReplaceObject, &containers[i]};
+                                    robot_rig->robots[i].queue->push(action);
 
-                    // }
+                                    action = {GrabBall, &balls[i]};
+                                    robot_rig->robots[i].queue->push(action);
+
+                                    action = {PlaceBallOn, &balls[i]};
+                                    robot_rig->robots[i].queue->push(action);
+
+                                    g_robot_state[i] = RobotBusy;
+                                }
+                            }
+                        } else {
+                            if (trial->balls[i].state == ONCONTAINER) {
+                                if (fabs(balls[i].t_state.xyz.z - trial->balls[i].xyz.z) > 1e-5) {
+                                    set_next_container_ball_tcp(&containers[i], &balls[i], &trial->balls[i], &robot_rig->robots[i]);
+                                }
+                                // grab ball only
+                                const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                                action = {GrabBall, &balls[i]};
+                                robot_rig->robots[i].queue->push(action);
+                                
+                                action = {PlaceBallOn, &balls[i]};
+                                robot_rig->robots[i].queue->push(action);
+                                g_robot_state[i] = RobotBusy;  
+                            }
+                        }
+                    }
 
                     // ramp
                     current_state_v = &ramps[i].t_state; // current ramp state
@@ -290,7 +323,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                 my_logger->info(TrialStateNames[curriculum->state]);
                 Trial* trial = &curriculum->exp_curr[curriculum->which_trial];
                 for (uint i = 0; i<3; i++) {
-                    if (trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE || trial->balls[i].state == ONARENA) 
+                    if (trial->balls[i].state == ONCONTAINER || trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE || trial->balls[i].state == ONARENA) 
                     {
                         const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
                         action = {DropBall, &balls[i]};
@@ -366,6 +399,16 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                     }
                 }
 
+                for (int i = 0; i < 3; i++) {
+                    if (containers[i].t_state.state == ONARENA) {
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+                            action = {PutObjectFloor, &containers[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            g_robot_state[i] = RobotBusy;
+                        } 
+                    }
+                }
                 curriculum->state = TR_IDLE;
                 return;
             }

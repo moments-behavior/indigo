@@ -599,7 +599,7 @@ void set_next_ramp_tcp(RigidObject* ramp, ObjectVariables* next_ramp_state_v, Ro
 vec3 get_container_grab_pos_from_center(vec3 object_xyz, f32 container_angle)
 {
     mat3 ramp_rotation_matrix = get_object_rotation_matrix(container_angle);
-    vec3 marker_to_grap = {0.0f, -50.0f, 0.0f};
+    vec3 marker_to_grap = {0.0f, -50.0f, 35.0f};
     vec3 ramp_grab_xyz = object_xyz + ramp_rotation_matrix * marker_to_grap;
     return ramp_grab_xyz;
 }
