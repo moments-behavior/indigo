@@ -368,6 +368,33 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                 curriculum->state = TR_WAIT_RAT_FETCH;
                 break;
             }
+            case TR_CLEAN:
+            {
+                my_logger->info(TrialStateNames[curriculum->state]);
+                for (int i = 0; i < 3; i++) {
+                    // container
+                    if (containers[i].t_state.state == ONARENA) {
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                            action = {EmptyContainer, &containers[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            
+                            action = {PlaceObjectAt, &containers[i]};
+                            robot_rig->robots[i].queue->push(action);
+                                                        
+                            g_robot_state[i] = RobotBusy;
+                        }
+                    }
+                }
+                // wait for cleaning done
+                for (int i=0; i<3; i++) {
+                    while(g_robot_state[i] != RobotIdle) {
+                        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                    }
+                }
+                curriculum->state = TR_START_NEW;
+                break;
+            }
             case TR_EXIT: 
             {
                 my_logger->info(TrialStateNames[curriculum->state]);

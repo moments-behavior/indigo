@@ -242,11 +242,20 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
 
         if (curriculum->state == TR_SELECT_TRIAL)
         {
-            curriculum->which_trial++;
-            if (curriculum->which_trial == curriculum->exp_curr.size()) {
-                curriculum->which_trial = 0;
+            if (ImGui::Button("Clean and Repeat")) {
+                curriculum->state = TR_CLEAN;
+                // repeat the same trial
             }
-            curriculum->state = TR_START_NEW; 
+            
+            if (ImGui::Button("Next"))
+            {
+                // move on to next trial 
+                curriculum->which_trial++;
+                if (curriculum->which_trial == curriculum->exp_curr.size()) {
+                    curriculum->which_trial = 0;
+                }
+                curriculum->state = TR_START_NEW; 
+            }
         }
     }
 }

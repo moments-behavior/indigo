@@ -119,7 +119,8 @@ enum TrialState
     TR_BALL_DROP=7,
     TR_WAIT_RAT_FETCH=8,
     TR_GIVE_BALL=9,
-    TR_EXIT=10
+    TR_CLEAN=10,
+    TR_EXIT=11
 };
 
 

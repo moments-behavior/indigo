@@ -38,6 +38,7 @@ enum ActionPrimitives {
     PlaceBallOn,
     ReplaceObject,
     ReplaceObjectThenHome,
+    EmptyContainer,
     UpdateObjectTcp,
     GetPose,
     GoHome

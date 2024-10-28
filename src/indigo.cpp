@@ -1227,6 +1227,14 @@ int main(int argc, const char **argv)
                     robot_rig->robots[i].queue->push(action);
                 }
 
+                if (ImGui::Button("Empty container"))
+                {
+                    ThreadMessage action;
+                    action = {EmptyContainer, &robot_rig->containers[i]};
+                    robot_rig->robots[i].queue->push(action);                    
+                }
+
+
                 // if (ImGui::Button("Place obstacle at"))
                 // {
                 //     ThreadMessage action;

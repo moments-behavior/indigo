@@ -70,6 +70,18 @@ static double ball_tcp_far[3][6] = {
     {0.9093177003857447, 0.424352376278483, 0.8368721006323284, 0.1290147638853094, 2.5648629939025684, 1.6965323540270187}
 };
 
+static double empty_container_0_j[3][6] = {
+    {-0.10906, -1.48175, -1.65374, -1.62539, 1.56986, 0.0732009},
+    {-0.10906, -1.48175, -1.65374, -1.62539, 1.56986, 0.0732009}, 
+    {-0.10906, -1.48175, -1.65374, -1.62539, 1.56986, 0.0732009}, 
+};
+
+static double empty_container_1_j[3][6] = {
+    {-0.0295184, -2.21794, -2.25911, 1.9496, 1.60704, -0.0174654},
+    {-0.0295184, -2.21794, -2.25911, 1.9496, 1.60704, -0.0174654},
+    {-0.0295184, -2.21794, -2.25911, 1.9496, 1.60704, -0.0174654}
+};
+
 static double ball_to_dispenser_tcp[6] = {0.0, -0.01206919,  0.05445303, 0.0, 0.0, 0.0};
 
 static f32 robot_speed = 1.5;
@@ -194,6 +206,12 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                     go_home(&robot_control, &robot_receive, &robot->control_state, out_of_camera_low_j[robot_idx], robot_speed, robot_acc);
                     break;
                 }
+                case EmptyContainer:
+                {
+                    pick_up_object(&robot_control, &gripper, &robot->control_state, above_arena_j[robot_idx], message.object->current_robot_tcp, robot_speed, robot_acc, message.object->gripper_grab_width);
+                    empty_container(&robot_control, &gripper, &robot->control_state, message.object->current_robot_tcp, above_arena_j[robot_idx], empty_container_0_j[robot_idx], empty_container_1_j[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
+                    break;
+                }
                 case GrabBall:
                 {
                     if (robot_rig->ball_counter[robot_idx] < 25) {
@@ -245,13 +263,13 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case ReplaceObject:
                 {
-                    replace_object(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
+                    replace_object(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
                     message.object->t_state.state = ONARENA;
                     break;
                 }
                 case ReplaceObjectThenHome:
                 {
-                    replace_object_then_home(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
+                    replace_object_then_home(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
                     message.object->t_state.state = ONARENA;
                     break;
                 }

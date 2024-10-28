@@ -321,6 +321,26 @@ void pick_up_object(RTDEControlInterface *robot_control, RobotGripper *gripper, 
     }
 }
 
+
+void empty_container(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state, 
+                    double *current_ramp_tcp, double *above_arena_j, double * empty_container_0_j, double * empty_container_1_j, 
+                    f32 robot_speed, f32 robot_acc, int gripper_width)
+{
+    // routine for emptying the container
+    PathPoint p1 = {empty_container_0_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p2 = {empty_container_1_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p3 = {empty_container_0_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p4 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    
+    std::vector<PathPoint> path1_pts = {p1, p2, p3, p4};
+    Path path1 = create_a_path(path1_pts);
+    if (!control_state->stop)
+    {
+        move_path_async(robot_control, control_state, path1);
+    }
+}
+
+
 void place_object_at(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
                      RobotTCP *robot_tcp, double *current_ramp_tcp, double *out_of_camera_j_low, double *above_arena_j, double *above_arena_tcp,
                      f32 robot_speed, f32 robot_acc, int gripper_width)
@@ -424,7 +444,7 @@ void place_ball_on(RTDEControlInterface *robot_control, RobotGripper *gripper, C
 }
 
 void replace_object(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
-                    RobotTCP *robot_tcp, double *current_ramp_tcp, double *out_of_camera_j_low, double *above_arena_j, double *above_arena_tcp,
+                    RobotTCP *robot_tcp, double *current_ramp_tcp, double *out_of_camera_j_low, double *above_arena_j,
                     f32 robot_speed, f32 robot_acc, int gripper_width)
 {
 
@@ -510,7 +530,7 @@ void replace_object(RTDEControlInterface *robot_control, RobotGripper *gripper, 
 
 
 void replace_object_then_home(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
-                    RobotTCP *robot_tcp, double *current_ramp_tcp, double *out_of_camera_j_low, double *above_arena_j, double *above_arena_tcp,
+                    RobotTCP *robot_tcp, double *current_ramp_tcp, double *out_of_camera_j_low, double *above_arena_j,
                     f32 robot_speed, f32 robot_acc, int gripper_width)
 {
 
