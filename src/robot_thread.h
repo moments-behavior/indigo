@@ -76,11 +76,12 @@ static double empty_container_0_j[3][6] = {
     {-0.430937, -1.40881, -1.68048, -1.62535, 1.56987, 0.0731649}
 };
 
-static double empty_container_1_j[3][6] = {
-    {0.203034, -1.30568, -2.35545, -1.14813, -0.634332, 0.321853},
-    {0.203034, -1.30568, -2.35545, -1.14813, -0.634332, 0.321853},
-    {0.203034, -1.30568, -2.35545, -1.14813, -0.634332, 0.321853}
+static double empty_container_1_tcp[3][6] = {
+    {0.562837, -0.101776, 0.757065, 0.342621, 0.137841, 2.04318},
+    {0.562837, -0.101776, 0.757065, 0.342621, 0.137841, 2.04318},
+    {0.562837, -0.101776, 0.757065, 0.342621, 0.137841, 2.04318}
 };
+
 
 static double ball_to_dispenser_tcp[6] = {0.0, -0.01206919,  0.05445303, 0.0, 0.0, 0.0};
 
@@ -209,7 +210,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 case EmptyContainer:
                 {
                     pick_up_object(&robot_control, &gripper, &robot->control_state, above_arena_j[robot_idx], message.object->current_robot_tcp, robot_speed, robot_acc, message.object->gripper_grab_width);
-                    empty_container(&robot_control, &gripper, &robot->control_state, message.object->current_robot_tcp, above_arena_j[robot_idx], empty_container_0_j[robot_idx], empty_container_1_j[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
+                    empty_container(&robot_control, &gripper, &robot->control_state, message.object->current_robot_tcp, above_arena_j[robot_idx], empty_container_0_j[robot_idx], empty_container_1_tcp[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
                     break;
                 }
                 case GrabBall:

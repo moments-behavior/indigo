@@ -874,6 +874,25 @@ void generate_container_task(Curriculum* curr)
     one_trial.give_balls[1] = {OFFARENA}; 
     one_trial.give_balls[2] = {OFFARENA};
     curr->exp_curr.push_back(one_trial);
+
+    one_trial.name = "2";
+    one_trial.ramps[0] = {OFFARENA};
+    one_trial.ramps[1] = {OFFARENA};
+    one_trial.ramps[2] = {OFFARENA};
+    one_trial.obstacles[0] = {OFFARENA};
+    one_trial.obstacles[1] = {OFFARENA};
+    one_trial.obstacles[2] = {OFFARENA};
+    one_trial.containers[0] = {OFFARENA};
+    one_trial.containers[1] = {ONARENA, {-442.63, -33.202, 50}, radians(-29.545)};
+    one_trial.containers[2] = {OFFARENA};
+    one_trial.balls[0] = {OFFARENA};
+    one_trial.balls[1] = {ONCONTAINER, {0, 0, 180}}; 
+    one_trial.balls[2] = {OFFARENA};
+    one_trial.give_balls[0] = {OFFARENA};
+    one_trial.give_balls[1] = {OFFARENA}; 
+    one_trial.give_balls[2] = {OFFARENA};
+    curr->exp_curr.push_back(one_trial);
+    
     initialize_fields_in_curriculum(curr);
 }
 

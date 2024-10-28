@@ -323,12 +323,12 @@ void pick_up_object(RTDEControlInterface *robot_control, RobotGripper *gripper, 
 
 
 void empty_container(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state, 
-                    double *current_ramp_tcp, double *above_arena_j, double * empty_container_0_j, double * empty_container_1_j, 
-                    f32 robot_speed, f32 robot_acc, int gripper_width)
+                    double *current_ramp_tcp, double *above_arena_j, double * empty_container_0_j, 
+                    double * empty_container_1_tcp, f32 robot_speed, f32 robot_acc, int gripper_width)
 {
     // routine for emptying the container
     PathPoint p1 = {empty_container_0_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
-    PathPoint p2 = {empty_container_1_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p2 = {empty_container_1_tcp, PathEntry::MoveJ, PathEntry::PositionTcpPose, 2.0, 2.0, 0};
     std::vector<PathPoint> path1_pts = {p1, p2};
     Path path1 = create_a_path(path1_pts);
     if (!control_state->stop)
@@ -336,15 +336,27 @@ void empty_container(RTDEControlInterface *robot_control, RobotGripper *gripper,
         move_path_async(robot_control, control_state, path1);
     }
 
-    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    // double empty_container_2_tcp[6];
+    // memcpy(empty_container_2_tcp, empty_container_1_tcp, 6 * sizeof(double));
+    // empty_container_2_tcp[2] -= 0.1;
+    // // shake 
+    // PathPoint p3 = {empty_container_2_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, 2.0, 2.0, 0};
+    // PathPoint p4 = {empty_container_1_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, 2.0, 2.0, 0};
+    // std::vector<PathPoint> path2_pts = {p3, p4};
+    // Path path2 = create_a_path(path2_pts);
+    // if (!control_state->stop)
+    // {
+    //     move_path_async(robot_control, control_state, path2);
+    // }
+    // std::this_thread::sleep_for(std::chrono::milliseconds(1000));
 
-    PathPoint p3 = {empty_container_0_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
-    PathPoint p4 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
-    std::vector<PathPoint> path2_pts = {p3, p4};
-    Path path2 = create_a_path(path2_pts);
+    PathPoint p5 = {empty_container_0_j, PathEntry::MoveJ, PathEntry::PositionJoints, 2.0, 2.0, 0};
+    PathPoint p6 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    std::vector<PathPoint> path3_pts = {p5, p6};
+    Path path3 = create_a_path(path3_pts);
     if (!control_state->stop)
     {
-        move_path_async(robot_control, control_state, path2);
+        move_path_async(robot_control, control_state, path3);
     }
 }
 
