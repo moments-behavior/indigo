@@ -292,18 +292,13 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                         }
                     }
                 }                
-                curriculum->state = TR_WAIT_SETUP;
-                break;
-            }
-            case TR_WAIT_SETUP:
-            {
-                my_logger->info(TrialStateNames[curriculum->state]);
 
                 for (int i=0; i<3; i++) {
                     while(g_robot_state[i] != RobotIdle) {
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
                 }
+
                 curriculum->state = TR_OPEN_DOOR;
                 break;
             }

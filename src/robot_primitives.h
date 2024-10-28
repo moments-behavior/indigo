@@ -329,14 +329,22 @@ void empty_container(RTDEControlInterface *robot_control, RobotGripper *gripper,
     // routine for emptying the container
     PathPoint p1 = {empty_container_0_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
     PathPoint p2 = {empty_container_1_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
-    PathPoint p3 = {empty_container_0_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
-    PathPoint p4 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
-    
-    std::vector<PathPoint> path1_pts = {p1, p2, p3, p4};
+    std::vector<PathPoint> path1_pts = {p1, p2};
     Path path1 = create_a_path(path1_pts);
     if (!control_state->stop)
     {
         move_path_async(robot_control, control_state, path1);
+    }
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+
+    PathPoint p3 = {empty_container_0_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p4 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    std::vector<PathPoint> path2_pts = {p3, p4};
+    Path path2 = create_a_path(path2_pts);
+    if (!control_state->stop)
+    {
+        move_path_async(robot_control, control_state, path2);
     }
 }
 
