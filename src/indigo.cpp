@@ -162,14 +162,17 @@ int main(int argc, const char **argv)
                                 }
                             }
                         }
-                        // auto enet_scene = FetchGame::GetScene(buffer_pointer);
-                        // auto enet_ramp = enet_scene->ramp();
-                        // ramp_object.pos.x  = enet_ramp->position()->x();
-                        // ramp_object.pos.y  = enet_ramp->position()->y();
-                        // ramp_object.pos.z  = enet_ramp->position()->z();
-                        // ramp_object.orien = enet_ramp->orientation();
-                        // f32 ramp_angle_degree = degrees(ramp_object.orien);
-                        // std::cout << "Ramp: " << ramp_object.pos.x << ", "  << ramp_object.pos.y << ", " << ramp_object.pos.z << "," << "at angle (degrees):" << ramp_angle_degree << std::endl;
+                        
+                        if (server_control->signal_type() == FetchGame::SignalType_INDIGO_ARUCO) {
+                            auto enet_rigid_object = server_control->rigid_object();
+                            std::cout << "Ramp: " << enet_rigid_object->position()->x() << ", "  << enet_rigid_object->position()->y() << ", " << enet_rigid_object->position()->z() << "," << "at angle (degrees):" << enet_rigid_object->orientation() << std::endl;
+                            // ramp_object.pos.x  = enet_ramp->position()->x();
+                            // ramp_object.pos.y  = enet_ramp->position()->y();
+                            // ramp_object.pos.z  = enet_ramp->position()->z();
+                            // ramp_object.orien = enet_ramp->orientation();
+                            // f32 ramp_angle_degree = degrees(ramp_object.orien);
+                        }
+
                         enet_packet_destroy(evnt.packet);
                     }
                     break;
