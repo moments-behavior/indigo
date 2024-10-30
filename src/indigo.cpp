@@ -173,7 +173,14 @@ int main(int argc, const char **argv)
                             mocap_cube_state.xyz.z = enet_rigid_object->position()->z();
                             mocap_cube_state.rz = enet_rigid_object->orientation();
 
-                            mj_object_type_update(&robot_rig->mocap_cube, &mocap_cube_state, &mj_c);
+                            mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
+                            vec3 rig2mujoco_tv = {0, 0, 0};
+                            vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, mocap_cube_state.xyz);
+                            mj_c.d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
+                            mj_c.d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
+                            mjtNum z_axis[3] = {0, 0, 1};
+                            mju_axisAngle2Quat(mj_c.d->mocap_quat, z_axis, mocap_cube_state.rz - 3.14159);
+
 
                             // ramp_object.pos.x  = enet_ramp->position()->x()
                             // ramp_object.pos.y  = enet_ramp->position()->y();
