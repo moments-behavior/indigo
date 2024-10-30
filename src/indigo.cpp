@@ -165,8 +165,17 @@ int main(int argc, const char **argv)
                         
                         if (server_control->signal_type() == FetchGame::SignalType_INDIGO_ARUCO) {
                             auto enet_rigid_object = server_control->rigid_object();
-                            std::cout << "Ramp: " << enet_rigid_object->position()->x() << ", "  << enet_rigid_object->position()->y() << ", " << enet_rigid_object->position()->z() << "," << "at angle (degrees):" << enet_rigid_object->orientation() << std::endl;
-                            // ramp_object.pos.x  = enet_ramp->position()->x();
+                            std::cout << "Mocap: " << enet_rigid_object->position()->x() << ", "  << enet_rigid_object->position()->y() << ", " << enet_rigid_object->position()->z() << "," << "at angle (degrees):" << enet_rigid_object->orientation() << std::endl;
+                            ObjectVariables mocap_cube_state;
+                            mocap_cube_state.state = ONARENA;
+                            mocap_cube_state.xyz.x = enet_rigid_object->position()->x();
+                            mocap_cube_state.xyz.y = enet_rigid_object->position()->y();
+                            mocap_cube_state.xyz.z = enet_rigid_object->position()->z();
+                            mocap_cube_state.rz = enet_rigid_object->orientation();
+
+                            mj_object_type_update(&robot_rig->mocap_cube, &mocap_cube_state, &mj_c);
+
+                            // ramp_object.pos.x  = enet_ramp->position()->x()
                             // ramp_object.pos.y  = enet_ramp->position()->y();
                             // ramp_object.pos.z  = enet_ramp->position()->z();
                             // ramp_object.orien = enet_ramp->orientation();

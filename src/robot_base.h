@@ -86,6 +86,7 @@ struct RobotRig
     RigidObject give_balls[3];
     RigidObject containers[3];
     int ball_counter[3];
+    RigidObject mocap_cube;
 };
 
 enum ActionType
@@ -218,10 +219,10 @@ void initialize_robot_rig_2c349(RobotRig *robot_rig)
     initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.20.32", "192.168.56.103");
 }
 
-void initialize_mujoco_object(RigidObject *rigid_object, mj_context *mj_c, int robot_id, int object_type_offset)
+void initialize_mujoco_object(RigidObject *rigid_object, mj_context *mj_c, int robot_id, int object_type_offset, bool mocap)
 {
     rigid_object->t_state.state = OFFARENA;
-    rigid_object->mocap = false;
+    rigid_object->mocap = mocap;
     rigid_object->mju_id = robot_id * 7 + object_type_offset;
     for (int i = 0; i < 7; i++)
     {
