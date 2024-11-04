@@ -3,6 +3,9 @@
 
 A GUI-based C++ library for Robot Control
 
+Contact [Jinyao Yan](yanj11@janelia.hhmi.org) if you have questions about the software
+
+
 
 ![gui](indigo_image.png)
 
