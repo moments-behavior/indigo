@@ -170,6 +170,7 @@ void give_ball(RTDEControlInterface *robot_control, RobotGripper *gripper, Contr
     }
 }
 
+
 void drop_ball(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state, double *current_tcp, double *above_arena_j, double *out_of_camera_j_low, f32 robot_speed, f32 robot_acc)
 {
     double drop_ball_tcp_up[6];

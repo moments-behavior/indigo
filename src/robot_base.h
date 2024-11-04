@@ -20,11 +20,12 @@ struct RobotTCP
 
 enum ObjectState
 {
-    OFFARENA,
-    ONARENA,
-    ONRAMP,
-    ONRAMPFAKE, // for distractor ramp ball
-    ONCONTAINER
+    OFFARENA=0,
+    ONARENA=1,
+    ONRAMP=2,
+    ONRAMPFAKE=3, // for distractor ramp ball
+    ONCONTAINER=4,
+    ONCUBE=5
 };
 
 struct ObjectVariables
@@ -664,10 +665,8 @@ void find_closest_robot(RobotRig* robot_rig, ObjectVariables* object_state, int*
     for (int i=0; i < robot_rig->num_robots; i++) {
         vec2 robot_loc = {robot_rig->robots[i].robot_loc.x, robot_rig->robots[i].robot_loc.y};
         vec2 object_loc = {object_state->xyz.x, object_state->xyz.y};
-        print_vec(object_loc);
-        printf("\n");
         dist2robots.push_back(l2_norm_squared(object_loc - robot_loc));
-        std::cout << dist2robots[i] << std::endl;
+        // std::cout << dist2robots[i] << std::endl;
     }
     
     int robot_idx = 0; 
