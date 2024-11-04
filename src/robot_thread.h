@@ -149,8 +149,9 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
     initialize_mujoco_ball_qv(&robot_rig->give_balls[1], mj_c, 1, give_ball_qv_offset);
     initialize_mujoco_ball_qv(&robot_rig->give_balls[2], mj_c, 2, give_ball_qv_offset);
 
-    int mocap_cube_offset = mj_name2id(mj_c->m, mjOBJ_BODY, "mocap_box");    
-    initialize_mujoco_object(&robot_rig->mocap_cube, mj_c, 0, mocap_cube_offset, true);
+    int movable_cute_offset = get_object_mj_offset(mj_c, "movable_box");
+    int qpos_offset = (movable_cute_offset - ramp_offset) * 7 + ramp_offset;
+    initialize_mujoco_object(&robot_rig->movable_cube, mj_c, 0, qpos_offset, false);
 }
 
 

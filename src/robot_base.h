@@ -20,11 +20,11 @@ struct RobotTCP
 
 enum ObjectState
 {
-    OFFARENA = 0,
-    ONARENA = 1,
-    ONRAMP = 2,
-    ONRAMPFAKE = 3, // for distractor ramp ball
-    ONCONTAINER = 4
+    OFFARENA,
+    ONARENA,
+    ONRAMP,
+    ONRAMPFAKE, // for distractor ramp ball
+    ONCONTAINER
 };
 
 struct ObjectVariables
@@ -68,6 +68,7 @@ struct RobotData
     char *offline_ip;
     mat3 rotation_matrix;
     vec3 tvec;
+    vec3 robot_loc;
     ControlState control_state;
     bool sync_virtual_robot;
     TSQueue<ThreadMessage> *queue;
@@ -86,6 +87,7 @@ struct RobotRig
     RigidObject give_balls[3];
     RigidObject containers[3];
     int ball_counter[3];
+    RigidObject movable_cube;
     RigidObject mocap_cube;
 };
 
@@ -105,6 +107,7 @@ struct Trial
     ObjectVariables balls[3];
     ObjectVariables give_balls[3];
     ObjectVariables containers[3];
+    ObjectVariables movable_ball;
 };
 
 
@@ -119,6 +122,7 @@ enum TrialState
     TR_BALL_DROP,
     TR_WAIT_RAT_FETCH,
     TR_GIVE_BALL,
+    TR_UPDATE_BELIEF,
     TR_CLEAN,
     TR_EXIT
 };
@@ -134,6 +138,7 @@ static const char * const TrialStateNames[] = {
 	[TR_BALL_DROP] = "TR_BALL_DROP",
 	[TR_WAIT_RAT_FETCH] = "TR_WAIT_RAT_FETCH",
 	[TR_GIVE_BALL] = "TR_GIVE_BALL",
+    [TR_UPDATE_BELIEF] = "TR_UPDATE_BELIEF",
     [TR_CLEAN] = "TR_CLEAN",
 	[TR_EXIT] = "TR_EXIT"
 };
@@ -224,6 +229,7 @@ void initialize_mujoco_object(RigidObject *rigid_object, mj_context *mj_c, int r
     rigid_object->t_state.state = OFFARENA;
     rigid_object->mocap = mocap;
     rigid_object->mju_id = robot_id * 7 + object_type_offset;
+    // std::cout << rigid_object->mju_id << std::endl;
     for (int i = 0; i < 7; i++)
     {
         rigid_object->initial_pose[i] = mj_c->d->qpos[rigid_object->mju_id + i];
@@ -432,6 +438,13 @@ void save_curriculum(Curriculum* curr, flatbuffers::FlatBufferBuilder* builder, 
     builder->Clear();
 }
 
+vec3 inverse_coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
+{
+    // get inverse transfer
+    mat3 inverse_r_matrix = transpose(rotation_matrix);
+    vec3 inverse_tv = inverse_r_matrix * tv * (-1.0f);
+    return (inverse_r_matrix * coord + inverse_tv);
+}
 
 void load_robot_configs(RobotRig *robot_rig, const char *folder_name)
 {
@@ -475,6 +488,13 @@ void load_robot_configs(RobotRig *robot_rig, const char *folder_name)
             robot_rig->robots[i].tvec.z = robot_json["tvec"][2];
         }
     }
+
+    for (int i = 0; i < robot_rig->num_robots; i++)
+    {
+        vec3 robot_origin = {0, 0, 0};
+        robot_rig->robots[i].robot_loc = inverse_coordinate_transfer(robot_rig->robots[i].rotation_matrix, robot_rig->robots[i].tvec, robot_origin);
+    }
+
 }
 
 mat3 get_object_rotation_matrix(f32 ramp_angle)
@@ -510,13 +530,6 @@ vec3 get_ball_drop_pos(f32 fz, f32 fx, vec3 ramp_xyz, f32 ramp_orien)
     return ramp_drop_xyz;
 }
 
-vec3 inverse_coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
-{
-    // get inverse transfer
-    mat3 inverse_r_matrix = transpose(rotation_matrix);
-    vec3 inverse_tv = inverse_r_matrix * tv * (-1.0f);
-    return (inverse_r_matrix * coord + inverse_tv);
-}
 
 f32 world2robot_rz_transfer_2c349(f32 world_angle, RobotData *robot_data)
 {
@@ -643,6 +656,32 @@ void set_next_ball_tcp(RigidObject* ball, ObjectVariables* next_object_state_v, 
 {
     set_robot_ball_tcp(next_object_state_v->xyz, robot_data, &ball->robot_tcp);
     ball->t_state.xyz = next_object_state_v->xyz;
+}
+
+void find_closest_robot(RobotRig* robot_rig, ObjectVariables* object_state, int* closest_robot_id, f32* closest_dist)
+{
+    std::vector<f32> dist2robots;
+    for (int i=0; i < robot_rig->num_robots; i++) {
+        vec2 robot_loc = {robot_rig->robots[i].robot_loc.x, robot_rig->robots[i].robot_loc.y};
+        vec2 object_loc = {object_state->xyz.x, object_state->xyz.y};
+        print_vec(object_loc);
+        printf("\n");
+        dist2robots.push_back(l2_norm_squared(object_loc - robot_loc));
+        std::cout << dist2robots[i] << std::endl;
+    }
+    
+    int robot_idx = 0; 
+    f32 distance_squared = dist2robots[0];
+
+    for (int i=1; i < robot_rig->num_robots; i++) {
+        if (distance_squared > dist2robots[i]) {
+            robot_idx = i;
+            distance_squared = dist2robots[i];
+        }
+    }
+    
+    *closest_robot_id = robot_idx;
+    *closest_dist = sqrt(distance_squared);
 }
 
 void mj_objects_to_initial_pose(RigidObject *object, mj_context *mj_c, bool zero_qvel)

@@ -55,6 +55,20 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                 my_logger->info("trial name: " + trial->name);
                 my_logger->info("ball height: {:03.2f}; {:03.2f}; {:03.2f}", trial->balls[0].xyz.z, trial->balls[1].xyz.z, trial->balls[2].xyz.z);
 
+                if (trial->movable_ball.state == ONARENA) {
+                    // find closest robot
+
+                    // set_next_ball_tcp(&balls[i], &trial->balls[i], &robot_rig->robots[i]);
+                    // {
+                    //     const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+                    //     action = {GrabBall, &balls[i]};
+                    //     robot_rig->robots[i].queue->push(action);
+                    //     action = {GiveBall, &balls[i]};
+                    //     robot_rig->robots[i].queue->push(action);
+                    //     g_robot_state[i] = RobotBusy;
+                    // }
+                }
+
                 for (int i = 0; i < 3; i++) {
                     // container
                     ObjectVariables* current_state_v = &containers[i].t_state; // current ramp state

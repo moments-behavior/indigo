@@ -84,7 +84,7 @@ int main(int argc, const char **argv)
     load_robot_configs(robot_rig, "config/2c349_robots2");
 
     Curriculum *curriculum = new Curriculum;
-    generate_container_task(curriculum);
+    generate_movable_box_task(curriculum);
 
     bool show_debug_window = false;
     bool robot_offline = false;
@@ -147,8 +147,8 @@ int main(int argc, const char **argv)
                 //Server has sent us a new packet
                 case ENET_EVENT_TYPE_RECEIVE:
                     {
-                        printf ("\n A packet of length %zu was received on channel %u.\n",
-                                evnt.packet -> dataLength, evnt.channelID);
+                        // printf ("\n A packet of length %zu was received on channel %u.\n",
+                        //         evnt.packet -> dataLength, evnt.channelID);
 
                         uint8_t* buffer_pointer = evnt.packet->data;
                         auto server_control = FetchGame::GetServer(buffer_pointer);
@@ -165,22 +165,20 @@ int main(int argc, const char **argv)
                         
                         if (server_control->signal_type() == FetchGame::SignalType_INDIGO_ARUCO) {
                             auto enet_rigid_object = server_control->rigid_object();
-                            std::cout << "Mocap: " << enet_rigid_object->position()->x() << ", "  << enet_rigid_object->position()->y() << ", " << enet_rigid_object->position()->z() << "," << "at angle (degrees):" << enet_rigid_object->orientation() << std::endl;
-                            ObjectVariables mocap_cube_state;
-                            mocap_cube_state.state = ONARENA;
-                            mocap_cube_state.xyz.x = enet_rigid_object->position()->x();
-                            mocap_cube_state.xyz.y = enet_rigid_object->position()->y();
-                            mocap_cube_state.xyz.z = enet_rigid_object->position()->z();
-                            mocap_cube_state.rz = enet_rigid_object->orientation();
+                            // std::cout << "Mocap: " << enet_rigid_object->position()->x() << ", "  << enet_rigid_object->position()->y() << ", " << enet_rigid_object->position()->z() << "," << "at angle (degrees):" << enet_rigid_object->orientation() << std::endl;
+                            robot_rig->mocap_cube.t_state.state = ONARENA;
+                            robot_rig->mocap_cube.t_state.xyz.x = enet_rigid_object->position()->x();
+                            robot_rig->mocap_cube.t_state.xyz.y = enet_rigid_object->position()->y();
+                            robot_rig->mocap_cube.t_state.xyz.z = enet_rigid_object->position()->z();
+                            robot_rig->mocap_cube.t_state.rz = enet_rigid_object->orientation();
 
                             mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
                             vec3 rig2mujoco_tv = {0, 0, 0};
-                            vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, mocap_cube_state.xyz);
+                            vec3 mujoco_ramp_loc = coordinate_transfer(rig2mujoco_r, rig2mujoco_tv, robot_rig->mocap_cube.t_state.xyz);
                             mj_c.d->mocap_pos[0] = mujoco_ramp_loc.x / 1000;
                             mj_c.d->mocap_pos[1] = mujoco_ramp_loc.y / 1000;
                             mjtNum z_axis[3] = {0, 0, 1};
-                            mju_axisAngle2Quat(mj_c.d->mocap_quat, z_axis, mocap_cube_state.rz - 3.14159);
-
+                            mju_axisAngle2Quat(mj_c.d->mocap_quat, z_axis, robot_rig->mocap_cube.t_state.rz - 3.14159);
 
                             // ramp_object.pos.x  = enet_ramp->position()->x()
                             // ramp_object.pos.y  = enet_ramp->position()->y();
@@ -896,6 +894,15 @@ int main(int argc, const char **argv)
         {
             ImGui::Begin("Experiment");
 
+            if (ImGui::Button("Update Movable Object")) {
+                memcpy(&robot_rig->movable_cube.t_state, &robot_rig->mocap_cube.t_state, sizeof(robot_rig->movable_cube.t_state));
+                mj_object_type_update(&robot_rig->movable_cube, &robot_rig->movable_cube.t_state, &mj_c);
+                int closest_robot_idx;
+                f32 closest_dist;
+                find_closest_robot(robot_rig, &robot_rig->movable_cube.t_state, &closest_robot_idx, &closest_dist);
+                std::cout << "cloeset robot: "<< closest_robot_idx << ", " << closest_dist << std::endl;
+            }
+
             if (ImGui::Checkbox("Robot Offline", &robot_offline))
             {
                 for (u32 i = 0; i < robot_rig->num_robots; i++)
@@ -986,7 +993,7 @@ int main(int argc, const char **argv)
             }
 
             if (robot_activate) {
-                ramp_obstacle_task_gui(curriculum, robot_rig, shelter_context, my_logger);
+                movable_box_gui(curriculum, robot_rig, shelter_context, my_logger, mj_c);
             }
             ImGui::End();
         }

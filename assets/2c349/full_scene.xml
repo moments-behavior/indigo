@@ -40,7 +40,11 @@
     </body>
     <geom name="b_platform" type="box" size="0.25 0.20 0.06" pos="-1.350 -0.45 0.065" quat= "0.707 0.0 0.0 -0.707" material="wood"/>
     <geom name="o_platform" type="box" size="0.25 0.20 0.06" pos="-0.40 1.34749302 0.065" material="wood"/>
-    <geom name="g_platform" type="box" size="0.25 0.20 0.06" pos="1.350 -0.45 0.065" quat= "-0.707 0 0 -0.707" material="wood"/>
+    <geom name="g_platform" type="box" size="0.25 0.20 0.06" pos="1.350 -0.45 0.065" quat= "-0.707 0 0 -0.707" material="wood"/> 
+    <body pos="0.2 -0.3 0.42375" euler="0 0 3.14159">  
+      <freejoint name="movable_box"/>
+      <geom type="box" size="0.05 0.05 0.05" rgba="0.8 0.4 0.5 1"/>
+    </body>
     <body mocap="true" name="mocap_box" pos="0.0 0.0 0.42375" euler="0 0 3.14159">
       <geom type="box" size="0.05 0.05 0.05"/>
     </body>
