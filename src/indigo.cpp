@@ -165,7 +165,7 @@ int main(int argc, const char **argv)
                         
                         if (server_control->signal_type() == FetchGame::SignalType_INDIGO_ARUCO) {
                             auto enet_rigid_object = server_control->rigid_object();
-                            // std::cout << "Mocap: " << enet_rigid_object->position()->x() << ", "  << enet_rigid_object->position()->y() << ", " << enet_rigid_object->position()->z() << "," << "at angle (degrees):" << enet_rigid_object->orientation() << std::endl;
+                            std::cout << "Mocap: " << enet_rigid_object->position()->x() << ", "  << enet_rigid_object->position()->y() << ", " << enet_rigid_object->position()->z() << "," << "at angle (degrees):" << enet_rigid_object->orientation() << std::endl;
                             robot_rig->mocap_cube.t_state.state = ONARENA;
                             robot_rig->mocap_cube.t_state.xyz.x = enet_rigid_object->position()->x();
                             robot_rig->mocap_cube.t_state.xyz.y = enet_rigid_object->position()->y();

@@ -30,6 +30,7 @@ enum ActionPrimitives {
     GoAboveArena,
     GrabBall,
     GiveBall,
+    GiveBallFlat,
     DropBall,
     GrabObjectFloor,
     PutObjectFloor,

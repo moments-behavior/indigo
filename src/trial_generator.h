@@ -855,7 +855,7 @@ void generate_movable_box_task(Curriculum* curr)
     one_trial.give_balls[0] = {OFFARENA};
     one_trial.give_balls[1] = {OFFARENA}; 
     one_trial.give_balls[2] = {OFFARENA};
-    one_trial.movable_ball = {ONCUBE, {0, 0, 380}}; // offset to the movable cube
+    one_trial.movable_ball = {ONCUBE, {0, 0, 450}}; // offset to the movable cube
     curr->exp_curr.push_back(one_trial);
     initialize_fields_in_curriculum(curr);
 }

@@ -69,7 +69,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                         const std::lock_guard<std::mutex> lock(g_robot_mutex[closest_robot_idx]);
                         action = {GrabBall, &balls[closest_robot_idx]};
                         robot_rig->robots[closest_robot_idx].queue->push(action);
-                        action = {GiveBall, &balls[closest_robot_idx]};
+                        action = {GiveBallFlat, &balls[closest_robot_idx]};
                         robot_rig->robots[closest_robot_idx].queue->push(action);
                         g_robot_state[closest_robot_idx] = RobotBusy;
                     }

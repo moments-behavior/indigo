@@ -232,6 +232,11 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                     give_ball(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, above_arena_tcp[robot_idx], robot_speed, robot_acc);
                     break;
                 }
+                case GiveBallFlat:
+                {
+                    give_ball_flat(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, above_arena_tcp[robot_idx], robot_speed, robot_acc);
+                    break;
+                }
                 case DropBall:
                 {
                     drop_ball(&robot_control, &gripper, &robot->control_state, message.object->current_robot_tcp, above_arena_j[robot_idx], out_of_camera_low_j[robot_idx], robot_speed, robot_acc);
