@@ -64,11 +64,12 @@ Once successfully compiled, the application can be found `./targets/indigo`.
 The first time the program runs, it will create a root folder in the home directory `~/indigo_data`, and 3 sub-directories. `~/indigo_data/curriculum` will store saved curriculum binary files. A daily log is saved to `~/indigo_data/logs` for cross reference. The `~/indigo_data/programs` is mapped to a docker image for offline simulator UR Robots. UR Robot's scripts and installation files will be saved to this folder. Please copy `./programs/*` to folder `~/indigo_data/programs`. An offset of 245mm is used for the Robotiq gripper.
 
 
-
-
 ## Use the program
 To use it with real robots, the program assumes the Universal Robots are in remote mode and are connected through the Internet to the computer box with ip 192.168.20.30, 192.168.20.31, 192.168.20.32. Please refer to the robot manual for instructions. 
 
 
 To use it with offline simulators, please install docker, and run docker commands as in the `start_offline_robots.sh`. The ip for offline robots are 192.168.56.103, 192.168.56.102, 192.168.56.101, which are set when starting docker. One still needs to put the robots in offline mode with a simulator through the virtual tablets.
 
+## Contribute
+
+Please open an issue for bug fix or feature request. If you wish to make changes to the source code, you can fork the repo. To contribute to the project, please create a [pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request).
