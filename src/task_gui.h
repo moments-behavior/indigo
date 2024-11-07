@@ -344,17 +344,35 @@ static void movable_box_gui(Curriculum* curriculum, RobotRig *robot_rig, Shelter
 
         if (curriculum->state == TR_SELECT_TRIAL)
         {
+
             if (ImGui::Button("Repeat")) {
-                curriculum->state = TR_START_NEW; 
+                f32 circle_radius = curriculum->exp_curr[curriculum->which_trial].movable_ball.xyz.x;
+                if (circle_inside_box(robot_rig->movable_cube.t_state.xyz, circle_radius, 450))
+                {
+                    curriculum->state = TR_START_NEW; 
+                } else {
+                    curriculum->state = TR_UPDATE_BELIEF;
+                }
             }
             
             if (ImGui::Button("Next"))
             {
-                curriculum->which_trial++;
-                if (curriculum->which_trial == curriculum->exp_curr.size()) {
-                    curriculum->which_trial = 0;
+                // check if next is reachable, otherwise suggest to move cuda
+                int next_trial_idx = curriculum->which_trial+1;
+                if (next_trial_idx == curriculum->exp_curr.size()) {
+                    next_trial_idx = 0; 
                 }
-                curriculum->state = TR_START_NEW; 
+                f32 circle_radius = curriculum->exp_curr[next_trial_idx].movable_ball.xyz.x;     
+                if (circle_inside_box(robot_rig->movable_cube.t_state.xyz, circle_radius, 450))
+                {
+                    curriculum->which_trial++;
+                    if (curriculum->which_trial == curriculum->exp_curr.size()) {
+                        curriculum->which_trial = 0;
+                    }
+                    curriculum->state = TR_START_NEW; 
+                } else {
+                    curriculum->state = TR_UPDATE_BELIEF;
+                }
             }
         }
     }

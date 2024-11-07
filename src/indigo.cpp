@@ -165,7 +165,7 @@ int main(int argc, const char **argv)
                         
                         if (server_control->signal_type() == FetchGame::SignalType_INDIGO_ARUCO) {
                             auto enet_rigid_object = server_control->rigid_object();
-                            std::cout << "Mocap: " << enet_rigid_object->position()->x() << ", "  << enet_rigid_object->position()->y() << ", " << enet_rigid_object->position()->z() << "," << "at angle (degrees):" << enet_rigid_object->orientation() << std::endl;
+                            // std::cout << "Mocap: " << enet_rigid_object->position()->x() << ", "  << enet_rigid_object->position()->y() << ", " << enet_rigid_object->position()->z() << "," << "at angle (degrees):" << enet_rigid_object->orientation() << std::endl;
                             robot_rig->mocap_cube.t_state.state = ONARENA;
                             robot_rig->mocap_cube.t_state.xyz.x = enet_rigid_object->position()->x();
                             robot_rig->mocap_cube.t_state.xyz.y = enet_rigid_object->position()->y();
@@ -897,10 +897,6 @@ int main(int argc, const char **argv)
             if (ImGui::Button("Update Movable Object")) {
                 memcpy(&robot_rig->movable_cube.t_state, &robot_rig->mocap_cube.t_state, sizeof(robot_rig->movable_cube.t_state));
                 mj_object_type_update(&robot_rig->movable_cube, &robot_rig->movable_cube.t_state, &mj_c);
-                int closest_robot_idx;
-                f32 closest_dist;
-                find_closest_robot(robot_rig, &robot_rig->movable_cube.t_state, &closest_robot_idx, &closest_dist);
-                std::cout << "cloeset robot: "<< closest_robot_idx << ", " << closest_dist << std::endl;
             }
 
             if (ImGui::Checkbox("Robot Offline", &robot_offline))

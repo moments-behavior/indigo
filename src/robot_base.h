@@ -659,12 +659,12 @@ void set_next_ball_tcp(RigidObject* ball, ObjectVariables* next_object_state_v, 
     ball->t_state.xyz = next_object_state_v->xyz;
 }
 
-void find_closest_robot(RobotRig* robot_rig, ObjectVariables* object_state, int* closest_robot_id, f32* closest_dist)
+void find_closest_robot(RobotRig* robot_rig, vec3* xyz, int* closest_robot_id, f32* closest_dist)
 {
     std::vector<f32> dist2robots;
     for (int i=0; i < robot_rig->num_robots; i++) {
         vec2 robot_loc = {robot_rig->robots[i].robot_loc.x, robot_rig->robots[i].robot_loc.y};
-        vec2 object_loc = {object_state->xyz.x, object_state->xyz.y};
+        vec2 object_loc = {xyz->x, xyz->y};
         dist2robots.push_back(l2_norm_squared(object_loc - robot_loc));
         // std::cout << dist2robots[i] << std::endl;
     }
@@ -682,6 +682,37 @@ void find_closest_robot(RobotRig* robot_rig, ObjectVariables* object_state, int*
     *closest_robot_id = robot_idx;
     *closest_dist = sqrt(distance_squared);
 }
+
+
+bool circle_inside_box(vec3 circle_center, f32 radius, f32 box_half_size)
+{
+    // make sure it is on the table
+    if (!(circle_center.x < box_half_size && 
+        circle_center.x > -box_half_size && 
+        circle_center.y < box_half_size &&
+        circle_center.y > -box_half_size)) {
+            return false;
+        }
+    
+    if (box_half_size - circle_center.x < radius) {
+        return false;
+    } 
+
+    if (circle_center.x + box_half_size < radius) {
+        return false;
+    }
+
+    if (box_half_size - circle_center.y < radius) {
+        return false;
+    }
+
+    if (circle_center.y + box_half_size < radius) {
+        return false;
+    }
+    return true;
+}
+
+
 
 void mj_objects_to_initial_pose(RigidObject *object, mj_context *mj_c, bool zero_qvel)
 {
