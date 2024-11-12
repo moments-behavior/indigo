@@ -633,6 +633,13 @@ void set_next_container_tcp(RigidObject* container, ObjectVariables* next_ramp_s
     container->t_state.rz = next_ramp_state_v->rz;
 }
 
+void set_next_movablecube_tcp(RigidObject* container, ObjectVariables* next_ramp_state_v, RobotData *robot_data)
+{
+    set_robot_container_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz, robot_data, &container->robot_tcp);
+    container->t_state.xyz = next_ramp_state_v->xyz;
+    container->t_state.rz = next_ramp_state_v->rz;
+}
+
 void set_next_container_ball_tcp(RigidObject* container, RigidObject* ball, ObjectVariables* ball_state_v, RobotData *robot_data) 
 {
     vec3 ball_drop_pos = container->t_state.xyz;
