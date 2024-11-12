@@ -90,7 +90,6 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                         // target_location.z = trial->movable_ball.xyz.z;
                         
                         // move the cube to the center, later can move it anywhere
-                        
                         if (trial->movable_ball.state == ONCUBE) {
                             // find cloeset robot
                             f32 closest_dist;
@@ -98,9 +97,10 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                             std::cout << "cloeset robot: "<< closest_robot_idx << ", " << closest_dist << std::endl;
 
                             ObjectVariables* next_state_v; 
+                            next_state_v->rz = 0.0;
+                            next_state_v->xyz = {0.0, 0.0, 50.0};
 
-
-                            set_next_movablecube_tcp(movable_cube, next_state_v, &robot_rig->robots[closest_robot_idx]);                        
+                            set_next_obstacle_tcp(movable_cube, next_state_v, &robot_rig->robots[closest_robot_idx]);                        
                             {
                                 const std::lock_guard<std::mutex> lock(g_robot_mutex[closest_robot_idx]);                                
                                 action = {ReplaceObject, movable_cube};
