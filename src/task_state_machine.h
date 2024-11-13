@@ -43,6 +43,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
 
     ThreadMessage action;
     int closest_robot_idx;
+    int ball_closest_robot_idx;
     srand(time(NULL));
     
     while(curriculum->activate) 
@@ -65,37 +66,72 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                                     movable_cube->t_state.xyz.y + trial->movable_ball.xyz.y, 
                                     trial->movable_ball.xyz.z};
                     f32 closest_dist;
-                    find_closest_robot(robot_rig, &target_location, &closest_robot_idx, &closest_dist);
-                    std::cout << "cloeset robot: "<< closest_robot_idx << ", " << closest_dist << std::endl;
+                    find_closest_robot(robot_rig, &target_location, &ball_closest_robot_idx, &closest_dist);
+                    std::cout << "cloeset robot: "<< ball_closest_robot_idx << ", " << ball_closest_robot_idx << std::endl;
 
                     ObjectVariables next_ball_on_cube;
                     next_ball_on_cube.xyz = target_location;
-                    set_next_ball_tcp(&balls[closest_robot_idx], &next_ball_on_cube, &robot_rig->robots[closest_robot_idx]);
+                    set_next_ball_tcp(&balls[ball_closest_robot_idx], &next_ball_on_cube, &robot_rig->robots[ball_closest_robot_idx]);
                     {
-                        const std::lock_guard<std::mutex> lock(g_robot_mutex[closest_robot_idx]);
-                        action = {GrabBall, &balls[closest_robot_idx]};
-                        robot_rig->robots[closest_robot_idx].queue->push(action);
-                        action = {GiveBallFlat, &balls[closest_robot_idx]};
-                        robot_rig->robots[closest_robot_idx].queue->push(action);
-                        g_robot_state[closest_robot_idx] = RobotBusy;
+                        const std::lock_guard<std::mutex> lock(g_robot_mutex[ball_closest_robot_idx]);
+                        action = {GrabBall, &balls[ball_closest_robot_idx]};
+                        robot_rig->robots[ball_closest_robot_idx].queue->push(action);
+                        action = {GiveBallFlat, &balls[ball_closest_robot_idx]};
+                        robot_rig->robots[ball_closest_robot_idx].queue->push(action);
+                        g_robot_state[ball_closest_robot_idx] = RobotBusy;
                     }
                 } else if (trial->movable_ball.state == ONARENA) {                    
                     // find cloeset robot to the cube                    
                     f32 closest_dist;
                     find_closest_robot(robot_rig, &movable_cube->t_state.xyz, &closest_robot_idx, &closest_dist);
-                    std::cout << "cloeset robot: "<< closest_robot_idx << ", " << closest_dist << std::endl;
-
                     ObjectVariables next_state_v;
-                    next_state_v.xyz = {0, 0, 50};
-                    next_state_v.rz = 0;
+                    next_state_v.xyz = {0, 0, movable_cube->t_state.xyz.z};
+                    next_state_v.rz = movable_cube->t_state.rz;
+                    bool object_has_moved = object_moved(&movable_cube->t_state, &next_state_v, 3.0f, 0.06);
+                    std::cout << movable_cube->t_state.rz << std::endl;
+                    std::cout << next_state_v.rz << std::endl;
+
+
+                    std::cout << "object has moved:" << object_has_moved << std::endl; 
 
                     set_next_movablecube_tcp(movable_cube, &next_state_v, &robot_rig->robots[closest_robot_idx]);                        
+
+
+                    find_closest_robot(robot_rig, &trial->movable_ball.xyz, &ball_closest_robot_idx, &closest_dist);
+                    // find closest robot
+                    set_next_ball_tcp(&balls[ball_closest_robot_idx], &trial->movable_ball, &robot_rig->robots[ball_closest_robot_idx]);
+
+                    if (ball_closest_robot_idx == closest_robot_idx)
                     {
                         const std::lock_guard<std::mutex> lock(g_robot_mutex[closest_robot_idx]);                                
-                        action = {ReplaceObjectVision, movable_cube};
+                        if (object_has_moved) {
+                            action = {ReplaceObjectVision, movable_cube};
+                            robot_rig->robots[closest_robot_idx].queue->push(action);
+                        }
+                        action = {GrabBall, &balls[closest_robot_idx]};
+                        robot_rig->robots[closest_robot_idx].queue->push(action);
+                        action = {GiveBallFlat, &balls[closest_robot_idx]};
                         robot_rig->robots[closest_robot_idx].queue->push(action);
                         g_robot_state[closest_robot_idx] = RobotBusy;
-                    }   
+                    } else {
+
+                        if (object_has_moved)
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[closest_robot_idx]);                                
+                            action = {ReplaceObjectVision, movable_cube};
+                            robot_rig->robots[closest_robot_idx].queue->push(action);
+                            g_robot_state[closest_robot_idx] = RobotBusy;
+                        }
+
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[ball_closest_robot_idx]);                                
+                            action = {GrabBall, &balls[ball_closest_robot_idx]};
+                            robot_rig->robots[ball_closest_robot_idx].queue->push(action);
+                            action = {GiveBallFlat, &balls[ball_closest_robot_idx]};
+                            robot_rig->robots[ball_closest_robot_idx].queue->push(action);
+                            g_robot_state[ball_closest_robot_idx] = RobotBusy;
+                        }
+                    }
                 }
 
                 for (int i = 0; i < 3; i++) {
@@ -134,7 +170,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                         }
                     } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
                         // routine for removing ball, and then put onto new location
-                        if (object_moved(current_state_v, next_state_v)) {
+                        if (object_moved(current_state_v, next_state_v, 1e-3, 1e-3)) {
                             // replace object
                             set_next_container_tcp(&containers[i], next_state_v, &robot_rig->robots[i]);
                             set_next_container_ball_tcp(&containers[i], &balls[i], &trial->balls[i], &robot_rig->robots[i]);
@@ -225,7 +261,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                             g_robot_state[i] = RobotBusy;
                         }
                     } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
-                        if (object_moved(current_state_v, next_state_v)) {
+                        if (object_moved(current_state_v, next_state_v, 1e-3, 1e-3)) {
                             // replace object
                             set_next_ramp_tcp(&ramps[i], next_state_v, &robot_rig->robots[i]);                        
                             set_next_ramp_ball_tcp(&ramps[i], &balls[i], &trial->balls[i], &robot_rig->robots[i]);
@@ -323,7 +359,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                             g_robot_state[i] = RobotBusy;
                         }
                     } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
-                        if (object_moved(current_state_v, next_state_v)) {
+                        if (object_moved(current_state_v, next_state_v, 1e-3, 1e-3)) {
                             // replace object
                             set_next_obstacle_tcp(&obstacles[i], next_state_v, &robot_rig->robots[i]);                        
                             {
@@ -371,12 +407,12 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                     }
                 }
 
-                if (trial->movable_ball.state == ONCUBE) {
+                if (trial->movable_ball.state == ONCUBE || trial->movable_ball.state == ONARENA) {
                     {
-                        const std::lock_guard<std::mutex> lock(g_robot_mutex[closest_robot_idx]);
-                        action = {DropBall, &balls[closest_robot_idx]};
-                        robot_rig->robots[closest_robot_idx].queue->push(action);
-                        g_robot_state[closest_robot_idx] = RobotBusy;
+                        const std::lock_guard<std::mutex> lock(g_robot_mutex[ball_closest_robot_idx]);
+                        action = {DropBall, &balls[ball_closest_robot_idx]};
+                        robot_rig->robots[ball_closest_robot_idx].queue->push(action);
+                        g_robot_state[ball_closest_robot_idx] = RobotBusy;
                     }  
                 }
 

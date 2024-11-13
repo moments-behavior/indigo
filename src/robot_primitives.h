@@ -618,9 +618,9 @@ void replace_object_vision(RTDEControlInterface *robot_control, RobotGripper *gr
 
     PathPoint p1 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
     PathPoint p2 = {pick_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
-    // PathPoint p3 = {pick_tcp2, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p3 = {pick_tcp2, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
 
-    std::vector<PathPoint> path0_pts = {p1, p2}; //, p3};
+    std::vector<PathPoint> path0_pts = {p1, p2, p3};
     Path path0 = create_a_path(path0_pts);
 
     if (!control_state->stop)
@@ -628,59 +628,51 @@ void replace_object_vision(RTDEControlInterface *robot_control, RobotGripper *gr
         move_path_async(robot_control, control_state, path0);
     }
 
-    // // grabbing
-    // if (!control_state->stop)
-    // {
-    //     gripper->close_async(control_state);
-    // }
+    // grabbing
+    if (!control_state->stop)
+    {
+        gripper->close_async(control_state);
+    }
 
-    // // put ramp in new location
-    // double pick_tcp_path_zero_orien[6];
-    // pick_tcp_path_zero_orien[0] = pick_tcp2[0];
-    // pick_tcp_path_zero_orien[1] = pick_tcp2[1];
-    // pick_tcp_path_zero_orien[2] = pick_tcp2[2] + 0.08;
-    // pick_tcp_path_zero_orien[3] = 0;
-    // pick_tcp_path_zero_orien[4] = -3.1415415898433214;
-    // pick_tcp_path_zero_orien[5] = 0;
+    // new location
+    double place_tcp2[6];
+    memcpy(place_tcp2, pick_tcp2, 6 * sizeof(double));
+    place_tcp2[0] = robot_tcp->pos.x;
+    place_tcp2[1] = robot_tcp->pos.y;
+    memcpy(current_ramp_tcp, place_tcp2, 6 * sizeof(double));
 
-    // // new location
-    // double place_tcp2[6];
-    // tcp_from(robot_control, place_tcp2, pick_tcp_path_zero_orien, &robot_tcp->pos, &robot_tcp->rz);
-    // memcpy(current_ramp_tcp, place_tcp2, 6 * sizeof(double));
+    double place_tcp[6];
+    memcpy(place_tcp, place_tcp2, 6 * sizeof(double));
+    place_tcp[2] = pick_tcp[2];
 
-    // double place_tcp[6];
-    // memcpy(place_tcp, place_tcp2, 6 * sizeof(double));
-    // place_tcp[2] = pick_tcp_path_zero_orien[2];
+    PathPoint p5 = {place_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p6 = {place_tcp2, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
 
-    // PathPoint p4 = {pick_tcp_path_zero_orien, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
-    // PathPoint p5 = {place_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
-    // PathPoint p6 = {place_tcp2, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    std::vector<PathPoint> path1_pts = {p5, p6};
+    Path path1 = create_a_path(path1_pts);
 
-    // std::vector<PathPoint> path1_pts = {p4, p5, p6};
-    // Path path1 = create_a_path(path1_pts);
+    if (!control_state->stop)
+    {
+        move_path_async(robot_control, control_state, path1);
+    }
 
-    // if (!control_state->stop)
-    // {
-    //     move_path_async(robot_control, control_state, path1);
-    // }
+    if (!control_state->stop)
+    {
+        gripper->open_sync(control_state, gripper_width);
+    }
 
-    // if (!control_state->stop)
-    // {
-    //     gripper->open_sync(control_state, gripper_width);
-    // }
+    // get out of the way
+    PathPoint p7 = {place_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p8 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    // PathPoint p9 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
 
-    // // get out of the way
-    // PathPoint p7 = {place_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
-    // PathPoint p8 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
-    // // PathPoint p9 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    std::vector<PathPoint> path2_pts = {p7, p8};
+    Path path2 = create_a_path(path2_pts);
 
-    // std::vector<PathPoint> path2_pts = {p7, p8};
-    // Path path2 = create_a_path(path2_pts);
-
-    // if (!control_state->stop)
-    // {
-    //     move_path_async(robot_control, control_state, path2);
-    // }
+    if (!control_state->stop)
+    {
+        move_path_async(robot_control, control_state, path2);
+    }
 }
 
 

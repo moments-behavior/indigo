@@ -81,7 +81,7 @@ int main(int argc, const char **argv)
     
     RobotRig *robot_rig = (RobotRig *)malloc(sizeof(robot_rig));
     initialize_robot_rig_2c349(robot_rig);
-    load_robot_configs(robot_rig, "config/2c349_robots2");
+    load_robot_configs(robot_rig, "config/2c349_robots3");
 
     Curriculum *curriculum = new Curriculum;
     generate_movable_box_task(curriculum);

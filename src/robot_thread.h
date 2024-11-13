@@ -158,8 +158,8 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
 }
 
 
-bool object_moved(ObjectVariables* current_state_v, ObjectVariables* next_state_v) {
-    if (is_close(current_state_v->xyz, next_state_v->xyz) && fabs(current_state_v->rz - next_state_v->rz) < 1e-5) {
+bool object_moved(ObjectVariables* current_state_v, ObjectVariables* next_state_v, f32 thresh, f32 rz_thresh) {
+    if (is_close(current_state_v->xyz, next_state_v->xyz, thresh) && fabs(current_state_v->rz - next_state_v->rz) < rz_thresh) {
         return false;
     } else {
         return true;

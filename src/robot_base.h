@@ -568,6 +568,7 @@ void set_robot_obstacle_tcp(vec3 pos, f32 rz, RobotData *robot_data, RobotTCP *r
 }
 
 
+
 void set_robot_ball_tcp(vec3 pos, RobotData *robot_data, RobotTCP *robot_tcp)
 {
     // ignore orientation for now
@@ -621,6 +622,21 @@ vec3 get_container_grab_pos_from_center(vec3 object_xyz, f32 container_angle)
     return ramp_grab_xyz;
 }
 
+vec3 get_movablecube_grab_pos_from_center(vec3 object_xyz, f32 container_angle)
+{
+    mat3 ramp_rotation_matrix = get_object_rotation_matrix(container_angle);
+    vec3 marker_to_grap = {0.0f, 0.0f, -50.0f};
+    vec3 ramp_grab_xyz = object_xyz + ramp_rotation_matrix * marker_to_grap;
+    return ramp_grab_xyz;
+}
+
+void set_robot_movablecube_tcp(vec3 pos, f32 rz, RobotData *robot_data, RobotTCP *robot_tcp)
+{
+    vec3 movablecube_grab_pos = get_movablecube_grab_pos_from_center(pos, rz);
+    robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, movablecube_grab_pos) / 1000.0f;
+    robot_tcp->rz = world2robot_rz_transfer_2c349(rz, robot_data);
+}
+
 void set_robot_container_tcp(vec3 container_pos, f32 container_rz, RobotData *robot_data, RobotTCP *robot_tcp)
 {
     vec3 container_grab_pos = get_container_grab_pos_from_center(container_pos, container_rz);
@@ -635,6 +651,13 @@ void set_next_container_tcp(RigidObject* container, ObjectVariables* next_ramp_s
     container->t_state.rz = next_ramp_state_v->rz;
 }
 
+void set_next_movablecube_tcp(RigidObject* obstacle, ObjectVariables* next_object_state_v, RobotData *robot_data)
+{
+    set_robot_movablecube_tcp(obstacle->t_state.xyz, obstacle->t_state.rz, robot_data, obstacle->robot_tcp_curr);
+    set_robot_movablecube_tcp(next_object_state_v->xyz, next_object_state_v->rz, robot_data, &obstacle->robot_tcp);
+    obstacle->t_state.xyz = next_object_state_v->xyz;
+    obstacle->t_state.rz = next_object_state_v->rz;
+}
 
 void set_next_container_ball_tcp(RigidObject* container, RigidObject* ball, ObjectVariables* ball_state_v, RobotData *robot_data) 
 {
@@ -656,13 +679,6 @@ void set_next_obstacle_tcp(RigidObject* obstacle, ObjectVariables* next_object_s
     obstacle->t_state.rz = next_object_state_v->rz;
 }
 
-void set_next_movablecube_tcp(RigidObject* obstacle, ObjectVariables* next_object_state_v, RobotData *robot_data)
-{
-    set_robot_obstacle_tcp(obstacle->t_state.xyz, obstacle->t_state.rz, robot_data, obstacle->robot_tcp_curr);
-    set_robot_obstacle_tcp(next_object_state_v->xyz, next_object_state_v->rz, robot_data, &obstacle->robot_tcp);
-    obstacle->t_state.xyz = next_object_state_v->xyz;
-    obstacle->t_state.rz = next_object_state_v->rz;
-}
 
 void set_next_ball_tcp(RigidObject* ball, ObjectVariables* next_object_state_v, RobotData *robot_data)
 {
@@ -695,7 +711,7 @@ void find_closest_robot(RobotRig* robot_rig, vec3* xyz, int* closest_robot_id, f
 }
 
 
-bool circle_inside_box(vec3 circle_center, f32 radius, f32 box_half_size)
+bool inside_box(vec3 circle_center, f32 box_half_size)
 {
     // make sure it is on the table
     if (!(circle_center.x < box_half_size && 
@@ -704,22 +720,6 @@ bool circle_inside_box(vec3 circle_center, f32 radius, f32 box_half_size)
         circle_center.y > -box_half_size)) {
             return false;
         }
-    
-    if (box_half_size - circle_center.x < radius) {
-        return false;
-    } 
-
-    if (circle_center.x + box_half_size < radius) {
-        return false;
-    }
-
-    if (box_half_size - circle_center.y < radius) {
-        return false;
-    }
-
-    if (circle_center.y + box_half_size < radius) {
-        return false;
-    }
     return true;
 }
 

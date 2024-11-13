@@ -347,7 +347,7 @@ static void movable_box_gui(Curriculum* curriculum, RobotRig *robot_rig, Shelter
 
             if (ImGui::Button("Repeat")) {
                 f32 circle_radius = curriculum->exp_curr[curriculum->which_trial].movable_ball.xyz.x;
-                if (circle_inside_box(robot_rig->movable_cube.t_state.xyz, circle_radius, 450))
+                if (inside_box(robot_rig->movable_cube.t_state.xyz, 450))
                 {
                     curriculum->state = TR_START_NEW; 
                 } else {
@@ -362,8 +362,7 @@ static void movable_box_gui(Curriculum* curriculum, RobotRig *robot_rig, Shelter
                 if (next_trial_idx == curriculum->exp_curr.size()) {
                     next_trial_idx = 0; 
                 }
-                f32 circle_radius = curriculum->exp_curr[next_trial_idx].movable_ball.xyz.x;     
-                if (circle_inside_box(robot_rig->movable_cube.t_state.xyz, circle_radius, 450))
+                if (inside_box(robot_rig->movable_cube.t_state.xyz, 450))
                 {
                     curriculum->which_trial++;
                     if (curriculum->which_trial == curriculum->exp_curr.size()) {
