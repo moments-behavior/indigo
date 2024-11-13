@@ -643,7 +643,7 @@ void replace_object_vision(RTDEControlInterface *robot_control, RobotGripper *gr
 
     double place_tcp[6];
     memcpy(place_tcp, place_tcp2, 6 * sizeof(double));
-    place_tcp[2] = pick_tcp[2];
+    place_tcp[2] = place_tcp[2] + 0.03;
 
     PathPoint p5 = {place_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
     PathPoint p6 = {place_tcp2, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
