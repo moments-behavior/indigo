@@ -839,7 +839,7 @@ void generate_movable_box_task(Curriculum* curr)
     curr->name = "movable_box";
     
     Trial one_trial;
-    one_trial.name = "offset0";
+    one_trial.name = "mocap_offset0";
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {OFFARENA};
     one_trial.ramps[2] = {OFFARENA};
@@ -859,7 +859,7 @@ void generate_movable_box_task(Curriculum* curr)
     curr->exp_curr.push_back(one_trial);
 
 
-    one_trial.name = "offset200";
+    one_trial.name = "center";
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {OFFARENA};
     one_trial.ramps[2] = {OFFARENA};
@@ -875,27 +875,7 @@ void generate_movable_box_task(Curriculum* curr)
     one_trial.give_balls[0] = {OFFARENA};
     one_trial.give_balls[1] = {OFFARENA}; 
     one_trial.give_balls[2] = {OFFARENA};
-    one_trial.movable_ball = {ONCUBE, {200, 1, 450}}; // offset to the movable cube, only using x axis of xy
-    curr->exp_curr.push_back(one_trial);
-
-
-    one_trial.name = "offset400";
-    one_trial.ramps[0] = {OFFARENA};
-    one_trial.ramps[1] = {OFFARENA};
-    one_trial.ramps[2] = {OFFARENA};
-    one_trial.obstacles[0] = {OFFARENA};
-    one_trial.obstacles[1] = {OFFARENA};
-    one_trial.obstacles[2] = {OFFARENA};
-    one_trial.containers[0] = {OFFARENA};
-    one_trial.containers[1] = {OFFARENA};
-    one_trial.containers[2] = {OFFARENA};
-    one_trial.balls[0] = {OFFARENA};
-    one_trial.balls[1] = {OFFARENA}; 
-    one_trial.balls[2] = {OFFARENA};
-    one_trial.give_balls[0] = {OFFARENA};
-    one_trial.give_balls[1] = {OFFARENA}; 
-    one_trial.give_balls[2] = {OFFARENA};
-    one_trial.movable_ball = {ONCUBE, {400, 1, 450}}; // offset to the movable cube, only using x axis of xy
+    one_trial.movable_ball = {ONARENA, {0, 100, 450}};
     curr->exp_curr.push_back(one_trial);
 
     initialize_fields_in_curriculum(curr);

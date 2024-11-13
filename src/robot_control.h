@@ -42,7 +42,8 @@ enum ActionPrimitives {
     EmptyContainer,
     UpdateObjectTcp,
     GetPose,
-    GoHome
+    GoHome,
+    ReplaceObjectVision
 };
 
 

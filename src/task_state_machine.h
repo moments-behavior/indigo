@@ -61,57 +61,41 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                 if (trial->movable_ball.state == ONCUBE) {
                     // find closest robot
                     vec3 target_location;
-                    if (trial->movable_ball.xyz.x == 0 && trial->movable_ball.xyz.y == 0) {
-                        target_location ={movable_cube->t_state.xyz.x, movable_cube->t_state.xyz.y, trial->movable_ball.xyz.z};
+                    target_location ={movable_cube->t_state.xyz.x + trial->movable_ball.xyz.x, 
+                                    movable_cube->t_state.xyz.y + trial->movable_ball.xyz.y, 
+                                    trial->movable_ball.xyz.z};
+                    f32 closest_dist;
+                    find_closest_robot(robot_rig, &target_location, &closest_robot_idx, &closest_dist);
+                    std::cout << "cloeset robot: "<< closest_robot_idx << ", " << closest_dist << std::endl;
 
-                        f32 closest_dist;
-                        find_closest_robot(robot_rig, &target_location, &closest_robot_idx, &closest_dist);
-                        std::cout << "cloeset robot: "<< closest_robot_idx << ", " << closest_dist << std::endl;
-
-                        ObjectVariables next_ball_on_cube;
-                        next_ball_on_cube.xyz = target_location;
-                        set_next_ball_tcp(&balls[closest_robot_idx], &next_ball_on_cube, &robot_rig->robots[closest_robot_idx]);
-                        {
-                            const std::lock_guard<std::mutex> lock(g_robot_mutex[closest_robot_idx]);
-                            action = {GrabBall, &balls[closest_robot_idx]};
-                            robot_rig->robots[closest_robot_idx].queue->push(action);
-                            action = {GiveBallFlat, &balls[closest_robot_idx]};
-                            robot_rig->robots[closest_robot_idx].queue->push(action);
-                            g_robot_state[closest_robot_idx] = RobotBusy;
-                        }
-
-                    } else {
-                        // // random sample on the circle
-                        // // Generate a random angle between 0 and 2*PI
-                        // f32 angle = (f32)std::rand() / RAND_MAX * 2 * M_PI;
-                        // // Calculate the coordinates of the random point on the circle
-                        // target_location.x = robot_rig->movable_cube.t_state.xyz.x + trial->movable_ball.xyz.x * cos(angle);
-                        // target_location.y = robot_rig->movable_cube.t_state.xyz.y + trial->movable_ball.xyz.x * sin(angle);
-                        // target_location.z = trial->movable_ball.xyz.z;
-                        
-                        // move the cube to the center, later can move it anywhere
-                        if (trial->movable_ball.state == ONCUBE) {
-                            // find cloeset robot
-                            f32 closest_dist;
-                            find_closest_robot(robot_rig, &target_location, &closest_robot_idx, &closest_dist);
-                            std::cout << "cloeset robot: "<< closest_robot_idx << ", " << closest_dist << std::endl;
-
-                            ObjectVariables* next_state_v; 
-                            next_state_v->rz = 0.0;
-                            next_state_v->xyz = {0.0, 0.0, 50.0};
-
-                            set_next_obstacle_tcp(movable_cube, next_state_v, &robot_rig->robots[closest_robot_idx]);                        
-                            {
-                                const std::lock_guard<std::mutex> lock(g_robot_mutex[closest_robot_idx]);                                
-                                action = {ReplaceObject, movable_cube};
-                                robot_rig->robots[closest_robot_idx].queue->push(action);
-                                g_robot_state[closest_robot_idx] = RobotBusy;
-                            }
-                        }
-
+                    ObjectVariables next_ball_on_cube;
+                    next_ball_on_cube.xyz = target_location;
+                    set_next_ball_tcp(&balls[closest_robot_idx], &next_ball_on_cube, &robot_rig->robots[closest_robot_idx]);
+                    {
+                        const std::lock_guard<std::mutex> lock(g_robot_mutex[closest_robot_idx]);
+                        action = {GrabBall, &balls[closest_robot_idx]};
+                        robot_rig->robots[closest_robot_idx].queue->push(action);
+                        action = {GiveBallFlat, &balls[closest_robot_idx]};
+                        robot_rig->robots[closest_robot_idx].queue->push(action);
+                        g_robot_state[closest_robot_idx] = RobotBusy;
                     }
-                    
+                } else if (trial->movable_ball.state == ONARENA) {                    
+                    // find cloeset robot to the cube                    
+                    f32 closest_dist;
+                    find_closest_robot(robot_rig, &movable_cube->t_state.xyz, &closest_robot_idx, &closest_dist);
+                    std::cout << "cloeset robot: "<< closest_robot_idx << ", " << closest_dist << std::endl;
 
+                    ObjectVariables next_state_v;
+                    next_state_v.xyz = {0, 0, 50};
+                    next_state_v.rz = 0;
+
+                    set_next_movablecube_tcp(movable_cube, &next_state_v, &robot_rig->robots[closest_robot_idx]);                        
+                    {
+                        const std::lock_guard<std::mutex> lock(g_robot_mutex[closest_robot_idx]);                                
+                        action = {ReplaceObjectVision, movable_cube};
+                        robot_rig->robots[closest_robot_idx].queue->push(action);
+                        g_robot_state[closest_robot_idx] = RobotBusy;
+                    }   
                 }
 
                 for (int i = 0; i < 3; i++) {

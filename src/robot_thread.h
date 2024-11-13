@@ -85,8 +85,8 @@ static double empty_container_1_tcp[3][6] = {
 
 static double ball_to_dispenser_tcp[6] = {0.0, -0.01206919,  0.05445303, 0.0, 0.0, 0.0};
 
-static f32 robot_speed = 1.5;
-static f32 robot_acc = 1.5; 
+static f32 robot_speed = 1.4;
+static f32 robot_acc = 1.4; 
 
 enum ArmRobotState {
     RobotIdle,
@@ -152,6 +152,9 @@ void initialize_scene_objects(RobotRig* robot_rig, mj_context* mj_c)
     int movable_cute_offset = get_object_mj_offset(mj_c, "movable_box");
     int qpos_offset = (movable_cute_offset - ramp_offset) * 7 + ramp_offset;
     initialize_mujoco_object(&robot_rig->movable_cube, mj_c, 0, qpos_offset, false);
+
+    robot_rig->movable_cube.robot_tcp_curr = new RobotTCP;
+    robot_rig->movable_cube.gripper_grab_width = 140;
 }
 
 
@@ -276,6 +279,12 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                     replace_object(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->current_robot_tcp, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
                     message.object->t_state.state = ONARENA;
                     break;
+                }
+                case ReplaceObjectVision:
+                {
+                    replace_object_vision(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->robot_tcp_curr, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
+                    message.object->t_state.state = ONARENA;
+                    break; 
                 }
                 case ReplaceObjectThenHome:
                 {

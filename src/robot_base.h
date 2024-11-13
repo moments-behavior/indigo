@@ -20,12 +20,13 @@ struct RobotTCP
 
 enum ObjectState
 {
-    OFFARENA=0,
-    ONARENA=1,
-    ONRAMP=2,
-    ONRAMPFAKE=3, // for distractor ramp ball
-    ONCONTAINER=4,
-    ONCUBE=5
+    OFFARENA,
+    ONARENA,
+    ONRAMP,
+    ONRAMPFAKE, // for distractor ramp ball
+    ONCONTAINER,
+    ONCUBE,
+    MOCAP
 };
 
 struct ObjectVariables
@@ -45,6 +46,7 @@ struct RigidObject
     double initial_robot_tcp[6]; // actionalble initial tcp
     int gripper_grab_width;
     RobotTCP robot_tcp;          // future tcp in robot reference system
+    RobotTCP* robot_tcp_curr;
     double current_robot_tcp[6]; // actionable tcp
 };
 
@@ -649,6 +651,14 @@ void set_next_ramp_ball_tcp(RigidObject* ramp, RigidObject* ball, ObjectVariable
 
 void set_next_obstacle_tcp(RigidObject* obstacle, ObjectVariables* next_object_state_v, RobotData *robot_data)
 {
+    set_robot_obstacle_tcp(next_object_state_v->xyz, next_object_state_v->rz, robot_data, &obstacle->robot_tcp);
+    obstacle->t_state.xyz = next_object_state_v->xyz;
+    obstacle->t_state.rz = next_object_state_v->rz;
+}
+
+void set_next_movablecube_tcp(RigidObject* obstacle, ObjectVariables* next_object_state_v, RobotData *robot_data)
+{
+    set_robot_obstacle_tcp(obstacle->t_state.xyz, obstacle->t_state.rz, robot_data, obstacle->robot_tcp_curr);
     set_robot_obstacle_tcp(next_object_state_v->xyz, next_object_state_v->rz, robot_data, &obstacle->robot_tcp);
     obstacle->t_state.xyz = next_object_state_v->xyz;
     obstacle->t_state.rz = next_object_state_v->rz;
