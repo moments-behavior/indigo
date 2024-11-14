@@ -43,7 +43,8 @@ enum ActionPrimitives {
     UpdateObjectTcp,
     GetPose,
     GoHome,
-    ReplaceObjectVision
+    ReplaceObjectVision,
+    ReplaceObjectVisionThenHome
 };
 
 

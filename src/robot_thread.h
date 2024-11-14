@@ -85,8 +85,8 @@ static double empty_container_1_tcp[3][6] = {
 
 static double ball_to_dispenser_tcp[6] = {0.0, -0.01206919,  0.05445303, 0.0, 0.0, 0.0};
 
-static f32 robot_speed = 1.4;
-static f32 robot_acc = 1.4; 
+static f32 robot_speed = 1.2;
+static f32 robot_acc = 1.2; 
 
 enum ArmRobotState {
     RobotIdle,
@@ -283,6 +283,12 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 case ReplaceObjectVision:
                 {
                     replace_object_vision(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->robot_tcp_curr, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
+                    message.object->t_state.state = ONARENA;
+                    break; 
+                }
+                case ReplaceObjectVisionThenHome:
+                {
+                    replace_object_vision_then_home(&robot_control, &gripper, &robot->control_state, &message.object->robot_tcp, message.object->robot_tcp_curr, out_of_camera_low_j[robot_idx], above_arena_j[robot_idx], above_arena_tcp[robot_idx], robot_speed, robot_acc, message.object->gripper_grab_width);
                     message.object->t_state.state = ONARENA;
                     break; 
                 }

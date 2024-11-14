@@ -118,7 +118,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                         if (object_has_moved)
                         {
                             const std::lock_guard<std::mutex> lock(g_robot_mutex[closest_robot_idx]);                                
-                            action = {ReplaceObjectVision, movable_cube};
+                            action = {ReplaceObjectVisionThenHome, movable_cube};
                             robot_rig->robots[closest_robot_idx].queue->push(action);
                             g_robot_state[closest_robot_idx] = RobotBusy;
                         }
