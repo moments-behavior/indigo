@@ -164,7 +164,7 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
 
 
 
-static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, std::shared_ptr<spdlog::logger> my_logger) 
+static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, std::shared_ptr<spdlog::logger> my_logger, mj_context* mj_c) 
 {
     for (int i=0; i<3; i++) {
         ImGui::Text("%d", robot_rig->ball_counter[i]); ImGui::SameLine();
@@ -230,6 +230,19 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             {
                 curriculum->state = TR_BALL_DROP;
             }
+        }
+
+        if (curriculum->state == TR_SIMULATE_BALL)
+        {
+            for (int i = 0; i < 3; i++) {
+                if (curriculum->exp_curr[curriculum->which_trial].balls[i].state == ONRAMP) {
+                    mj_ball_update(&robot_rig->balls[i], 
+                                &curriculum->exp_curr[curriculum->which_trial].ramps[i], 
+                                &curriculum->exp_curr[curriculum->which_trial].balls[i], 
+                                mj_c);
+                }
+            }
+            curriculum->state = TR_WAIT_RAT_FETCH;
         }
 
         if (curriculum->state == TR_WAIT_RAT_FETCH)

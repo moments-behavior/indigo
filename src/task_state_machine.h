@@ -258,7 +258,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                         g_robot_state[i] = RobotBusy;
                     }
                 }
-                curriculum->state = TR_WAIT_RAT_FETCH;
+                curriculum->state = TR_SIMULATE_BALL;
                 break;
             }
             case TR_GIVE_BALL:

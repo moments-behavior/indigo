@@ -967,7 +967,7 @@ int main(int argc, const char **argv)
             }
 
             if (robot_activate) {
-                ramp_obstacle_task_gui(curriculum, robot_rig, shelter_context, my_logger);
+                ramp_obstacle_task_gui(curriculum, robot_rig, shelter_context, my_logger, &mj_c);
             }
             ImGui::End();
         }
