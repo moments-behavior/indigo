@@ -7,3 +7,5 @@ MUJOCO_LOG.TXT
 MJMODEL.TXT
 MUJOCO_LOG.TXT
 logs/
+.idea/
+cmake-build-debug/

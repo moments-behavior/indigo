@@ -49,7 +49,7 @@ int main(int argc, const char **argv)
     std::string input_folder = file_dialog.GetPwd();
     std::string curr_name;
 
-    ENetPeer *orange_connection = NULL;
+    ENetPeer *orange_connection = nullptr;
     EnetContext client;
     if (enet_initialize(&client, 0, 2))
     {
@@ -59,7 +59,7 @@ int main(int argc, const char **argv)
         .offline = false,
         .network_on = false,
         .entry_open = true,
-        .peer = NULL
+        .peer = nullptr
     };
 
     JoystickState* joystick_state = new JoystickState;
@@ -456,7 +456,7 @@ int main(int argc, const char **argv)
             }
 
             ImGui::SameLine();
-            if (ImGui::Button("Save")) 
+            if (ImGui::Button("Save"))
             {
                 save_curriculum(curriculum, builder, curr_name);
             }
@@ -1218,7 +1218,7 @@ int main(int argc, const char **argv)
                 if (ImGui::Button("Get pose"))
                 {
                     ThreadMessage action;
-                    action = {GetPose, NULL};
+                    action = {GetPose, nullptr};
                     robot_rig->robots[i].queue->push(action);
                 }
 
