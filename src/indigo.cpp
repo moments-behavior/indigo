@@ -1187,6 +1187,20 @@ int main(int argc, const char **argv)
                     robot_rig->robots[i].queue->push(action);
                 }
 
+                if (ImGui::Button("Grab board"))
+                {
+                    ThreadMessage action;
+                    action = {GrabBoard, NULL};
+                    robot_rig->robots[i].queue->push(action);
+                }
+
+                if (ImGui::Button("Board movement"))
+                {
+                    ThreadMessage action;
+                    action = {BoardMovement, NULL};
+                    robot_rig->robots[i].queue->push(action);
+                }
+
                 // if (ImGui::Button("Place ramp at"))
                 // {
                 //     ThreadMessage action;

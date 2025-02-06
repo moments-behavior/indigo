@@ -176,7 +176,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                     break;
                 case GoHome:
                 {
-                    go_home(&robot_control, &robot_receive, &robot->control_state, out_of_camera_low_j[robot_idx], robot_speed, robot_acc);
+                    go_home(&robot_control, &robot_receive, &robot->control_state, out_of_camera_low_j[robot_idx], 0.5, 0.5);
                     break;
                 }
                 case GrabBall:
@@ -187,6 +187,16 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                         grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_far[robot_idx], above_arena_j[robot_idx], robot_speed, robot_acc);
                     }
                     robot_rig->ball_counter[robot_idx]++;
+                    break;
+                }
+                case GrabBoard:
+                {
+                    grab_board(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], 0.5, 0.5);
+                    break;
+                }
+                case BoardMovement:
+                {
+                    board_movement(&robot_control, &gripper, &robot->control_state, 0.5, 0.5);
                     break;
                 }
                 case GiveBall:
