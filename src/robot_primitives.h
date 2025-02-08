@@ -4,6 +4,7 @@
 #include "robot_control.h"
 #include "robot_gripper.h"
 #include "robot_base.h"
+#include "global.h"
 
 void tcp_from(RTDEControlInterface *robot_control, double *to_tcp, double *from_tcp, vec3 *xyz, f32 *rz, bool skip_z = false)
 {
@@ -103,7 +104,10 @@ void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper, 
         {
             move_path_async(robot_control, control_state, path0);
         }
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+        calib_state = CalibPoseReached;
+        while (calib_state!=CalibNextPose) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
     }
 }
 
