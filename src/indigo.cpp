@@ -161,6 +161,9 @@ int main(int argc, const char **argv)
                                     curriculum->state = TR_BALL_DROP;
                                 }
                             }
+                        } else if (server_control->signal_type() == FetchGame::SignalType_CalibrationNextPose) {
+                            std::cout << "calib next pose" << std::endl;
+                            calib_state = CalibNextPose;
                         }
                         // auto enet_scene = FetchGame::GetScene(buffer_pointer);
                         // auto enet_ramp = enet_scene->ramp();
@@ -873,6 +876,13 @@ int main(int argc, const char **argv)
             ImGui::End();
         }
 
+        {
+            if (calib_state == CalibPoseReached) {
+                std::cout << "Calibration state: " << calib_state << std::endl;
+                indigo_send_calib_pose_reached(&client, builder, orange_connection);
+                calib_state = CalibWaitNext;
+            }
+        }
 
         {
             ImGui::Begin("Experiment");

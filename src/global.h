@@ -7,6 +7,7 @@
 // Calibration state enumeration
 enum CalibState {
     CalibIdle,
+    CalibWaitNext,
     CalibNextPose,
     CalibPoseReached
 };
