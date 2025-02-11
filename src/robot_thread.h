@@ -120,7 +120,12 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case BoardMovement:
                 {
-                    board_movement(&robot_control, &gripper, &robot->control_state, 0.5, 0.5);
+                    if (robot_idx == 0) {
+                        board_movement(&robot_control, &gripper, &robot->control_state, bumblebee_calibration, 25, 0.5, 0.5);
+                    } else if (robot_idx == 2) {
+                        board_movement(&robot_control, &gripper, &robot->control_state, grimlock_calibration, 26, 0.5, 0.5);
+                    }
+
                     break;
                 }
                 case GiveBall:
