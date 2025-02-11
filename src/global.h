@@ -9,8 +9,21 @@ enum CalibState {
     CalibIdle,
     CalibWaitNext,
     CalibNextPose,
-    CalibPoseReached
+    CalibPoseReached,
+    CalibDone
 };
+
+inline const char * const *enum_names_calib_state() {
+    static const char * const names[6] = {
+        "Idle",
+        "WaitNext",
+        "NextPose",
+        "PoseReached",
+        "Done",
+        nullptr
+      };
+    return names;
+}
 
 // Atomic calibration state (now using CalibState instead of int)
 extern std::atomic<CalibState> calib_state;
@@ -42,5 +55,5 @@ extern double obstacle_floor_tcp[3][6];
 extern double ball_tcp_close[3][6];
 extern double ball_tcp_far[3][6];
 extern double ball_to_dispenser_tcp[6];
-
+extern double grab_board_j[3][6];
 #endif // GLOBAL_H

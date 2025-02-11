@@ -59,7 +59,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
 {   
     RobotData* robot = &robot_rig->robots[robot_idx];
     
-    const char* work_ip;
+    std::string work_ip;
     if (robot->control_state.offline_mode) {
         work_ip = robot->offline_ip;
     } else {
@@ -115,7 +115,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case GrabBoard:
                 {
-                    grab_board(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], 0.5, 0.5);
+                    grab_board(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], grab_board_j[robot_idx], 0.5, 0.5);
                     break;
                 }
                 case BoardMovement:

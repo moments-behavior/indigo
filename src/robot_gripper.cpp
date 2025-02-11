@@ -7,7 +7,7 @@ int RobotGripper::gripper_unnormalized(f32 x)
     return y;
 }
 
-RobotGripper::RobotGripper(const char* ip, int port_num, bool verbose, double* mujoco_actuator, double* mujoco_actuator_velocity, bool offline_mode): m_offline_mode(offline_mode), virtual_gripper(mujoco_actuator), virtual_gripper_velocity(mujoco_actuator_velocity)
+RobotGripper::RobotGripper(std::string ip, int port_num, bool verbose, double* mujoco_actuator, double* mujoco_actuator_velocity, bool offline_mode): m_offline_mode(offline_mode), virtual_gripper(mujoco_actuator), virtual_gripper_velocity(mujoco_actuator_velocity)
 {
     if (m_offline_mode) {
         this->open_pos = 140.0f;

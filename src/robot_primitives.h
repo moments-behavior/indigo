@@ -49,15 +49,13 @@ void sync_virtual_robot_thread(RTDEReceiveInterface *robot_receive, RobotGripper
 }
 
 void grab_board(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
-               double *out_of_camera_j_low, f32 robot_speed, f32 robot_acc)
+               double *out_of_camera_j_low, double *grab_board_j, f32 robot_speed, f32 robot_acc)
 {
     if (!control_state->stop)
     {
         gripper->open_sync(control_state, 140);
     }
     PathPoint p1 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
-
-    double grab_board_j[6] = {-2.217353169118063, -1.8389040432372035, -1.4014010429382324, -2.886891027490133, -0.30264360109438115, -3.2656615416156214};
     PathPoint p2 = {grab_board_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
 
     std::vector<PathPoint> path0_pts = {p1, p2};
@@ -109,6 +107,7 @@ void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper, 
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     }
+    calib_state = CalibDone;
 }
 
 

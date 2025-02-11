@@ -61,9 +61,9 @@ struct ShelterContext
 
 struct RobotData
 {
-    char *name;
-    char *ip;
-    char *offline_ip;
+    std::string name;
+    std::string ip;
+    std::string offline_ip;
     mat3 rotation_matrix;
     vec3 tvec;
     ControlState control_state;
@@ -75,7 +75,7 @@ struct RobotData
 struct RobotRig
 {
     u32 num_robots;
-    RobotData *robots;
+    RobotData robots[3];
     RigidObject ramps[3];
     RigidObject obstacles[3];
     RigidObject balls[3];    
@@ -187,16 +187,12 @@ vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
     return (rotation_matrix * coord + tv);
 }
 
-void initialize_robot(RobotData *robot, const char *name, const char *ip, const char *offline_ip)
+
+void initialize_robot(RobotData *robot, std::string name, std::string ip, std::string offline_ip)
 {
-    robot->name = (char *)malloc(32 * sizeof(char));
-    strncpy(robot->name, name, 32);
-
-    robot->ip = (char *)malloc(64 * sizeof(char));
-    strncpy(robot->ip, ip, 64);
-
-    robot->offline_ip = (char *)malloc(64 * sizeof(char));
-    strncpy(robot->offline_ip, offline_ip, 64);
+    robot->name = name;
+    robot->ip = ip;
+    robot->offline_ip = offline_ip;
 
     robot->control_state.activate = false;
     robot->control_state.offline_mode = false;
@@ -208,7 +204,6 @@ void initialize_robot(RobotData *robot, const char *name, const char *ip, const 
 void initialize_robot_rig_2c349(RobotRig *robot_rig)
 {
     robot_rig->num_robots = 3;
-    robot_rig->robots = (RobotData *)malloc(sizeof(RobotData) * robot_rig->num_robots);
     initialize_robot(&robot_rig->robots[0], "bumblebee", "192.168.20.30", "192.168.56.101");
     initialize_robot(&robot_rig->robots[1], "optimus", "192.168.20.31", "192.168.56.102");
     initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.20.32", "192.168.56.103");
@@ -515,15 +510,15 @@ vec3 inverse_coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
 
 f32 world2robot_rz_transfer_2c349(f32 world_angle, RobotData *robot_data)
 {
-    if (strcmp(robot_data->name, "optimus") == 0)
+    if (robot_data->name == "optimus")
     {
         return -world_angle;
     }
-    else if (strcmp(robot_data->name, "grimlock") == 0)
+    else if (robot_data->name == "grimlock")
     {
         return -world_angle - M_PI_2;
     }
-    else if (strcmp(robot_data->name, "bumblebee") == 0)
+    else if (robot_data->name == "bumblebee")
     {
         return M_PI_2 - world_angle;
     }
