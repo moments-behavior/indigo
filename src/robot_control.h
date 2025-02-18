@@ -40,7 +40,9 @@ enum ActionPrimitives {
     ReplaceObjectThenHome,
     UpdateObjectTcp,
     GetPose,
-    GoHome
+    GoHome,
+    GrabBoard,
+    BoardMovement,
 };
 
 

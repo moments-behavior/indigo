@@ -38,6 +38,7 @@ set(SOURCES
     src/robot_gripper.cpp
     src/robot_control.cpp
     src/utility.cpp
+    src/global.cpp
     include/glad/gl.cpp
 )
 

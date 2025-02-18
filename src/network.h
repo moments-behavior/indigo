@@ -105,19 +105,20 @@ void service_network(EnetContext* enet_context, float dt, std::function<void(con
     }
 }
 
-
-void indigo_send_bringup_message(EnetContext* enet_context, flatbuffers::FlatBufferBuilder* builder, ENetPeer *server_connection)
+void indigo_send_message(EnetContext* enet_context, flatbuffers::FlatBufferBuilder* builder,
+                         ENetPeer* server_connection, FetchGame::SignalType signal_type)
 {
-    char hostname[100];
-    gethostname(hostname, 100);
     builder->Clear();
     FetchGame::ServerBuilder server_builder(*builder);
-    server_builder.add_signal_type(FetchGame::SignalType_INDIGO);
+    server_builder.add_signal_type(signal_type);
     auto server_fb = server_builder.Finish();
     builder->Finish(server_fb);
-    uint8_t *server_buffer = builder->GetBufferPointer();
+
+    uint8_t* server_buffer = builder->GetBufferPointer();
     int server_buf_size = builder->GetSize();
     ENetPacket* enet_packet = enet_packet_create(server_buffer, server_buf_size, 0);
+
     enet_peer_send(server_connection, 0, enet_packet);
 }
+
 #endif

@@ -79,7 +79,7 @@ int main(int argc, const char **argv)
     render_initialize_target(window);
     FrameBuffer sceneBuffer(win_width, win_height);
     
-    RobotRig *robot_rig = (RobotRig *)malloc(sizeof(robot_rig));
+    RobotRig *robot_rig = new RobotRig;
     initialize_robot_rig_2c349(robot_rig);
     load_robot_configs(robot_rig, "config/2c349_robots2");
 
@@ -134,7 +134,7 @@ int main(int argc, const char **argv)
                         if (evnt.peer == orange_connection)
                         {
                             printf("Network: Successfully connected to Orange! \n");
-                            indigo_send_bringup_message(&client, builder, orange_connection);
+                            indigo_send_message(&client, builder, orange_connection, FetchGame::SignalType_INDIGO);
                         }
                         if (evnt.peer == shelter_context.peer)
                         {
@@ -161,6 +161,9 @@ int main(int argc, const char **argv)
                                     curriculum->state = TR_BALL_DROP;
                                 }
                             }
+                        } else if (server_control->signal_type() == FetchGame::SignalType_CalibrationNextPose) {
+                            std::cout << "calib next pose" << std::endl;
+                            calib_state = CalibNextPose;
                         }
                         // auto enet_scene = FetchGame::GetScene(buffer_pointer);
                         // auto enet_ramp = enet_scene->ramp();
@@ -328,6 +331,16 @@ int main(int argc, const char **argv)
                     sprintf(temp_string, "Not connected");
                 }
                 ImGui::TextUnformatted(temp_string);
+
+                ImGui::TableNextRow();
+                ImGui::TableNextColumn();
+                ImGui::Text("Calibration");
+                ImGui::TableNextColumn();
+                if (orange_connected) {
+                    ImGui::Text("%s", enum_names_calib_state()[calib_state]);
+                } else {
+                    ImGui::Text("%s", "Not connected");
+                }
 
                 ImGui::EndTable();
 
@@ -873,6 +886,15 @@ int main(int argc, const char **argv)
             ImGui::End();
         }
 
+        if (orange_connection != nullptr) {
+            if (calib_state == CalibPoseReached) {
+                indigo_send_message(&client, builder, orange_connection, FetchGame::SignalType_CalibrationPoseReached);
+                calib_state = CalibWaitNext;
+            } else if (calib_state == CalibDone) {
+                indigo_send_message(&client, builder, orange_connection, FetchGame::SignalType_CalibrationDone);
+                calib_state = CalibIdle;
+            }
+        }
 
         {
             ImGui::Begin("Experiment");
@@ -1057,12 +1079,36 @@ int main(int argc, const char **argv)
             }
         }
 
+        if (robot_rig->robots[0].control_state.activate) {
+            if (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_LB)
+            {
+                ThreadMessage action;
+                action = {CloseGripper, NULL};
+                robot_rig->robots[0].queue->push(action);
+
+                joystick_state->evt_queued = false;
+                joystick_state->btn_id = JS_BTN_NULL;
+            }
+        }
+
+        if (robot_rig->robots[2].control_state.activate) {
+            if (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_RB)
+            {
+                ThreadMessage action;
+                action = {CloseGripper, NULL};
+                robot_rig->robots[2].queue->push(action);
+
+                joystick_state->evt_queued = false;
+                joystick_state->btn_id = JS_BTN_NULL;
+            }
+        }
+
 
         if (show_debug_window)
         {
             for (int i = 0; i < robot_rig->num_robots; i++)
             {
-                ImGui::Begin(robot_rig->robots[i].name);
+                ImGui::Begin(robot_rig->robots[i].name.c_str());
 
                 ImGui::Checkbox("Offline", &robot_rig->robots[i].control_state.offline_mode);
                 if (ImGui::Button(robot_rig->robots[i].control_state.activate ? "Deactivate" : "Activate"))
@@ -1185,6 +1231,22 @@ int main(int argc, const char **argv)
                     ThreadMessage action;
                     action = {GrabObjectFloor, &robot_rig->obstacles[i]};
                     robot_rig->robots[i].queue->push(action);
+                }
+
+                if (ImGui::Button("Grab board"))
+                {
+                    ThreadMessage action;
+                    action = {GrabBoard, NULL};
+                    robot_rig->robots[i].queue->push(action);
+                }
+
+                if (orange_connection != nullptr) {
+                    if (ImGui::Button("Start calibration"))
+                    {
+                        ThreadMessage action;
+                        action = {BoardMovement, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                    }
                 }
 
                 // if (ImGui::Button("Place ramp at"))

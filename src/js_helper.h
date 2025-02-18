@@ -17,6 +17,8 @@
 #define JS_BTN_B                1
 #define JS_BTN_X                2
 #define JS_BTN_Y                3
+#define JS_BTN_LB               4
+#define JS_BTN_RB               5
 
 struct JoystickState {
     bool is_enabled = false;
@@ -84,6 +86,14 @@ void poll_joystick(JoystickState* js)
                 case JS_BTN_Y:
                     js->btn_id = JS_BTN_Y;
                     break;
+
+                case JS_BTN_LB:
+                    js->btn_id = JS_BTN_LB;
+                    break;
+
+                case JS_BTN_RB:
+                    js->btn_id = JS_BTN_RB;
+                break;
 
                 default:
                     js->btn_id = JS_BTN_NULL;

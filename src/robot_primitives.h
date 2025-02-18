@@ -4,6 +4,7 @@
 #include "robot_control.h"
 #include "robot_gripper.h"
 #include "robot_base.h"
+#include "global.h"
 
 void tcp_from(RTDEControlInterface *robot_control, double *to_tcp, double *from_tcp, vec3 *xyz, f32 *rz, bool skip_z = false)
 {
@@ -46,6 +47,45 @@ void sync_virtual_robot_thread(RTDEReceiveInterface *robot_receive, RobotGripper
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
 }
+
+void grab_board(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
+               double *out_of_camera_j_low, double *grab_board_j, f32 robot_speed, f32 robot_acc)
+{
+    if (!control_state->stop)
+    {
+        gripper->open_sync(control_state, 140);
+    }
+    PathPoint p1 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p2 = {grab_board_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+
+    std::vector<PathPoint> path0_pts = {p1, p2};
+    Path path0 = create_a_path(path0_pts);
+
+    if (!control_state->stop)
+    {
+        move_path_async(robot_control, control_state, path0);
+    }
+}
+
+void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
+    double (*robot_stop_locations_j)[6], int rows, f32 robot_speed, f32 robot_acc) {
+
+    for (int i = 0; i < rows; i++) {
+        PathPoint p1 = {robot_stop_locations_j[i], PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+        std::vector<PathPoint> path0_pts = {p1};
+        Path path0 = create_a_path(path0_pts);
+        if (!control_state->stop)
+        {
+            move_path_async(robot_control, control_state, path0);
+        }
+        calib_state = CalibPoseReached;
+        while (calib_state!=CalibNextPose) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+    }
+    calib_state = CalibDone;
+}
+
 
 void grab_ball(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
                double *out_of_camera_j_low, double *ball_to_dispenser_tcp, double *ball_tcp, double *above_arena_j,

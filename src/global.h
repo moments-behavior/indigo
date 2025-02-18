@@ -1,0 +1,61 @@
+#ifndef GLOBAL_H
+#define GLOBAL_H
+
+#include <atomic>
+#include <mutex>
+
+// Calibration state enumeration
+enum CalibState {
+    CalibIdle,
+    CalibWaitNext,
+    CalibNextPose,
+    CalibPoseReached,
+    CalibDone
+};
+
+inline const char * const *enum_names_calib_state() {
+    static const char * const names[6] = {
+        "Idle",
+        "WaitNext",
+        "NextPose",
+        "PoseReached",
+        "Done",
+        nullptr
+      };
+    return names;
+}
+
+// Atomic calibration state (now using CalibState instead of int)
+extern std::atomic<CalibState> calib_state;
+
+// Arm Robot States
+enum ArmRobotState {
+    RobotIdle,
+    RobotBusy
+};
+
+// Atomic array for robot states
+extern std::atomic<ArmRobotState> g_robot_state[3];
+
+// Mutex array for robot synchronization
+extern std::mutex g_robot_mutex[3];
+
+// Robot speed and acceleration
+extern float robot_speed;
+extern float robot_acc;
+
+// Robot Position Data (Defined in global.cpp)
+extern double above_arena_j[3][6];
+extern double above_arena_tcp[3][6];
+extern double out_of_camera_low_j[3][6];
+extern double out_of_camera_low_tcp[3][6];
+extern double above_ramp_high_j[3][6];
+extern double ramp_floor_tcp[3][6];
+extern double obstacle_floor_tcp[3][6];
+extern double ball_tcp_close[3][6];
+extern double ball_tcp_far[3][6];
+extern double ball_to_dispenser_tcp[6];
+extern double grab_board_j[3][6];
+extern double grimlock_calibration[26][6];
+extern double bumblebee_calibration[25][6];
+#endif // GLOBAL_H
