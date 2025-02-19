@@ -102,7 +102,7 @@ int main(int argc, const char **argv)
     char* temp_string = (char*) malloc(64);
 
     mj_context mj_c;
-    initialize_mujoco_data(&mj_c, "assets/2c349/full_scene.xml");
+    initialize_mujoco_data(&mj_c, "mujoco_rig_twin/assets/2c349/full_scene.xml");
 
     sceneBuffer.Bind();
     set_mujoco_scene(&mj_c);

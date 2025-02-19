@@ -10,3 +10,6 @@
 [submodule "third_party/imgui-filebrowser"]
 	path = third_party/imgui-filebrowser
 	url = https://github.com/AirGuanZ/imgui-filebrowser.git
+[submodule "mujoco_rig_twin"]
+	path = mujoco_rig_twin
+	url = git@github.com:JohnsonLabJanelia/mujoco_rig_twin.git
