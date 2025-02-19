@@ -36,9 +36,7 @@ The repo uses git large file storage for managing mesh objects. Before cloning t
 
 
 ```
-git clone https://github.com/JohnsonLabJanelia/indigo.git
-cd indigo
-git submodule update --init --recursive
+git clone --recursive https://github.com/JohnsonLabJanelia/indigo.git
 ```
 
 
