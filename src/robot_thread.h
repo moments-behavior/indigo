@@ -115,17 +115,22 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case GrabBoard:
                 {
-                    grab_board(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], grab_board_j[robot_idx], 0.5, 0.5);
+                    grab_jet_board(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], grab_jet_board_j[robot_idx], remove_jet_board_j[robot_idx], jet_board_clean_j[robot_idx], jet_board_init_j[robot_idx], 0.8, 0.8);
                     break;
                 }
                 case BoardMovement:
                 {
                     if (robot_idx == 0) {
-                        board_movement(&robot_control, &gripper, &robot->control_state, bumblebee_calibration, 25, 0.5, 0.5);
+                        board_movement(&robot_control, &gripper, &robot->control_state, bumblebee_calibration_tcp, 38, 0.5, 0.5);
                     } else if (robot_idx == 2) {
                         board_movement(&robot_control, &gripper, &robot->control_state, grimlock_calibration, 26, 0.5, 0.5);
                     }
 
+                    break;
+                }
+                case PutBoardBack:
+                {
+                    put_jet_board_back(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], grab_jet_board_j[robot_idx], remove_jet_board_j[robot_idx], jet_board_clean_j[robot_idx], jet_board_init_j[robot_idx], 0.8, 0.8);
                     break;
                 }
                 case GiveBall:

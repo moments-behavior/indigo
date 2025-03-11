@@ -48,30 +48,71 @@ void sync_virtual_robot_thread(RTDEReceiveInterface *robot_receive, RobotGripper
     }
 }
 
-void grab_board(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
-               double *out_of_camera_j_low, double *grab_board_j, f32 robot_speed, f32 robot_acc)
-{
-    if (!control_state->stop)
-    {
+// void grab_board(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
+//                double *out_of_camera_j_low, double *grab_board_j, f32 robot_speed, f32 robot_acc)
+// {
+//     if (!control_state->stop)
+//     {
+//         gripper->open_sync(control_state, 140);
+//     }
+//     PathPoint p1 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+//     PathPoint p2 = {grab_board_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+
+//     std::vector<PathPoint> path0_pts = {p1, p2};
+//     Path path0 = create_a_path(path0_pts);
+
+//     if (!control_state->stop)
+//     {
+//         move_path_async(robot_control, control_state, path0);
+//     }
+// }
+
+void grab_jet_board(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
+               double *out_of_camera_j_low, double *grab_jet_board_j, double *remove_jet_board_j, double* jet_board_clean_j,
+               double *jet_board_init_j, f32 robot_speed, f32 robot_acc) {
+    if (!control_state->stop) {
         gripper->open_sync(control_state, 140);
     }
-    PathPoint p1 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
-    PathPoint p2 = {grab_board_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
 
-    std::vector<PathPoint> path0_pts = {p1, p2};
+    PathPoint p1 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p2 = {remove_jet_board_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p3 = {grab_jet_board_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+
+    std::vector<PathPoint> path0_pts = {p1, p2, p3};
     Path path0 = create_a_path(path0_pts);
 
     if (!control_state->stop)
     {
         move_path_async(robot_control, control_state, path0);
     }
+
+    // close gripper
+    if (!control_state->stop)
+    {
+        gripper->close_async(control_state);
+    }
+
+    PathPoint p4 = {remove_jet_board_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p5 = {jet_board_clean_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p6 = {jet_board_init_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+
+    std::vector<PathPoint> path1_pts = {p4, p5, p6};
+    Path path1 = create_a_path(path1_pts);
+
+    if (!control_state->stop)
+    {
+        move_path_async(robot_control, control_state, path1);
+    }
+    calib_state = CalibWaitNext;
 }
 
+
 void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
-    double (*robot_stop_locations_j)[6], int rows, f32 robot_speed, f32 robot_acc) {
+    double (*robot_stop_locations_tcp)[6], int rows, f32 robot_speed, f32 robot_acc) {
 
     for (int i = 0; i < rows; i++) {
-        PathPoint p1 = {robot_stop_locations_j[i], PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+        std::cout << i  << std::endl;
+        PathPoint p1 = {robot_stop_locations_tcp[i], PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
         std::vector<PathPoint> path0_pts = {p1};
         Path path0 = create_a_path(path0_pts);
         if (!control_state->stop)
@@ -80,10 +121,47 @@ void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper, 
         }
         calib_state = CalibPoseReached;
         while (calib_state!=CalibNextPose) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     }
     calib_state = CalibDone;
+}
+
+
+void put_jet_board_back(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
+               double *out_of_camera_j_low, double *grab_jet_board_j, double *remove_jet_board_j, double* jet_board_clean_j,
+               double *jet_board_init_j, f32 robot_speed, f32 robot_acc) {
+
+    PathPoint p1 = {jet_board_init_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p2 = {jet_board_clean_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p3 = {remove_jet_board_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p4 = {grab_jet_board_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    
+    std::vector<PathPoint> path0_pts = {p1, p2, p3, p4};
+    Path path0 = create_a_path(path0_pts);
+
+    if (!control_state->stop)
+    {
+        move_path_async(robot_control, control_state, path0);
+    }
+
+    // open gripper
+    if (!control_state->stop)
+    {
+        gripper->open_sync(control_state, 140);
+    }
+
+    PathPoint p5 = {remove_jet_board_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p6 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+
+    std::vector<PathPoint> path1_pts = {p5, p6};
+    Path path1 = create_a_path(path1_pts);
+
+    if (!control_state->stop)
+    {
+        move_path_async(robot_control, control_state, path1);
+    }
+    calib_state = CalibIdle;
 }
 
 

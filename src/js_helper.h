@@ -70,6 +70,7 @@ void poll_joystick(JoystickState* js)
 {
     while (read (js->port_fd, &js->evt, sizeof(js->evt)) > 0) {
         if(js->evt_queued == false && js->evt.type == JS_EVENT_BUTTON && js->evt.value == 1) {
+
             switch (js->evt.number) {
                 case JS_BTN_A:
                     js->btn_id = JS_BTN_A;
@@ -93,7 +94,7 @@ void poll_joystick(JoystickState* js)
 
                 case JS_BTN_RB:
                     js->btn_id = JS_BTN_RB;
-                break;
+                    break;
 
                 default:
                     js->btn_id = JS_BTN_NULL;

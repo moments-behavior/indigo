@@ -1012,7 +1012,7 @@ int main(int argc, const char **argv)
                     joystick_state->btn_id = JS_BTN_NULL;                                   
                 }
 
-                if (ImGui::Button("Sound") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_Y))
+                if (ImGui::Button("Sound") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_RB))
                 {
                     my_logger->info("sound cue");
                     ENetPacket *packet = enet_packet_create("sound",
@@ -1092,7 +1092,7 @@ int main(int argc, const char **argv)
         }
 
         if (robot_rig->robots[2].control_state.activate) {
-            if (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_RB)
+            if (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_Y)
             {
                 ThreadMessage action;
                 action = {CloseGripper, NULL};
@@ -1240,13 +1240,22 @@ int main(int argc, const char **argv)
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                if (orange_connection != nullptr) {
-                    if (ImGui::Button("Start calibration"))
-                    {
-                        ThreadMessage action;
-                        action = {BoardMovement, NULL};
-                        robot_rig->robots[i].queue->push(action);
-                    }
+                if (ImGui::Button("Put board back"))
+                {
+                    ThreadMessage action;
+                    action = {PutBoardBack, NULL};
+                    robot_rig->robots[i].queue->push(action);
+                }
+
+                if (calib_state != CalibIdle && ImGui::Button("Start calibration"))
+                {
+                    ThreadMessage action;
+                    action = {BoardMovement, NULL};
+                    robot_rig->robots[i].queue->push(action);
+                }
+                
+                if (ImGui::Button("Calibration next pose")) {
+                    calib_state = CalibNextPose;
                 }
 
                 // if (ImGui::Button("Place ramp at"))
