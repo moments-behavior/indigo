@@ -1152,6 +1152,38 @@ int main(int argc, const char **argv)
                         robot_rig->robots[i].queue->push(action);                    }
                 }
 
+                if (robot_rig->robots[i].control_state.mode == RemoteMode)
+                {
+                    if (ImGui::Button("Start jogging")) {
+                        ThreadMessage action;
+                        action = {StartJogMode, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                    }
+                }
+
+                if (robot_rig->robots[i].control_state.mode == JogMode)
+                {
+                    if (ImGui::Button("Stop jogging")) {
+                        ThreadMessage action;
+                        action = {EndJogMode, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                    }
+
+                    if (ImGui::IsKeyPressed(ImGuiKey_W)) {
+                        ThreadMessage action;
+                        action = {JogUp, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                    }
+
+
+                    if (ImGui::IsKeyPressed(ImGuiKey_S)) {
+                        ThreadMessage action;
+                        action = {JogDown, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                    }
+                } 
+
+
                 if (ImGui::Button("Open gripper"))
                 {
                     ThreadMessage action;

@@ -31,6 +31,10 @@ struct PathPoint {
 enum ActionPrimitives {
     StartTeachMode,
     EndTeachMode,
+    StartJogMode,
+    EndJogMode,
+    JogUp,
+    JogDown,
     OpenGripper,
     CloseGripper,
     StopJ,
