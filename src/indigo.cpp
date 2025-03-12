@@ -1175,14 +1175,37 @@ int main(int argc, const char **argv)
                         robot_rig->robots[i].queue->push(action);
                     }
 
-
                     if (ImGui::IsKeyPressed(ImGuiKey_S)) {
                         ThreadMessage action;
                         action = {JogDown, NULL};
                         robot_rig->robots[i].queue->push(action);
                     }
-                } 
 
+                    if (ImGui::IsKeyPressed(ImGuiKey_A)) {
+                        ThreadMessage action;
+                        action = {JogLeft, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                    }
+
+                    if (ImGui::IsKeyPressed(ImGuiKey_D)) {
+                        ThreadMessage action;
+                        action = {JogRight, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                    }
+
+                    if (ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
+                        ThreadMessage action;
+                        action = {JogOrienUp, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                    }
+
+                    if (ImGui::IsKeyPressed(ImGuiKey_DownArrow)) {
+                        ThreadMessage action;
+                        action = {JogOrienDown, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                    }
+
+                } 
 
                 if (ImGui::Button("Open gripper"))
                 {

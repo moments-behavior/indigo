@@ -76,7 +76,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
     steady_clock::time_point t_start;
 
     while (robot->control_state.activate) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        // std::this_thread::sleep_for(std::chrono::milliseconds(2000));
         while (!robot->queue->empty()) {
             {
                 const std::lock_guard<std::mutex> lock(g_robot_mutex[robot_idx]);
@@ -84,7 +84,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
             }            
             ThreadMessage message = robot->queue->pop();
             t_start = robot_control.initPeriod();
-            
+
             switch (message.action) {
                 case StartTeachMode:
                 {
@@ -121,6 +121,30 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 case JogDown:
                 {
                     speed_vector = {0.0, 0.0, speed_magnitude, 0.0, 0.0, 0.0};
+                    robot_control.jogStart(speed_vector, RTDEControlInterface::FEATURE_TOOL);
+                    break;
+                }
+                case JogLeft:
+                {
+                    speed_vector = {speed_magnitude, 0.0, 0.0, 0.0, 0.0, 0.0};
+                    robot_control.jogStart(speed_vector, RTDEControlInterface::FEATURE_TOOL);
+                    break;
+                }
+                case JogRight:
+                {
+                    speed_vector = {-speed_magnitude, 0.0, 0.0, 0.0, 0.0, 0.0};
+                    robot_control.jogStart(speed_vector, RTDEControlInterface::FEATURE_TOOL);
+                    break;
+                }
+                case JogOrienUp:
+                {
+                    speed_vector = {0.0, 0.0, 0.0, -speed_magnitude, 0.0, 0.0};
+                    robot_control.jogStart(speed_vector, RTDEControlInterface::FEATURE_TOOL);
+                    break;
+                }
+                case JogOrienDown:
+                {
+                    speed_vector = {0.0, 0.0, 0.0, speed_magnitude, 0.0, 0.0};
                     robot_control.jogStart(speed_vector, RTDEControlInterface::FEATURE_TOOL);
                     break;
                 }
@@ -244,8 +268,8 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
             // }
         }
 
+        robot_control.waitPeriod(t_start);
         if (robot->control_state.mode == JogMode) {
-            robot_control.waitPeriod(t_start);
             speed_vector = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
             robot_control.jogStart(speed_vector, RTDEControlInterface::FEATURE_TOOL);
         }
