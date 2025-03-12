@@ -1175,7 +1175,7 @@ int main(int argc, const char **argv)
                         robot_rig->robots[i].queue->push(action);
                     }
 
-                    if (ImGui::IsKeyPressed(ImGuiKey_S)) {
+                    if (ImGui::IsKeyDown(ImGuiKey_S)) {
                         ThreadMessage action;
                         action = {JogDown, NULL};
                         robot_rig->robots[i].queue->push(action);

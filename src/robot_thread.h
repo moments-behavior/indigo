@@ -76,7 +76,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
     steady_clock::time_point t_start;
 
     while (robot->control_state.activate) {
-        // std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+        // std::this_thread::sleep_for(std::chrono::milliseconds(200));
         while (!robot->queue->empty()) {
             {
                 const std::lock_guard<std::mutex> lock(g_robot_mutex[robot_idx]);
