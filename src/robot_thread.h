@@ -80,6 +80,20 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
             }            
             ThreadMessage message = robot->queue->pop();
             switch (message.action) {
+                case StartTeachMode:
+                {
+                    if(robot_control.teachMode()) {
+                        robot->control_state.mode = TeachMode;
+                    }
+                    break;
+                }
+                case EndTeachMode:
+                {
+                    if(robot_control.endTeachMode()) {
+                        robot->control_state.mode = RemoteMode;
+                    }
+                    break;
+                }
                 case OpenGripper:
                 {
                     gripper.move(140);

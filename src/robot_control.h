@@ -12,6 +12,11 @@
 using namespace ur_rtde;
 using namespace std::chrono;
 
+enum RobotMode {
+    TeachMode,
+    RemoteMode,
+    JogMode
+};
 
 struct PathPoint {
     double* pos;
@@ -24,6 +29,8 @@ struct PathPoint {
 
 // TODO, can abstraction be GrabObjectFloor, PutObjectFloor 
 enum ActionPrimitives {
+    StartTeachMode,
+    EndTeachMode,
     OpenGripper,
     CloseGripper,
     StopJ,
@@ -51,7 +58,7 @@ struct ControlState {
     bool activate;
     bool offline_mode;
     bool stop;
-    bool jogging;
+    RobotMode mode;
 };
 
 void print_status(int status);

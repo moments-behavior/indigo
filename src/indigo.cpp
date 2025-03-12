@@ -1135,6 +1135,22 @@ int main(int argc, const char **argv)
                 //         std::cout << joint_position[joint_start_pos + j] << std::endl;
                 //     }
                 // }
+                if (robot_rig->robots[i].control_state.mode == RemoteMode)
+                {
+                    if (ImGui::Button("Start teaching")) {
+                        ThreadMessage action;
+                        action = {StartTeachMode, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                    }
+                }
+
+                if (robot_rig->robots[i].control_state.mode == TeachMode)
+                {
+                    if (ImGui::Button("Stop teaching")) {
+                        ThreadMessage action;
+                        action = {EndTeachMode, NULL};
+                        robot_rig->robots[i].queue->push(action);                    }
+                }
 
                 if (ImGui::Button("Open gripper"))
                 {

@@ -197,7 +197,7 @@ void initialize_robot(RobotData *robot, std::string name, std::string ip, std::s
     robot->control_state.activate = false;
     robot->control_state.offline_mode = false;
     robot->control_state.stop = false;
-    robot->control_state.jogging = false;
+    robot->control_state.mode = RemoteMode;
     robot->sync_virtual_robot = true;
 }
 
