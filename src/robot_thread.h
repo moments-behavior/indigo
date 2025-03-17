@@ -189,9 +189,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case BallMovement:
                 {
-                    if (robot_idx == 0) {
-                        ball_movement(&robot_control, &gripper, &robot->control_state, bumblebee_ball_calibration, 10, 0.5, 0.5);
-                    }
+                    ball_movement(&robot_control, &gripper, &robot->control_state, ball_calibration, 9, 0.5, 0.5);
                     break;
                 }
                 case GrabBoard:
