@@ -106,8 +106,7 @@ void grab_jet_board(RTDEControlInterface *robot_control, RobotGripper *gripper, 
     calib_state = CalibWaitNext;
 }
 
-
-void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
+void ball_movement(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
     double (*robot_stop_locations_tcp)[6], int rows, f32 robot_speed, f32 robot_acc) {
 
     for (int i = 0; i < rows; i++) {
@@ -124,6 +123,29 @@ void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper, 
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     }
+    calib_state = CalibDone;
+}
+
+
+void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper, ControlState *control_state,
+    double (*robot_stop_locations_tcp)[6], int rows, f32 robot_speed, f32 robot_acc) {
+
+    robot_control->setPayload(2.5);
+    for (int i = 0; i < rows; i++) {
+        std::cout << i  << std::endl;
+        PathPoint p1 = {robot_stop_locations_tcp[i], PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+        std::vector<PathPoint> path0_pts = {p1};
+        Path path0 = create_a_path(path0_pts);
+        if (!control_state->stop)
+        {
+            move_path_async(robot_control, control_state, path0);
+        }
+        calib_state = CalibPoseReached;
+        while (calib_state!=CalibNextPose) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+    }
+    robot_control->setPayload(1.23);
     calib_state = CalibDone;
 }
 

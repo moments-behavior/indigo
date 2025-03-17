@@ -60,6 +60,9 @@ extern double grab_jet_board_j[3][6];
 extern double remove_jet_board_j[3][6];
 extern double jet_board_clean_j[3][6];
 extern double jet_board_init_j[3][6];
-extern double grimlock_calibration[26][6];
+extern double grimlock_calibration_tcp[34][6];
 extern double bumblebee_calibration_tcp[38][6];
+extern double bumblebee_ball_calibration[10][6];
+// extern double optimus_ball_calibration[6][6];
+// extern double grimlock_ball_calibration[6][6];
 #endif // GLOBAL_H

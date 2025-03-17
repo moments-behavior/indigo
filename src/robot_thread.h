@@ -174,11 +174,24 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 case GrabBall:
                 {
                     if (robot_rig->ball_counter[robot_idx] < 25) {
-                        grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_close[robot_idx], above_arena_j[robot_idx], robot_speed, robot_acc);
+                        grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_close[robot_idx], above_arena_j[robot_idx], 1.0, 1.0);
                     } else {
-                        grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_far[robot_idx], above_arena_j[robot_idx], robot_speed, robot_acc);
+                        grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_far[robot_idx], above_arena_j[robot_idx], 1.0, 1.0);
                     }
                     robot_rig->ball_counter[robot_idx]++;
+                    break;
+                }
+                case GrabBallCalib:
+                {
+                    grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_close[robot_idx], above_arena_j[robot_idx], 1.0, 1.0);
+                    calib_state = CalibWaitNext;
+                    break;
+                }
+                case BallMovement:
+                {
+                    if (robot_idx == 0) {
+                        ball_movement(&robot_control, &gripper, &robot->control_state, bumblebee_ball_calibration, 10, 0.5, 0.5);
+                    }
                     break;
                 }
                 case GrabBoard:
@@ -191,9 +204,8 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                     if (robot_idx == 0) {
                         board_movement(&robot_control, &gripper, &robot->control_state, bumblebee_calibration_tcp, 38, 0.5, 0.5);
                     } else if (robot_idx == 2) {
-                        board_movement(&robot_control, &gripper, &robot->control_state, grimlock_calibration, 26, 0.5, 0.5);
+                        board_movement(&robot_control, &gripper, &robot->control_state, grimlock_calibration_tcp, 34, 0.5, 0.5);
                     }
-
                     break;
                 }
                 case PutBoardBack:

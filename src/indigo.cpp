@@ -1318,13 +1318,29 @@ int main(int argc, const char **argv)
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                if (calib_state != CalibIdle && ImGui::Button("Start calibration"))
+                if (calib_state != CalibIdle && ImGui::Button("Camera calibration"))
                 {
                     ThreadMessage action;
                     action = {BoardMovement, NULL};
                     robot_rig->robots[i].queue->push(action);
                 }
                 
+
+                if (ImGui::Button("Grab ball calib"))
+                {
+                    ThreadMessage action;
+                    action = {GrabBallCalib, NULL};
+                    robot_rig->robots[i].queue->push(action);
+                }
+
+
+                if (calib_state != CalibIdle && ImGui::Button("Robot calibration"))
+                {
+                    ThreadMessage action;
+                    action = {BallMovement, NULL};
+                    robot_rig->robots[i].queue->push(action);
+                }
+
                 if (ImGui::Button("Calibration next pose")) {
                     calib_state = CalibNextPose;
                 }

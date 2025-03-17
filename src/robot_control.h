@@ -58,7 +58,9 @@ enum ActionPrimitives {
     GoHome,
     GrabBoard,
     BoardMovement,
-    PutBoardBack
+    PutBoardBack,
+    GrabBallCalib,
+    BallMovement
 };
 
 
