@@ -325,7 +325,6 @@
 
 // }
 
-
 void generate_6_ramp_locations(Curriculum* curr)
 {
     curr->name = "6_ramp_locations";
@@ -833,8 +832,6 @@ void generate_6_ramp_locations(Curriculum* curr)
 //     one_trial.balls[2] = {ONRAMP, {0, 0, 95.05}};
 //     curr.push_back(one_trial);
 // }
-
-
 
 void generate_ramp_orientation_locations(Curriculum* curr)
 {

@@ -216,7 +216,7 @@ void grab_ball(RTDEControlInterface *robot_control, RobotGripper *gripper, Contr
     }
 
     PathPoint p4 = {dispenser_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
-    PathPoint p5 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
+    PathPoint p5 = {above_arena_j, PathEntry::MoveL, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
 
     std::vector<PathPoint> path1_pts = {p4, p5};
     Path path1 = create_a_path(path1_pts);
