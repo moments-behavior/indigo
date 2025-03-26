@@ -173,8 +173,12 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case GrabBall:
                 {
-                    if (robot_rig->ball_counter[robot_idx] < 25) {
-                        grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_close[robot_idx], above_arena_j[robot_idx], 1.0, 1.0);
+                    if (robot_idx != 2) {
+                        if (robot_rig->ball_counter[robot_idx] < 25) {
+                            grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_close[robot_idx], above_arena_j[robot_idx], 1.0, 1.0);
+                        } else {
+                            grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_far[robot_idx], above_arena_j[robot_idx], 1.0, 1.0);
+                        }
                     } else {
                         grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_far[robot_idx], above_arena_j[robot_idx], 1.0, 1.0);
                     }

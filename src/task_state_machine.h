@@ -261,6 +261,23 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                 curriculum->state = TR_SIMULATE_BALL;
                 break;
             }
+            case TR_OPEN_GRIPPER:
+            {
+                std::cout << "here" << std::endl;
+                my_logger->info(TrialStateNames[curriculum->state]);
+                Trial* trial = &curriculum->exp_curr[curriculum->which_trial];
+                for (uint i = 0; i<3; i++) {
+                    if (trial->balls[i].state == ONARENA)
+                    {
+                        const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
+                        action = {OpenGripper, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                        g_robot_state[i] = RobotBusy;
+                    }
+                }
+                curriculum->state = TR_WAIT_Robot_Move_Away;
+                break;
+            }
             case TR_GIVE_BALL:
             {
                 my_logger->info(TrialStateNames[curriculum->state]);

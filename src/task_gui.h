@@ -21,8 +21,19 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
         my_logger->info("Reward/CloseDoor/BallDoorToggle");
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
+
         if (!shelter_context.offline)
         {
+            if (curriculum->play_sound) 
+            {
+                {
+                    ENetPacket *packet = enet_packet_create("sound",
+                                                            strlen("sound") + 1,
+                                                            ENET_PACKET_FLAG_RELIABLE);
+                    enet_peer_send(shelter_context.peer, 0, packet);
+                }
+            }
+
             {
                 ENetPacket *packet = enet_packet_create("reward",
                                                         strlen("reward") + 1,
@@ -176,7 +187,10 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             robot_rig->ball_counter[i] = 0;
         }
     }
-    
+
+    ImGui::Checkbox("Training", &curriculum->training);
+    ImGui::Checkbox("Play sound", &curriculum->play_sound);
+
     if (ImGui::Button(curriculum->activate ? "End Session" : "Start New Session"))
     {
         if (!curriculum->activate)
@@ -224,7 +238,24 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             }
         }
 
-        if (curriculum->state == TR_WAIT_BALL_TRIGGER)
+        if (curriculum->training) {
+            if (curriculum->state == TR_WAIT_BALL_TRIGGER) 
+            {
+                if (ImGui::Button("Open Gripper"))
+                {
+                    curriculum->state = TR_OPEN_GRIPPER;
+                }
+            }
+
+            if (curriculum->state == TR_WAIT_Robot_Move_Away) {
+                if (ImGui::Button("Move Away Robot"))
+                {
+                    curriculum->state = TR_BALL_DROP;
+                }
+            }
+        }
+
+        if (curriculum->state == TR_WAIT_BALL_TRIGGER && !curriculum->training)
         {
             if (ImGui::Button("Drop Ball"))
             {

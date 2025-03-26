@@ -114,7 +114,9 @@ enum TrialState
     TR_SIMULATE_BALL,
     TR_WAIT_RAT_FETCH,
     TR_GIVE_BALL,
-    TR_EXIT
+    TR_EXIT,
+    TR_OPEN_GRIPPER,
+    TR_WAIT_Robot_Move_Away
 };
 
 
@@ -136,7 +138,9 @@ static const char * const TrialStateNames[] = {
 
 struct Curriculum
 {
+    bool play_sound = false;
     bool activate = false;
+    bool training = false;
     TrialState state = TR_IDLE;
     int start_from = 0;
     int which_trial = -1;
