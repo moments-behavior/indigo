@@ -87,8 +87,8 @@ int main(int argc, const char **argv)
     generate_ramp_orientation_locations(curriculum);
 
     bool show_debug_window = false;
-    bool robot_offline = false;
     bool robot_activate = false;
+    bool robot_offline = false;
     bool merge_load = false;
 
     flatbuffers::FlatBufferBuilder* builder = new flatbuffers::FlatBufferBuilder(1024);
@@ -112,13 +112,14 @@ int main(int argc, const char **argv)
     mjcb_control = my_controller;
 
     initialize_scene_objects(robot_rig, &mj_c);
+    bool orange_connected = false;
 
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
     f32 last_time = tick();
     f32 current_time = tick();
     my_logger->info("init");
-
+    
     while (!glfwWindowShouldClose(window->render_target))
     {
         // networking
@@ -154,7 +155,7 @@ int main(int argc, const char **argv)
                         auto server_control = FetchGame::GetServer(buffer_pointer);
                         if (server_control->signal_type() == FetchGame::SignalType_INDIGO_TRIAL_TRIGGER) {
                             std::cout << "trigger ball drop" << std::endl;
-                            if (curriculum->activate)
+                            if (curriculum->session_state == SessionRunning)
                             {
                                 if (curriculum->state == TR_WAIT_BALL_TRIGGER)
                                 {
@@ -242,10 +243,11 @@ int main(int argc, const char **argv)
                 ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
             }
 
-            bool orange_connected = false;
             if (orange_connection != nullptr) {
                 if (orange_connection->state == ENET_PEER_STATE_CONNECTED) {
                     orange_connected = true;
+                } else {
+                    orange_connected = false;
                 }
             }
 
@@ -392,7 +394,7 @@ int main(int argc, const char **argv)
                         ImGui::TableSetColumnIndex(0);
 
                         bool style_changed = false;
-                        if (curriculum->activate) {
+                        if (curriculum->session_state==SessionRunning) {
                             if  (i == curriculum->which_trial) {
                                 ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,255,0,255));
                                 style_changed = true;
@@ -603,8 +605,8 @@ int main(int argc, const char **argv)
                     }
                     ImGui::SameLine();
                     if (ImGui::RadioButton("ONARENA", &object_state, ONARENA)) {
-                        interactive_trial.give_balls[ball_selected].state = ONARENA;
-                        interactive_trial.give_balls[ball_selected].xyz = {512, 0, 180};
+                        interactive_trial.balls[ball_selected].state = ONARENA;
+                        interactive_trial.balls[ball_selected].xyz = {512, 0, 180};
                         mj_ball_update(&robot_rig->balls[ball_selected], &interactive_trial.ramps[ball_selected], &interactive_trial.give_balls[ball_selected], &mj_c);
                     }
                     ImGui::EndPopup();
@@ -908,6 +910,7 @@ int main(int argc, const char **argv)
             }
 
             ImGui::Checkbox("Shelter Offline", &shelter_context.offline);
+            
 
             if (ImGui::Button("Hardware Initiation"))
             {
@@ -946,7 +949,6 @@ int main(int argc, const char **argv)
                     }
                 }
 
-                bool orange_connected = false;
                 if (orange_connection != nullptr) {
                     if (orange_connection->state == ENET_PEER_STATE_CONNECTED) {
                         orange_connected = true;
@@ -1304,24 +1306,11 @@ int main(int argc, const char **argv)
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                if (ImGui::Button("Grab board"))
-                {
-                    ThreadMessage action;
-                    action = {GrabBoard, NULL};
-                    robot_rig->robots[i].queue->push(action);
-                }
 
-                if (ImGui::Button("Put board back"))
+                if (orange_connected && calib_state == CalibIdle && ImGui::Button("Camera calibration"))
                 {
                     ThreadMessage action;
-                    action = {PutBoardBack, NULL};
-                    robot_rig->robots[i].queue->push(action);
-                }
-
-                if (calib_state != CalibIdle && ImGui::Button("Camera calibration"))
-                {
-                    ThreadMessage action;
-                    action = {BoardMovement, NULL};
+                    action = {CameraCalibration, NULL};
                     robot_rig->robots[i].queue->push(action);
                 }
                 
@@ -1391,9 +1380,9 @@ int main(int argc, const char **argv)
     my_logger->info("exit");
     my_logger->flush();
 
-    if (curriculum->activate)
+    if (curriculum->session_state==SessionRunning)
     {
-        curriculum->activate = false;
+        curriculum->session_state = SessionIdle;
         curriculum->thread->join();
     }
 

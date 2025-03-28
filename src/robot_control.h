@@ -56,9 +56,7 @@ enum ActionPrimitives {
     UpdateObjectTcp,
     GetPose,
     GoHome,
-    GrabBoard,
-    BoardMovement,
-    PutBoardBack,
+    CameraCalibration,
     GrabBallCalib,
     BallMovement
 };

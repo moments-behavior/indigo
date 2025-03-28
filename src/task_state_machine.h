@@ -40,7 +40,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
 
     ThreadMessage action;
 
-    while(curriculum->activate) 
+    while(curriculum->session_state == SessionRunning) 
     {
         // std::cout << curriculum->state << std::endl;
         switch (curriculum->state) 

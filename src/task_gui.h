@@ -5,12 +5,6 @@
 #include <thread>
 #include "task_state_machine.h"
 
-// state machines for different task
-enum TaskType {
-    ramp_obstacle_task = 0,
-    ball_drop_task = 1,
-    ramp_only_task = 2
-};
 
 static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_context, bool give_ball, std::shared_ptr<spdlog::logger> my_logger)
 {
@@ -191,106 +185,111 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
     ImGui::Checkbox("Training", &curriculum->training);
     ImGui::Checkbox("Play sound", &curriculum->play_sound);
 
-    if (ImGui::Button(curriculum->activate ? "End Session" : "Start New Session"))
-    {
-        if (!curriculum->activate)
+    switch (curriculum->session_state) {
+        case SessionIdle:
         {
-            curriculum->thread = new std::thread(&ramp_obstacle_task_state_machine, curriculum, robot_rig, &shelter_context, my_logger);
-            curriculum->activate = true;
-            curriculum->which_trial = -1;
-            curriculum->start_from = 0;
+            if (ImGui::ColorButton("Loaded today's curriculum?", ImVec4(1.0f, 1.0f, 0.0f, 1.0f))) {
+                curriculum->session_state = CurriculumLoaded;
+            }            
+            break;
         }
-        else
+        case CurriculumLoaded:
         {
-            // end session
-            // put the ramp away
-            curriculum->state = TR_EXIT;
-            curriculum->thread->join();
-            curriculum->activate = false;
-            curriculum->count = 0;
-            curriculum->which_trial = -1;
-            curriculum->start_from = 0;
+            if (ImGui::Button("Start New Session")) {
+                curriculum->thread = new std::thread(&ramp_obstacle_task_state_machine, curriculum, robot_rig, &shelter_context, my_logger);
+                curriculum->which_trial = -1;
+                curriculum->start_from = 0;
+                curriculum->session_state = SessionRunning;
+            }        
+            break;
         }
-    }
-
-    if (curriculum->activate)
-    {
-
-        ImGui::Text("Balls fetched: %d", curriculum->count); 
-
-        if (curriculum->state == TR_IDLE)
+        case SessionRunning:
         {
-            if (ImGui::Button("Start"))
-            {
-                curriculum->state = TR_WAIT_RAT_FETCH;
-            }
+            ImGui::Text("Balls fetched: %d", curriculum->count); 
 
-            if (ImGui::SliderInt("From",&curriculum->start_from,0,curriculum->exp_curr.size()-1)) {
-                curriculum->which_trial = curriculum->start_from-1;
-            }
-        }
-
-        if (curriculum->state == TR_WAIT_OPEN_DOOR) {
-            if (ImGui::Button("Open Door"))
+            if (curriculum->state == TR_IDLE)
             {
-                curriculum->state = TR_OPEN_DOOR;
-                shelter_context.entry_open = true;
-            }
-        }
-
-        if (curriculum->training) {
-            if (curriculum->state == TR_WAIT_BALL_TRIGGER) 
-            {
-                if (ImGui::Button("Open Gripper"))
+                if (ImGui::Button("Start"))
                 {
-                    curriculum->state = TR_OPEN_GRIPPER;
+                    curriculum->state = TR_WAIT_RAT_FETCH;
+                }
+
+                if (ImGui::SliderInt("From",&curriculum->start_from,0,curriculum->exp_curr.size()-1)) {
+                    curriculum->which_trial = curriculum->start_from-1;
                 }
             }
 
-            if (curriculum->state == TR_WAIT_Robot_Move_Away) {
-                if (ImGui::Button("Move Away Robot"))
+            if (curriculum->state == TR_WAIT_OPEN_DOOR) {
+                if (ImGui::Button("Open Door"))
+                {
+                    curriculum->state = TR_OPEN_DOOR;
+                    shelter_context.entry_open = true;
+                }
+            }
+
+            if (curriculum->training) {
+                if (curriculum->state == TR_WAIT_BALL_TRIGGER) 
+                {
+                    if (ImGui::Button("Open Gripper"))
+                    {
+                        curriculum->state = TR_OPEN_GRIPPER;
+                    }
+                }
+
+                if (curriculum->state == TR_WAIT_Robot_Move_Away) {
+                    if (ImGui::Button("Move Away Robot"))
+                    {
+                        curriculum->state = TR_BALL_DROP;
+                    }
+                }
+            }
+
+            if (curriculum->state == TR_WAIT_BALL_TRIGGER && !curriculum->training)
+            {
+                if (ImGui::Button("Drop Ball"))
                 {
                     curriculum->state = TR_BALL_DROP;
                 }
             }
-        }
 
-        if (curriculum->state == TR_WAIT_BALL_TRIGGER && !curriculum->training)
-        {
-            if (ImGui::Button("Drop Ball"))
+            if (curriculum->state == TR_SIMULATE_BALL)
             {
-                curriculum->state = TR_BALL_DROP;
+                for (int i = 0; i < 3; i++) {
+                    if (curriculum->exp_curr[curriculum->which_trial].balls[i].state == ONRAMP) {
+                        mj_ball_update(&robot_rig->balls[i], 
+                                    &curriculum->exp_curr[curriculum->which_trial].ramps[i], 
+                                    &curriculum->exp_curr[curriculum->which_trial].balls[i], 
+                                    mj_c);
+                    }
+                }
+                curriculum->state = TR_WAIT_RAT_FETCH;
             }
-        }
 
-        if (curriculum->state == TR_SIMULATE_BALL)
-        {
-            for (int i = 0; i < 3; i++) {
-                if (curriculum->exp_curr[curriculum->which_trial].balls[i].state == ONRAMP) {
-                    mj_ball_update(&robot_rig->balls[i], 
-                                &curriculum->exp_curr[curriculum->which_trial].ramps[i], 
-                                &curriculum->exp_curr[curriculum->which_trial].balls[i], 
-                                mj_c);
+            if (curriculum->state == TR_WAIT_RAT_FETCH)
+            {
+                fetch_reaction_gui(curriculum, shelter_context, true, my_logger);
+                if (ImGui::Button("Skip")) {
+                    curriculum->state = TR_SELECT_TRIAL;
+                }
+                if (ImGui::ColorButton("End Session", ImVec4(0.0f, 1.0f, 1.0f, 1.0f)))
+                {
+                    curriculum->state = TR_EXIT;
+                    curriculum->thread->join();
+                    curriculum->session_state = SessionIdle;
+                    curriculum->count = 0;
+                    curriculum->which_trial = -1;
+                    curriculum->start_from = 0;
                 }
             }
-            curriculum->state = TR_WAIT_RAT_FETCH;
-        }
 
-        if (curriculum->state == TR_WAIT_RAT_FETCH)
-        {
-            fetch_reaction_gui(curriculum, shelter_context, true, my_logger);
-            if (ImGui::Button("Skip")) {
-                curriculum->state = TR_SELECT_TRIAL;
+            if (curriculum->state == TR_SELECT_TRIAL)
+            {
+                curriculum->which_trial++;
+                if (curriculum->which_trial == curriculum->exp_curr.size()) {
+                    curriculum->which_trial = 0;
+                }
+                curriculum->state = TR_START_NEW; 
             }
-        }
-
-        if (curriculum->state == TR_SELECT_TRIAL)
-        {
-            curriculum->which_trial++;
-            if (curriculum->which_trial == curriculum->exp_curr.size()) {
-                curriculum->which_trial = 0;
-            }
-            curriculum->state = TR_START_NEW; 
         }
     }
 }

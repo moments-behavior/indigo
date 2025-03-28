@@ -136,10 +136,16 @@ static const char * const TrialStateNames[] = {
 };
 
 
+enum SessionState {
+    SessionIdle,
+    CurriculumLoaded,
+    SessionRunning
+};
+
 struct Curriculum
 {
-    bool play_sound = false;
-    bool activate = false;
+    bool play_sound = true;
+    SessionState session_state = SessionIdle;
     bool training = false;
     TrialState state = TR_IDLE;
     int start_from = 0;
@@ -179,7 +185,7 @@ void prepare_application_folders(std::string indigo_root_dir_str)
 void initialize_fields_in_curriculum(Curriculum* curr)
 {
     int num_trials = curr->exp_curr.size();
-    curr->activate = false;
+    curr->session_state = SessionIdle;
     curr->state = TR_IDLE;
     curr->start_from = 0;
     curr->which_trial = -1;
