@@ -231,7 +231,11 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                         std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     }
                 }
-                curriculum->state = TR_OPEN_DOOR;
+                if (curriculum->trail_counter==1) {
+                    curriculum->state = TR_WAIT_OPEN_DOOR;
+                } else {
+                    curriculum->state = TR_OPEN_DOOR;
+                }
                 break;
             }
             case TR_OPEN_DOOR:

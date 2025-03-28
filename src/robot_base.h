@@ -150,6 +150,7 @@ struct Curriculum
     TrialState state = TR_IDLE;
     int start_from = 0;
     int which_trial = -1;
+    int trail_counter= 0;
     int count = 0;
     std::thread *thread;
     std::vector<Trial> exp_curr;

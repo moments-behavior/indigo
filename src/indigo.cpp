@@ -909,7 +909,7 @@ int main(int argc, const char **argv)
                     robot_rig->robots[i].control_state.offline_mode = robot_offline;
                 }
             }
-
+            ImGui::SameLine();
             ImGui::Checkbox("Shelter Offline", &shelter_context.offline);
             
 

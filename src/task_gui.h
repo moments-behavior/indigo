@@ -165,6 +165,63 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
         }
         ImGui::PopStyleColor(1);
     }
+
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0f, 0.7f, 1.0f));
+    if (ImGui::Button("Reward/CloseDoor/BallDoorToggle/EndSession"))
+    {
+        my_logger->info("Reward/CloseDoor/BallDoorToggle/EndSession");
+        // condition for start new trial is to close the door
+        // TODO: make sure get the state from the door using enet
+
+        if (!shelter_context.offline)
+        {
+            if (curriculum->play_sound) 
+            {
+                {
+                    ENetPacket *packet = enet_packet_create("sound",
+                                                            strlen("sound") + 1,
+                                                            ENET_PACKET_FLAG_RELIABLE);
+                    enet_peer_send(shelter_context.peer, 0, packet);
+                }
+            }
+
+            {
+                ENetPacket *packet = enet_packet_create("reward",
+                                                        strlen("reward") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+            }
+
+            if (shelter_context.entry_open)
+            {
+                ENetPacket *packet = enet_packet_create("Close Door",
+                                                        strlen("Close Door") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+                shelter_context.entry_open = false;
+            }
+
+            {
+                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+                                                        strlen("Ball Door Toggle") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+            }
+        }
+
+        if (curriculum->which_trial != -1)
+        {
+            curriculum->count++;
+        }
+                   
+        curriculum->state = TR_EXIT;
+        curriculum->thread->join();
+        curriculum->session_state = SessionIdle;
+        curriculum->which_trial = -1;
+        curriculum->start_from = 0;
+    }
+    ImGui::PopStyleColor(1); 
+
 }
 
 
@@ -184,11 +241,14 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
 
     ImGui::Checkbox("Training", &curriculum->training);
     ImGui::Checkbox("Play sound", &curriculum->play_sound);
+    ImGui::Text("Summary: balls fetched: %d, ", curriculum->count);
+    ImGui::SameLine();
+    ImGui::Text("trials ran: %d", curriculum->trail_counter);
 
     switch (curriculum->session_state) {
         case SessionIdle:
         {
-            ImVec4 yellow_color = ImVec4(1.0f, 1.0f, 0.0f, 1.0f);         // Normal
+            ImVec4 yellow_color = ImVec4(0.85f, 0.85f, 0.1f, 1.0f);         // Normal
             ImVec4 yellow_hovered = ImVec4(1.0f, 1.0f, 0.4f, 1.0f);       // Hovered
             ImVec4 yellow_active  = ImVec4(1.0f, 0.9f, 0.2f, 1.0f);       // Active (clicked)
 
@@ -206,17 +266,17 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
         case CurriculumLoaded:
         {
             if (ImGui::Button("Start New Session")) {
-                curriculum->thread = new std::thread(&ramp_obstacle_task_state_machine, curriculum, robot_rig, &shelter_context, my_logger);
+                curriculum->trail_counter = 0;
+                curriculum->count = 0;
                 curriculum->which_trial = -1;
                 curriculum->start_from = 0;
                 curriculum->session_state = SessionRunning;
+                curriculum->thread = new std::thread(&ramp_obstacle_task_state_machine, curriculum, robot_rig, &shelter_context, my_logger);
             }        
             break;
         }
         case SessionRunning:
         {
-            ImGui::Text("Balls fetched: %d", curriculum->count); 
-
             if (curriculum->state == TR_IDLE)
             {
                 if (ImGui::Button("Start"))
@@ -278,26 +338,15 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             if (curriculum->state == TR_WAIT_RAT_FETCH)
             {
                 fetch_reaction_gui(curriculum, shelter_context, true, my_logger);
+                
                 if (ImGui::Button("Skip")) {
                     curriculum->state = TR_SELECT_TRIAL;
                 }
-
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0f, 0.7f, 1.0f));
-
-                if (ImGui::Button("End Session"))
-                {
-                    curriculum->state = TR_EXIT;
-                    curriculum->thread->join();
-                    curriculum->session_state = SessionIdle;
-                    curriculum->count = 0;
-                    curriculum->which_trial = -1;
-                    curriculum->start_from = 0;
-                }
-                ImGui::PopStyleColor(1); 
             }
 
             if (curriculum->state == TR_SELECT_TRIAL)
             {
+                curriculum->trail_counter++;
                 curriculum->which_trial++;
                 if (curriculum->which_trial == curriculum->exp_curr.size()) {
                     curriculum->which_trial = 0;
