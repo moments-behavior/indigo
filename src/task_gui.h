@@ -188,9 +188,19 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
     switch (curriculum->session_state) {
         case SessionIdle:
         {
-            if (ImGui::ColorButton("Loaded today's curriculum?", ImVec4(1.0f, 1.0f, 0.0f, 1.0f))) {
+            ImVec4 yellow_color = ImVec4(1.0f, 1.0f, 0.0f, 1.0f);         // Normal
+            ImVec4 yellow_hovered = ImVec4(1.0f, 1.0f, 0.4f, 1.0f);       // Hovered
+            ImVec4 yellow_active  = ImVec4(1.0f, 0.9f, 0.2f, 1.0f);       // Active (clicked)
+
+            ImGui::PushStyleColor(ImGuiCol_Button, yellow_color);
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, yellow_hovered);
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, yellow_active);
+            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1f, 0.1f, 1.0f));
+            if (ImGui::Button("Loaded today's curriculum?")) {
                 curriculum->session_state = CurriculumLoaded;
-            }            
+            }   
+            ImGui::PopStyleColor(4); // Revert to default styles
+        
             break;
         }
         case CurriculumLoaded:
@@ -271,7 +281,10 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
                 if (ImGui::Button("Skip")) {
                     curriculum->state = TR_SELECT_TRIAL;
                 }
-                if (ImGui::ColorButton("End Session", ImVec4(0.0f, 1.0f, 1.0f, 1.0f)))
+
+                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0f, 0.7f, 1.0f));
+
+                if (ImGui::Button("End Session"))
                 {
                     curriculum->state = TR_EXIT;
                     curriculum->thread->join();
@@ -280,6 +293,7 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
                     curriculum->which_trial = -1;
                     curriculum->start_from = 0;
                 }
+                ImGui::PopStyleColor(1); 
             }
 
             if (curriculum->state == TR_SELECT_TRIAL)

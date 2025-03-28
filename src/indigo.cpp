@@ -204,6 +204,7 @@ int main(int argc, const char **argv)
             float height = ImGui::GetContentRegionAvail().y;
 
             ImGui::ImageButton(
+                "##scene",
                 (ImTextureID)((intptr_t)sceneBuffer.getFrameTexture()),
                 ImGui::GetContentRegionAvail(),
                 ImVec2(0, 1),
