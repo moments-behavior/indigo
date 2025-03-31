@@ -73,7 +73,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
 
     double speed_magnitude = 0.15;
     std::vector<double> speed_vector = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    steady_clock::time_point t_start;
+    //steady_clock::time_point t_start;
 
     while (robot->control_state.activate) {
         // std::this_thread::sleep_for(std::chrono::milliseconds(200));
@@ -83,7 +83,7 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 g_robot_state[robot_idx] = RobotBusy;
             }            
             ThreadMessage message = robot->queue->pop();
-            t_start = robot_control.initPeriod();
+            //t_start = robot_control.initPeriod();
 
             switch (message.action) {
                 case StartTeachMode:
@@ -173,12 +173,8 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
                 }
                 case GrabBall:
                 {
-                    if (robot_idx != 2) {
-                        if (robot_rig->ball_counter[robot_idx] < 25) {
-                            grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_close[robot_idx], above_arena_j[robot_idx], 1.0, 1.0);
-                        } else {
-                            grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_far[robot_idx], above_arena_j[robot_idx], 1.0, 1.0);
-                        }
+                    if (robot_rig->ball_counter[robot_idx] < 25) {
+                        grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_close[robot_idx], above_arena_j[robot_idx], 1.0, 1.0);
                     } else {
                         grab_ball(&robot_control, &gripper, &robot->control_state, out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp, ball_tcp_far[robot_idx], above_arena_j[robot_idx], 1.0, 1.0);
                     }
@@ -274,11 +270,11 @@ void robot_work(RobotRig* robot_rig, int robot_idx, double* joint_position, doub
             // }
         }
 
-        robot_control.waitPeriod(t_start);
-        if (robot->control_state.mode == JogMode) {
-            speed_vector = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-            robot_control.jogStart(speed_vector, RTDEControlInterface::FEATURE_TOOL);
-        }
+        // robot_control.waitPeriod(t_start);
+        //if (robot->control_state.mode == JogMode) {
+        //    speed_vector = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+        //    robot_control.jogStart(speed_vector, RTDEControlInterface::FEATURE_TOOL);
+        //}
 
         {
             const std::lock_guard<std::mutex> lock(g_robot_mutex[robot_idx]);

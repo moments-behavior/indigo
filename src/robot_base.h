@@ -142,11 +142,17 @@ enum SessionState {
     SessionRunning
 };
 
+enum CurrMode {
+    SingleBallTrain,
+    RampBallTrain,
+    Automatic
+};
+
 struct Curriculum
 {
     bool play_sound = true;
     SessionState session_state = SessionIdle;
-    bool training = false;
+    CurrMode curr_mode = Automatic;
     TrialState state = TR_IDLE;
     int start_from = 0;
     int which_trial = -1;
