@@ -10,7 +10,8 @@ enum CalibState {
     CalibWaitNext,
     CalibNextPose,
     CalibPoseReached,
-    CalibDone
+    CalibDone,
+    CalibAbort
 };
 
 inline const char * const *enum_names_calib_state() {
@@ -52,6 +53,7 @@ extern double out_of_camera_low_tcp[3][6];
 extern double above_ramp_high_j[3][6];
 extern double ramp_floor_tcp[3][6];
 extern double obstacle_floor_tcp[3][6];
+extern double container_floor_tcp[3][6];
 extern double ball_tcp_close[3][6];
 extern double ball_tcp_far[3][6];
 extern double ball_to_dispenser_tcp[6];
@@ -61,7 +63,7 @@ extern double remove_jet_board_j[3][6];
 extern double jet_board_clean_j[3][6];
 extern double jet_board_init_j[3][6];
 extern double grimlock_calibration_tcp[34][6];
-extern double bumblebee_calibration_tcp[38][6];
+extern double bumblebee_calibration_tcp[42][6];
 extern double ball_calibration[9][6];
 // extern double optimus_ball_calibration[6][6];
 // extern double grimlock_ball_calibration[6][6];

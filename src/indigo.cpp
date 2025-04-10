@@ -382,7 +382,6 @@ int main(int argc, const char **argv)
 
             if (ImGui::BeginTable("TrialSelectionTable", 1, scroll_table_flags, outer_size))
             {
-                // ImGui::TableSetupScrollFreeze(0, 1); // Make top row always visible
                 ImGui::TableSetupColumn("##trial_in_curr", ImGuiTableColumnFlags_None);
 
                 ImGuiListClipper clipper;
@@ -401,8 +400,8 @@ int main(int argc, const char **argv)
                                 style_changed = true;
                             }
                         }
-
-                        if (ImGui::Selectable(curriculum->exp_curr[i].name.c_str(), selected_trial == i, ImGuiSelectableFlags_SpanAllColumns)) {
+                        std::string label = std::to_string(i) + ": " + curriculum->exp_curr[i].name.c_str();
+                        if (ImGui::Selectable(label.c_str(), selected_trial == i, ImGuiSelectableFlags_SpanAllColumns)) {
                             selected_trial = i;
                             trial_update_mj_objects(robot_rig, &curriculum->exp_curr[i], &mj_c);
                             interactive_trial = curriculum->exp_curr[selected_trial];
@@ -1015,15 +1014,6 @@ int main(int argc, const char **argv)
                     joystick_state->btn_id = JS_BTN_NULL;                                   
                 }
 
-                if (ImGui::Button("Reward Little"))
-                {
-                    my_logger->info("reward little");
-                    ENetPacket *packet = enet_packet_create("reward_lit",
-                                                            strlen("reward_lit") + 1,
-                                                            ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
-                }
-
                 if (ImGui::Button(shelter_context.entry_open ? "Close Door" : "Open Door") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_X))
                 {
                     if (shelter_context.entry_open)
@@ -1323,6 +1313,11 @@ int main(int argc, const char **argv)
                     calib_state = CalibNextPose;
                 }
 
+
+                if (ImGui::Button("Calibration abort")) {
+                    calib_state = CalibAbort;
+                }
+                
                 // if (ImGui::Button("Place ramp at"))
                 // {
                 //     ThreadMessage action;

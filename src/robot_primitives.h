@@ -120,7 +120,7 @@ void ball_movement(RTDEControlInterface *robot_control, RobotGripper *gripper, C
         }
         calib_state = CalibPoseReached;
         while (calib_state!=CalibNextPose) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     }
     calib_state = CalibDone;
@@ -148,8 +148,16 @@ void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper, 
             count--;
         }
         calib_state = CalibPoseReached;
-        while (calib_state!=CalibNextPose) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+        while (true) {
+            if (calib_state == CalibNextPose) {
+                break;
+            } else if (calib_state == CalibAbort) {
+                std::cout << "Calibration aborted. Exiting loop." << std::endl;
+                i = rows;
+                break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     }
     robot_control->setPayload(1.23);

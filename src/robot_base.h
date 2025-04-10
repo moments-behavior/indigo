@@ -156,8 +156,9 @@ struct Curriculum
     TrialState state = TR_IDLE;
     int start_from = 0;
     int which_trial = -1;
-    int trail_counter= 0;
-    int count = 0;
+    int trial_counter= 0;
+    int success = 0;
+    int fail = 0;
     std::thread *thread;
     std::vector<Trial> exp_curr;
     std::string name;
@@ -196,7 +197,7 @@ void initialize_fields_in_curriculum(Curriculum* curr)
     curr->state = TR_IDLE;
     curr->start_from = 0;
     curr->which_trial = -1;
-    curr->count = 0;
+    curr->success = 0;
 }
 
 vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord)
@@ -543,6 +544,28 @@ f32 world2robot_rz_transfer_2c349(f32 world_angle, RobotData *robot_data)
     {
         throw std::invalid_argument("Robot world2robot_rz_transfer not supported");
     }
+}
+
+vec3 get_container_grab_pos_from_center(vec3 object_xyz, f32 container_angle)
+{
+    mat3 ramp_rotation_matrix = get_object_rotation_matrix(container_angle);
+    vec3 marker_to_grap = {0.0f, -60.0f, 35.0f};
+    vec3 ramp_grab_xyz = object_xyz + ramp_rotation_matrix * marker_to_grap;
+    return ramp_grab_xyz;
+}
+
+void set_robot_container_tcp(vec3 container_pos, f32 container_rz, RobotData *robot_data, RobotTCP *robot_tcp)
+{
+    vec3 container_grab_pos = get_container_grab_pos_from_center(container_pos, container_rz);
+    robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, container_grab_pos) / 1000.0f;
+    robot_tcp->rz = world2robot_rz_transfer_2c349(container_rz, robot_data);
+}
+
+void set_next_container_tcp(RigidObject* container, ObjectVariables* next_ramp_state_v, RobotData *robot_data)
+{
+    set_robot_container_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz, robot_data, &container->robot_tcp);
+    container->t_state.xyz = next_ramp_state_v->xyz;
+    container->t_state.rz = next_ramp_state_v->rz;
 }
 
 void set_robot_ramp_tcp(vec3 ramp_pos, f32 ramp_rz, RobotData *robot_data, RobotTCP *robot_tcp)
