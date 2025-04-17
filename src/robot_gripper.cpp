@@ -79,13 +79,28 @@ void RobotGripper::close_async(ControlState* control_state)
 {
     // gripper close
     if (m_offline_mode) {
-        f32 new_pos = gripper_unnormalized(0);
+        f32 new_pos = gripper_unnormalized(this->close_pos);
         *virtual_gripper = new_pos;
         do {
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
         } while(std::abs(*virtual_gripper_velocity) > 1e-04); 
     } else {
         gripper_close_async(gripper, control_state);
+    }
+}
+
+
+void RobotGripper::open_async(ControlState* control_state)
+{
+    // gripper close
+    if (m_offline_mode) {
+        f32 new_pos = gripper_unnormalized(this->open_pos);
+        *virtual_gripper = new_pos;
+        do {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        } while(std::abs(*virtual_gripper_velocity) > 1e-04); 
+    } else {
+        gripper_open_async(gripper, control_state);
     }
 }
 

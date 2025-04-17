@@ -163,6 +163,24 @@ void gripper_open_sync(RobotiqGripper* gripper, ControlState* control_state, int
     print_status(status);
 }
 
+void gripper_open_async(RobotiqGripper* gripper, ControlState* control_state)
+{
+    // gripper close
+    gripper->open();
+    while (gripper->objectDetectionStatus() == RobotiqGripper::MOVING)
+    {
+        if (!control_state->stop) {
+            // std::cout << "waiting..." << std::endl;
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        } else {
+            // std::cout << "Gripper interrupted" << std::endl;
+            return;
+        }
+    }
+    print_status(gripper->objectDetectionStatus());
+}
+
+
 std::vector<double> make_path_entry(std::vector<double>& entry_tcp, f32 velocity, f32 acceleration, f32 blend)
 {   
     std::vector<double> path_entry(entry_tcp.begin(), entry_tcp.end());

@@ -75,6 +75,7 @@ void moveL_async(RTDEControlInterface* grimlock_control, ControlState* control_s
 void moveJ_path_async(RTDEControlInterface* grimlock_control, ControlState* control_state, std::vector<std::vector<double>>& path);
 void move_path_async(RTDEControlInterface* grimlock_control, ControlState* control_state, ur_rtde::Path& path);
 void gripper_close_async(RobotiqGripper* gripper, ControlState* control_state);
+void gripper_open_async(RobotiqGripper* gripper, ControlState* control_state);
 void gripper_open_sync(RobotiqGripper* gripper, ControlState* control_state, int open_mm);
 std::vector<double> make_path_entry(std::vector<double>& entry_tcp, f32 velocity, f32 acceleration, f32 blend);
 Path create_a_path(std::vector<PathPoint> path_pts);

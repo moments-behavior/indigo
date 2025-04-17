@@ -416,7 +416,7 @@ void put_object_floor(RTDEControlInterface *robot_control, RobotGripper *gripper
 
     if (!control_state->stop)
     {
-        gripper->open_sync(control_state, 140);
+        gripper->open_async(control_state);
     }
 
     PathPoint p5 = {above_ramp_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
