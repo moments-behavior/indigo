@@ -65,7 +65,7 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
     ImGui::PopStyleColor(1);    
     
     ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f),  "Fail");
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0, 0, 1.0f));
     if (ImGui::Button("Reward & all##fail"))
     {
         // condition for start new trial is to close the door
@@ -113,12 +113,10 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
         }
         curriculum->state = TR_SELECT_TRIAL;
     }
-    ImGui::PopStyleColor(1);
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.3, 0, 1.0f));
-    
+    ImGui::PopStyleColor(1);    
     ImGui::SameLine();
 
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.1, 0, 1.0f));
     if (ImGui::Button("Reward little & all##fail"))
     {
         // condition for start new trial is to close the door
@@ -160,7 +158,7 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
                 enet_peer_send(shelter_context.peer, 0, packet);
             }
         }
-        
+
         if (curriculum->which_trial != -1)
         {
             curriculum->fail++;
@@ -168,10 +166,9 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
         curriculum->state = TR_SELECT_TRIAL;
     }
     ImGui::PopStyleColor(1);
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.3, 0, 1.0f));
-    
     ImGui::SameLine();
 
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.2, 0, 1.0f));    
     if (ImGui::Button("CloseDoor/BallDoor##fail"))
     {
         // condition for start new trial is to close the door
@@ -205,7 +202,7 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
     ImGui::PopStyleColor(1);
 
     ImGui::SameLine();
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.2, 0, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.3, 0, 1.0f));
     if (ImGui::Button("CloseDoor##fail"))
     {
         // condition for start new trial is to close the door
@@ -232,7 +229,7 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
 
     ImGui::SameLine();
     if (give_ball) {
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0, 0, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.4, 0, 1.0f));
         if (ImGui::Button("GiveBall##fail"))
         {
             my_logger->info("GiveBall##fail");
