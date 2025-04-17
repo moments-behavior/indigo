@@ -118,6 +118,60 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
     
     ImGui::SameLine();
 
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0, 0, 1.0f));
+    if (ImGui::Button("Reward little & all##fail"))
+    {
+        // condition for start new trial is to close the door
+        // TODO: make sure get the state from the door using enet
+        // add reward omit
+        my_logger->info("Reward little & all##fail");
+        if (!shelter_context.offline)
+        {
+            if (curriculum->play_sound) 
+            {
+                {
+                    ENetPacket *packet = enet_packet_create("sound",
+                                                            strlen("sound") + 1,
+                                                            ENET_PACKET_FLAG_RELIABLE);
+                    enet_peer_send(shelter_context.peer, 0, packet);
+                }
+            }
+
+            {
+                ENetPacket *packet = enet_packet_create("reward_lit",
+                                                        strlen("reward_lit") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+            }
+
+            if (shelter_context.entry_open)
+            {
+                ENetPacket *packet = enet_packet_create("Close Door",
+                                                        strlen("Close Door") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+                shelter_context.entry_open = false;
+            }
+
+            {
+                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+                                                        strlen("Ball Door Toggle") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+            }
+        }
+        
+        if (curriculum->which_trial != -1)
+        {
+            curriculum->fail++;
+        }
+        curriculum->state = TR_SELECT_TRIAL;
+    }
+    ImGui::PopStyleColor(1);
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.3, 0, 1.0f));
+    
+    ImGui::SameLine();
+
     if (ImGui::Button("CloseDoor/BallDoor##fail"))
     {
         // condition for start new trial is to close the door
