@@ -1002,6 +1002,15 @@ int main(int argc, const char **argv)
                     joystick_state->btn_id = JS_BTN_NULL;                                   
                 }
 
+                if (ImGui::Button("Reward Little"))
+                {
+                    my_logger->info("reward little");
+                    ENetPacket *packet = enet_packet_create("reward_lit",
+                                                            strlen("reward_lit") + 1,
+                                                            ENET_PACKET_FLAG_RELIABLE);
+                    enet_peer_send(shelter_context.peer, 0, packet);
+                }
+    
                 if (ImGui::Button("Sound") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_RB))
                 {
                     my_logger->info("sound cue");

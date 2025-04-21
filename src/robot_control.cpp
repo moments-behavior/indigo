@@ -300,7 +300,7 @@ void move_arena_obstacle(RTDEControlInterface* robot_control, RobotiqGripper* gr
     }
 
     if (!control_state->stop) {
-        gripper_open_sync(gripper, control_state, 140);
+        gripper_open_async(gripper, control_state);
     }
 
     std::vector<double> home_path;
