@@ -53,11 +53,48 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                 my_logger->info("ball height: {:03.2f}; {:03.2f}; {:03.2f}", trial->balls[0].xyz.z, trial->balls[1].xyz.z, trial->balls[2].xyz.z);
 
                 for (int i = 0; i < 3; i++) {
-                    // go through each robot to send robot action
+                    ObjectVariables* current_state_v; // current ramp state
+                    ObjectVariables* next_state_v; // next ramp state
+                    // for obstacle
+                    current_state_v = &obstacles[i].t_state; // current obstacle state
+                    next_state_v = &trial->obstacles[i]; // next obstacle state
                     
+                    if (current_state_v->state == OFFARENA && next_state_v->state == ONARENA) {
+                        // add object to arena
+                        set_next_obstacle_tcp(&obstacles[i], next_state_v, &robot_rig->robots[i]);
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                            action = {GrabObjectFloor, &obstacles[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            
+                            action = {PlaceObjectAtThenHome, &obstacles[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            
+                            g_robot_state[i] = RobotBusy;
+                        }
+                    } else if (current_state_v->state == ONARENA && next_state_v->state == OFFARENA) {
+                        // remove ojbect from arena
+                        {
+                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                            action = {PutObjectFloor, &obstacles[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            g_robot_state[i] = RobotBusy;
+                        }
+                    } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
+                        if (object_moved(current_state_v, next_state_v)) {
+                            // replace object
+                            set_next_obstacle_tcp(&obstacles[i], next_state_v, &robot_rig->robots[i]);                        
+                            {
+                                const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
+                                action = {ReplaceObjectThenHome, &obstacles[i]};
+                                robot_rig->robots[i].queue->push(action);
+                                g_robot_state[i] = RobotBusy;
+                            }
+                        }
+                    }                    
                     // ramp
-                    ObjectVariables* current_state_v = &ramps[i].t_state; // current ramp state
-                    ObjectVariables* next_state_v = &trial->ramps[i]; // next ramp state
+                    current_state_v = &ramps[i].t_state; // current ramp state
+                    next_state_v = &trial->ramps[i]; // next ramp state
                     
                     if (current_state_v->state == OFFARENA && next_state_v->state == ONARENA) {
                         // add object to arena
@@ -178,44 +215,6 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                             action = {GiveBall, &balls[i]};
                             robot_rig->robots[i].queue->push(action);
                             g_robot_state[i] = RobotBusy;
-                        }
-                    }
-
-                    // for obstacle
-                    current_state_v = &obstacles[i].t_state; // current obstacle state
-                    next_state_v = &trial->obstacles[i]; // next obstacle state
-                    
-                    if (current_state_v->state == OFFARENA && next_state_v->state == ONARENA) {
-                        // add object to arena
-                        set_next_obstacle_tcp(&obstacles[i], next_state_v, &robot_rig->robots[i]);
-                        {
-                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                            action = {GrabObjectFloor, &obstacles[i]};
-                            robot_rig->robots[i].queue->push(action);
-                            
-                            action = {PlaceObjectAtThenHome, &obstacles[i]};
-                            robot_rig->robots[i].queue->push(action);
-                            
-                            g_robot_state[i] = RobotBusy;
-                        }
-                    } else if (current_state_v->state == ONARENA && next_state_v->state == OFFARENA) {
-                        // remove ojbect from arena
-                        {
-                            const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                            action = {PutObjectFloor, &obstacles[i]};
-                            robot_rig->robots[i].queue->push(action);
-                            g_robot_state[i] = RobotBusy;
-                        }
-                    } else if (current_state_v->state == ONARENA && next_state_v->state == ONARENA) {
-                        if (object_moved(current_state_v, next_state_v)) {
-                            // replace object
-                            set_next_obstacle_tcp(&obstacles[i], next_state_v, &robot_rig->robots[i]);                        
-                            {
-                                const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);                                
-                                action = {ReplaceObjectThenHome, &obstacles[i]};
-                                robot_rig->robots[i].queue->push(action);
-                                g_robot_state[i] = RobotBusy;
-                            }
                         }
                     }
                 }                

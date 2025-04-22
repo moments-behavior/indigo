@@ -758,16 +758,17 @@ int main(int argc, const char **argv)
                 curriculum->exp_curr.insert(curriculum->exp_curr.begin() + selected_trial, interactive_trial);
             }
 
-            if (ImGui::Button("Delete Trial")) { 
-                curriculum->exp_curr.erase(curriculum->exp_curr.begin() + selected_trial);
-                selected_trial--;
-                if (selected_trial == -1) {
-                    selected_trial = 0;
+            if (selected_trial != -1) {
+                if (ImGui::Button("Delete Trial") || (io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_Backspace, false))) {
+                    curriculum->exp_curr.erase(curriculum->exp_curr.begin() + selected_trial);
+                    selected_trial--;
+                    if (selected_trial == -1) {
+                        selected_trial = 0;
+                    }
+                    interactive_trial = curriculum->exp_curr[selected_trial];
+                    trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                 }
-                interactive_trial = curriculum->exp_curr[selected_trial];
-                trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
             }
-        
 
             if (ImGui::Button("Update Selected Give Ball All")) {
                 my_logger->info("Update Selected Give Ball All");
@@ -1117,14 +1118,23 @@ int main(int argc, const char **argv)
                     }
                 }
 
-                // if (ImGui::Button("Robot Jnts"))
-                // {
-                //     u32 joint_start_pos = i * 7;
-                //     for (int j = 0; j < 6; j++)
-                //     {
-                //         std::cout << joint_position[joint_start_pos + j] << std::endl;
-                //     }
-                // }
+                if (ImGui::Button("Robot Jnts"))
+                {
+                    u32 joint_start_pos = i * 7;
+                    for (int j = 0; j < 6; j++)
+                    {
+                        std::cout << joint_position[joint_start_pos + j] << " ";
+                    }
+                    std::cout << std::endl;
+                }
+
+                if (ImGui::Button("Qpos")) {
+                    for (int i = 0; i < 120; i++) {
+                        std::cout << mj_c.d->qpos[i] << " ";
+                    }
+                    std::cout << std::endl;
+                }
+
                 if (robot_rig->robots[i].control_state.mode == RemoteMode)
                 {
                     if (ImGui::Button("Start teaching")) {
