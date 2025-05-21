@@ -251,6 +251,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
             case TR_BALL_DROP:
             {
                 my_logger->info(TrialStateNames[curriculum->state]);
+                std::cout << "task state machine: ball_drop" << std::endl;
                 Trial* trial = &curriculum->exp_curr[curriculum->which_trial];
                 for (uint i = 0; i<3; i++) {
                     if (trial->balls[i].state == ONRAMP || trial->balls[i].state == ONRAMPFAKE || trial->balls[i].state == ONARENA) 
@@ -261,12 +262,12 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                         g_robot_state[i] = RobotBusy;
                     }
                 }
-                curriculum->state = TR_SIMULATE_BALL;
+                curriculum->state = TR_WAIT_RAT_FETCH;
                 break;
             }
             case TR_OPEN_GRIPPER:
             {
-                std::cout << "here" << std::endl;
+                std::cout << "task state machine: open gripper" << std::endl;
                 my_logger->info(TrialStateNames[curriculum->state]);
                 Trial* trial = &curriculum->exp_curr[curriculum->which_trial];
                 for (uint i = 0; i<3; i++) {

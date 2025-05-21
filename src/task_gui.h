@@ -4,16 +4,48 @@
 #include "imgui.h"
 #include <thread>
 #include "task_state_machine.h"
+#include "js_helper.h"
 
+static double last_y_press_time = -1000.0;  // persists across frames
+static bool is_valid_y_press(JoystickState* joystick_state,
+                   Curriculum* curriculum,
+                   double& last_y_press_time,
+                   double debounce_seconds = 0.2) {
+    double now = ImGui::GetTime();
+    bool y_pressed = joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_Y;
+    bool debounce_ok = (now - last_y_press_time > debounce_seconds);
+    bool mode_ok = (curriculum->curr_mode == SingleBallTrain);
 
-static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_context, bool give_ball, std::shared_ptr<spdlog::logger> my_logger)
+    if (y_pressed) {
+        // Consume the event regardless
+        joystick_state->evt_queued = false;
+        joystick_state->btn_id = JS_BTN_NULL;
+
+        if (mode_ok && debounce_ok) {
+            last_y_press_time = now;
+            return true;
+        }
+    }
+    return false;
+}
+
+static void fetch_reaction_gui(Curriculum* curriculum, 
+    ShelterContext& shelter_context, 
+    bool give_ball, 
+    std::shared_ptr<spdlog::logger> my_logger,
+    JoystickState* joystick_state)
 {
     ImGui::Separator();
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
     ImGui::Dummy(ImVec2(0.0f, 20.0f));
 
-    ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "Success");    
-    if (ImGui::Button("Reward & all##success"))
+    ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "Success");
+
+    bool valid_Y_press = (curriculum->curr_mode == SingleBallTrain &&
+        joystick_state->evt_queued &&
+        joystick_state->btn_id == JS_BTN_Y);
+
+    if (ImGui::Button("Reward & all##success") || is_valid_y_press(joystick_state, curriculum, last_y_press_time))
     {
         my_logger->info("Reward & all##success");
         // condition for start new trial is to close the door
@@ -54,11 +86,8 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
                 enet_peer_send(shelter_context.peer, 0, packet);
             }
         }
-
-        if (curriculum->which_trial != -1)
-        {
-            curriculum->success++;
-        }
+        joystick_state->evt_queued = false;
+        joystick_state->btn_id = JS_BTN_NULL;
         curriculum->state = TR_SELECT_TRIAL;
     }
 
@@ -254,7 +283,12 @@ static void fetch_reaction_gui(Curriculum* curriculum, ShelterContext& shelter_c
 
 
 
-static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, ShelterContext& shelter_context, std::shared_ptr<spdlog::logger> my_logger, mj_context* mj_c) 
+static void ramp_obstacle_task_gui(Curriculum* curriculum, 
+    RobotRig *robot_rig, 
+    ShelterContext& shelter_context, 
+    std::shared_ptr<spdlog::logger> my_logger,
+    mj_context* mj_c,
+    JoystickState* joystick_state) 
 {
     for (int i=0; i<3; i++) {
         ImGui::Text("%d", robot_rig->ball_counter[i]); ImGui::SameLine();
@@ -327,7 +361,7 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             }
 
             if (curriculum->state == TR_WAIT_OPEN_DOOR) {
-                if (ImGui::Button("Open Door"))
+                if (ImGui::Button("Open Door") || is_valid_y_press(joystick_state, curriculum, last_y_press_time))
                 {
                     curriculum->state = TR_OPEN_DOOR;
                     shelter_context.entry_open = true;
@@ -337,16 +371,20 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
             if (curriculum->curr_mode == SingleBallTrain) {
                 if (curriculum->state == TR_WAIT_BALL_TRIGGER) 
                 {
-                    if (ImGui::Button("Open Gripper"))
+                    if (ImGui::Button("Open Gripper") || is_valid_y_press(joystick_state, curriculum, last_y_press_time))
                     {
                         curriculum->state = TR_OPEN_GRIPPER;
+                        joystick_state->evt_queued = false;
+                        joystick_state->btn_id = JS_BTN_NULL;
                     }
                 }
 
                 if (curriculum->state == TR_WAIT_Robot_Move_Away) {
-                    if (ImGui::Button("Move Away Robot"))
+                    if (ImGui::Button("Move Away Robot") || is_valid_y_press(joystick_state, curriculum, last_y_press_time))
                     {
                         curriculum->state = TR_BALL_DROP;
+                        joystick_state->evt_queued = false;
+                        joystick_state->btn_id = JS_BTN_NULL;
                     }
                 }
             }
@@ -374,7 +412,7 @@ static void ramp_obstacle_task_gui(Curriculum* curriculum, RobotRig *robot_rig, 
 
             if (curriculum->state == TR_WAIT_RAT_FETCH)
             {
-                fetch_reaction_gui(curriculum, shelter_context, true, my_logger);
+                fetch_reaction_gui(curriculum, shelter_context, true, my_logger, joystick_state);
                 
                 // if (ImGui::Button("Skip")) {
                 //     curriculum->state = TR_SELECT_TRIAL;

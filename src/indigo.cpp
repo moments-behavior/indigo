@@ -647,11 +647,11 @@ int main(int argc, const char **argv)
 
             if (ramp_selected > -1) {
                 if (interactive_trial.ramps[ramp_selected].state==ONARENA) {
-                    if (ImGui::SliderFloat("Ramp X", &interactive_trial.ramps[ramp_selected].xyz.x, -600, 600)) {
+                    if (ImGui::SliderFloat("Ramp X", &interactive_trial.ramps[ramp_selected].xyz.x, -700, 700)) {
                         trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                     }
 
-                    if (ImGui::SliderFloat("Ramp Y", &interactive_trial.ramps[ramp_selected].xyz.y, -600, 600)) {
+                    if (ImGui::SliderFloat("Ramp Y", &interactive_trial.ramps[ramp_selected].xyz.y, -700, 700)) {
                         trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                     }
 
@@ -672,11 +672,11 @@ int main(int argc, const char **argv)
             if (obstacle_selected > -1) {
                 {
                     if (interactive_trial.obstacles[obstacle_selected].state==ONARENA) {
-                        if (ImGui::SliderFloat("Obstacle X", &interactive_trial.obstacles[obstacle_selected].xyz.x, -600, 600)) {
+                        if (ImGui::SliderFloat("Obstacle X", &interactive_trial.obstacles[obstacle_selected].xyz.x, -700, 700)) {
                             trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                         }
 
-                        if (ImGui::SliderFloat("Obstacle Y", &interactive_trial.obstacles[obstacle_selected].xyz.y, -600, 600)) {
+                        if (ImGui::SliderFloat("Obstacle Y", &interactive_trial.obstacles[obstacle_selected].xyz.y, -700, 700)) {
                             trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                         }
 
@@ -706,11 +706,11 @@ int main(int argc, const char **argv)
                     // }
 
                 } else if (interactive_trial.balls[ball_selected].state==ONARENA) {
-                    if (ImGui::SliderFloat("Ball X", &interactive_trial.balls[ball_selected].xyz.x, -600, 600)) {
+                    if (ImGui::SliderFloat("Ball X", &interactive_trial.balls[ball_selected].xyz.x, -700, 700)) {
                         trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                     }
 
-                    if (ImGui::SliderFloat("Ball Y", &interactive_trial.balls[ball_selected].xyz.y, -600, 600)) {
+                    if (ImGui::SliderFloat("Ball Y", &interactive_trial.balls[ball_selected].xyz.y, -700, 700)) {
                         trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                     }
 
@@ -723,11 +723,11 @@ int main(int argc, const char **argv)
 
             if (give_ball_selected > -1) {
                 if (interactive_trial.give_balls[give_ball_selected].state==ONARENA) {
-                    if (ImGui::SliderFloat("Ball X", &interactive_trial.give_balls[give_ball_selected].xyz.x, -600, 600)) {
+                    if (ImGui::SliderFloat("Ball X", &interactive_trial.give_balls[give_ball_selected].xyz.x, -700, 700)) {
                         trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                     }
 
-                    if (ImGui::SliderFloat("Ball Y", &interactive_trial.give_balls[give_ball_selected].xyz.y, -600, 600)) {
+                    if (ImGui::SliderFloat("Ball Y", &interactive_trial.give_balls[give_ball_selected].xyz.y, -700, 700)) {
                         trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
                     }
 
@@ -980,7 +980,7 @@ int main(int argc, const char **argv)
             }
 
             if (robot_activate) {
-                ramp_obstacle_task_gui(curriculum, robot_rig, shelter_context, my_logger, &mj_c);
+                ramp_obstacle_task_gui(curriculum, robot_rig, shelter_context, my_logger, &mj_c, joystick_state);
             }
             ImGui::End();
         }
@@ -990,6 +990,15 @@ int main(int argc, const char **argv)
 
             {
                 ImGui::Begin("Simpleshelter");
+
+                bool invalid_Y_press = (curriculum->curr_mode != SingleBallTrain &&
+                    joystick_state->evt_queued &&
+                    joystick_state->btn_id == JS_BTN_Y);
+
+                if (invalid_Y_press) {
+                    joystick_state->evt_queued = false;
+                    joystick_state->btn_id = JS_BTN_NULL;
+                }
 
                 if (ImGui::Button("Reward") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_A))
                 {
@@ -1070,29 +1079,29 @@ int main(int argc, const char **argv)
             }
         }
 
-        if (robot_rig->robots[0].control_state.activate) {
-            if (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_LB)
-            {
-                ThreadMessage action;
-                action = {CloseGripper, NULL};
-                robot_rig->robots[0].queue->push(action);
+        // if (robot_rig->robots[0].control_state.activate) {
+        //     if (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_LB)
+        //     {
+        //         ThreadMessage action;
+        //         action = {CloseGripper, NULL};
+        //         robot_rig->robots[0].queue->push(action);
 
-                joystick_state->evt_queued = false;
-                joystick_state->btn_id = JS_BTN_NULL;
-            }
-        }
+        //         joystick_state->evt_queued = false;
+        //         joystick_state->btn_id = JS_BTN_NULL;
+        //     }
+        // }
 
-        if (robot_rig->robots[2].control_state.activate) {
-            if (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_Y)
-            {
-                ThreadMessage action;
-                action = {CloseGripper, NULL};
-                robot_rig->robots[2].queue->push(action);
+        // if (robot_rig->robots[2].control_state.activate) {
+        //     if (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_Y)
+        //     {
+        //         ThreadMessage action;
+        //         action = {CloseGripper, NULL};
+        //         robot_rig->robots[2].queue->push(action);
 
-                joystick_state->evt_queued = false;
-                joystick_state->btn_id = JS_BTN_NULL;
-            }
-        }
+        //         joystick_state->evt_queued = false;
+        //         joystick_state->btn_id = JS_BTN_NULL;
+        //     }
+        // }
 
 
         if (show_debug_window)
