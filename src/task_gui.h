@@ -86,6 +86,10 @@ static void fetch_reaction_gui(Curriculum* curriculum,
                 enet_peer_send(shelter_context.peer, 0, packet);
             }
         }
+        if (curriculum->which_trial != -1)
+        {
+            curriculum->success++;
+        }
         joystick_state->evt_queued = false;
         joystick_state->btn_id = JS_BTN_NULL;
         curriculum->state = TR_SELECT_TRIAL;
