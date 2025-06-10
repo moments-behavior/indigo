@@ -546,24 +546,30 @@ f32 world2robot_rz_transfer_2c349(f32 world_angle, RobotData *robot_data)
     }
 }
 
-vec3 get_container_grab_pos_from_center(vec3 object_xyz, f32 container_angle)
+vec3 get_container_grab_pos_from_center(vec3 object_xyz, f32 container_angle, int robot_id)
 {
     mat3 ramp_rotation_matrix = get_object_rotation_matrix(container_angle);
-    vec3 marker_to_grap = {-60.0f, 0.0f, 22.0f};
+    // vec3 marker_to_grap = {-56.0f, 0.0f, 12.0f};
+    vec3 marker_to_grap; 
+    if (robot_id != 2) {
+        marker_to_grap = {0.0f, -56.0f, 12.0f};
+    } else {
+        marker_to_grap = {0.0f, 56.0f, 12.0f};
+    } 
     vec3 ramp_grab_xyz = object_xyz + ramp_rotation_matrix * marker_to_grap;
     return ramp_grab_xyz;
 }
 
-void set_robot_container_tcp(vec3 container_pos, f32 container_rz, RobotData *robot_data, RobotTCP *robot_tcp)
+void set_robot_container_tcp(vec3 container_pos, f32 container_rz, RobotData *robot_data, RobotTCP *robot_tcp, int robot_id)
 {
-    vec3 container_grab_pos = get_container_grab_pos_from_center(container_pos, container_rz);
+    vec3 container_grab_pos = get_container_grab_pos_from_center(container_pos, container_rz, robot_id);
     robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix, robot_data->tvec, container_grab_pos) / 1000.0f;
     robot_tcp->rz = world2robot_rz_transfer_2c349(container_rz, robot_data);
 }
 
-void set_next_container_tcp(RigidObject* container, ObjectVariables* next_ramp_state_v, RobotData *robot_data)
+void set_next_container_tcp(RigidObject* container, ObjectVariables* next_ramp_state_v, RobotData *robot_data, int robot_id)
 {
-    set_robot_container_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz, robot_data, &container->robot_tcp);
+    set_robot_container_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz, robot_data, &container->robot_tcp, robot_id);
     container->t_state.xyz = next_ramp_state_v->xyz;
     container->t_state.rz = next_ramp_state_v->rz;
 }

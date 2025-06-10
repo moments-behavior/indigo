@@ -403,7 +403,7 @@ void put_object_floor(RTDEControlInterface *robot_control, RobotGripper *gripper
 
     PathPoint p1 = {out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
     // PathPoint p2 = {above_ramp_high_j, PathEntry::MoveJ, PathEntry::PositionJoints, robot_speed, robot_acc, 0};
-    PathPoint p3 = {above_ramp_tcp, PathEntry::MoveJ, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p3 = {above_ramp_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
     PathPoint p4 = {ramp_floor_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
 
     std::vector<PathPoint> path0_pts = {p1, p3, p4};
