@@ -2,6 +2,7 @@
 #define UTILITY
 // C++ implementation of the above approach
 #include <condition_variable>
+#include <string>
 #include <iostream>
 #include <mutex>
 #include <queue>
