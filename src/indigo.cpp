@@ -1000,11 +1000,11 @@ int main(int argc, const char **argv)
                     joystick_state->btn_id = JS_BTN_NULL;
                 }
 
-                if (ImGui::Button("Reward") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_A))
+                if (ImGui::Button("Reward 100ul") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_A))
                 {
-                    my_logger->info("reward");
-                    ENetPacket *packet = enet_packet_create("reward",
-                                                            strlen("reward") + 1,
+                    my_logger->info("Reward 100ul");
+                    ENetPacket *packet = enet_packet_create("dispense;r1;100\n",
+                                                            strlen("dispense;r1;100\n") + 1,
                                                             ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context.peer, 0, packet);
 
@@ -1012,11 +1012,11 @@ int main(int argc, const char **argv)
                     joystick_state->btn_id = JS_BTN_NULL;                                   
                 }
 
-                if (ImGui::Button("Reward Little"))
+                if (ImGui::Button("Reward 50ul"))
                 {
-                    my_logger->info("reward little");
-                    ENetPacket *packet = enet_packet_create("reward_lit",
-                                                            strlen("reward_lit") + 1,
+                    my_logger->info("Reward 50ul");
+                    ENetPacket *packet = enet_packet_create("dispense;r1;50\n",
+                                                            strlen("dispense;r1;50\n") + 1,
                                                             ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context.peer, 0, packet);
                 }

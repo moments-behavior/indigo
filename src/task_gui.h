@@ -45,9 +45,9 @@ static void fetch_reaction_gui(Curriculum* curriculum,
         joystick_state->evt_queued &&
         joystick_state->btn_id == JS_BTN_Y);
 
-    if (ImGui::Button("Reward & all##success") || is_valid_y_press(joystick_state, curriculum, last_y_press_time))
+    if (ImGui::Button("Reward 100ul & all##success") || is_valid_y_press(joystick_state, curriculum, last_y_press_time))
     {
-        my_logger->info("Reward & all##success");
+        my_logger->info("Reward 100ul & all##success");
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
 
@@ -64,8 +64,109 @@ static void fetch_reaction_gui(Curriculum* curriculum,
             }
 
             {
-                ENetPacket *packet = enet_packet_create("reward",
-                                                        strlen("reward") + 1,
+                ENetPacket *packet = enet_packet_create("dispense;r1;100\n",
+                                                        strlen("dispense;r1;100\n") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+            }
+
+            if (shelter_context.entry_open)
+            {
+                ENetPacket *packet = enet_packet_create("Close Door",
+                                                        strlen("Close Door") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+                shelter_context.entry_open = false;
+            }
+
+            {
+                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+                                                        strlen("Ball Door Toggle") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+            }
+        }
+        if (curriculum->which_trial != -1)
+        {
+            curriculum->success++;
+        }
+        joystick_state->evt_queued = false;
+        joystick_state->btn_id = JS_BTN_NULL;
+        curriculum->state = TR_SELECT_TRIAL;
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Reward 200ul & all##success") || is_valid_y_press(joystick_state, curriculum, last_y_press_time))
+    {
+        my_logger->info("Reward 200ul & all##success");
+        // condition for start new trial is to close the door
+        // TODO: make sure get the state from the door using enet
+
+        if (!shelter_context.offline)
+        {
+            if (curriculum->play_sound) 
+            {
+                {
+                    ENetPacket *packet = enet_packet_create("sound",
+                                                            strlen("sound") + 1,
+                                                            ENET_PACKET_FLAG_RELIABLE);
+                    enet_peer_send(shelter_context.peer, 0, packet);
+                }
+            }
+
+            {
+                ENetPacket *packet = enet_packet_create("dispense;r1;200\n",
+                                                        strlen("dispense;r1;200\n") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+            }
+
+            if (shelter_context.entry_open)
+            {
+                ENetPacket *packet = enet_packet_create("Close Door",
+                                                        strlen("Close Door") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+                shelter_context.entry_open = false;
+            }
+
+            {
+                ENetPacket *packet = enet_packet_create("Ball Door Toggle",
+                                                        strlen("Ball Door Toggle") + 1,
+                                                        ENET_PACKET_FLAG_RELIABLE);
+                enet_peer_send(shelter_context.peer, 0, packet);
+            }
+        }
+        if (curriculum->which_trial != -1)
+        {
+            curriculum->success++;
+        }
+        joystick_state->evt_queued = false;
+        joystick_state->btn_id = JS_BTN_NULL;
+        curriculum->state = TR_SELECT_TRIAL;
+    }
+    ImGui::SameLine();
+
+    if (ImGui::Button("Reward 300ul & all##success") || is_valid_y_press(joystick_state, curriculum, last_y_press_time))
+    {
+        my_logger->info("Reward 300ul & all##success");
+        // condition for start new trial is to close the door
+        // TODO: make sure get the state from the door using enet
+
+        if (!shelter_context.offline)
+        {
+            if (curriculum->play_sound) 
+            {
+                {
+                    ENetPacket *packet = enet_packet_create("sound",
+                                                            strlen("sound") + 1,
+                                                            ENET_PACKET_FLAG_RELIABLE);
+                    enet_peer_send(shelter_context.peer, 0, packet);
+                }
+            }
+
+            {
+                ENetPacket *packet = enet_packet_create("dispense;r1;300\n",
+                                                        strlen("dispense;r1;300\n") + 1,
                                                         ENET_PACKET_FLAG_RELIABLE);
                 enet_peer_send(shelter_context.peer, 0, packet);
             }
@@ -95,16 +196,17 @@ static void fetch_reaction_gui(Curriculum* curriculum,
         curriculum->state = TR_SELECT_TRIAL;
     }
 
+
     ImGui::PopStyleColor(1);    
     
     ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f),  "Fail");
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0, 0, 1.0f));
-    if (ImGui::Button("Reward & all##fail"))
+    if (ImGui::Button("Reward 100ul & all##fail"))
     {
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
         // add reward omit
-        my_logger->info("Reward & all##fail");
+        my_logger->info("Reward 100ul & all##fail");
         if (!shelter_context.offline)
         {
             if (curriculum->play_sound) 
@@ -118,8 +220,8 @@ static void fetch_reaction_gui(Curriculum* curriculum,
             }
 
             {
-                ENetPacket *packet = enet_packet_create("reward",
-                                                        strlen("reward") + 1,
+                ENetPacket *packet = enet_packet_create("dispense;r1;100\n",
+                                                        strlen("dispense;r1;100\n") + 1,
                                                         ENET_PACKET_FLAG_RELIABLE);
                 enet_peer_send(shelter_context.peer, 0, packet);
             }
@@ -150,7 +252,7 @@ static void fetch_reaction_gui(Curriculum* curriculum,
     ImGui::SameLine();
 
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.1, 0, 1.0f));
-    if (ImGui::Button("Reward little & all##fail"))
+    if (ImGui::Button("Reward 50ul & all##fail"))
     {
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
@@ -169,8 +271,8 @@ static void fetch_reaction_gui(Curriculum* curriculum,
             }
 
             {
-                ENetPacket *packet = enet_packet_create("reward_lit",
-                                                        strlen("reward_lit") + 1,
+                ENetPacket *packet = enet_packet_create("dispense;r1;50\n",
+                                                        strlen("dispense;r1;50\n") + 1,
                                                         ENET_PACKET_FLAG_RELIABLE);
                 enet_peer_send(shelter_context.peer, 0, packet);
             }
