@@ -50,7 +50,7 @@ void ramp_obstacle_task_state_machine(Curriculum* curriculum, RobotRig* robot_ri
                 my_logger->info(TrialStateNames[curriculum->state]);
                 Trial* trial = &curriculum->exp_curr[curriculum->which_trial];
                 my_logger->info("trial name: " + trial->name);
-                my_logger->info("trial index " + curriculum->which_trial);
+                my_logger->info("trial index: {}", curriculum->which_trial);
                 my_logger->info("ball height: {:03.2f}; {:03.2f}; {:03.2f}", trial->balls[0].xyz.z, trial->balls[1].xyz.z, trial->balls[2].xyz.z);
 
                 for (int i = 0; i < 3; i++) {
