@@ -196,7 +196,7 @@ void initialize_robot_rig_2c349(RobotRig *robot_rig) {
 }
 
 void initialize_robot_test_rig(RobotRig *robot_rig) {
-    robot_rig->num_robots = 3;
+    robot_rig->num_robots = 1;
     initialize_robot(&robot_rig->robots[0], "URB3", "192.168.20.30",
                      "192.168.56.104");
 }

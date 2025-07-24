@@ -100,6 +100,7 @@ int main(int argc, const char **argv) {
     mjrRect viewport = mjr_maxViewport(&mj_c.con);
     sceneBuffer.Unbind();
     set_mujoco_camera(&mj_c, 2);
+    mjcb_control = my_controller;
 
     initialize_scene_objects(robot_rig, &mj_c);
     bool orange_connected = false;
@@ -365,7 +366,6 @@ int main(int argc, const char **argv) {
                     mj_c.cam.fixedcamid = mj_c.cam_idx;
                 }
             }
-
             ImGui::End();
         }
 
