@@ -71,7 +71,7 @@ int main(int argc, const char **argv) {
 
     RobotRig *robot_rig = new RobotRig;
     initialize_robot_test_rig(robot_rig);
-    load_robot_configs(robot_rig, "config/test-rig");
+    load_robot_configs(robot_rig, "universal_robots_ur3e/config");
 
     Curriculum *curriculum = new Curriculum;
     generate_ramp_orientation_locations(curriculum);
