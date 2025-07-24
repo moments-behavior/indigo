@@ -76,9 +76,9 @@ void mujoco_update_render_scene(mj_context *mj_c, mjrRect &viewport) {
     mjr_render(viewport, &mj_c->scn, &mj_c->con);
 }
 
-void step_mujoco(mj_context *mj_c) {
+void step_mujoco(mj_context *mj_c, double dt) {
     mjtNum simstart = mj_c->d->time;
-    while (mj_c->d->time - simstart < 1.0 / 60.0) {
+    while (mj_c->d->time - simstart < dt) {
         mj_step(mj_c->m, mj_c->d);
     }
 }

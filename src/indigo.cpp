@@ -178,7 +178,7 @@ int main(int argc, const char **argv) {
                 }
             });
 
-        step_mujoco(&mj_c);
+        step_mujoco(&mj_c, ImGui::GetIO().DeltaTime);
         sceneBuffer.Bind();
         mujoco_update_render_scene(&mj_c, viewport);
         sceneBuffer.Unbind();
