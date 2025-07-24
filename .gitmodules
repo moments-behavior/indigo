@@ -13,3 +13,6 @@
 [submodule "mujoco_rig_twin"]
 	path = mujoco_rig_twin
 	url = git@github.com:JohnsonLabJanelia/mujoco_rig_twin.git
+[submodule "universal_robots_ur3e"]
+	path = universal_robots_ur3e
+	url = git@github.com:JohnsonLabJanelia/universal_robots_ur3e.git
