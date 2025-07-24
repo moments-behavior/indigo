@@ -1,7 +1,7 @@
 #include "mujoco.h"
 
 double joint_position[21]{0}; // last dimension for the gripper
-mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
+mat3 rig2mujoco_r = {1, 0, 0, 0, 1, 0, 0, 0, 1};
 vec3 rig2mujoco_tv = {0, 0, 0};
 
 void my_controller(const mjModel *m, mjData *d) {
