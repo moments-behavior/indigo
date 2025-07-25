@@ -1,6 +1,7 @@
 #ifndef GLOBAL_H
 #define GLOBAL_H
 
+#include "math.h"
 #include <atomic>
 #include <mutex>
 
@@ -14,15 +15,9 @@ enum CalibState {
     CalibAbort
 };
 
-inline const char * const *enum_names_calib_state() {
-    static const char * const names[6] = {
-        "Idle",
-        "WaitNext",
-        "NextPose",
-        "PoseReached",
-        "Done",
-        nullptr
-      };
+inline const char *const *enum_names_calib_state() {
+    static const char *const names[6] = {"Idle",        "WaitNext", "NextPose",
+                                         "PoseReached", "Done",     nullptr};
     return names;
 }
 
@@ -30,10 +25,7 @@ inline const char * const *enum_names_calib_state() {
 extern std::atomic<CalibState> calib_state;
 
 // Arm Robot States
-enum ArmRobotState {
-    RobotIdle,
-    RobotBusy
-};
+enum ArmRobotState { RobotIdle, RobotBusy };
 
 // Atomic array for robot states
 extern std::atomic<ArmRobotState> g_robot_state[3];
@@ -57,6 +49,7 @@ extern double container_floor_tcp[3][6];
 extern double ball_tcp_close[3][6];
 extern double ball_tcp_far[3][6];
 extern double ball_to_dispenser_tcp[6];
+extern vec3 ball_tcp_vision;
 extern double grab_board_j[3][6];
 extern double grab_jet_board_j[3][6];
 extern double remove_jet_board_j[3][6];

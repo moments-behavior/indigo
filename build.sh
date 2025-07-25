@@ -24,5 +24,3 @@ g++ -Ofast -ffast-math -std=c++17 \
     -lmujoco \
     -lenet \
     -I/usr/local/include/ -I./third_party/imgui -I./third_party/imgui/backends -lGLEW -lGLU -lGL `pkg-config --static --libs glfw3`
-
-./targets/indigo

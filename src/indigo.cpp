@@ -1,3 +1,4 @@
+#include "global.h"
 #define ENET_IMPLEMENTATION
 #include "FrameBuffer.h"
 #include "IconsForkAwesome.h"
@@ -9,6 +10,7 @@
 #include "mujoco_helper.h"
 #include "network.h"
 #include "robot_control.h"
+#include "shaman.h"
 #include "spdlog/async.h"
 #include "spdlog/sinks/daily_file_sink.h"
 #include "task_gui.h"
@@ -37,6 +39,15 @@ int main(int argc, const char **argv) {
     if (enet_initialize() != 0) {
         printf("Network innitialize failed.");
     }
+
+    shaman::SharedBoxQueue reader(false);
+    float ball_x, ball_y, ball_z;
+
+    std::vector<shaman::Object> vec;
+    vec.reserve(shaman::MAX_OBJECTS);
+    uint64_t write_timestamp_us;
+    uint64_t latency_us;
+    uint64_t read_timestamp_us;
 
     file_dialog.SetPwd(indigo_root_dir_str + "/curriculum");
     std::string input_folder = file_dialog.GetPwd();
@@ -231,6 +242,28 @@ int main(int argc, const char **argv) {
             }
 
             ImGui::EndChild();
+            ImGui::End();
+        }
+
+        {
+            ImGui::Begin("IPC Information");
+
+            while (reader.pop(vec, write_timestamp_us)) {
+
+                auto &obj = vec[0];
+                ball_x = obj.data.x;
+                ball_y = obj.data.y;
+                ball_z = obj.data.z;
+                mj_c.d->mocap_pos[0] = ball_x / 1000;
+                mj_c.d->mocap_pos[1] = ball_y / 1000;
+                mj_c.d->mocap_pos[2] = ball_z / 1000;
+                read_timestamp_us = get_time_us();
+                latency_us = read_timestamp_us - write_timestamp_us;
+            }
+            ImGui::Text("Object detected at x: %f, y: %f, z: %f", ball_x,
+                        ball_y, ball_z);
+            ImGui::Text("Latency: %ld us", latency_us);
+
             ImGui::End();
         }
 
@@ -1326,6 +1359,19 @@ int main(int argc, const char **argv) {
                         std::cout << mj_c.d->qpos[i] << " ";
                     }
                     std::cout << std::endl;
+                }
+
+                if (ImGui::Button("Grab Ball Vision")) {
+                    // need to change coordinates
+                    vec3 ball_vision_world = {ball_x, ball_y, ball_z + 25};
+                    ball_tcp_vision =
+                        coordinate_transfer(
+                            robot_rig->robots[i].rotation_matrix,
+                            robot_rig->robots[i].tvec, ball_vision_world) /
+                        1000.0f;
+                    ThreadMessage action;
+                    action = {GrabBallVision, NULL};
+                    robot_rig->robots[i].queue->push(action);
                 }
 
                 if (robot_rig->robots[i].control_state.mode == RemoteMode) {
