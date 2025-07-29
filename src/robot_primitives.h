@@ -147,11 +147,11 @@ void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper,
                     double (*robot_stop_locations_tcp)[6], int rows,
                     f32 robot_speed, f32 robot_acc) {
 
-    robot_control->setPayload(2.5);
+    robot_control->setPayload(1.35);
     for (int i = 0; i < rows; i++) {
         std::cout << i << std::endl;
         PathPoint p1 = {robot_stop_locations_tcp[i],
-                        PathEntry::MoveL,
+                        PathEntry::MoveJ,
                         PathEntry::PositionTcpPose,
                         robot_speed,
                         robot_acc,
@@ -162,7 +162,7 @@ void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper,
             move_path_async(robot_control, control_state, path0);
         }
         // add count down
-        int count = 5;
+        int count = 1;
         while (count > 0) {
             std::cout << count << " seconds remaining..." << std::endl;
             std::this_thread::sleep_for(
@@ -182,7 +182,7 @@ void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper,
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     }
-    robot_control->setPayload(1.23);
+    robot_control->setPayload(0.92);
     calib_state = CalibDone;
 }
 
@@ -329,6 +329,36 @@ void go_home(RTDEControlInterface *robot_control,
     }
 }
 
+void camera_calib_init(RTDEControlInterface *robot_control,
+             RTDEReceiveInterface *robot_receive, RobotGripper *gripper, ControlState *control_state,
+             double *initial_calib_j, f32 robot_speed, f32 robot_acc) {
+    // check if robots is near home
+    std::vector<double> actual_joint_q = robot_receive->getActualQ();
+    bool at_position = true;
+    for (u32 i = 0; i < 6; i++) {
+        if (std::abs(actual_joint_q[i] - initial_calib_j[i]) > 10e-3) {
+            at_position = false;
+            break;
+        }
+    }
+
+    if (!at_position) {
+        PathPoint p1 = {
+            initial_calib_j, PathEntry::MoveJ, PathEntry::PositionJoints,
+            robot_speed,         robot_acc,        0};
+        std::vector<PathPoint> path0_pts = {p1};
+        Path path0 = create_a_path(path0_pts);
+
+        if (!control_state->stop) {
+            move_path_async(robot_control, control_state, path0);
+        }
+    }
+
+    if (!control_state->stop) {
+        gripper->open_async(control_state);
+    }
+}
+
 void give_ball(RTDEControlInterface *robot_control, RobotGripper *gripper,
                ControlState *control_state, RobotTCP *robot_tcp,
                double *current_object_tcp, double *above_arena_tcp,
@@ -356,7 +386,7 @@ void give_ball(RTDEControlInterface *robot_control, RobotGripper *gripper,
 
     if (!control_state->stop) {
         move_path_async(robot_control, control_state, path0);
-    }
+    }   
 }
 
 void drop_ball(RTDEControlInterface *robot_control, RobotGripper *gripper,
@@ -544,6 +574,11 @@ void grab_ball_vision(RTDEControlInterface *robot_control,
     double ball_tcp[6];
     tcp_from(robot_control, ball_tcp, above_arena_tcp, ball_pos, 0, false);
 
+    double above_ball_tcp[6];
+    vec3 above_ball_pos = {ball_pos.x, ball_pos.y, ball_pos.z + 0.1};
+    tcp_from(robot_control, above_ball_tcp, above_arena_tcp, above_ball_pos, 0,
+             false);
+
     PathPoint p1 = {
         out_of_camera_j_low, PathEntry::MoveJ, PathEntry::PositionJoints,
         robot_speed,         robot_acc,        0};
@@ -552,10 +587,14 @@ void grab_ball_vision(RTDEControlInterface *robot_control,
         above_arena_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose,
         robot_speed,     robot_acc,        0};
 
-    PathPoint p3 = {ball_tcp,    PathEntry::MoveL, PathEntry::PositionTcpPose,
+    PathPoint p3 = {
+        above_ball_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose,
+        robot_speed,    robot_acc,        0};
+
+    PathPoint p4 = {ball_tcp,    PathEntry::MoveL, PathEntry::PositionTcpPose,
                     robot_speed, robot_acc,        0};
 
-    std::vector<PathPoint> path0_pts = {p1, p2, p3};
+    std::vector<PathPoint> path0_pts = {p1, p2, p3, p4};
     Path path0 = create_a_path(path0_pts);
 
     if (!control_state->stop) {
@@ -566,7 +605,7 @@ void grab_ball_vision(RTDEControlInterface *robot_control,
         gripper->close_async(control_state);
     }
 
-    std::vector<PathPoint> path1_pts = {p2, p1};
+    std::vector<PathPoint> path1_pts = {p3, p2, p1};
     Path path1 = create_a_path(path1_pts);
 
     if (!control_state->stop) {
@@ -899,12 +938,12 @@ void get_pose(RTDEReceiveInterface *robot_receive, mat3 rotation_matrix,
     std::vector<double> actual_joint_q = robot_receive->getActualQ();
     std::cout << "actual_tcp_pose: " << std::endl;
     for (int i = 0; i < actual_tcp_pose.size(); i++)
-        std::cout << actual_tcp_pose.at(i) << ' ';
+        std::cout << actual_tcp_pose.at(i) << ",";
     std::cout << std::endl;
 
     std::cout << "actual_joint_q: " << std::endl;
     for (int i = 0; i < actual_joint_q.size(); i++)
-        std::cout << actual_joint_q.at(i) << ' ';
+        std::cout << actual_joint_q.at(i) << ", ";
     std::cout << std::endl;
 
     vec3 tcp_pos = {(float)actual_tcp_pose[0] * 1000.0f,

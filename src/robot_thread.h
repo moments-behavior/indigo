@@ -181,6 +181,12 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                         out_of_camera_low_j[robot_idx], 0.5, 0.5);
                 break;
             }
+            case CameraCalibInit: {
+                camera_calib_init(
+                    &robot_control, &robot_receive, &gripper, &robot->control_state,
+                    initial_calib_j[robot_idx], 0.5, 0.5);
+                break;
+            }
             case GrabBall: {
                 if (robot_rig->ball_counter[robot_idx] < 25) {
                     grab_ball(&robot_control, &gripper, &robot->control_state,
@@ -218,25 +224,8 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 break;
             }
             case CameraCalibration: {
-                grab_jet_board(
-                    &robot_control, &gripper, &robot->control_state,
-                    out_of_camera_low_j[robot_idx], grab_jet_board_j[robot_idx],
-                    remove_jet_board_j[robot_idx], jet_board_clean_j[robot_idx],
-                    jet_board_init_j[robot_idx], 0.8, 0.8);
-                if (robot_idx == 0) {
-                    board_movement(&robot_control, &gripper,
-                                   &robot->control_state,
-                                   bumblebee_calibration_tcp, 42, 0.4, 0.4);
-                } else if (robot_idx == 2) {
-                    board_movement(&robot_control, &gripper,
-                                   &robot->control_state,
-                                   grimlock_calibration_tcp, 34, 0.4, 0.4);
-                }
-                put_jet_board_back(
-                    &robot_control, &gripper, &robot->control_state,
-                    out_of_camera_low_j[robot_idx], grab_jet_board_j[robot_idx],
-                    remove_jet_board_j[robot_idx], jet_board_clean_j[robot_idx],
-                    jet_board_init_j[robot_idx], 0.8, 0.8);
+                board_movement(&robot_control, &gripper, &robot->control_state,
+                               bumblebee_calibration_tcp, 20, 0.4, 0.4);
                 break;
             }
             case GiveBall: {

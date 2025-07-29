@@ -1460,6 +1460,12 @@ int main(int argc, const char **argv) {
                     robot_rig->robots[i].queue->push(action);
                 }
 
+                if (ImGui::Button("Camera Calib Initialization")) {
+                    ThreadMessage action;
+                    action = {CameraCalibInit, NULL};
+                    robot_rig->robots[i].queue->push(action);
+                }
+
                 if (ImGui::Button("Go above arena")) {
                     ThreadMessage action;
                     action = {GoAboveArena, NULL};
