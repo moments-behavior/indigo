@@ -1,68 +1,61 @@
-// Dear ImGui: standalone example application for GLFW + OpenGL 3, using programmable pipeline
-// (GLFW is a cross-platform general purpose library for handling windows, inputs, OpenGL/Vulkan/Metal graphics context creation, etc.)
-// If you are new to Dear ImGui, read documentation from the docs/ folder + read the top of imgui.cpp.
-// Read online: https://github.com/ocornut/imgui/tree/master/docs
 #define ENET_IMPLEMENTATION
-#include "gx_helper.h"
 #include "FrameBuffer.h"
-#include "robot_control.h"
-#include <chrono>
 #include "IconsForkAwesome.h"
-#include "utility.h"
-#include <string.h>
-#include "imgui_internal.h"
-#include "imgui.h"
-#include <stdio.h>
-#include <GLFW/glfw3.h> // Will drag system OpenGL headers
-#include <enet/enet.h>
 #include "fetch_generated.h"
+#include "gx_helper.h"
+#include "imgui.h"
+#include "imgui_internal.h"
+#include "js_helper.h"
 #include "math.h"
 #include "mujoco_helper.h"
 #include "network.h"
-#include <imfilebrowser.h>
-#include "trial_generator.h"
-#include "task_gui.h"
-#include "js_helper.h"
-#include "spdlog/spdlog.h"
+#include "robot_control.h"
 #include "spdlog/async.h"
 #include "spdlog/sinks/daily_file_sink.h"
+#include "spdlog/spdlog.h"
+#include "task_gui.h"
+#include "trial_generator.h"
+#include "utility.h"
+#include <GLFW/glfw3.h> // Will drag system OpenGL headers
+#include <chrono>
+#include <enet/enet.h>
+#include <imfilebrowser.h>
+#include <stdio.h>
+#include <string.h>
 
 // Main code
-int main(int argc, const char **argv)
-{
+int main(int argc, const char **argv) {
 
     ImGui::FileBrowser file_dialog(ImGuiFileBrowserFlags_CreateNewDir);
     std::filesystem::path cwd = std::filesystem::current_path();
     std::string delimiter = "/";
     std::vector<std::string> tokenized_path = string_split(cwd, delimiter);
-    std::string indigo_root_dir_str = "/home/" + tokenized_path[2] + "/indigo_data";
+    std::string indigo_root_dir_str =
+        "/home/" + tokenized_path[2] + "/indigo_data";
     prepare_application_folders(indigo_root_dir_str);
     std::string my_logger_name = indigo_root_dir_str + "/logs/indigo.csv";
-    auto my_logger = spdlog::daily_logger_mt<spdlog::async_factory>("indigo", my_logger_name);   
+    auto my_logger = spdlog::daily_logger_mt<spdlog::async_factory>(
+        "indigo", my_logger_name);
     my_spdlog_custom_flags();
-    if (enet_initialize() != 0)
-    {
+    if (enet_initialize() != 0) {
         printf("Network innitialize failed.");
     }
-    
+
     file_dialog.SetPwd(indigo_root_dir_str + "/curriculum");
     std::string input_folder = file_dialog.GetPwd();
     std::string curr_name;
 
     ENetPeer *orange_connection = nullptr;
     EnetContext client;
-    if (enet_initialize(&client, 0, 2))
-    {
+    if (enet_initialize(&client, 0, 2)) {
         printf("Network Initialized!\n");
     }
-    ShelterContext shelter_context =  {
-        .offline = false,
-        .network_on = false,
-        .entry_open = true,
-        .peer = nullptr
-    };
+    ShelterContext shelter_context = {.offline = false,
+                                      .network_on = false,
+                                      .entry_open = true,
+                                      .peer = nullptr};
 
-    JoystickState* joystick_state = new JoystickState;
+    JoystickState *joystick_state = new JoystickState;
     joystick_state->is_connected = false;
     joystick_state->is_enabled = false;
 
@@ -70,15 +63,15 @@ int main(int argc, const char **argv)
     u32 win_height = 1080;
     // window
     gx_context *window = (gx_context *)malloc(sizeof(gx_context));
-    *window = (gx_context){
-        .swap_interval = 1, // use vsync
-        .width = win_width,
-        .height = win_height,
-        .render_target_title = (char *)malloc(100), // window title
-        .glsl_version = (char *)malloc(100)};
+    *window =
+        (gx_context){.swap_interval = 1, // use vsync
+                     .width = win_width,
+                     .height = win_height,
+                     .render_target_title = (char *)malloc(100), // window title
+                     .glsl_version = (char *)malloc(100)};
     render_initialize_target(window);
     FrameBuffer sceneBuffer(win_width, win_height);
-    
+
     RobotRig *robot_rig = new RobotRig;
     initialize_robot_rig_2c349(robot_rig);
     load_robot_configs(robot_rig, "config/2c349_robots2");
@@ -91,18 +84,20 @@ int main(int argc, const char **argv)
     bool robot_offline = false;
     bool merge_load = false;
 
-    flatbuffers::FlatBufferBuilder* builder = new flatbuffers::FlatBufferBuilder(1024);
-    Trial interactive_trial; 
+    flatbuffers::FlatBufferBuilder *builder =
+        new flatbuffers::FlatBufferBuilder(1024);
+    Trial interactive_trial;
     int selected_trial = -1;
-    
-    char* prefix_buf = (char *)malloc(64);
+
+    char *prefix_buf = (char *)malloc(64);
     strcpy(prefix_buf, "");
-    char* trial_name = (char *)malloc(64); 
+    char *trial_name = (char *)malloc(64);
     strcpy(trial_name, "");
-    char* temp_string = (char*) malloc(64);
-     
+    char *temp_string = (char *)malloc(64);
+
     mj_context mj_c;
-    initialize_mujoco_data(&mj_c, "mujoco_rig_twin/assets/2c349/full_scene.xml");
+    initialize_mujoco_data(&mj_c,
+                           "mujoco_rig_twin/assets/2c349/full_scene.xml");
 
     sceneBuffer.Bind();
     set_mujoco_scene(&mj_c);
@@ -119,77 +114,73 @@ int main(int argc, const char **argv)
     f32 last_time = tick();
     f32 current_time = tick();
     my_logger->info("init");
-    
-    while (!glfwWindowShouldClose(window->render_target))
-    {
+
+    while (!glfwWindowShouldClose(window->render_target)) {
         // networking
         current_time = tick();
-        // Handle All Incoming Packets and Send any enqued packets, does this need to be on another thread?
-        service_network(&client, current_time - last_time, [&](const ENetEvent &evnt)
-                        {
-            switch (evnt.type)
-                {
-                //New connection request or an existing peer accepted our connection request
-                case ENET_EVENT_TYPE_CONNECT:
-                    {
-                        if (evnt.peer == orange_connection)
-                        {
-                            printf("Network: Successfully connected to Orange! \n");
-                            indigo_send_message(&client, builder, orange_connection, FetchGame::SignalType_INDIGO);
-                        }
-                        if (evnt.peer == shelter_context.peer)
-                        {
-                            printf("Network: Successfully connected to SimpleShelter! \n");
-                        }
+        // Handle All Incoming Packets and Send any enqued packets, does this
+        // need to be on another thread?
+        service_network(
+            &client, current_time - last_time, [&](const ENetEvent &evnt) {
+                switch (evnt.type) {
+                // New connection request or an existing peer accepted our
+                // connection request
+                case ENET_EVENT_TYPE_CONNECT: {
+                    if (evnt.peer == orange_connection) {
+                        printf("Network: Successfully connected to Orange! \n");
+                        indigo_send_message(&client, builder, orange_connection,
+                                            FetchGame::SignalType_INDIGO);
                     }
-                    break;
+                    if (evnt.peer == shelter_context.peer) {
+                        printf("Network: Successfully connected to "
+                               "SimpleShelter! \n");
+                    }
+                } break;
 
+                // Server has sent us a new packet
+                case ENET_EVENT_TYPE_RECEIVE: {
+                    printf("\n A packet of length %zu was received on channel "
+                           "%u.\n",
+                           evnt.packet->dataLength, evnt.channelID);
 
-                //Server has sent us a new packet
-                case ENET_EVENT_TYPE_RECEIVE:
-                    {
-                        printf ("\n A packet of length %zu was received on channel %u.\n",
-                                evnt.packet -> dataLength, evnt.channelID);
-
-                        uint8_t* buffer_pointer = evnt.packet->data;
-                        auto server_control = FetchGame::GetServer(buffer_pointer);
-                        if (server_control->signal_type() == FetchGame::SignalType_INDIGO_TRIAL_TRIGGER) {
-                            std::cout << "trigger ball drop" << std::endl;
-                            if (curriculum->session_state == SessionRunning)
-                            {
-                                if (curriculum->state == TR_WAIT_BALL_TRIGGER)
-                                {
-                                    curriculum->state = TR_BALL_DROP;
-                                }
+                    uint8_t *buffer_pointer = evnt.packet->data;
+                    auto server_control = FetchGame::GetServer(buffer_pointer);
+                    if (server_control->signal_type() ==
+                        FetchGame::SignalType_INDIGO_TRIAL_TRIGGER) {
+                        std::cout << "trigger ball drop" << std::endl;
+                        if (curriculum->session_state == SessionRunning) {
+                            if (curriculum->state == TR_WAIT_BALL_TRIGGER) {
+                                curriculum->state = TR_BALL_DROP;
                             }
-                        } else if (server_control->signal_type() == FetchGame::SignalType_CalibrationNextPose) {
-                            std::cout << "calib next pose" << std::endl;
-                            calib_state = CalibNextPose;
                         }
-                        // auto enet_scene = FetchGame::GetScene(buffer_pointer);
-                        // auto enet_ramp = enet_scene->ramp();
-                        // ramp_object.pos.x  = enet_ramp->position()->x();
-                        // ramp_object.pos.y  = enet_ramp->position()->y();
-                        // ramp_object.pos.z  = enet_ramp->position()->z();
-                        // ramp_object.orien = enet_ramp->orientation();
-                        // f32 ramp_angle_degree = degrees(ramp_object.orien);
-                        // std::cout << "Ramp: " << ramp_object.pos.x << ", "  << ramp_object.pos.y << ", " << ramp_object.pos.z << "," << "at angle (degrees):" << ramp_angle_degree << std::endl;
-                        enet_packet_destroy(evnt.packet);
+                    } else if (server_control->signal_type() ==
+                               FetchGame::SignalType_CalibrationNextPose) {
+                        std::cout << "calib next pose" << std::endl;
+                        calib_state = CalibNextPose;
                     }
-                    break;
+                    // auto enet_scene = FetchGame::GetScene(buffer_pointer);
+                    // auto enet_ramp = enet_scene->ramp();
+                    // ramp_object.pos.x  = enet_ramp->position()->x();
+                    // ramp_object.pos.y  = enet_ramp->position()->y();
+                    // ramp_object.pos.z  = enet_ramp->position()->z();
+                    // ramp_object.orien = enet_ramp->orientation();
+                    // f32 ramp_angle_degree = degrees(ramp_object.orien);
+                    // std::cout << "Ramp: " << ramp_object.pos.x << ", "  <<
+                    // ramp_object.pos.y << ", " << ramp_object.pos.z << "," <<
+                    // "at angle (degrees):" << ramp_angle_degree << std::endl;
+                    enet_packet_destroy(evnt.packet);
+                } break;
 
-                //Server has disconnected
-                case ENET_EVENT_TYPE_DISCONNECT:
-                    {
-                        if (evnt.peer == orange_connection) {
-                            printf("Network: Orange has disconnected!\n");
-                        } else if (evnt.peer == shelter_context.peer)
-                        {
-                            printf("Network: SimpleShelter has disconnected!\n");
-                        }
+                // Server has disconnected
+                case ENET_EVENT_TYPE_DISCONNECT: {
+                    if (evnt.peer == orange_connection) {
+                        printf("Network: Orange has disconnected!\n");
+                    } else if (evnt.peer == shelter_context.peer) {
+                        printf("Network: SimpleShelter has disconnected!\n");
                     }
-                    break;
-                } });
+                } break;
+                }
+            });
 
         step_mujoco(&mj_c);
         sceneBuffer.Bind();
@@ -206,31 +197,41 @@ int main(int argc, const char **argv)
             ImGui::ImageButton(
                 "##scene",
                 (ImTextureID)((intptr_t)sceneBuffer.getFrameTexture()),
-                ImGui::GetContentRegionAvail(),
-                ImVec2(0, 1),
-                ImVec2(1, 0));
+                ImGui::GetContentRegionAvail(), ImVec2(0, 1), ImVec2(1, 0));
 
             static ImVec2 scrolling(0.0f, 0.0f);
-            ImVec2 canvas_p0 = ImGui::GetCursorScreenPos(); // ImDrawList API uses screen coordinates!
+            ImVec2 canvas_p0 =
+                ImGui::GetCursorScreenPos(); // ImDrawList API uses screen
+                                             // coordinates!
 
-            const bool is_hovered = ImGui::IsItemHovered();                            // Hovered
-            const bool is_active = ImGui::IsItemActive();                              // Held
-            const ImVec2 origin(canvas_p0.x + scrolling.x, canvas_p0.y + scrolling.y); // Lock scrolled origin
-            const ImVec2 mouse_pos_in_canvas(io.MousePos.x - origin.x, io.MousePos.y - origin.y);
+            const bool is_hovered = ImGui::IsItemHovered(); // Hovered
+            const bool is_active = ImGui::IsItemActive();   // Held
+            const ImVec2 origin(canvas_p0.x + scrolling.x,
+                                canvas_p0.y +
+                                    scrolling.y); // Lock scrolled origin
+            const ImVec2 mouse_pos_in_canvas(io.MousePos.x - origin.x,
+                                             io.MousePos.y - origin.y);
             ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelY);
 
-            if (is_hovered)
-            {
-                ImVec2 drag_delta_right = ImGui::GetMouseDragDelta(ImGuiMouseButton_Right);
-                mjv_moveCamera(mj_c.m, mjMOUSE_MOVE_H, 5 * sign(drag_delta_right.x) / height, 5 * sign(drag_delta_right.y) / height, &mj_c.scn, &mj_c.cam);
+            if (is_hovered) {
+                ImVec2 drag_delta_right =
+                    ImGui::GetMouseDragDelta(ImGuiMouseButton_Right);
+                mjv_moveCamera(mj_c.m, mjMOUSE_MOVE_H,
+                               5 * sign(drag_delta_right.x) / height,
+                               5 * sign(drag_delta_right.y) / height, &mj_c.scn,
+                               &mj_c.cam);
 
-                ImVec2 drag_delta_left = ImGui::GetMouseDragDelta(ImGuiMouseButton_Left);
-                mjv_moveCamera(mj_c.m, mjMOUSE_ROTATE_H, 5 * sign(drag_delta_left.x) / height, 5 * sign(drag_delta_left.y) / height, &mj_c.scn, &mj_c.cam);
+                ImVec2 drag_delta_left =
+                    ImGui::GetMouseDragDelta(ImGuiMouseButton_Left);
+                mjv_moveCamera(mj_c.m, mjMOUSE_ROTATE_H,
+                               5 * sign(drag_delta_left.x) / height,
+                               5 * sign(drag_delta_left.y) / height, &mj_c.scn,
+                               &mj_c.cam);
 
                 float wheel = ImGui::GetIO().MouseWheel;
-                if (wheel)
-                {
-                    mjv_moveCamera(mj_c.m, mjMOUSE_ZOOM, 0, wheel / 10.0, &mj_c.scn, &mj_c.cam);
+                if (wheel) {
+                    mjv_moveCamera(mj_c.m, mjMOUSE_ZOOM, 0, wheel / 10.0,
+                                   &mj_c.scn, &mj_c.cam);
                 }
             }
 
@@ -239,9 +240,10 @@ int main(int argc, const char **argv)
         }
 
         {
-            if (ImGui::Begin("Robot Control"))
-            {
-                ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
+            if (ImGui::Begin("Robot Control")) {
+                ImGui::Text("Application average %.3f ms/frame (%.1f FPS)",
+                            1000.0f / ImGui::GetIO().Framerate,
+                            ImGui::GetIO().Framerate);
             }
 
             if (orange_connection != nullptr) {
@@ -260,30 +262,34 @@ int main(int argc, const char **argv)
                 }
             }
 
-
-            if (ImGui::Button(orange_connected?"Disconnect Orange":"Connect to Orange"))
-            {   
-                if (orange_connected) { 
+            if (ImGui::Button(orange_connected ? "Disconnect Orange"
+                                               : "Connect to Orange")) {
+                if (orange_connected) {
                     enet_peer_disconnect(orange_connection, 0);
                 } else {
-                    orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
+                    orange_connection =
+                        connect_peer(&client, 127, 0, 0, 1, 3333);
                 }
             }
 
             ImGui::SameLine();
 
-            if (ImGui::Button(shelter_context.network_on ? "Disconnect Shelter" : "Connect to Shelter"))
-            {
+            if (ImGui::Button(shelter_context.network_on
+                                  ? "Disconnect Shelter"
+                                  : "Connect to Shelter")) {
                 if (shelter_context.network_on) {
                     enet_peer_disconnect(shelter_context.peer, 0);
                 } else {
-                    shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
+                    shelter_context.peer =
+                        connect_peer(&client, 192, 168, 20, 40, 7777);
                 }
             }
-            
+
             ImGui::SameLine();
 
-            if (ImGui::Button(joystick_state->is_enabled ? "Disable Joystick" : "Connect to Joystick")) {
+            if (ImGui::Button(joystick_state->is_enabled
+                                  ? "Disable Joystick"
+                                  : "Connect to Joystick")) {
                 if (joystick_state->is_enabled) {
                     joystick_state->is_enabled = false;
                 } else {
@@ -294,29 +300,31 @@ int main(int argc, const char **argv)
                         joystick_state->is_enabled = true;
                     } else {
                         init_joystick(joystick_state);
-                        joystick_state->show_button_events = false;                        
+                        joystick_state->show_button_events = false;
                         joystick_state->is_enabled = true;
                     }
                 }
             }
 
-            if (ImGui::BeginTable("Apps", 2, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
-            {
+            if (ImGui::BeginTable("Apps", 2,
+                                  ImGuiTableFlags_Resizable |
+                                      ImGuiTableFlags_NoSavedSettings |
+                                      ImGuiTableFlags_Borders)) {
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
                 ImGui::Text("Orange");
-                ImGui::TableNextColumn();             
+                ImGui::TableNextColumn();
                 if (orange_connected) {
                     sprintf(temp_string, "Connected");
                 } else {
                     sprintf(temp_string, "Not connected");
-                }   
+                }
                 ImGui::TextUnformatted(temp_string);
 
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
                 ImGui::Text("Shelter");
-                ImGui::TableNextColumn();             
+                ImGui::TableNextColumn();
                 if (shelter_context.network_on) {
                     sprintf(temp_string, "Connected");
                 } else {
@@ -327,7 +335,7 @@ int main(int argc, const char **argv)
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
                 ImGui::Text("Joysticks");
-                ImGui::TableNextColumn();             
+                ImGui::TableNextColumn();
                 if (joystick_state->is_enabled) {
                     sprintf(temp_string, "Connected");
                 } else {
@@ -346,101 +354,117 @@ int main(int argc, const char **argv)
                 }
 
                 ImGui::EndTable();
-
             }
 
-            ImGui::Checkbox("Debug Window", &show_debug_window); // Edit bools storing our window open/close state
+            ImGui::Checkbox("Debug Window",
+                            &show_debug_window); // Edit bools storing our
+                                                 // window open/close state
             ImGui::End();
         }
 
         // poll joystick
-        if(joystick_state->is_connected && joystick_state->is_enabled)
-        {
+        if (joystick_state->is_connected && joystick_state->is_enabled) {
             poll_joystick(joystick_state);
         }
 
         {
             ImGui::Begin("Curriculum");
 
-            if (ImGui::Button("Initial Position")) 
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c, false);
-                    mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c, false);
-                    mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
-                    mj_objects_to_initial_pose(&robot_rig->give_balls[i], &mj_c, true);
+            if (ImGui::Button("Initial Position")) {
+                for (int i = 0; i < 3; i++) {
+                    mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c,
+                                               false);
+                    mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c,
+                                               false);
+                    mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c,
+                                               true);
+                    mj_objects_to_initial_pose(&robot_rig->give_balls[i], &mj_c,
+                                               true);
                 }
             }
-            
-            std::string curriculum_info = curriculum->name + ": " + std::to_string(curriculum->exp_curr.size());
+
+            std::string curriculum_info =
+                curriculum->name + ": " +
+                std::to_string(curriculum->exp_curr.size());
             ImGui::TextUnformatted(curriculum_info.c_str());
 
-            static ImGuiTableFlags scroll_table_flags = ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV | ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable | ImGuiTableFlags_Hideable;
-            const float TEXT_BASE_HEIGHT = ImGui::GetTextLineHeightWithSpacing();
+            static ImGuiTableFlags scroll_table_flags =
+                ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg |
+                ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersV |
+                ImGuiTableFlags_Resizable | ImGuiTableFlags_Reorderable |
+                ImGuiTableFlags_Hideable;
+            const float TEXT_BASE_HEIGHT =
+                ImGui::GetTextLineHeightWithSpacing();
             ImVec2 outer_size = ImVec2(0.0f, TEXT_BASE_HEIGHT * 8);
 
-            if (ImGui::BeginTable("TrialSelectionTable", 1, scroll_table_flags, outer_size))
-            {
-                ImGui::TableSetupColumn("##trial_in_curr", ImGuiTableColumnFlags_None);
+            if (ImGui::BeginTable("TrialSelectionTable", 1, scroll_table_flags,
+                                  outer_size)) {
+                ImGui::TableSetupColumn("##trial_in_curr",
+                                        ImGuiTableColumnFlags_None);
 
                 ImGuiListClipper clipper;
                 clipper.Begin(curriculum->exp_curr.size());
 
                 while (clipper.Step()) {
-                    for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
-                    {
+                    for (int i = clipper.DisplayStart; i < clipper.DisplayEnd;
+                         i++) {
                         ImGui::TableNextRow();
                         ImGui::TableSetColumnIndex(0);
 
                         bool style_changed = false;
-                        if (curriculum->session_state==SessionRunning) {
-                            if  (i == curriculum->which_trial) {
-                                ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,255,0,255));
+                        if (curriculum->session_state == SessionRunning) {
+                            if (i == curriculum->which_trial) {
+                                ImGui::PushStyleColor(ImGuiCol_Text,
+                                                      IM_COL32(0, 255, 0, 255));
                                 style_changed = true;
                             }
                         }
-                        std::string label = std::to_string(i) + ": " + curriculum->exp_curr[i].name.c_str();
-                        if (ImGui::Selectable(label.c_str(), selected_trial == i, ImGuiSelectableFlags_SpanAllColumns)) {
+                        std::string label =
+                            std::to_string(i) + ": " +
+                            curriculum->exp_curr[i].name.c_str();
+                        if (ImGui::Selectable(
+                                label.c_str(), selected_trial == i,
+                                ImGuiSelectableFlags_SpanAllColumns)) {
                             selected_trial = i;
-                            trial_update_mj_objects(robot_rig, &curriculum->exp_curr[i], &mj_c);
-                            interactive_trial = curriculum->exp_curr[selected_trial];
+                            trial_update_mj_objects(
+                                robot_rig, &curriculum->exp_curr[i], &mj_c);
+                            interactive_trial =
+                                curriculum->exp_curr[selected_trial];
                         };
 
                         if (style_changed) {
                             ImGui::PopStyleColor();
                         }
                     }
-                }            
+                }
                 ImGui::EndTable();
             }
 
-            if (ImGui::IsKeyPressed(ImGuiKey_LeftBracket, true))
-            {
-                if (selected_trial > 0)
-                {
-                    selected_trial--;
-                    trial_update_mj_objects(robot_rig, &curriculum->exp_curr[selected_trial], &mj_c);
-                    interactive_trial = curriculum->exp_curr[selected_trial];
-                }
-            };
-
-            if (ImGui::IsKeyPressed(ImGuiKey_RightBracket, true))
-            {
-                if (selected_trial < (curriculum->exp_curr.size() - 1))
-                {
-                    selected_trial++;
-                    trial_update_mj_objects(robot_rig, &curriculum->exp_curr[selected_trial], &mj_c);
-                    interactive_trial = curriculum->exp_curr[selected_trial];
-                }
-            };
-
-
-            if (ImGui::Button(ICON_FK_ARROW_UP))
-            {
+            if (ImGui::IsKeyPressed(ImGuiKey_LeftBracket, true)) {
                 if (selected_trial > 0) {
-                    Trial temp_trial = curriculum->exp_curr[selected_trial-1];
-                    curriculum->exp_curr[selected_trial-1] = curriculum->exp_curr[selected_trial];
+                    selected_trial--;
+                    trial_update_mj_objects(
+                        robot_rig, &curriculum->exp_curr[selected_trial],
+                        &mj_c);
+                    interactive_trial = curriculum->exp_curr[selected_trial];
+                }
+            };
+
+            if (ImGui::IsKeyPressed(ImGuiKey_RightBracket, true)) {
+                if (selected_trial < (curriculum->exp_curr.size() - 1)) {
+                    selected_trial++;
+                    trial_update_mj_objects(
+                        robot_rig, &curriculum->exp_curr[selected_trial],
+                        &mj_c);
+                    interactive_trial = curriculum->exp_curr[selected_trial];
+                }
+            };
+
+            if (ImGui::Button(ICON_FK_ARROW_UP)) {
+                if (selected_trial > 0) {
+                    Trial temp_trial = curriculum->exp_curr[selected_trial - 1];
+                    curriculum->exp_curr[selected_trial - 1] =
+                        curriculum->exp_curr[selected_trial];
                     curriculum->exp_curr[selected_trial] = temp_trial;
                     selected_trial--;
                 }
@@ -448,38 +472,37 @@ int main(int argc, const char **argv)
 
             ImGui::SameLine();
 
-
-            if (ImGui::Button(ICON_FK_ARROW_DOWN))
-            {
-                if (selected_trial < curriculum->exp_curr.size()-1) {
-                    Trial temp_trial = curriculum->exp_curr[selected_trial+1];
-                    curriculum->exp_curr[selected_trial+1] = curriculum->exp_curr[selected_trial];
+            if (ImGui::Button(ICON_FK_ARROW_DOWN)) {
+                if (selected_trial < curriculum->exp_curr.size() - 1) {
+                    Trial temp_trial = curriculum->exp_curr[selected_trial + 1];
+                    curriculum->exp_curr[selected_trial + 1] =
+                        curriculum->exp_curr[selected_trial];
                     curriculum->exp_curr[selected_trial] = temp_trial;
                     selected_trial++;
                 }
             }
-            
+
             ImGui::InputText("##Curr Name", prefix_buf, 64);
 
             std::string curr_name(prefix_buf);
 
             if (curr_name.size() == 0) {
                 current_date_time(temp_string);
-                curr_name = file_dialog.GetSelected().string() + "/" + std::string(temp_string) + ".bin";
+                curr_name = file_dialog.GetSelected().string() + "/" +
+                            std::string(temp_string) + ".bin";
             } else {
-                curr_name = file_dialog.GetSelected().string() + "/" + curr_name + ".bin";
+                curr_name = file_dialog.GetSelected().string() + "/" +
+                            curr_name + ".bin";
             }
 
             ImGui::SameLine();
-            if (ImGui::Button("Save"))
-            {
+            if (ImGui::Button("Save")) {
                 save_curriculum(curriculum, builder, curr_name);
             }
 
-            if (ImGui::Button("Load")) 
-            {
+            if (ImGui::Button("Load")) {
                 file_dialog.Open();
-            } 
+            }
 
             ImGui::SameLine();
             ImGui::Checkbox("Merge", &merge_load);
@@ -487,8 +510,7 @@ int main(int argc, const char **argv)
         }
 
         file_dialog.Display();
-        if (file_dialog.HasSelected())
-        {
+        if (file_dialog.HasSelected()) {
             curr_name = file_dialog.GetSelected().string();
             load_curriculum(curriculum, curr_name, merge_load);
             file_dialog.ClearSelected();
@@ -496,16 +518,17 @@ int main(int argc, const char **argv)
 
         {
             ImGui::Begin("Parameters");
-            
+
             static int ramp_selected = -1;
             static int obstacle_selected = -1;
             static int ball_selected = -1;
             static int give_ball_selected = -1;
 
-            if (ImGui::BeginTable("Ramp Selection", 3, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
-            {
-                for (int n = 0; n < 3; n++)
-                {
+            if (ImGui::BeginTable("Ramp Selection", 3,
+                                  ImGuiTableFlags_Resizable |
+                                      ImGuiTableFlags_NoSavedSettings |
+                                      ImGuiTableFlags_Borders)) {
+                for (int n = 0; n < 3; n++) {
                     sprintf(temp_string, "Ramp %d", n);
                     ImGui::TableNextColumn();
                     if (ImGui::Selectable(temp_string, ramp_selected == n))
@@ -513,29 +536,42 @@ int main(int argc, const char **argv)
 
                     if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
                         ImGui::OpenPopup("RampStatePopup");
-                    } 
+                    }
                 }
 
                 if (ImGui::BeginPopup("RampStatePopup")) {
-                    int object_state =  interactive_trial.ramps[ramp_selected].state;
-                    if (ImGui::RadioButton("OFFARENA", &object_state, OFFARENA)) {
+                    int object_state =
+                        interactive_trial.ramps[ramp_selected].state;
+                    if (ImGui::RadioButton("OFFARENA", &object_state,
+                                           OFFARENA)) {
                         interactive_trial.ramps[ramp_selected].state = OFFARENA;
-                        mj_object_type_update(&robot_rig->ramps[ramp_selected], &interactive_trial.ramps[ramp_selected], &mj_c);
+                        mj_object_type_update(
+                            &robot_rig->ramps[ramp_selected],
+                            &interactive_trial.ramps[ramp_selected], &mj_c);
 
                         // set ball off arena as well
                         interactive_trial.balls[ramp_selected].state = OFFARENA;
-                        mj_object_type_update(&robot_rig->balls[ramp_selected], &interactive_trial.balls[ramp_selected], &mj_c);
+                        mj_object_type_update(
+                            &robot_rig->balls[ramp_selected],
+                            &interactive_trial.balls[ramp_selected], &mj_c);
                     }
                     ImGui::SameLine();
                     if (ImGui::RadioButton("ONARENA", &object_state, ONARENA)) {
                         interactive_trial.ramps[ramp_selected].state = ONARENA;
-                        interactive_trial.ramps[ramp_selected].xyz = {512, 0, 75.05};
-                        mj_object_type_update(&robot_rig->ramps[ramp_selected], &interactive_trial.ramps[ramp_selected], &mj_c);
+                        interactive_trial.ramps[ramp_selected].xyz = {512, 0,
+                                                                      75.05};
+                        mj_object_type_update(
+                            &robot_rig->ramps[ramp_selected],
+                            &interactive_trial.ramps[ramp_selected], &mj_c);
 
-                        // set ball on ramp 
+                        // set ball on ramp
                         interactive_trial.balls[ramp_selected].state = ONRAMP;
-                        interactive_trial.balls[ramp_selected].xyz = {0, 0, 100.00};
-                        mj_ball_update(&robot_rig->balls[ramp_selected], &interactive_trial.ramps[ramp_selected], &interactive_trial.balls[ramp_selected], &mj_c);
+                        interactive_trial.balls[ramp_selected].xyz = {0, 0,
+                                                                      100.00};
+                        mj_ball_update(&robot_rig->balls[ramp_selected],
+                                       &interactive_trial.ramps[ramp_selected],
+                                       &interactive_trial.balls[ramp_selected],
+                                       &mj_c);
                     }
                     ImGui::EndPopup();
                 }
@@ -543,32 +579,43 @@ int main(int argc, const char **argv)
                 ImGui::EndTable();
             }
 
-
-            if (ImGui::BeginTable("Obstacle Selection", 3, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
-            {
-                for (int n = 0; n < 3; n++)
-                {
+            if (ImGui::BeginTable("Obstacle Selection", 3,
+                                  ImGuiTableFlags_Resizable |
+                                      ImGuiTableFlags_NoSavedSettings |
+                                      ImGuiTableFlags_Borders)) {
+                for (int n = 0; n < 3; n++) {
                     sprintf(temp_string, "Obstacle %d", n);
                     ImGui::TableNextColumn();
                     if (ImGui::Selectable(temp_string, obstacle_selected == n))
                         obstacle_selected = n;
-                    
+
                     if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
                         ImGui::OpenPopup("ObstacleStatePopup");
-                    } 
+                    }
                 }
 
                 if (ImGui::BeginPopup("ObstacleStatePopup")) {
-                    int object_state =  interactive_trial.obstacles[obstacle_selected].state;
-                    if (ImGui::RadioButton("OFFARENA", &object_state, OFFARENA)) {
-                        interactive_trial.obstacles[obstacle_selected].state = OFFARENA;
-                        mj_object_type_update(&robot_rig->obstacles[obstacle_selected], &interactive_trial.obstacles[obstacle_selected], &mj_c);
+                    int object_state =
+                        interactive_trial.obstacles[obstacle_selected].state;
+                    if (ImGui::RadioButton("OFFARENA", &object_state,
+                                           OFFARENA)) {
+                        interactive_trial.obstacles[obstacle_selected].state =
+                            OFFARENA;
+                        mj_object_type_update(
+                            &robot_rig->obstacles[obstacle_selected],
+                            &interactive_trial.obstacles[obstacle_selected],
+                            &mj_c);
                     }
                     ImGui::SameLine();
                     if (ImGui::RadioButton("ONARENA", &object_state, ONARENA)) {
-                        interactive_trial.obstacles[obstacle_selected].state = ONARENA;
-                        interactive_trial.obstacles[obstacle_selected].xyz = {512, 0, 50.00};
-                        mj_object_type_update(&robot_rig->obstacles[obstacle_selected], &interactive_trial.obstacles[obstacle_selected], &mj_c);
+                        interactive_trial.obstacles[obstacle_selected].state =
+                            ONARENA;
+                        interactive_trial.obstacles[obstacle_selected].xyz = {
+                            512, 0, 50.00};
+                        mj_object_type_update(
+                            &robot_rig->obstacles[obstacle_selected],
+                            &interactive_trial.obstacles[obstacle_selected],
+                            &mj_c);
                     }
                     ImGui::EndPopup();
                 }
@@ -576,11 +623,11 @@ int main(int argc, const char **argv)
                 ImGui::EndTable();
             }
 
-
-            if (ImGui::BeginTable("Ball Selection", 3, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
-            {
-                for (int n = 0; n < 3; n++)
-                {
+            if (ImGui::BeginTable("Ball Selection", 3,
+                                  ImGuiTableFlags_Resizable |
+                                      ImGuiTableFlags_NoSavedSettings |
+                                      ImGuiTableFlags_Borders)) {
+                for (int n = 0; n < 3; n++) {
                     sprintf(temp_string, "Ball %d", n);
                     ImGui::TableNextColumn();
                     if (ImGui::Selectable(temp_string, ball_selected == n))
@@ -592,32 +639,46 @@ int main(int argc, const char **argv)
                 }
 
                 if (ImGui::BeginPopup("BallStatePopup")) {
-                    int object_state =  interactive_trial.balls[ball_selected].state;
-                    if (ImGui::RadioButton("OFFARENA", &object_state, OFFARENA)) {
+                    int object_state =
+                        interactive_trial.balls[ball_selected].state;
+                    if (ImGui::RadioButton("OFFARENA", &object_state,
+                                           OFFARENA)) {
                         interactive_trial.balls[ball_selected].state = OFFARENA;
-                        mj_object_type_update(&robot_rig->balls[ball_selected], &interactive_trial.balls[ball_selected], &mj_c);
+                        mj_object_type_update(
+                            &robot_rig->balls[ball_selected],
+                            &interactive_trial.balls[ball_selected], &mj_c);
                     }
                     ImGui::SameLine();
                     if (ImGui::RadioButton("ONRAMP", &object_state, ONRAMP)) {
                         interactive_trial.balls[ball_selected].state = ONRAMP;
-                        interactive_trial.balls[ball_selected].xyz = {0, 0, 100.00};
-                        mj_ball_update(&robot_rig->balls[ball_selected], &interactive_trial.ramps[ball_selected], &interactive_trial.balls[ball_selected], &mj_c);
+                        interactive_trial.balls[ball_selected].xyz = {0, 0,
+                                                                      100.00};
+                        mj_ball_update(&robot_rig->balls[ball_selected],
+                                       &interactive_trial.ramps[ball_selected],
+                                       &interactive_trial.balls[ball_selected],
+                                       &mj_c);
                     }
                     ImGui::SameLine();
                     if (ImGui::RadioButton("ONARENA", &object_state, ONARENA)) {
                         interactive_trial.balls[ball_selected].state = ONARENA;
-                        interactive_trial.balls[ball_selected].xyz = {512, 0, 180};
-                        mj_ball_update(&robot_rig->balls[ball_selected], &interactive_trial.ramps[ball_selected], &interactive_trial.give_balls[ball_selected], &mj_c);
+                        interactive_trial.balls[ball_selected].xyz = {512, 0,
+                                                                      180};
+                        mj_ball_update(
+                            &robot_rig->balls[ball_selected],
+                            &interactive_trial.ramps[ball_selected],
+                            &interactive_trial.give_balls[ball_selected],
+                            &mj_c);
                     }
                     ImGui::EndPopup();
                 }
                 ImGui::EndTable();
             }
-            
-            if (ImGui::BeginTable("Give Ball Selection", 3, ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings | ImGuiTableFlags_Borders))
-            {
-                for (int n = 0; n < 3; n++)
-                {
+
+            if (ImGui::BeginTable("Give Ball Selection", 3,
+                                  ImGuiTableFlags_Resizable |
+                                      ImGuiTableFlags_NoSavedSettings |
+                                      ImGuiTableFlags_Borders)) {
+                for (int n = 0; n < 3; n++) {
                     sprintf(temp_string, "GiveBall %d", n);
                     ImGui::TableNextColumn();
                     if (ImGui::Selectable(temp_string, give_ball_selected == n))
@@ -629,16 +690,28 @@ int main(int argc, const char **argv)
                 }
 
                 if (ImGui::BeginPopup("GiveBallStatePopup")) {
-                    int object_state =  interactive_trial.give_balls[give_ball_selected].state;
-                    if (ImGui::RadioButton("OFFARENA", &object_state, OFFARENA)) {
-                        interactive_trial.give_balls[give_ball_selected].state = OFFARENA;
-                        mj_object_type_update(&robot_rig->give_balls[give_ball_selected], &interactive_trial.give_balls[give_ball_selected], &mj_c);
+                    int object_state =
+                        interactive_trial.give_balls[give_ball_selected].state;
+                    if (ImGui::RadioButton("OFFARENA", &object_state,
+                                           OFFARENA)) {
+                        interactive_trial.give_balls[give_ball_selected].state =
+                            OFFARENA;
+                        mj_object_type_update(
+                            &robot_rig->give_balls[give_ball_selected],
+                            &interactive_trial.give_balls[give_ball_selected],
+                            &mj_c);
                     }
                     ImGui::SameLine();
                     if (ImGui::RadioButton("ONARENA", &object_state, ONARENA)) {
-                        interactive_trial.give_balls[give_ball_selected].state = ONARENA;
-                        interactive_trial.give_balls[give_ball_selected].xyz = {512, 0, 180};
-                        mj_ball_update(&robot_rig->give_balls[give_ball_selected], &interactive_trial.ramps[give_ball_selected], &interactive_trial.give_balls[give_ball_selected], &mj_c);
+                        interactive_trial.give_balls[give_ball_selected].state =
+                            ONARENA;
+                        interactive_trial.give_balls[give_ball_selected].xyz = {
+                            512, 0, 180};
+                        mj_ball_update(
+                            &robot_rig->give_balls[give_ball_selected],
+                            &interactive_trial.ramps[give_ball_selected],
+                            &interactive_trial.give_balls[give_ball_selected],
+                            &mj_c);
                     }
                     ImGui::EndPopup();
                 }
@@ -646,49 +719,83 @@ int main(int argc, const char **argv)
             }
 
             if (ramp_selected > -1) {
-                if (interactive_trial.ramps[ramp_selected].state==ONARENA) {
-                    if (ImGui::SliderFloat("Ramp X", &interactive_trial.ramps[ramp_selected].xyz.x, -700, 700)) {
-                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                if (interactive_trial.ramps[ramp_selected].state == ONARENA) {
+                    if (ImGui::SliderFloat(
+                            "Ramp X",
+                            &interactive_trial.ramps[ramp_selected].xyz.x, -700,
+                            700)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
                     }
 
-                    if (ImGui::SliderFloat("Ramp Y", &interactive_trial.ramps[ramp_selected].xyz.y, -700, 700)) {
-                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    if (ImGui::SliderFloat(
+                            "Ramp Y",
+                            &interactive_trial.ramps[ramp_selected].xyz.y, -700,
+                            700)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
                     }
 
-                    if (ImGui::SliderFloat("Ramp Z", &interactive_trial.ramps[ramp_selected].xyz.z, 0, 100)) {
-                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    if (ImGui::SliderFloat(
+                            "Ramp Z",
+                            &interactive_trial.ramps[ramp_selected].xyz.z, 0,
+                            100)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
                     }
 
-                    f32 object_angle = degrees(interactive_trial.ramps[ramp_selected].rz);
-                    if (ImGui::SliderFloat("Ramp Angle", &object_angle, -180, 180)) {
-                        interactive_trial.ramps[ramp_selected].rz = radians(object_angle);
-                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    f32 object_angle =
+                        degrees(interactive_trial.ramps[ramp_selected].rz);
+                    if (ImGui::SliderFloat("Ramp Angle", &object_angle, -180,
+                                           180)) {
+                        interactive_trial.ramps[ramp_selected].rz =
+                            radians(object_angle);
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
                     }
                 }
             }
             ImGui::Separator();
 
-            
             if (obstacle_selected > -1) {
                 {
-                    if (interactive_trial.obstacles[obstacle_selected].state==ONARENA) {
-                        if (ImGui::SliderFloat("Obstacle X", &interactive_trial.obstacles[obstacle_selected].xyz.x, -700, 700)) {
-                            trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    if (interactive_trial.obstacles[obstacle_selected].state ==
+                        ONARENA) {
+                        if (ImGui::SliderFloat(
+                                "Obstacle X",
+                                &interactive_trial.obstacles[obstacle_selected]
+                                     .xyz.x,
+                                -700, 700)) {
+                            trial_update_mj_objects(robot_rig,
+                                                    &interactive_trial, &mj_c);
                         }
 
-                        if (ImGui::SliderFloat("Obstacle Y", &interactive_trial.obstacles[obstacle_selected].xyz.y, -700, 700)) {
-                            trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                        if (ImGui::SliderFloat(
+                                "Obstacle Y",
+                                &interactive_trial.obstacles[obstacle_selected]
+                                     .xyz.y,
+                                -700, 700)) {
+                            trial_update_mj_objects(robot_rig,
+                                                    &interactive_trial, &mj_c);
                         }
 
-
-                        if (ImGui::SliderFloat("Obstacle Z", &interactive_trial.obstacles[obstacle_selected].xyz.z, 0, 100)) {
-                            trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                        if (ImGui::SliderFloat(
+                                "Obstacle Z",
+                                &interactive_trial.obstacles[obstacle_selected]
+                                     .xyz.z,
+                                0, 100)) {
+                            trial_update_mj_objects(robot_rig,
+                                                    &interactive_trial, &mj_c);
                         }
 
-                        f32 object_angle = degrees(interactive_trial.obstacles[obstacle_selected].rz);
-                        if (ImGui::SliderFloat("Obstacle Angle", &object_angle, -180, 180)) {
-                            interactive_trial.obstacles[obstacle_selected].rz = radians(object_angle);
-                            trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                        f32 object_angle = degrees(
+                            interactive_trial.obstacles[obstacle_selected].rz);
+                        if (ImGui::SliderFloat("Obstacle Angle", &object_angle,
+                                               -180, 180)) {
+                            interactive_trial.obstacles[obstacle_selected].rz =
+                                radians(object_angle);
+                            trial_update_mj_objects(robot_rig,
+                                                    &interactive_trial, &mj_c);
                         }
                     }
                 }
@@ -696,53 +803,83 @@ int main(int argc, const char **argv)
             ImGui::Separator();
 
             if (ball_selected > -1) {
-                if (interactive_trial.balls[ball_selected].state==ONRAMP){
-                    if (ImGui::SliderFloat("Ball Drop Height", &interactive_trial.balls[ball_selected].xyz.z, 0, 110.05)) {
-                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                if (interactive_trial.balls[ball_selected].state == ONRAMP) {
+                    if (ImGui::SliderFloat(
+                            "Ball Drop Height",
+                            &interactive_trial.balls[ball_selected].xyz.z, 0,
+                            110.05)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
                     }
 
                     // if (ImGui::Button("Update Drop Height")) {
-                    //     exp_curr[selected_trial].balls[ramp_selected].xyz.z = interactive_trial.balls[ramp_selected].xyz.z;
+                    //     exp_curr[selected_trial].balls[ramp_selected].xyz.z =
+                    //     interactive_trial.balls[ramp_selected].xyz.z;
                     // }
 
-                } else if (interactive_trial.balls[ball_selected].state==ONARENA) {
-                    if (ImGui::SliderFloat("Ball X", &interactive_trial.balls[ball_selected].xyz.x, -700, 700)) {
-                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                } else if (interactive_trial.balls[ball_selected].state ==
+                           ONARENA) {
+                    if (ImGui::SliderFloat(
+                            "Ball X",
+                            &interactive_trial.balls[ball_selected].xyz.x, -700,
+                            700)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
                     }
 
-                    if (ImGui::SliderFloat("Ball Y", &interactive_trial.balls[ball_selected].xyz.y, -700, 700)) {
-                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    if (ImGui::SliderFloat(
+                            "Ball Y",
+                            &interactive_trial.balls[ball_selected].xyz.y, -700,
+                            700)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
                     }
 
-                    if (ImGui::SliderFloat("Ball Z", &interactive_trial.balls[ball_selected].xyz.z, 0, 200)) {
-                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    if (ImGui::SliderFloat(
+                            "Ball Z",
+                            &interactive_trial.balls[ball_selected].xyz.z, 0,
+                            200)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
                     }
                 }
             }
-
 
             if (give_ball_selected > -1) {
-                if (interactive_trial.give_balls[give_ball_selected].state==ONARENA) {
-                    if (ImGui::SliderFloat("Ball X", &interactive_trial.give_balls[give_ball_selected].xyz.x, -700, 700)) {
-                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                if (interactive_trial.give_balls[give_ball_selected].state ==
+                    ONARENA) {
+                    if (ImGui::SliderFloat(
+                            "Ball X",
+                            &interactive_trial.give_balls[give_ball_selected]
+                                 .xyz.x,
+                            -700, 700)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
                     }
 
-                    if (ImGui::SliderFloat("Ball Y", &interactive_trial.give_balls[give_ball_selected].xyz.y, -700, 700)) {
-                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    if (ImGui::SliderFloat(
+                            "Ball Y",
+                            &interactive_trial.give_balls[give_ball_selected]
+                                 .xyz.y,
+                            -700, 700)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
                     }
 
-                    if (ImGui::SliderFloat("Ball Z", &interactive_trial.give_balls[give_ball_selected].xyz.z, 0, 200)) {
-                        trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    if (ImGui::SliderFloat(
+                            "Ball Z",
+                            &interactive_trial.give_balls[give_ball_selected]
+                                 .xyz.z,
+                            0, 200)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
                     }
                 }
             }
-
-
 
             if (ImGui::InputText("Trial name", trial_name, 32)) {
                 interactive_trial.name = trial_name;
             };
-            
 
             if (ImGui::Button("Update Selected Trial")) {
                 my_logger->info("Update Selected Trial");
@@ -755,118 +892,165 @@ int main(int argc, const char **argv)
                 if (interactive_trial.name.empty()) {
                     interactive_trial.name = std::to_string(new_trial_idx);
                 }
-                curriculum->exp_curr.insert(curriculum->exp_curr.begin() + selected_trial, interactive_trial);
+                curriculum->exp_curr.insert(curriculum->exp_curr.begin() +
+                                                selected_trial,
+                                            interactive_trial);
             }
 
             if (selected_trial != -1) {
-                if (ImGui::Button("Delete Trial") || (io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_Backspace, false))) {
-                    curriculum->exp_curr.erase(curriculum->exp_curr.begin() + selected_trial);
+                if (ImGui::Button("Delete Trial") ||
+                    (io.KeyShift &&
+                     ImGui::IsKeyPressed(ImGuiKey_Backspace, false))) {
+                    curriculum->exp_curr.erase(curriculum->exp_curr.begin() +
+                                               selected_trial);
                     selected_trial--;
                     if (selected_trial == -1) {
                         selected_trial = 0;
                     }
                     interactive_trial = curriculum->exp_curr[selected_trial];
-                    trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+                    trial_update_mj_objects(robot_rig, &interactive_trial,
+                                            &mj_c);
                 }
             }
 
             if (ImGui::Button("Update Selected Give Ball All")) {
                 my_logger->info("Update Selected Give Ball All");
                 for (int i = 0; i < curriculum->exp_curr.size(); i++) {
-                    curriculum->exp_curr[i].give_balls[give_ball_selected].state = interactive_trial.give_balls[give_ball_selected].state;
-                    curriculum->exp_curr[i].give_balls[give_ball_selected].xyz.x = interactive_trial.give_balls[give_ball_selected].xyz.x;
-                    curriculum->exp_curr[i].give_balls[give_ball_selected].xyz.y = interactive_trial.give_balls[give_ball_selected].xyz.y;
-                    curriculum->exp_curr[i].give_balls[give_ball_selected].xyz.z = interactive_trial.give_balls[give_ball_selected].xyz.z;
+                    curriculum->exp_curr[i]
+                        .give_balls[give_ball_selected]
+                        .state =
+                        interactive_trial.give_balls[give_ball_selected].state;
+                    curriculum->exp_curr[i]
+                        .give_balls[give_ball_selected]
+                        .xyz.x =
+                        interactive_trial.give_balls[give_ball_selected].xyz.x;
+                    curriculum->exp_curr[i]
+                        .give_balls[give_ball_selected]
+                        .xyz.y =
+                        interactive_trial.give_balls[give_ball_selected].xyz.y;
+                    curriculum->exp_curr[i]
+                        .give_balls[give_ball_selected]
+                        .xyz.z =
+                        interactive_trial.give_balls[give_ball_selected].xyz.z;
                 }
             }
 
-                
             // if (ImGui::Button("Get ramp pose")) {
             //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1, 7);
             // }
 
-            // if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start mocap")) {
+            // if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start
+            // mocap")) {
             //     ramp_object.mocap = !ramp_object.mocap;
             // }
 
             if (ImGui::Button("Mirror Selected Trial")) {
-                Trial* trial_to_mirror = &curriculum->exp_curr[selected_trial];
-                // swap left and right ramp                
+                Trial *trial_to_mirror = &curriculum->exp_curr[selected_trial];
+                // swap left and right ramp
                 ObjectVariables temp_object;
-                memcpy((void*)&temp_object, (void*)&trial_to_mirror->ramps[0], sizeof(temp_object));
-                memcpy((void*)&trial_to_mirror->ramps[0], (void*)&trial_to_mirror->ramps[2], sizeof(temp_object));
-                memcpy((void*)&trial_to_mirror->ramps[2], (void*)&temp_object, sizeof(temp_object));
+                memcpy((void *)&temp_object, (void *)&trial_to_mirror->ramps[0],
+                       sizeof(temp_object));
+                memcpy((void *)&trial_to_mirror->ramps[0],
+                       (void *)&trial_to_mirror->ramps[2], sizeof(temp_object));
+                memcpy((void *)&trial_to_mirror->ramps[2], (void *)&temp_object,
+                       sizeof(temp_object));
 
-                if (trial_to_mirror->ramps[2].state==ONARENA) {
-                    trial_to_mirror->ramps[2].xyz.y = -trial_to_mirror->ramps[2].xyz.y;
-                    trial_to_mirror->ramps[2].rz = -trial_to_mirror->ramps[2].rz;
+                if (trial_to_mirror->ramps[2].state == ONARENA) {
+                    trial_to_mirror->ramps[2].xyz.y =
+                        -trial_to_mirror->ramps[2].xyz.y;
+                    trial_to_mirror->ramps[2].rz =
+                        -trial_to_mirror->ramps[2].rz;
                 }
 
-                if (trial_to_mirror->ramps[0].state==ONARENA) {
-                    trial_to_mirror->ramps[0].xyz.y = -trial_to_mirror->ramps[0].xyz.y;
-                    trial_to_mirror->ramps[0].rz = -trial_to_mirror->ramps[0].rz;
+                if (trial_to_mirror->ramps[0].state == ONARENA) {
+                    trial_to_mirror->ramps[0].xyz.y =
+                        -trial_to_mirror->ramps[0].xyz.y;
+                    trial_to_mirror->ramps[0].rz =
+                        -trial_to_mirror->ramps[0].rz;
                 }
 
                 // mirror the ball on the ramp
-                memcpy((void*)&temp_object, (void*)&trial_to_mirror->balls[0], sizeof(temp_object));
-                memcpy((void*)&trial_to_mirror->balls[0], (void*)&trial_to_mirror->balls[2], sizeof(temp_object));
-                memcpy((void*)&trial_to_mirror->balls[2], (void*)&temp_object, sizeof(temp_object));
+                memcpy((void *)&temp_object, (void *)&trial_to_mirror->balls[0],
+                       sizeof(temp_object));
+                memcpy((void *)&trial_to_mirror->balls[0],
+                       (void *)&trial_to_mirror->balls[2], sizeof(temp_object));
+                memcpy((void *)&trial_to_mirror->balls[2], (void *)&temp_object,
+                       sizeof(temp_object));
 
                 trial_update_mj_objects(robot_rig, trial_to_mirror, &mj_c);
             }
 
             if (ImGui::Button("Mirror All")) {
                 for (int i = 0; i < curriculum->exp_curr.size(); i++) {
-                    Trial* trial_to_mirror = &curriculum->exp_curr[i];
-                    // swap left and right ramp                
+                    Trial *trial_to_mirror = &curriculum->exp_curr[i];
+                    // swap left and right ramp
                     ObjectVariables temp_object;
-                    memcpy((void*)&temp_object, (void*)&trial_to_mirror->ramps[0], sizeof(temp_object));
-                    memcpy((void*)&trial_to_mirror->ramps[0], (void*)&trial_to_mirror->ramps[2], sizeof(temp_object));
-                    memcpy((void*)&trial_to_mirror->ramps[2], (void*)&temp_object, sizeof(temp_object));
-                
-                    if (trial_to_mirror->ramps[2].state==ONARENA) {
-                        trial_to_mirror->ramps[2].xyz.y = -trial_to_mirror->ramps[2].xyz.y;
-                        trial_to_mirror->ramps[2].rz = -trial_to_mirror->ramps[2].rz;
+                    memcpy((void *)&temp_object,
+                           (void *)&trial_to_mirror->ramps[0],
+                           sizeof(temp_object));
+                    memcpy((void *)&trial_to_mirror->ramps[0],
+                           (void *)&trial_to_mirror->ramps[2],
+                           sizeof(temp_object));
+                    memcpy((void *)&trial_to_mirror->ramps[2],
+                           (void *)&temp_object, sizeof(temp_object));
+
+                    if (trial_to_mirror->ramps[2].state == ONARENA) {
+                        trial_to_mirror->ramps[2].xyz.y =
+                            -trial_to_mirror->ramps[2].xyz.y;
+                        trial_to_mirror->ramps[2].rz =
+                            -trial_to_mirror->ramps[2].rz;
                     }
 
-                    if (trial_to_mirror->ramps[0].state==ONARENA) {
-                        trial_to_mirror->ramps[0].xyz.y = -trial_to_mirror->ramps[0].xyz.y;
-                        trial_to_mirror->ramps[0].rz = -trial_to_mirror->ramps[0].rz;
+                    if (trial_to_mirror->ramps[0].state == ONARENA) {
+                        trial_to_mirror->ramps[0].xyz.y =
+                            -trial_to_mirror->ramps[0].xyz.y;
+                        trial_to_mirror->ramps[0].rz =
+                            -trial_to_mirror->ramps[0].rz;
                     }
 
                     // mirror the ball on the ramp
-                    memcpy((void*)&temp_object, (void*)&trial_to_mirror->balls[0], sizeof(temp_object));
-                    memcpy((void*)&trial_to_mirror->balls[0], (void*)&trial_to_mirror->balls[2], sizeof(temp_object));
-                    memcpy((void*)&trial_to_mirror->balls[2], (void*)&temp_object, sizeof(temp_object));
+                    memcpy((void *)&temp_object,
+                           (void *)&trial_to_mirror->balls[0],
+                           sizeof(temp_object));
+                    memcpy((void *)&trial_to_mirror->balls[0],
+                           (void *)&trial_to_mirror->balls[2],
+                           sizeof(temp_object));
+                    memcpy((void *)&trial_to_mirror->balls[2],
+                           (void *)&temp_object, sizeof(temp_object));
                 }
                 if (selected_trial != -1) {
-                    trial_update_mj_objects(robot_rig, &curriculum->exp_curr[selected_trial], &mj_c);
+                    trial_update_mj_objects(
+                        robot_rig, &curriculum->exp_curr[selected_trial],
+                        &mj_c);
                 }
             }
 
-            if (ImGui::TreeNode("Rig Objects"))
-            {
+            if (ImGui::TreeNode("Rig Objects")) {
                 {
-                    const char* items[] = { "Ramp0", "Ramp1", "Ramp2", "Obstacle0", "Obstacle1", "Obstacle2"};
+                    const char *items[] = {"Ramp0",     "Ramp1",
+                                           "Ramp2",     "Obstacle0",
+                                           "Obstacle1", "Obstacle2"};
                     static int item_current = 0;
-                    ImGui::Combo("Objects", &item_current, items, IM_ARRAYSIZE(items));
+                    ImGui::Combo("Objects", &item_current, items,
+                                 IM_ARRAYSIZE(items));
 
-                    int obj_idx; 
-                    RigidObject* selected_obj;
+                    int obj_idx;
+                    RigidObject *selected_obj;
                     if (item_current < 3) {
-                        obj_idx = item_current; 
+                        obj_idx = item_current;
                         selected_obj = &robot_rig->ramps[obj_idx];
                     } else {
-                        obj_idx = item_current - 3; 
+                        obj_idx = item_current - 3;
                         selected_obj = &robot_rig->obstacles[obj_idx];
                     }
 
                     std::stringstream ss_qpos;
-                    for (int j=0; j<7; j++) {
-                        if (j!=0) {
+                    for (int j = 0; j < 7; j++) {
+                        if (j != 0) {
                             ss_qpos << ",";
-                        } 
-                        ss_qpos << std::fixed << std::setprecision(3) << mj_c.d->qpos[selected_obj->mju_id+j];
+                        }
+                        ss_qpos << std::fixed << std::setprecision(3)
+                                << mj_c.d->qpos[selected_obj->mju_id + j];
                     }
                     std::string s_qpos = ss_qpos.str();
                     ImGui::Text("%s", s_qpos.c_str());
@@ -879,10 +1063,13 @@ int main(int argc, const char **argv)
 
         if (orange_connection != nullptr) {
             if (calib_state == CalibPoseReached) {
-                indigo_send_message(&client, builder, orange_connection, FetchGame::SignalType_CalibrationPoseReached);
+                indigo_send_message(
+                    &client, builder, orange_connection,
+                    FetchGame::SignalType_CalibrationPoseReached);
                 calib_state = CalibWaitNext;
             } else if (calib_state == CalibDone) {
-                indigo_send_message(&client, builder, orange_connection, FetchGame::SignalType_CalibrationDone);
+                indigo_send_message(&client, builder, orange_connection,
+                                    FetchGame::SignalType_CalibrationDone);
                 calib_state = CalibIdle;
             }
         }
@@ -890,34 +1077,31 @@ int main(int argc, const char **argv)
         {
             ImGui::Begin("Experiment");
 
-            if (ImGui::Checkbox("Robot Offline", &robot_offline))
-            {
-                for (u32 i = 0; i < robot_rig->num_robots; i++)
-                {
-                    robot_rig->robots[i].control_state.offline_mode = robot_offline;
+            if (ImGui::Checkbox("Robot Offline", &robot_offline)) {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                    robot_rig->robots[i].control_state.offline_mode =
+                        robot_offline;
                 }
             }
             ImGui::SameLine();
             ImGui::Checkbox("Shelter Offline", &shelter_context.offline);
-            
 
-            if (ImGui::Button("Hardware Initiation"))
-            {
-                if (!robot_activate)
-                {
+            if (ImGui::Button("Hardware Initiation")) {
+                if (!robot_activate) {
                     robot_activate = true;
-                    for (u32 i = 0; i < robot_rig->num_robots; i++)
-                    {
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) {
                         robot_rig->robots[i].control_state.activate = true;
                         robot_rig->robots[i].queue = new TSQueue<ThreadMessage>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i * 7;
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, robot_rig, i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos]);
+                        robot_rig->robots[i].thread = new std::thread(
+                            &robot_work, robot_rig, i,
+                            &joint_position[joint_start_pos],
+                            &mj_c.d->actuator_velocity[actuator_velocity_pos]);
                     }
                 }
 
-                for (u32 i = 0; i < robot_rig->num_robots; i++)
-                {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) {
                     ThreadMessage action;
                     action = {GoHome, NULL};
                     robot_rig->robots[i].queue->push(action);
@@ -925,14 +1109,12 @@ int main(int argc, const char **argv)
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                if (!shelter_context.offline)
-                {
-                    if (!shelter_context.network_on)
-                    {
-                        shelter_context.peer = connect_peer(&client, 192, 168, 20, 40, 7777);
+                if (!shelter_context.offline) {
+                    if (!shelter_context.network_on) {
+                        shelter_context.peer =
+                            connect_peer(&client, 192, 168, 20, 40, 7777);
                         std::cout << shelter_context.peer << std::endl;
-                        if (shelter_context.peer)
-                        {
+                        if (shelter_context.peer) {
                             shelter_context.network_on = true;
                         }
                     }
@@ -944,20 +1126,17 @@ int main(int argc, const char **argv)
                     }
                 }
 
-                if (orange_connected) { 
+                if (orange_connected) {
                     enet_peer_disconnect(orange_connection, 0);
                 } else {
-                    orange_connection = connect_peer(&client, 127, 0, 0, 1, 3333);
+                    orange_connection =
+                        connect_peer(&client, 127, 0, 0, 1, 3333);
                 }
-
             }
 
-            if (ImGui::Button("Stop All Robots"))
-            {
-                for (u32 i = 0; i < robot_rig->num_robots; i++)
-                {
-                    if (robot_rig->robots[i].control_state.activate)
-                    {
+            if (ImGui::Button("Stop All Robots")) {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                    if (robot_rig->robots[i].control_state.activate) {
                         robot_rig->robots[i].control_state.stop = true;
                         ThreadMessage action;
                         action = {StopJ, NULL};
@@ -968,119 +1147,117 @@ int main(int argc, const char **argv)
 
             ImGui::SameLine();
 
-            if (ImGui::Button("Start All Robots"))
-            {
-                for (u32 i = 0; i < robot_rig->num_robots; i++)
-                {
-                    if (robot_rig->robots[i].control_state.activate)
-                    {
+            if (ImGui::Button("Start All Robots")) {
+                for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                    if (robot_rig->robots[i].control_state.activate) {
                         robot_rig->robots[i].control_state.stop = false;
                     }
                 }
             }
 
             if (robot_activate) {
-                ramp_obstacle_task_gui(curriculum, robot_rig, shelter_context, my_logger, &mj_c, joystick_state);
+                ramp_obstacle_task_gui(curriculum, robot_rig, shelter_context,
+                                       my_logger, &mj_c, joystick_state);
             }
             ImGui::End();
         }
 
-        if (shelter_context.network_on)
-        {  
+        if (shelter_context.network_on) {
 
             {
                 ImGui::Begin("Simpleshelter");
 
-                bool invalid_Y_press = (curriculum->curr_mode != SingleBallTrain &&
-                    joystick_state->evt_queued &&
-                    joystick_state->btn_id == JS_BTN_Y);
+                bool invalid_Y_press =
+                    (curriculum->curr_mode != SingleBallTrain &&
+                     joystick_state->evt_queued &&
+                     joystick_state->btn_id == JS_BTN_Y);
 
                 if (invalid_Y_press) {
                     joystick_state->evt_queued = false;
                     joystick_state->btn_id = JS_BTN_NULL;
                 }
 
-                if (ImGui::Button("Reward 100ul") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_A))
-                {
+                if (ImGui::Button("Reward 100ul") ||
+                    (joystick_state->evt_queued &&
+                     joystick_state->btn_id == JS_BTN_A)) {
                     my_logger->info("Reward 100ul");
-                    ENetPacket *packet = enet_packet_create("dispense;r1;100\n",
-                                                            strlen("dispense;r1;100\n") + 1,
-                                                            ENET_PACKET_FLAG_RELIABLE);
+                    ENetPacket *packet = enet_packet_create(
+                        "dispense;r1;100\n", strlen("dispense;r1;100\n") + 1,
+                        ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context.peer, 0, packet);
 
                     joystick_state->evt_queued = false;
-                    joystick_state->btn_id = JS_BTN_NULL;                                   
+                    joystick_state->btn_id = JS_BTN_NULL;
                 }
 
-                if (ImGui::Button("Reward 50ul"))
-                {
+                if (ImGui::Button("Reward 50ul")) {
                     my_logger->info("Reward 50ul");
-                    ENetPacket *packet = enet_packet_create("dispense;r1;50\n",
-                                                            strlen("dispense;r1;50\n") + 1,
-                                                            ENET_PACKET_FLAG_RELIABLE);
+                    ENetPacket *packet = enet_packet_create(
+                        "dispense;r1;50\n", strlen("dispense;r1;50\n") + 1,
+                        ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context.peer, 0, packet);
                 }
-    
-                if (ImGui::Button("Sound") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_RB))
-                {
+
+                if (ImGui::Button("Sound") ||
+                    (joystick_state->evt_queued &&
+                     joystick_state->btn_id == JS_BTN_RB)) {
                     my_logger->info("sound cue");
-                    ENetPacket *packet = enet_packet_create("sound",
-                                                            strlen("sound") + 1,
-                                                            ENET_PACKET_FLAG_RELIABLE);
+                    ENetPacket *packet =
+                        enet_packet_create("sound", strlen("sound") + 1,
+                                           ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context.peer, 0, packet);
 
                     joystick_state->evt_queued = false;
-                    joystick_state->btn_id = JS_BTN_NULL;                                   
+                    joystick_state->btn_id = JS_BTN_NULL;
                 }
 
-                if (ImGui::Button(shelter_context.entry_open ? "Close Door" : "Open Door") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_X))
-                {
-                    if (shelter_context.entry_open)
-                    {
-                        ENetPacket *packet = enet_packet_create("Close Door",
-                                                                strlen("Close Door") + 1,
-                                                                ENET_PACKET_FLAG_RELIABLE);
+                if (ImGui::Button(shelter_context.entry_open ? "Close Door"
+                                                             : "Open Door") ||
+                    (joystick_state->evt_queued &&
+                     joystick_state->btn_id == JS_BTN_X)) {
+                    if (shelter_context.entry_open) {
+                        ENetPacket *packet = enet_packet_create(
+                            "Close Door", strlen("Close Door") + 1,
+                            ENET_PACKET_FLAG_RELIABLE);
                         enet_peer_send(shelter_context.peer, 0, packet);
-                    }
-                    else
-                    {
-                        ENetPacket *packet = enet_packet_create("Open Door",
-                                                                strlen("Open Door") + 1,
-                                                                ENET_PACKET_FLAG_RELIABLE);
+                    } else {
+                        ENetPacket *packet = enet_packet_create(
+                            "Open Door", strlen("Open Door") + 1,
+                            ENET_PACKET_FLAG_RELIABLE);
                         enet_peer_send(shelter_context.peer, 0, packet);
                     }
                     shelter_context.entry_open = !shelter_context.entry_open;
-                    
+
                     joystick_state->evt_queued = false;
-                    joystick_state->btn_id = JS_BTN_NULL;      
+                    joystick_state->btn_id = JS_BTN_NULL;
                 }
 
-                if (ImGui::Button("Ball Door Toggle") || (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_B))
-                {
-                    ENetPacket *packet = enet_packet_create("Ball Door Toggle",
-                                                            strlen("Ball Door Toggle") + 1,
-                                                            ENET_PACKET_FLAG_RELIABLE);
+                if (ImGui::Button("Ball Door Toggle") ||
+                    (joystick_state->evt_queued &&
+                     joystick_state->btn_id == JS_BTN_B)) {
+                    ENetPacket *packet = enet_packet_create(
+                        "Ball Door Toggle", strlen("Ball Door Toggle") + 1,
+                        ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context.peer, 0, packet);
-                
+
                     joystick_state->evt_queued = false;
-                    joystick_state->btn_id = JS_BTN_NULL;      
+                    joystick_state->btn_id = JS_BTN_NULL;
                 }
 
-                if (ImGui::Button("Restart Motors"))
-                {
-                    ENetPacket *packet = enet_packet_create("Restart Motors",
-                                                            strlen("Restart Motors") + 1,
-                                                            ENET_PACKET_FLAG_RELIABLE);
+                if (ImGui::Button("Restart Motors")) {
+                    ENetPacket *packet = enet_packet_create(
+                        "Restart Motors", strlen("Restart Motors") + 1,
+                        ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context.peer, 0, packet);
                 }
 
                 ImGui::End();
-
             }
         }
 
         // if (robot_rig->robots[0].control_state.activate) {
-        //     if (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_LB)
+        //     if (joystick_state->evt_queued && joystick_state->btn_id ==
+        //     JS_BTN_LB)
         //     {
         //         ThreadMessage action;
         //         action = {CloseGripper, NULL};
@@ -1092,7 +1269,8 @@ int main(int argc, const char **argv)
         // }
 
         // if (robot_rig->robots[2].control_state.activate) {
-        //     if (joystick_state->evt_queued && joystick_state->btn_id == JS_BTN_Y)
+        //     if (joystick_state->evt_queued && joystick_state->btn_id ==
+        //     JS_BTN_Y)
         //     {
         //         ThreadMessage action;
         //         action = {CloseGripper, NULL};
@@ -1103,35 +1281,34 @@ int main(int argc, const char **argv)
         //     }
         // }
 
-
-        if (show_debug_window)
-        {
-            for (int i = 0; i < robot_rig->num_robots; i++)
-            {
+        if (show_debug_window) {
+            for (int i = 0; i < robot_rig->num_robots; i++) {
                 ImGui::Begin(robot_rig->robots[i].name.c_str());
 
-                ImGui::Checkbox("Offline", &robot_rig->robots[i].control_state.offline_mode);
-                if (ImGui::Button(robot_rig->robots[i].control_state.activate ? "Deactivate" : "Activate"))
-                {
-                    robot_rig->robots[i].control_state.activate = !robot_rig->robots[i].control_state.activate;
-                    if (robot_rig->robots[i].control_state.activate)
-                    {
+                ImGui::Checkbox(
+                    "Offline",
+                    &robot_rig->robots[i].control_state.offline_mode);
+                if (ImGui::Button(robot_rig->robots[i].control_state.activate
+                                      ? "Deactivate"
+                                      : "Activate")) {
+                    robot_rig->robots[i].control_state.activate =
+                        !robot_rig->robots[i].control_state.activate;
+                    if (robot_rig->robots[i].control_state.activate) {
                         robot_rig->robots[i].queue = new TSQueue<ThreadMessage>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i * 7;
-                        robot_rig->robots[i].thread = new std::thread(&robot_work, robot_rig, i, &joint_position[joint_start_pos], &mj_c.d->actuator_velocity[actuator_velocity_pos]);
-                    }
-                    else
-                    {
+                        robot_rig->robots[i].thread = new std::thread(
+                            &robot_work, robot_rig, i,
+                            &joint_position[joint_start_pos],
+                            &mj_c.d->actuator_velocity[actuator_velocity_pos]);
+                    } else {
                         robot_rig->robots[i].thread->join();
                     }
                 }
 
-                if (ImGui::Button("Robot Jnts"))
-                {
+                if (ImGui::Button("Robot Jnts")) {
                     u32 joint_start_pos = i * 7;
-                    for (int j = 0; j < 6; j++)
-                    {
+                    for (int j = 0; j < 6; j++) {
                         std::cout << joint_position[joint_start_pos + j] << " ";
                     }
                     std::cout << std::endl;
@@ -1144,8 +1321,7 @@ int main(int argc, const char **argv)
                     std::cout << std::endl;
                 }
 
-                if (robot_rig->robots[i].control_state.mode == RemoteMode)
-                {
+                if (robot_rig->robots[i].control_state.mode == RemoteMode) {
                     if (ImGui::Button("Start teaching")) {
                         ThreadMessage action;
                         action = {StartTeachMode, NULL};
@@ -1153,16 +1329,15 @@ int main(int argc, const char **argv)
                     }
                 }
 
-                if (robot_rig->robots[i].control_state.mode == TeachMode)
-                {
+                if (robot_rig->robots[i].control_state.mode == TeachMode) {
                     if (ImGui::Button("Stop teaching")) {
                         ThreadMessage action;
                         action = {EndTeachMode, NULL};
-                        robot_rig->robots[i].queue->push(action);                    }
+                        robot_rig->robots[i].queue->push(action);
+                    }
                 }
 
-                if (robot_rig->robots[i].control_state.mode == RemoteMode)
-                {
+                if (robot_rig->robots[i].control_state.mode == RemoteMode) {
                     if (ImGui::Button("Start jogging")) {
                         ThreadMessage action;
                         action = {StartJogMode, NULL};
@@ -1170,8 +1345,7 @@ int main(int argc, const char **argv)
                     }
                 }
 
-                if (robot_rig->robots[i].control_state.mode == JogMode)
-                {
+                if (robot_rig->robots[i].control_state.mode == JogMode) {
                     if (ImGui::Button("Stop jogging")) {
                         ThreadMessage action;
                         action = {EndJogMode, NULL};
@@ -1213,50 +1387,42 @@ int main(int argc, const char **argv)
                         action = {JogOrienDown, NULL};
                         robot_rig->robots[i].queue->push(action);
                     }
+                }
 
-                } 
-
-                if (ImGui::Button("Open gripper"))
-                {
+                if (ImGui::Button("Open gripper")) {
                     ThreadMessage action;
                     action = {OpenGripper, NULL};
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                if (ImGui::Button("Close gripper"))
-                {
+                if (ImGui::Button("Close gripper")) {
                     ThreadMessage action;
                     action = {CloseGripper, NULL};
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                if (ImGui::Button("Go home"))
-                {
+                if (ImGui::Button("Go home")) {
                     ThreadMessage action;
                     action = {GoHome, NULL};
                     robot_rig->robots[i].queue->push(action);
                 }
 
-
                 if (ImGui::Button("Go above arena")) {
                     ThreadMessage action;
                     action = {GoAboveArena, NULL};
-                    robot_rig->robots[i].queue->push(action);                    
+                    robot_rig->robots[i].queue->push(action);
                 }
 
-
-                if (ImGui::Button("Grab ball"))
-                {
+                if (ImGui::Button("Grab ball")) {
                     ThreadMessage action;
                     action = {GrabBall, &robot_rig->balls[i]};
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                if (ImGui::Button("Give ball"))
-                {
+                if (ImGui::Button("Give ball")) {
                     // hard coded stateless ball dropping locations
-                    RigidObject* balls = robot_rig->balls;
-                    
+                    RigidObject *balls = robot_rig->balls;
+
                     Trial one_trial;
                     one_trial.ramps[0] = {OFFARENA};
                     one_trial.ramps[1] = {OFFARENA};
@@ -1265,21 +1431,21 @@ int main(int argc, const char **argv)
                     one_trial.obstacles[1] = {OFFARENA};
                     one_trial.obstacles[2] = {OFFARENA};
                     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-                    one_trial.balls[1] = {ONARENA, {-309, 0, 180}}; 
+                    one_trial.balls[1] = {ONARENA, {-309, 0, 180}};
                     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
 
-                    set_next_ball_tcp(&balls[i], &one_trial.balls[i], &robot_rig->robots[i]);
-                    
+                    set_next_ball_tcp(&balls[i], &one_trial.balls[i],
+                                      &robot_rig->robots[i]);
+
                     ThreadMessage action;
                     action = {GiveBall, &balls[i]};
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                if (ImGui::Button("Drop ball"))
-                {
+                if (ImGui::Button("Drop ball")) {
                     // hard coded stateless ball dropping locations
-                    RigidObject* balls = robot_rig->balls;
-                    
+                    RigidObject *balls = robot_rig->balls;
+
                     Trial one_trial;
                     one_trial.ramps[0] = {OFFARENA};
                     one_trial.ramps[1] = {OFFARENA};
@@ -1288,50 +1454,44 @@ int main(int argc, const char **argv)
                     one_trial.obstacles[1] = {OFFARENA};
                     one_trial.obstacles[2] = {OFFARENA};
                     one_trial.balls[0] = {ONARENA, {0, -309, 180}};
-                    one_trial.balls[1] = {ONARENA, {-309, 0, 180}}; 
+                    one_trial.balls[1] = {ONARENA, {-309, 0, 180}};
                     one_trial.balls[2] = {ONARENA, {0, 309, 180}};
 
-                    set_next_ball_tcp(&balls[i], &one_trial.balls[i], &robot_rig->robots[i]);
+                    set_next_ball_tcp(&balls[i], &one_trial.balls[i],
+                                      &robot_rig->robots[i]);
 
                     ThreadMessage action;
                     action = {DropBall, &balls[i]};
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                if (ImGui::Button("Grab ramp floor"))
-                {
+                if (ImGui::Button("Grab ramp floor")) {
                     ThreadMessage action;
                     action = {GrabObjectFloor, &robot_rig->ramps[i]};
                     robot_rig->robots[i].queue->push(action);
                 }
 
-
-                if (ImGui::Button("Grab obstacle floor"))
-                {
+                if (ImGui::Button("Grab obstacle floor")) {
                     ThreadMessage action;
                     action = {GrabObjectFloor, &robot_rig->obstacles[i]};
                     robot_rig->robots[i].queue->push(action);
                 }
 
-
-                if (orange_connected && calib_state == CalibIdle && ImGui::Button("Camera calibration"))
-                {
+                if (orange_connected && calib_state == CalibIdle &&
+                    ImGui::Button("Camera calibration")) {
                     ThreadMessage action;
                     action = {CameraCalibration, NULL};
                     robot_rig->robots[i].queue->push(action);
                 }
-                
 
-                if (ImGui::Button("Grab ball calib"))
-                {
+                if (ImGui::Button("Grab ball calib")) {
                     ThreadMessage action;
                     action = {GrabBallCalib, NULL};
                     robot_rig->robots[i].queue->push(action);
                 }
 
-
-                if (calib_state != CalibIdle && ImGui::Button("Robot calibration"))
-                {
+                if (calib_state != CalibIdle &&
+                    ImGui::Button("Robot calibration")) {
                     ThreadMessage action;
                     action = {BallMovement, NULL};
                     robot_rig->robots[i].queue->push(action);
@@ -1341,11 +1501,10 @@ int main(int argc, const char **argv)
                     calib_state = CalibNextPose;
                 }
 
-
                 if (ImGui::Button("Calibration abort")) {
                     calib_state = CalibAbort;
                 }
-                
+
                 // if (ImGui::Button("Place ramp at"))
                 // {
                 //     ThreadMessage action;
@@ -1374,8 +1533,7 @@ int main(int argc, const char **argv)
                 //     robot_rig->robots[i].queue->push(action);
                 // }
 
-                if (ImGui::Button("Get pose"))
-                {
+                if (ImGui::Button("Get pose")) {
                     ThreadMessage action;
                     action = {GetPose, nullptr};
                     robot_rig->robots[i].queue->push(action);
@@ -1392,16 +1550,13 @@ int main(int argc, const char **argv)
     my_logger->info("exit");
     my_logger->flush();
 
-    if (curriculum->session_state==SessionRunning)
-    {
+    if (curriculum->session_state == SessionRunning) {
         curriculum->session_state = SessionIdle;
         curriculum->thread->join();
     }
 
-    for (u32 i = 0; i < robot_rig->num_robots; i++)
-    {
-        if (robot_rig->robots[i].control_state.activate)
-        {
+    for (u32 i = 0; i < robot_rig->num_robots; i++) {
+        if (robot_rig->robots[i].control_state.activate) {
             robot_rig->robots[i].control_state.activate = false;
             robot_rig->robots[i].thread->join();
         }

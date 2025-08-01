@@ -72,7 +72,9 @@ struct RobotRig {
     RigidObject obstacles[3];
     RigidObject balls[3];
     RigidObject give_balls[3];
-    int ball_counter[3];
+    int decrese_ball_counter[3];
+    bool dispenser_close[3];
+    int max_number_of_dispense_balls = 25;
 };
 
 enum ActionType { Inaction = 0, Remove = 1, Add = 2, Replace = 3 };
@@ -193,6 +195,11 @@ void initialize_robot_rig_2c349(RobotRig *robot_rig) {
                      "192.168.56.102");
     initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.20.32",
                      "192.168.56.103");
+    for (int i = 0; i < robot_rig->num_robots; i++) {
+        robot_rig->decrese_ball_counter[i] =
+            robot_rig->max_number_of_dispense_balls;
+        robot_rig->dispenser_close[i] = true;
+    }
 }
 
 void initialize_mujoco_object(RigidObject *rigid_object, mj_context *mj_c,

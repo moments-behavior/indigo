@@ -2,6 +2,7 @@
 #define TASKGUI
 
 #include "imgui.h"
+#include "imgui_internal.h"
 #include "js_helper.h"
 #include "task_state_machine.h"
 #include <thread>
@@ -352,6 +353,63 @@ static void fetch_reaction_gui(Curriculum *curriculum,
     }
 }
 
+static void selectable_progress_bar(const char *id, const char *label,
+                                    int &value, int max_value, ImVec2 size) {
+    ImVec2 pos = ImGui::GetCursorScreenPos();
+    ImDrawList *draw_list = ImGui::GetWindowDrawList();
+
+    ImGui::PushID(id);
+    ImGui::InvisibleButton("##bar", size);
+    bool is_hovered = ImGui::IsItemHovered();
+    bool is_active = ImGui::IsItemActive();
+
+    // Mouse interaction → update integer value (min = 1)
+    if (is_active && ImGui::IsMouseDown(0)) {
+        ImVec2 mouse = ImGui::GetIO().MousePos;
+        float local_x = mouse.x - pos.x;
+        float fraction = ImClamp(local_x / size.x, 0.0f, 1.0f);
+        value = static_cast<int>(roundf(fraction * (max_value - 1))) + 1;
+    }
+
+    value = ImClamp(value, 1, max_value);
+
+    float fill_fraction =
+        ImClamp(static_cast<float>(value) / max_value, 0.0f, 1.0f);
+    float bar_width = fill_fraction * size.x;
+
+    ImU32 fill_color;
+
+    // Yellow warning for low value
+    if (value < 5)
+        fill_color = IM_COL32(255, 220, 0, 255); // bright yellow
+    else
+        fill_color = IM_COL32(50, 150, 255, 255); // normal blue
+
+    if (is_hovered)
+        fill_color = (value < 5) ? IM_COL32(255, 240, 50, 255)
+                                 : IM_COL32(80, 180, 255, 255);
+
+    if (is_active)
+        fill_color = (value < 5) ? IM_COL32(220, 200, 0, 255)
+                                 : IM_COL32(30, 120, 220, 255);
+
+    draw_list->AddRectFilled(pos, ImVec2(pos.x + size.x, pos.y + size.y),
+                             IM_COL32(50, 50, 50, 255));
+    draw_list->AddRectFilled(pos, ImVec2(pos.x + bar_width, pos.y + size.y),
+                             fill_color);
+    draw_list->AddRect(pos, ImVec2(pos.x + size.x, pos.y + size.y),
+                       IM_COL32(255, 255, 255, 255));
+
+    char buf[32];
+    snprintf(buf, sizeof(buf), "%s: %d / %d", label, value, max_value);
+    ImVec2 text_size = ImGui::CalcTextSize(buf);
+    ImVec2 text_pos = ImVec2(pos.x + (size.x - text_size.x) * 0.5f,
+                             pos.y + (size.y - text_size.y) * 0.5f);
+    draw_list->AddText(text_pos, IM_COL32_WHITE, buf);
+    ImGui::SetCursorScreenPos(ImVec2(pos.x, pos.y + size.y));
+    ImGui::PopID();
+}
+
 static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                                    ShelterContext &shelter_context,
                                    std::shared_ptr<spdlog::logger> my_logger,
@@ -362,7 +420,15 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
     //     ImGui::SameLine();
     // }
 
-    ImGui::Text("Select Dispenser");
+    ImGui::Separator();
+    ImGui::Text("Ball Dispenser");
+    if (ImGui::SliderInt("Max number of balls",
+                         &robot_rig->max_number_of_dispense_balls, 0, 30)) {
+        for (int i = 0; i < robot_rig->num_robots; i++) {
+            robot_rig->decrese_ball_counter[i] =
+                robot_rig->max_number_of_dispense_balls;
+        }
+    }
     if (ImGui::BeginTable("Select Dispender", 3,
                           ImGuiTableFlags_Resizable |
                               ImGuiTableFlags_NoSavedSettings |
@@ -370,60 +436,47 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
         ImGui::Text("Bumblebee");
-
         ImGui::TableNextColumn();
         ImGui::Text("Optimus");
-
         ImGui::TableNextColumn();
         ImGui::Text("Grimlock");
         ImGui::TableNextColumn();
 
         ImGui::TableNextRow();
-
         for (int i = 0; i < robot_rig->num_robots; i++) {
             ImGui::TableNextColumn();
-            bool is_close = robot_rig->ball_counter[i] < 25;
-
-            ImVec4 base_color =
-                ImVec4(0.2f, 0.6f, 0.2f, 1.0f); // dark muted green
-            ImVec4 hovered_color = ImVec4(0.25f, 0.7f, 0.25f, 1.0f);
-            ImVec4 active_color = ImVec4(0.15f, 0.5f, 0.15f, 1.0f);
-
-            if (is_close) {
-                ImGui::PushStyleColor(ImGuiCol_Button, base_color);
-                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hovered_color);
-                ImGui::PushStyleColor(ImGuiCol_ButtonActive, active_color);
-            }
-
             std::string name = "close##" + std::to_string(i);
-            if (ImGui::Button(name.c_str())) {
-                robot_rig->ball_counter[i] = 0;
+            if (robot_rig->dispenser_close[i]) {
+                selectable_progress_bar(
+                    name.c_str(), "close", robot_rig->decrese_ball_counter[i],
+                    float(robot_rig->max_number_of_dispense_balls),
+                    ImVec2(200, 20));
+            } else {
+                if (ImGui::Button(name.c_str())) {
+                    robot_rig->decrese_ball_counter[i] =
+                        robot_rig->max_number_of_dispense_balls;
+                    robot_rig->dispenser_close[i] = true;
+                }
             }
-
-            if (is_close) {
-                ImGui::PopStyleColor(3);
-            }
-
             ImGui::SameLine();
-
-            if (!is_close) {
-                ImGui::PushStyleColor(ImGuiCol_Button, base_color);
-                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hovered_color);
-                ImGui::PushStyleColor(ImGuiCol_ButtonActive, active_color);
-            }
-
             name = "far##" + std::to_string(i);
-            if (ImGui::Button(name.c_str())) {
-                robot_rig->ball_counter[i] = 25;
-            }
-
-            if (!is_close) {
-                ImGui::PopStyleColor(3);
+            if (!robot_rig->dispenser_close[i]) {
+                selectable_progress_bar(
+                    name.c_str(), "far", robot_rig->decrese_ball_counter[i],
+                    float(robot_rig->max_number_of_dispense_balls),
+                    ImVec2(200, 20));
+            } else {
+                if (ImGui::Button(name.c_str())) {
+                    robot_rig->decrese_ball_counter[i] =
+                        robot_rig->max_number_of_dispense_balls;
+                    robot_rig->dispenser_close[i] = false;
+                }
             }
         }
 
         ImGui::EndTable();
     }
+    ImGui::Spacing();
 
     const char *curr_mode_names[] = {"SingleBallTrain", "RampBallTrain",
                                      "Automatic"};
