@@ -35,7 +35,13 @@ static void fetch_reaction_gui(Curriculum *curriculum,
                                std::shared_ptr<spdlog::logger> my_logger,
                                JoystickState *joystick_state) {
     ImGui::Separator();
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.5, 0, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Button,
+                          ImVec4(0.0f, 0.5f, 0.0f, 1.0f)); // normal
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered,
+                          ImVec4(0.1f, 0.7f, 0.1f, 1.0f)); // hovered
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive,
+                          ImVec4(0.0f, 0.3f, 0.0f, 1.0f)); // active
+
     ImGui::Dummy(ImVec2(0.0f, 20.0f));
 
     ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "Success");
@@ -183,10 +189,16 @@ static void fetch_reaction_gui(Curriculum *curriculum,
         curriculum->state = TR_SELECT_TRIAL;
     }
 
-    ImGui::PopStyleColor(1);
+    ImGui::PopStyleColor(3);
 
     ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "Fail");
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0, 0, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Button,
+                          ImVec4(0.6f, 0.0f, 0.0f, 1.0f)); // normal
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered,
+                          ImVec4(0.8f, 0.1f, 0.1f, 1.0f)); // hovered
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive,
+                          ImVec4(0.4f, 0.0f, 0.0f, 1.0f)); // active
+
     if (ImGui::Button("Reward 100ul & all##fail")) {
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
@@ -229,10 +241,15 @@ static void fetch_reaction_gui(Curriculum *curriculum,
         }
         curriculum->state = TR_SELECT_TRIAL;
     }
-    ImGui::PopStyleColor(1);
+    ImGui::PopStyleColor(3);
     ImGui::SameLine();
 
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.1, 0, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Button,
+                          ImVec4(0.6f, 0.1f, 0.0f, 1.0f)); // normal
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered,
+                          ImVec4(0.8f, 0.2f, 0.0f, 1.0f)); // hover
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive,
+                          ImVec4(0.4f, 0.0f, 0.0f, 1.0f)); // active
     if (ImGui::Button("Reward 50ul & all##fail")) {
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
@@ -276,10 +293,14 @@ static void fetch_reaction_gui(Curriculum *curriculum,
         }
         curriculum->state = TR_SELECT_TRIAL;
     }
-    ImGui::PopStyleColor(1);
+    ImGui::PopStyleColor(3);
     ImGui::SameLine();
 
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.2, 0, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.2f, 0.0f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered,
+                          ImVec4(0.8f, 0.3f, 0.0f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive,
+                          ImVec4(0.5f, 0.1f, 0.0f, 1.0f));
     if (ImGui::Button("CloseDoor/BallDoor##fail")) {
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
@@ -306,10 +327,15 @@ static void fetch_reaction_gui(Curriculum *curriculum,
         }
         curriculum->state = TR_SELECT_TRIAL;
     }
-    ImGui::PopStyleColor(1);
+    ImGui::PopStyleColor(3);
 
     ImGui::SameLine();
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.3, 0, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Button,
+                          ImVec4(0.6f, 0.3f, 0.0f, 1.0f)); // normal
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered,
+                          ImVec4(0.8f, 0.4f, 0.0f, 1.0f)); // hovered
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive,
+                          ImVec4(0.4f, 0.2f, 0.0f, 1.0f)); // active
     if (ImGui::Button("CloseDoor##fail")) {
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
@@ -328,16 +354,22 @@ static void fetch_reaction_gui(Curriculum *curriculum,
         }
         curriculum->state = TR_SELECT_TRIAL;
     }
-    ImGui::PopStyleColor(1);
+    ImGui::PopStyleColor(3);
 
     ImGui::SameLine();
     if (give_ball) {
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.4, 0, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_Button,
+                              ImVec4(0.6f, 0.4f, 0.0f, 1.0f)); // normal
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered,
+                              ImVec4(0.8f, 0.5f, 0.1f, 1.0f)); // hovered
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,
+                              ImVec4(0.5f, 0.3f, 0.0f, 1.0f)); // active
+
         if (ImGui::Button("GiveBall##fail")) {
             my_logger->info("GiveBall##fail");
             curriculum->state = TR_GIVE_BALL;
         }
-        ImGui::PopStyleColor(1);
+        ImGui::PopStyleColor(3);
     }
 
     ImGui::Separator();
