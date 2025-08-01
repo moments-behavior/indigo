@@ -11,3 +11,4 @@ logs/
 cmake-build-debug/
 #*.txt
 .cache
+build/
