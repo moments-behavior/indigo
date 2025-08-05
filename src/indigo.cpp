@@ -21,6 +21,7 @@
 #include <imfilebrowser.h>
 #include <stdio.h>
 #include <string.h>
+#include <cmath>
 
 // Main code
 int main(int argc, const char **argv) {
@@ -41,7 +42,9 @@ int main(int argc, const char **argv) {
     }
 
     shaman::SharedBoxQueue reader(false);
+
     float ball_x, ball_y, ball_z;
+    float mouse_center_x, mouse_center_y, mouse_center_z;
 
     std::vector<shaman::Object> vec;
     vec.reserve(shaman::MAX_OBJECTS);
@@ -251,19 +254,40 @@ int main(int argc, const char **argv) {
             while (reader.pop(vec, write_timestamp_us)) {
 
                 auto &obj = vec[0];
-                ball_x = obj.data.x;
-                ball_y = obj.data.y;
-                ball_z = obj.data.z;
-                mj_c.d->mocap_pos[0] = ball_x / 1000;
-                mj_c.d->mocap_pos[1] = ball_y / 1000;
-                mj_c.d->mocap_pos[2] = ball_z / 1000;
-                read_timestamp_us = get_time_us();
-                latency_us = read_timestamp_us - write_timestamp_us;
-            }
-            ImGui::Text("Object detected at x: %f, y: %f, z: %f", ball_x,
-                        ball_y, ball_z);
-            ImGui::Text("Latency: %ld us", latency_us);
 
+                ball_x = obj.kps[12] / 1000.0f;
+                ball_y = obj.kps[13] / 1000.0f;
+                ball_z = obj.kps[14] / 1000.0f;
+
+                mouse_center_x = (obj.kps[0] + obj.kps[3] + obj.kps[6] + obj.kps[9]) / 4.0f / 1000.0f;
+                mouse_center_y = (obj.kps[1] + obj.kps[4] + obj.kps[7] + obj.kps[10]) / 4.0f / 1000.0f;
+                mouse_center_z = (obj.kps[2] + obj.kps[5] + obj.kps[8] + obj.kps[11]) / 4.0f / 1000.0f;
+
+                mj_c.d->mocap_pos[0] = ball_x;
+                mj_c.d->mocap_pos[1] = ball_y;
+                mj_c.d->mocap_pos[2] = ball_z;
+                
+                mj_c.d->mocap_pos[3] = mouse_center_x;
+                mj_c.d->mocap_pos[4] = mouse_center_y;
+                mj_c.d->mocap_pos[5] = mouse_center_z;
+                
+                float mouse_nose_x = obj.kps[0] / 1000.0f;
+                float mouse_nose_y = obj.kps[1] / 1000.0f;
+
+                mjtNum euler[3];
+                euler[0] = 0.0f;
+                euler[1] = 0.0f;
+                euler[2] = atan2((mouse_nose_y - mouse_center_y), (mouse_nose_x - mouse_center_x)) - M_PI / 6.0f;
+                
+                mjtNum quaternion[4];
+                mju_euler2Quat(quaternion, euler, "xyz");
+
+                mj_c.d->mocap_quat[4] = quaternion[0];
+                mj_c.d->mocap_quat[5] = quaternion[1];
+                mj_c.d->mocap_quat[6] = quaternion[2];
+                mj_c.d->mocap_quat[7] = quaternion[3];
+
+            }
             ImGui::End();
         }
 

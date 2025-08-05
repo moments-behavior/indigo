@@ -182,9 +182,9 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 break;
             }
             case CameraCalibInit: {
-                camera_calib_init(
-                    &robot_control, &robot_receive, &gripper, &robot->control_state,
-                    initial_calib_j[robot_idx], 0.5, 0.5);
+                camera_calib_init(&robot_control, &robot_receive, &gripper,
+                                  &robot->control_state,
+                                  initial_calib_j[robot_idx], 0.5, 0.5);
                 break;
             }
             case GrabBall: {
@@ -225,7 +225,7 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
             }
             case CameraCalibration: {
                 board_movement(&robot_control, &gripper, &robot->control_state,
-                               bumblebee_calibration_tcp, 20, 0.4, 0.4);
+                               bumblebee_calibration_tcp, 20, 1, 1);
                 break;
             }
             case GiveBall: {
