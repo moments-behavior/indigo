@@ -454,13 +454,13 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
 
     ImGui::Separator();
     ImGui::Text("Ball Dispenser");
-    if (ImGui::SliderInt("Max number of balls",
-                         &robot_rig->max_number_of_dispense_balls, 0, 30)) {
-        for (int i = 0; i < robot_rig->num_robots; i++) {
-            robot_rig->decrese_ball_counter[i] =
-                robot_rig->max_number_of_dispense_balls;
-        }
-    }
+    // if (ImGui::SliderInt("Max number of balls",
+    //                      &robot_rig->max_number_of_dispense_balls, 0, 30)) {
+    //     for (int i = 0; i < robot_rig->num_robots; i++) {
+    //         robot_rig->decrese_ball_counter[i] =
+    //             robot_rig->max_number_of_dispense_balls;
+    //     }
+    // }
     if (ImGui::BeginTable("Select Dispender", 3,
                           ImGuiTableFlags_Resizable |
                               ImGuiTableFlags_NoSavedSettings |
