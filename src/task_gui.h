@@ -633,58 +633,42 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
         }
 
         if (curriculum->state == TR_SELECT_TRIAL) {
+
             if (curriculum->curr_mode == RampBallTrain) {
-                float ball_height;
-                if (curriculum->trial_counter != 0) {
-                    if (ImGui::Button("Repeat")) {
-                        int which_trial = curriculum->which_trial;
-                        int robot_idx_active_balls = 0;
-                        for (int j = 0; j < 3; j++) {
-                            if (curriculum->exp_curr[which_trial]
-                                    .balls[j]
-                                    .state == ONRAMP) {
-                                robot_idx_active_balls = j;
-                                break;
-                            }
-                        }
-                        ball_height = curriculum->exp_curr[which_trial]
-                                          .balls[robot_idx_active_balls]
-                                          .xyz.z; // = items[selectedIndex];
-                        // curriculum->trial_counter++;
-                        // curriculum->state = TR_START_NEW;
-                    }
-                    ImGui::SameLine();
-                }
+                static int train_which_trial;
+                static float train_ball_height;
+                static int train_last_selected_trial = -1;
+                static int train_repeat_count = 0;
 
-                if (ImGui::Button("Next")) {
-                    int which_trial = curriculum->which_trial + 1;
-                    int robot_idx_active_balls = 0;
-                    if (which_trial == curriculum->exp_curr.size()) {
-                        which_trial = 0;
-                    }
+                ImGui::InputInt("Select Trial", &train_which_trial);
+                train_which_trial = clamp(train_which_trial, 0,
+                                          curriculum->exp_curr.size() - 1);
+                const std::string &trial_name =
+                    curriculum->exp_curr[train_which_trial].name;
+                ImGui::Text("Selected Trial Name: %s", trial_name.c_str());
+                ImGui::SameLine();
+                ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.3f, 1.0f),
+                                   "Repeat Count: %d", train_repeat_count);
 
-                    for (int j = 0; j < 3; j++) {
-                        if (curriculum->exp_curr[which_trial].balls[j].state ==
-                            ONRAMP) {
-                            robot_idx_active_balls = j;
-                            break;
-                        }
+                int robot_idx_active_balls = 0;
+                for (int j = 0; j < 3; j++) {
+                    if (curriculum->exp_curr[train_which_trial]
+                            .balls[j]
+                            .state == ONRAMP) {
+                        robot_idx_active_balls = j;
+                        break;
                     }
-                    ball_height = curriculum->exp_curr[which_trial]
-                                      .balls[robot_idx_active_balls]
-                                      .xyz.z; // = items[selectedIndex];
-                    // curriculum->trial_counter++;
-                    // curriculum->which_trial = which_trial;
-                    // curriculum->state = TR_START_NEW;
                 }
+                train_ball_height = curriculum->exp_curr[train_which_trial]
+                                        .balls[robot_idx_active_balls]
+                                        .xyz.z;
 
                 std::vector<int> items;
-
                 for (int i = 1; i < 25; ++i) {
                     items.push_back(i * 5);
                 }
 
-                int bh_int = static_cast<int>(ball_height);
+                int bh_int = static_cast<int>(train_ball_height);
                 auto it = std::find(items.begin(), items.end(), bh_int);
                 int selected_index;
                 if (it != items.end()) {
@@ -698,7 +682,6 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                 }
 
                 int columns = 10;
-
                 if (ImGui::BeginTable("BallHeightTable", columns)) {
                     for (int i = 0; i < items.size(); ++i) {
                         if (i % columns == 0)
@@ -713,7 +696,20 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                     }
                     ImGui::EndTable();
                 }
-
+                if (ImGui::Button("Run Selection")) {
+                    curriculum->exp_curr[train_which_trial]
+                        .balls[robot_idx_active_balls]
+                        .xyz.z = items[selected_index];
+                    curriculum->trial_counter++;
+                    curriculum->which_trial = train_which_trial;
+                    curriculum->state = TR_START_NEW;
+                    if (train_which_trial == train_last_selected_trial) {
+                        train_repeat_count++;
+                    } else {
+                        train_repeat_count = 0;
+                        train_last_selected_trial = train_which_trial;
+                    }
+                }
             } else {
                 curriculum->trial_counter++;
                 curriculum->which_trial++;
