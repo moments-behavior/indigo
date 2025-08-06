@@ -634,30 +634,7 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
 
         if (curriculum->state == TR_SELECT_TRIAL) {
             if (curriculum->curr_mode == RampBallTrain) {
-                std::vector<int> items;
-
-                for (int i = 1; i < 25; ++i) {
-                    items.push_back(i * 5);
-                }
-
-                static int selectedIndex = -1;
-                int columns = 10;
-
-                if (ImGui::BeginTable("BallHeightTable", columns)) {
-                    for (int i = 0; i < items.size(); ++i) {
-                        if (i % columns == 0)
-                            ImGui::TableNextRow();
-
-                        ImGui::TableSetColumnIndex(i % columns);
-                        std::string selection_str = std::to_string(items[i]);
-                        if (ImGui::Selectable(selection_str.c_str(),
-                                              selectedIndex == i)) {
-                            selectedIndex = i;
-                        }
-                    }
-                    ImGui::EndTable();
-                }
-
+                float ball_height;
                 if (curriculum->trial_counter != 0) {
                     if (ImGui::Button("Repeat")) {
                         int which_trial = curriculum->which_trial;
@@ -670,11 +647,11 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                                 break;
                             }
                         }
-                        curriculum->exp_curr[which_trial]
-                            .balls[robot_idx_active_balls]
-                            .xyz.z = items[selectedIndex];
-                        curriculum->trial_counter++;
-                        curriculum->state = TR_START_NEW;
+                        ball_height = curriculum->exp_curr[which_trial]
+                                          .balls[robot_idx_active_balls]
+                                          .xyz.z; // = items[selectedIndex];
+                        // curriculum->trial_counter++;
+                        // curriculum->state = TR_START_NEW;
                     }
                     ImGui::SameLine();
                 }
@@ -693,13 +670,50 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                             break;
                         }
                     }
-                    curriculum->exp_curr[which_trial]
-                        .balls[robot_idx_active_balls]
-                        .xyz.z = items[selectedIndex];
-                    curriculum->trial_counter++;
-                    curriculum->which_trial = which_trial;
-                    curriculum->state = TR_START_NEW;
+                    ball_height = curriculum->exp_curr[which_trial]
+                                      .balls[robot_idx_active_balls]
+                                      .xyz.z; // = items[selectedIndex];
+                    // curriculum->trial_counter++;
+                    // curriculum->which_trial = which_trial;
+                    // curriculum->state = TR_START_NEW;
                 }
+
+                std::vector<int> items;
+
+                for (int i = 1; i < 25; ++i) {
+                    items.push_back(i * 5);
+                }
+
+                int bh_int = static_cast<int>(ball_height);
+                auto it = std::find(items.begin(), items.end(), bh_int);
+                int selected_index;
+                if (it != items.end()) {
+                    selected_index = std::distance(items.begin(), it);
+                } else {
+                    items.push_back(bh_int);
+                    std::sort(items.begin(), items.end());
+                    // After sorting, find new index
+                    auto new_it = std::find(items.begin(), items.end(), bh_int);
+                    selected_index = std::distance(items.begin(), new_it);
+                }
+
+                int columns = 10;
+
+                if (ImGui::BeginTable("BallHeightTable", columns)) {
+                    for (int i = 0; i < items.size(); ++i) {
+                        if (i % columns == 0)
+                            ImGui::TableNextRow();
+
+                        ImGui::TableSetColumnIndex(i % columns);
+                        std::string selection_str = std::to_string(items[i]);
+                        if (ImGui::Selectable(selection_str.c_str(),
+                                              selected_index == i)) {
+                            selected_index = i;
+                        }
+                    }
+                    ImGui::EndTable();
+                }
+
             } else {
                 curriculum->trial_counter++;
                 curriculum->which_trial++;
