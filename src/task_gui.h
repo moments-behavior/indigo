@@ -645,7 +645,13 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                                           curriculum->exp_curr.size() - 1);
                 const std::string &trial_name =
                     curriculum->exp_curr[train_which_trial].name;
-                ImGui::Text("Selected Trial Name: %s", trial_name.c_str());
+                ImGui::Text("Selected Trial Name: ");
+                ImGui::SameLine();
+                ImGui::PushStyleColor(
+                    ImGuiCol_Text,
+                    ImVec4(0.8f, 0.2f, 0.9f, 1.0f)); // vibrant purple
+                ImGui::Text("%s", trial_name.c_str());
+                ImGui::PopStyleColor();
                 ImGui::SameLine();
                 ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.3f, 1.0f),
                                    "Repeat Count: %d", train_repeat_count);
@@ -692,14 +698,15 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                         if (ImGui::Selectable(selection_str.c_str(),
                                               selected_index == i)) {
                             selected_index = i;
+                            curriculum->exp_curr[train_which_trial]
+                                .balls[robot_idx_active_balls]
+                                .xyz.z = items[selected_index];
+                            train_ball_height = items[selected_index];
                         }
                     }
                     ImGui::EndTable();
                 }
                 if (ImGui::Button("Run Selection")) {
-                    curriculum->exp_curr[train_which_trial]
-                        .balls[robot_idx_active_balls]
-                        .xyz.z = items[selected_index];
                     curriculum->trial_counter++;
                     curriculum->which_trial = train_which_trial;
                     curriculum->state = TR_START_NEW;

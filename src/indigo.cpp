@@ -414,8 +414,10 @@ int main(int argc, const char **argv) {
                         bool style_changed = false;
                         if (curriculum->session_state == SessionRunning) {
                             if (i == curriculum->which_trial) {
-                                ImGui::PushStyleColor(ImGuiCol_Text,
-                                                      IM_COL32(0, 255, 0, 255));
+                                ImGui::PushStyleColor(
+                                    ImGuiCol_Text,
+                                    ImVec4(0.8f, 0.2f, 0.9f,
+                                           1.0f)); // vibrant purple
                                 style_changed = true;
                             }
                         }
