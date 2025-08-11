@@ -525,6 +525,10 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
     ImGui::SameLine();
     std::string msg_fail = " Fail: " + std::to_string(curriculum->fail);
     ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "%s", msg_fail.c_str());
+    ImGui::SameLine();
+    std::string msg_total =
+        " Total: " + std::to_string(curriculum->trial_counter);
+    ImGui::Text("%s", msg_total.c_str());
 
     switch (curriculum->session_state) {
     case SessionIdle: {
