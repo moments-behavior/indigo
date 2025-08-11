@@ -1,1 +1,1 @@
-./targets/indigo
+./release/targets/indigo
