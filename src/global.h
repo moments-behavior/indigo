@@ -14,15 +14,9 @@ enum CalibState {
     CalibAbort
 };
 
-inline const char * const *enum_names_calib_state() {
-    static const char * const names[6] = {
-        "Idle",
-        "WaitNext",
-        "NextPose",
-        "PoseReached",
-        "Done",
-        nullptr
-      };
+inline const char *const *enum_names_calib_state() {
+    static const char *const names[6] = {"Idle",        "WaitNext", "NextPose",
+                                         "PoseReached", "Done",     nullptr};
     return names;
 }
 
@@ -30,10 +24,7 @@ inline const char * const *enum_names_calib_state() {
 extern std::atomic<CalibState> calib_state;
 
 // Arm Robot States
-enum ArmRobotState {
-    RobotIdle,
-    RobotBusy
-};
+enum ArmRobotState { RobotIdle, RobotBusy };
 
 // Atomic array for robot states
 extern std::atomic<ArmRobotState> g_robot_state[3];
@@ -50,7 +41,6 @@ extern double above_arena_j[3][6];
 extern double above_arena_tcp[3][6];
 extern double out_of_camera_low_j[3][6];
 extern double out_of_camera_low_tcp[3][6];
-extern double above_ramp_high_j[3][6];
 extern double ramp_floor_tcp[3][6];
 extern double obstacle_floor_tcp[3][6];
 extern double container_floor_tcp[3][6];
