@@ -96,6 +96,7 @@ enum TrialState {
     TR_OPEN_DOOR,
     TR_WAIT_BALL_TRIGGER,
     TR_BALL_DROP,
+    TR_BALL_DROP_VISION,
     TR_SIMULATE_BALL,
     TR_WAIT_RAT_FETCH,
     TR_GIVE_BALL,
@@ -113,6 +114,7 @@ static const char *const TrialStateNames[] = {
     [TR_OPEN_DOOR] = "TR_OPEN_DOOR",
     [TR_WAIT_BALL_TRIGGER] = "TR_WAIT_BALL_TRIGGER",
     [TR_BALL_DROP] = "TR_BALL_DROP",
+    [TR_BALL_DROP_VISION] = "TR_BALL_DROP_VISION",
     [TR_SIMULATE_BALL] = "TR_SIMULATE_BALL",
     [TR_WAIT_RAT_FETCH] = "TR_WAIT_RAT_FETCH",
     [TR_GIVE_BALL] = "TR_GIVE_BALL",
@@ -120,10 +122,11 @@ static const char *const TrialStateNames[] = {
 
 enum SessionState { SessionIdle, CurriculumLoaded, SessionRunning };
 
-enum CurrMode { SingleBallTrain, RampBallTrain, Automatic };
+enum CurrMode { SingleBallTrain, RampBallTrain, Automatic, VisionTest };
 
 struct Curriculum {
     bool play_sound = true;
+    bool auto_door_open = true;
     SessionState session_state = SessionIdle;
     CurrMode curr_mode = Automatic;
     TrialState state = TR_IDLE;

@@ -4,6 +4,7 @@
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "js_helper.h"
+#include "robot_base.h"
 #include "task_state_machine.h"
 #include <thread>
 
@@ -511,14 +512,28 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
     ImGui::Spacing();
 
     const char *curr_mode_names[] = {"SingleBallTrain", "RampBallTrain",
-                                     "Automatic"};
+                                     "Automatic", "VisionTest"};
     int currentItem = static_cast<int>(curriculum->curr_mode);
+    bool disable_listbox;
+    if (curriculum->state == TR_WAIT_RAT_FETCH ||
+        curriculum->state == TR_IDLE) {
+        disable_listbox = false;
+    } else {
+        disable_listbox = true;
+    }
+    if (disable_listbox) {
+        ImGui::BeginDisabled();
+    }
     if (ImGui::ListBox("Mode", &currentItem, curr_mode_names,
-                       IM_ARRAYSIZE(curr_mode_names), 3)) {
+                       IM_ARRAYSIZE(curr_mode_names), 4)) {
         curriculum->curr_mode = static_cast<CurrMode>(currentItem);
     }
-
-    ImGui::Checkbox("Play sound", &curriculum->play_sound);
+    if (disable_listbox) {
+        ImGui::EndDisabled();
+    }
+    ImGui::Checkbox("Play Sound", &curriculum->play_sound);
+    ImGui::SameLine();
+    ImGui::Checkbox("Auto Door Open", &curriculum->auto_door_open);
 
     std::string msg_succ = "Success: " + std::to_string(curriculum->success);
     ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "%s", msg_succ.c_str());
