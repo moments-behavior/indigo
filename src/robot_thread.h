@@ -253,7 +253,6 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 grab_object_floor(
                     &robot_control, &gripper, &robot->control_state,
                     out_of_camera_low_j[robot_idx],
-                    above_ramp_high_j[robot_idx],
                     message.object->initial_robot_tcp, above_arena_j[robot_idx],
                     robot_speed, robot_acc);
                 break;
@@ -266,7 +265,6 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 put_object_floor(
                     &robot_control, &gripper, &robot->control_state,
                     out_of_camera_low_j[robot_idx],
-                    above_ramp_high_j[robot_idx],
                     message.object->initial_robot_tcp, above_arena_j[robot_idx],
                     robot_speed, robot_acc);
                 message.object->t_state.state = OFFARENA;

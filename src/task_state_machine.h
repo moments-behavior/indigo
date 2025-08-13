@@ -66,8 +66,10 @@ void ramp_obstacle_task_state_machine(
                 if (current_state_v->state == OFFARENA &&
                     next_state_v->state == ONARENA) {
                     // add object to arena
-                    set_next_container_tcp(&obstacles[i], next_state_v,
-                                           &robot_rig->robots[i], i);
+                    // set_next_container_tcp(&obstacles[i], next_state_v,
+                    //                        &robot_rig->robots[i], i);
+                    set_next_obstacle_tcp(&obstacles[i], next_state_v,
+                                          &robot_rig->robots[i]);
                     {
                         const std::lock_guard<std::mutex> lock(
                             g_robot_mutex[i]);
@@ -93,8 +95,10 @@ void ramp_obstacle_task_state_machine(
                            next_state_v->state == ONARENA) {
                     if (object_moved(current_state_v, next_state_v)) {
                         // replace object
-                        set_next_container_tcp(&obstacles[i], next_state_v,
-                                               &robot_rig->robots[i], i);
+                        // set_next_container_tcp(&obstacles[i], next_state_v,
+                        //                        &robot_rig->robots[i], i);
+                        set_next_obstacle_tcp(&obstacles[i], next_state_v,
+                                              &robot_rig->robots[i]);
                         {
                             const std::lock_guard<std::mutex> lock(
                                 g_robot_mutex[i]);

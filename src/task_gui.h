@@ -689,7 +689,7 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                                         .xyz.z;
 
                 std::vector<int> items;
-                for (int i = 1; i < 25; ++i) {
+                for (int i = 1; i < 26; ++i) {
                     items.push_back(i * 5);
                 }
 
