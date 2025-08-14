@@ -6,6 +6,8 @@
 #include "js_helper.h"
 #include "robot_base.h"
 #include "task_state_machine.h"
+#include <ios>
+#include <sstream>
 #include <thread>
 
 static double last_y_press_time = -1000.0; // persists across frames
@@ -543,9 +545,11 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
         " Total: " + std::to_string(curriculum->trial_counter);
     ImGui::Text("%s", msg_total.c_str());
     ImGui::SameLine();
-    std::string msg_total_reward =
-        " Total Reward (ml): " + std::to_string(curriculum->acc_reward);
-    ImGui::Text("%s", msg_total_reward.c_str());
+
+    std::ostringstream oss_reward;
+    oss_reward << "Reward: " << std::fixed << std::setprecision(2)
+               << curriculum->acc_reward << " ml";
+    ImGui::Text("%s", oss_reward.str().c_str());
 
     switch (curriculum->session_state) {
     case SessionIdle: {
