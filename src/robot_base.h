@@ -135,6 +135,7 @@ struct Curriculum {
     int trial_counter = 0;
     int success = 0;
     int fail = 0;
+    float acc_reward = 0;
     std::thread *thread;
     std::vector<Trial> exp_curr;
     std::string name;
@@ -171,6 +172,7 @@ void initialize_fields_in_curriculum(Curriculum *curr) {
     curr->start_from = 0;
     curr->which_trial = -1;
     curr->success = 0;
+    curr->acc_reward = 0;
 }
 
 vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord) {

@@ -161,14 +161,7 @@ void board_movement(RTDEControlInterface *robot_control, RobotGripper *gripper,
         if (!control_state->stop) {
             move_path_async(robot_control, control_state, path0);
         }
-        // add count down
-        int count = 5;
-        while (count > 0) {
-            std::cout << count << " seconds remaining..." << std::endl;
-            std::this_thread::sleep_for(
-                std::chrono::seconds(1)); // Pause for 1 second
-            count--;
-        }
+        std::this_thread::sleep_for(std::chrono::seconds(3));
         calib_state = CalibPoseReached;
 
         while (true) {

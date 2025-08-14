@@ -53,6 +53,7 @@ static void fetch_reaction_gui(Curriculum *curriculum,
 
     if (ImGui::Button("Reward 100ul & all##success") ||
         is_valid_y_press(joystick_state, curriculum, last_y_press_time)) {
+        curriculum->acc_reward += 0.1;
         my_logger->info("Reward 100ul & all##success");
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
@@ -99,10 +100,10 @@ static void fetch_reaction_gui(Curriculum *curriculum,
     ImGui::SameLine();
     if (ImGui::Button("Reward 200ul & all##success") ||
         is_valid_y_press(joystick_state, curriculum, last_y_press_time)) {
+        curriculum->acc_reward += 0.2;
         my_logger->info("Reward 200ul & all##success");
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
-
         if (!shelter_context.offline) {
             if (curriculum->play_sound) {
                 {
@@ -146,6 +147,7 @@ static void fetch_reaction_gui(Curriculum *curriculum,
 
     if (ImGui::Button("Reward 300ul & all##success") ||
         is_valid_y_press(joystick_state, curriculum, last_y_press_time)) {
+        curriculum->acc_reward += 0.3;
         my_logger->info("Reward 300ul & all##success");
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
@@ -201,9 +203,7 @@ static void fetch_reaction_gui(Curriculum *curriculum,
                           ImVec4(0.4f, 0.0f, 0.0f, 1.0f)); // active
 
     if (ImGui::Button("Reward 100ul & all##fail")) {
-        // condition for start new trial is to close the door
-        // TODO: make sure get the state from the door using enet
-        // add reward omit
+        curriculum->acc_reward += 0.1;
         my_logger->info("Reward 100ul & all##fail");
         if (!shelter_context.offline) {
             if (curriculum->play_sound) {
@@ -252,10 +252,8 @@ static void fetch_reaction_gui(Curriculum *curriculum,
     ImGui::PushStyleColor(ImGuiCol_ButtonActive,
                           ImVec4(0.4f, 0.0f, 0.0f, 1.0f)); // active
     if (ImGui::Button("Reward 50ul & all##fail")) {
-        // condition for start new trial is to close the door
-        // TODO: make sure get the state from the door using enet
-        // add reward omit
-        my_logger->info("Reward little & all##fail");
+        curriculum->acc_reward += 0.05;
+        my_logger->info("Reward 50ul & all##fail");
         if (!shelter_context.offline) {
             if (curriculum->play_sound) {
                 {
@@ -544,6 +542,10 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
     std::string msg_total =
         " Total: " + std::to_string(curriculum->trial_counter);
     ImGui::Text("%s", msg_total.c_str());
+    ImGui::SameLine();
+    std::string msg_total_reward =
+        " Total Reward (ml): " + std::to_string(curriculum->acc_reward);
+    ImGui::Text("%s", msg_total_reward.c_str());
 
     switch (curriculum->session_state) {
     case SessionIdle: {
@@ -570,6 +572,7 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
             curriculum->fail = 0;
             curriculum->which_trial = -1;
             curriculum->start_from = 0;
+            curriculum->acc_reward = 0;
             curriculum->session_state = SessionRunning;
             curriculum->thread =
                 new std::thread(&ramp_obstacle_task_state_machine, curriculum,
