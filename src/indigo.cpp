@@ -1088,6 +1088,45 @@ int main(int argc, const char **argv) {
             ImGui::SameLine();
             ImGui::Checkbox("Shelter Offline", &shelter_context.offline);
 
+            if (ImGui::Button("PowerOn")) {
+                std::vector<std::thread> threads;
+
+                // Launch 3 threads directly using the function pointer
+                threads.emplace_back(&robot_power_on, robot_rig, 0);
+                threads.emplace_back(&robot_power_on, robot_rig, 1);
+                threads.emplace_back(&robot_power_on, robot_rig, 2);
+
+                // Wait for all to finish
+                for (auto &t : threads) {
+                    if (t.joinable())
+                        t.join();
+                }
+            }
+            ImGui::SameLine();
+
+            if (ImGui::Button("PowerOFF")) {
+
+                for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                    if (robot_rig->robots[i].control_state.activate) {
+                        robot_rig->robots[i].control_state.activate = false;
+                        robot_rig->robots[i].thread->join();
+                    }
+                }
+
+                std::vector<std::thread> threads;
+
+                // Launch 3 threads directly using the function pointer
+                threads.emplace_back(&robot_power_off, robot_rig, 0);
+                threads.emplace_back(&robot_power_off, robot_rig, 1);
+                threads.emplace_back(&robot_power_off, robot_rig, 2);
+
+                // Wait for all to finish
+                for (auto &t : threads) {
+                    if (t.joinable())
+                        t.join();
+                }
+            }
+
             if (ImGui::Button("Hardware Initiation")) {
                 if (!robot_activate) {
                     robot_activate = true;

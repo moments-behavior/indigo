@@ -1,6 +1,8 @@
 #include "global.h"
 #include "robot_base.h"
 #include "robot_primitives.h"
+#include <ur_rtde/dashboard_client.h>
+#include <ur_rtde/rtde_control_interface.h>
 
 void initialize_scene_objects(RobotRig *robot_rig, mj_context *mj_c) {
     int ramp_offset = get_object_mj_offset(mj_c, "wedge_jnt_b");
@@ -62,6 +64,83 @@ bool object_moved(ObjectVariables *current_state_v,
     }
 }
 
+struct RobotStatus {
+    bool power_on;
+    bool program_running;
+    bool teach_pressed;
+    bool power_button;
+};
+
+inline RobotStatus decode_robot_status(int mask) {
+    return {static_cast<bool>(mask & 0x01), static_cast<bool>(mask & 0x02),
+            static_cast<bool>(mask & 0x04), static_cast<bool>(mask & 0x08)};
+}
+
+inline std::ostream &operator<<(std::ostream &os, const RobotStatus &st) {
+    os << "Power on: " << st.power_on
+       << " Program running: " << st.program_running
+       << " Teach: " << st.teach_pressed
+       << " Power button: " << st.power_button;
+    return os;
+}
+
+void robot_power_on(RobotRig *robot_rig, int robot_idx) {
+    RobotData *robot = &robot_rig->robots[robot_idx];
+
+    std::string work_ip;
+    if (robot->control_state.offline_mode) {
+        work_ip = robot->offline_ip;
+    } else {
+        work_ip = robot->ip;
+    }
+    RTDEReceiveInterface robot_receive(work_ip);
+    std::cout << decode_robot_status(robot_receive.getRobotStatus())
+              << std::endl;
+
+    RobotStatus robot_status =
+        decode_robot_status(robot_receive.getRobotStatus());
+    DashboardClient dash(work_ip);
+    if (robot_status.power_on) {
+        std::cout << "Robot already powered on." << std::endl;
+    } else {
+        dash.connect();
+        dash.powerOn();
+        for (int i = 0; i < 50; ++i) { // ~5s timeout
+            std::this_thread::sleep_for(100ms);
+            if (dash.robotmode() == "IDLE")
+                break;
+        }
+        dash.brakeRelease();           // releases brakes
+        for (int i = 0; i < 50; ++i) { // ~5s timeout
+            std::this_thread::sleep_for(100ms);
+            if (dash.robotmode() == "IDLE")
+                break;
+        }
+    }
+}
+
+void robot_power_off(RobotRig *robot_rig, int robot_idx) {
+    RobotData *robot = &robot_rig->robots[robot_idx];
+
+    std::string work_ip;
+    if (robot->control_state.offline_mode) {
+        work_ip = robot->offline_ip;
+    } else {
+        work_ip = robot->ip;
+    }
+    RTDEReceiveInterface robot_receive(work_ip);
+    std::cout << decode_robot_status(robot_receive.getRobotStatus())
+              << std::endl;
+
+    RobotStatus robot_status =
+        decode_robot_status(robot_receive.getRobotStatus());
+    DashboardClient dash(work_ip);
+    if (robot_status.power_on) {
+        dash.connect();
+        dash.powerOff();
+    }
+}
+
 void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 double *gripper_velocity) {
     RobotData *robot = &robot_rig->robots[robot_idx];
@@ -72,9 +151,8 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
     } else {
         work_ip = robot->ip;
     }
-
-    RTDEControlInterface robot_control(work_ip);
     RTDEReceiveInterface robot_receive(work_ip);
+    RTDEControlInterface robot_control(work_ip);
     RobotGripper gripper(work_ip, 63352, true, &joint_position[6],
                          gripper_velocity, robot->control_state.offline_mode);
     std::thread virtual_robot_thread =

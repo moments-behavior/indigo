@@ -63,6 +63,8 @@ struct RobotData {
     bool sync_virtual_robot;
     TSQueue<ThreadMessage> *queue;
     std::thread *thread;
+    RTDEReceiveInterface *robot_receive;
+    DashboardClient *dash;
 };
 
 struct RobotRig {
