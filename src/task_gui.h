@@ -549,7 +549,8 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
     std::ostringstream oss_reward;
     oss_reward << "Reward: " << std::fixed << std::setprecision(2)
                << curriculum->acc_reward << " ml";
-    ImGui::Text("%s", oss_reward.str().c_str());
+    ImGui::TextColored(ImVec4(1.0f, 0.84f, 0.0f, 1.0f), "%s",
+                       oss_reward.str().c_str());
 
     switch (curriculum->session_state) {
     case SessionIdle: {
