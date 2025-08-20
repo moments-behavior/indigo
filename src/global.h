@@ -3,6 +3,12 @@
 
 #include <atomic>
 #include <mutex>
+// jogging
+enum Cmd { CMD_IDLE = 0, CMD_UP, CMD_DOWN, CMD_LEFT, CMD_RIGHT };
+
+extern std::atomic<Cmd> g_cmd;
+extern std::atomic<double> g_speed_mag;
+extern std::atomic<int> g_selected_robot;
 
 // Calibration state enumeration
 enum CalibState {

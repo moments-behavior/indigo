@@ -9,7 +9,7 @@ class RobotGripper {
   public:
     RobotGripper(std::string ip, int port_num, bool verbose,
                  double *mujoco_actuator, double *mujoco_actuator_state,
-                 bool offline_mode);
+                 bool offline_mode, bool activate);
     void move(f32 pos);
     void set_speed(f32 speed);
     void set_force(f32 force);

@@ -2,6 +2,7 @@
 #define ROBOTCONTROLLER
 #include "math.h"
 #include "utility.h"
+#include <atomic>
 #include <iostream>
 #include <string>
 #include <ur_rtde/robotiq_gripper.h>
@@ -26,14 +27,6 @@ struct PathPoint {
 enum ActionPrimitives {
     StartTeachMode,
     EndTeachMode,
-    StartJogMode,
-    EndJogMode,
-    JogUp,
-    JogDown,
-    JogLeft,
-    JogRight,
-    JogOrienUp,
-    JogOrienDown,
     OpenGripper,
     CloseGripper,
     StopJ,

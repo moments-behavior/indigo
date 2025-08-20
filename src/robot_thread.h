@@ -141,6 +141,82 @@ void robot_power_off(RobotRig *robot_rig, int robot_idx) {
     }
 }
 
+void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
+               double *gripper_velocity) {
+    RobotData *robot = &robot_rig->robots[robot_idx];
+
+    std::string work_ip =
+        robot->control_state.offline_mode ? robot->offline_ip : robot->ip;
+
+    RTDEReceiveInterface robot_receive(work_ip);
+    RTDEControlInterface robot_control(work_ip);
+    RobotGripper gripper(work_ip, 63352, true, &joint_position[6],
+                         gripper_velocity, robot->control_state.offline_mode,
+                         false);
+
+    std::thread virtual_robot_thread(&sync_virtual_robot_thread, &robot_receive,
+                                     &gripper, joint_position, robot);
+
+    // Start with idle motion
+    std::vector<double> speed_vector(6, 0.0);
+    robot_control.jogStart(speed_vector, RTDEControlInterface::FEATURE_TOOL);
+
+    Cmd last_cmd = CMD_IDLE;
+
+    while (robot->control_state.activate) {
+        auto t_start = robot_control.initPeriod();
+
+        // Acquire latest command + speed from UI
+
+        if (g_selected_robot.load(std::memory_order_acquire) == robot_idx) {
+
+            Cmd cmd = g_cmd.load(std::memory_order_acquire);
+            double speed_magnitude =
+                g_speed_mag.load(std::memory_order_acquire);
+
+            if (cmd != last_cmd) {
+                switch (cmd) {
+                case CMD_UP:
+                    speed_vector = {0.0, 0.0, -speed_magnitude, 0.0, 0.0, 0.0};
+                    break;
+                case CMD_DOWN:
+                    speed_vector = {0.0, 0.0, speed_magnitude, 0.0, 0.0, 0.0};
+                    break;
+                case CMD_LEFT:
+                    speed_vector = {speed_magnitude, 0.0, 0.0, 0.0, 0.0, 0.0};
+                    break;
+                case CMD_RIGHT:
+                    speed_vector = {-speed_magnitude, 0.0, 0.0, 0.0, 0.0, 0.0};
+                    break;
+                default:
+                    speed_vector = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+                    break;
+                }
+
+                // Only (re)start when the command changes
+                robot_control.jogStart(speed_vector,
+                                       RTDEControlInterface::FEATURE_TOOL);
+                last_cmd = cmd;
+            } else {
+                if (last_cmd != CMD_IDLE) {
+                    speed_vector.assign(6, 0.0);
+                    robot_control.jogStart(speed_vector,
+                                           RTDEControlInterface::FEATURE_TOOL);
+                    last_cmd = CMD_IDLE;
+                }
+            }
+        }
+
+        robot_control.waitPeriod(t_start);
+    }
+
+    robot_control.jogStop();
+    robot_control.stopScript();
+
+    if (virtual_robot_thread.joinable())
+        virtual_robot_thread.join();
+}
+
 void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 double *gripper_velocity) {
     RobotData *robot = &robot_rig->robots[robot_idx];
@@ -154,7 +230,8 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
     RTDEReceiveInterface robot_receive(work_ip);
     RTDEControlInterface robot_control(work_ip);
     RobotGripper gripper(work_ip, 63352, true, &joint_position[6],
-                         gripper_velocity, robot->control_state.offline_mode);
+                         gripper_velocity, robot->control_state.offline_mode,
+                         true);
     std::thread virtual_robot_thread =
         std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper,
                     joint_position, robot);
@@ -185,53 +262,6 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 if (robot_control.endTeachMode()) {
                     robot->control_state.mode = RemoteMode;
                 }
-                break;
-            }
-            case StartJogMode: {
-                robot_control.jogStart(speed_vector,
-                                       RTDEControlInterface::FEATURE_TOOL);
-                robot->control_state.mode = JogMode;
-                break;
-            }
-            case EndJogMode: {
-                robot_control.jogStop();
-                robot->control_state.mode = RemoteMode;
-                break;
-            }
-            case JogUp: {
-                speed_vector = {0.0, 0.0, -speed_magnitude, 0.0, 0.0, 0.0};
-                robot_control.jogStart(speed_vector,
-                                       RTDEControlInterface::FEATURE_TOOL);
-                break;
-            }
-            case JogDown: {
-                speed_vector = {0.0, 0.0, speed_magnitude, 0.0, 0.0, 0.0};
-                robot_control.jogStart(speed_vector,
-                                       RTDEControlInterface::FEATURE_TOOL);
-                break;
-            }
-            case JogLeft: {
-                speed_vector = {speed_magnitude, 0.0, 0.0, 0.0, 0.0, 0.0};
-                robot_control.jogStart(speed_vector,
-                                       RTDEControlInterface::FEATURE_TOOL);
-                break;
-            }
-            case JogRight: {
-                speed_vector = {-speed_magnitude, 0.0, 0.0, 0.0, 0.0, 0.0};
-                robot_control.jogStart(speed_vector,
-                                       RTDEControlInterface::FEATURE_TOOL);
-                break;
-            }
-            case JogOrienUp: {
-                speed_vector = {0.0, 0.0, 0.0, -speed_magnitude, 0.0, 0.0};
-                robot_control.jogStart(speed_vector,
-                                       RTDEControlInterface::FEATURE_TOOL);
-                break;
-            }
-            case JogOrienDown: {
-                speed_vector = {0.0, 0.0, 0.0, speed_magnitude, 0.0, 0.0};
-                robot_control.jogStart(speed_vector,
-                                       RTDEControlInterface::FEATURE_TOOL);
                 break;
             }
             case OpenGripper: {
@@ -408,17 +438,7 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 break;
             }
             }
-            // if (robot->control_state.mode == JogMode) {
-            //     robot_control.waitPeriod(t_start);
-            // }
         }
-
-        // robot_control.waitPeriod(t_start);
-        // if (robot->control_state.mode == JogMode) {
-        //    speed_vector = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-        //    robot_control.jogStart(speed_vector,
-        //    RTDEControlInterface::FEATURE_TOOL);
-        //}
 
         {
             const std::lock_guard<std::mutex> lock(g_robot_mutex[robot_idx]);

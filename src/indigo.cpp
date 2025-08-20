@@ -2,6 +2,7 @@
 #include "FrameBuffer.h"
 #include "IconsForkAwesome.h"
 #include "fetch_generated.h"
+#include "global.h"
 #include "gx_helper.h"
 #include "imgui.h"
 #include "imgui_internal.h"
@@ -23,7 +24,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// Main code
 int main(int argc, const char **argv) {
 
     ImGui::FileBrowser file_dialog(ImGuiFileBrowserFlags_CreateNewDir);
@@ -365,6 +365,93 @@ int main(int argc, const char **argv) {
         // poll joystick
         if (joystick_state->is_connected && joystick_state->is_enabled) {
             poll_joystick(joystick_state);
+        }
+
+        {
+            ImGui::Begin("Jogging");
+
+            if (!robot_activate) {
+                if (ImGui::Button("Start Jogging")) {
+                    robot_activate = true;
+
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                        auto &r = robot_rig->robots[i];
+                        r.control_state.activate = true;
+                        r.control_state.mode = JogMode;
+                        r.queue = new TSQueue<ThreadMessage>;
+
+                        u32 joint_start_pos = i * 7;
+                        u32 actuator_velocity_pos = 6 + i * 7;
+
+                        r.thread = new std::thread(
+                            &robot_jog, robot_rig, i,
+                            &joint_position[joint_start_pos],
+                            &mj_c.d->actuator_velocity[actuator_velocity_pos]);
+                    }
+                }
+            } else {
+                if (ImGui::Button("Stop Jogging")) {
+                    // signal threads to exit
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                        auto &r = robot_rig->robots[i];
+                        r.control_state.activate = false;
+                    }
+
+                    // join and clean up
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                        auto &r = robot_rig->robots[i];
+                        if (r.thread && r.thread->joinable()) {
+                            r.thread->join();
+                            delete r.thread;
+                            r.thread = nullptr;
+                        }
+                        delete r.queue;
+                        r.queue = nullptr;
+                    }
+
+                    robot_activate = false;
+                }
+            }
+
+            int selected = g_selected_robot.load(std::memory_order_relaxed);
+            const char *items[] = {"Robot 0", "Robot 1", "Robot 2"};
+
+            if (ImGui::Combo("Jog Robot", &selected, items,
+                             IM_ARRAYSIZE(items))) {
+                g_selected_robot.store(selected, std::memory_order_release);
+            }
+
+            if (ImGui::Button(ICON_FK_ARROW_UP,
+                              ImVec2(40, 40))) { /* click event not used */
+            }
+            bool up_held = ImGui::IsItemActive();
+
+            ImGui::SameLine();
+            if (ImGui::Button(ICON_FK_ARROW_DOWN, ImVec2(40, 40))) {
+            }
+            bool down_held = ImGui::IsItemActive();
+
+            ImGui::SameLine();
+            if (ImGui::Button(ICON_FK_ARROW_LEFT, ImVec2(40, 40))) {
+            }
+            bool left_held = ImGui::IsItemActive();
+
+            ImGui::SameLine();
+            if (ImGui::Button(ICON_FK_ARROW_RIGHT, ImVec2(40, 40))) {
+            }
+            bool right_held = ImGui::IsItemActive();
+
+            Cmd c = CMD_IDLE;
+            if (up_held)
+                c = CMD_UP;
+            else if (down_held)
+                c = CMD_DOWN;
+            else if (left_held)
+                c = CMD_LEFT;
+            else if (right_held)
+                c = CMD_RIGHT;
+            g_cmd.store(c, std::memory_order_release);
+            ImGui::End();
         }
 
         {
@@ -1132,6 +1219,7 @@ int main(int argc, const char **argv) {
                     robot_activate = true;
                     for (u32 i = 0; i < robot_rig->num_robots; i++) {
                         robot_rig->robots[i].control_state.activate = true;
+                        robot_rig->robots[i].control_state.mode = RemoteMode;
                         robot_rig->robots[i].queue = new TSQueue<ThreadMessage>;
                         u32 joint_start_pos = i * 7;
                         u32 actuator_velocity_pos = 6 + i * 7;
@@ -1197,8 +1285,19 @@ int main(int argc, const char **argv) {
             }
 
             if (robot_activate) {
-                ramp_obstacle_task_gui(curriculum, robot_rig, shelter_context,
-                                       my_logger, &mj_c, joystick_state);
+
+                bool all_remote = true;
+                for (int i = 0; i < 3; ++i) {
+                    if (robot_rig->robots[i].control_state.mode != RemoteMode) {
+                        all_remote = false;
+                        break;
+                    }
+                }
+                if (all_remote) {
+                    ramp_obstacle_task_gui(curriculum, robot_rig,
+                                           shelter_context, my_logger, &mj_c,
+                                           joystick_state);
+                }
             }
             ImGui::End();
         }
@@ -1389,58 +1488,6 @@ int main(int argc, const char **argv) {
                     if (ImGui::Button("Stop teaching")) {
                         ThreadMessage action;
                         action = {EndTeachMode, NULL};
-                        robot_rig->robots[i].queue->push(action);
-                    }
-                }
-
-                if (robot_rig->robots[i].control_state.mode == RemoteMode) {
-                    if (ImGui::Button("Start jogging")) {
-                        ThreadMessage action;
-                        action = {StartJogMode, NULL};
-                        robot_rig->robots[i].queue->push(action);
-                    }
-                }
-
-                if (robot_rig->robots[i].control_state.mode == JogMode) {
-                    if (ImGui::Button("Stop jogging")) {
-                        ThreadMessage action;
-                        action = {EndJogMode, NULL};
-                        robot_rig->robots[i].queue->push(action);
-                    }
-
-                    if (ImGui::IsKeyPressed(ImGuiKey_W)) {
-                        ThreadMessage action;
-                        action = {JogUp, NULL};
-                        robot_rig->robots[i].queue->push(action);
-                    }
-
-                    if (ImGui::IsKeyDown(ImGuiKey_S)) {
-                        ThreadMessage action;
-                        action = {JogDown, NULL};
-                        robot_rig->robots[i].queue->push(action);
-                    }
-
-                    if (ImGui::IsKeyPressed(ImGuiKey_A)) {
-                        ThreadMessage action;
-                        action = {JogLeft, NULL};
-                        robot_rig->robots[i].queue->push(action);
-                    }
-
-                    if (ImGui::IsKeyPressed(ImGuiKey_D)) {
-                        ThreadMessage action;
-                        action = {JogRight, NULL};
-                        robot_rig->robots[i].queue->push(action);
-                    }
-
-                    if (ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
-                        ThreadMessage action;
-                        action = {JogOrienUp, NULL};
-                        robot_rig->robots[i].queue->push(action);
-                    }
-
-                    if (ImGui::IsKeyPressed(ImGuiKey_DownArrow)) {
-                        ThreadMessage action;
-                        action = {JogOrienDown, NULL};
                         robot_rig->robots[i].queue->push(action);
                     }
                 }
