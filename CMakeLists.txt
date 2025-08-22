@@ -98,5 +98,5 @@ target_compile_options(indigo PRIVATE ${GLFW_CFLAGS})
 
 # Define the output directory for the executable
 set_target_properties(indigo PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/targets
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
 )
