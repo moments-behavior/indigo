@@ -18,15 +18,14 @@
 #include "trial_generator.h"
 #include "utility.h"
 #include <GLFW/glfw3.h> // Will drag system OpenGL headers
+#include <ImGuiFileDialog.h>
 #include <chrono>
 #include <enet/enet.h>
-#include <imfilebrowser.h>
 #include <stdio.h>
 #include <string.h>
 
 int main(int argc, const char **argv) {
 
-    ImGui::FileBrowser file_dialog(ImGuiFileBrowserFlags_CreateNewDir);
     std::filesystem::path cwd = std::filesystem::current_path();
     std::string delimiter = "/";
     std::vector<std::string> tokenized_path = string_split(cwd, delimiter);
@@ -41,8 +40,6 @@ int main(int argc, const char **argv) {
         printf("Network innitialize failed.");
     }
 
-    file_dialog.SetPwd(indigo_root_dir_str + "/curriculum");
-    std::string input_folder = file_dialog.GetPwd();
     std::string curr_name;
 
     ENetPeer *orange_connection = nullptr;
@@ -571,38 +568,45 @@ int main(int argc, const char **argv) {
                 }
             }
 
-            ImGui::InputText("##Curr Name", prefix_buf, 64);
-
-            std::string curr_name(prefix_buf);
-
-            if (curr_name.size() == 0) {
-                current_date_time(temp_string);
-                curr_name = file_dialog.GetSelected().string() + "/" +
-                            std::string(temp_string) + ".bin";
-            } else {
-                curr_name = file_dialog.GetSelected().string() + "/" +
-                            curr_name + ".bin";
+            if (ImGui::InputText("##Curr Name", prefix_buf, 64)) {
+                std::string curr_name(prefix_buf);
             }
 
             ImGui::SameLine();
             if (ImGui::Button("Save")) {
+                if (curr_name.size() == 0) {
+                    current_date_time(temp_string);
+                    curr_name = indigo_root_dir_str + "/curriculum/" +
+                                std::string(temp_string) + ".bin";
+                } else {
+                    curr_name = indigo_root_dir_str + "/curriculum/" +
+                                curr_name + ".bin";
+                }
                 save_curriculum(curriculum, builder, curr_name);
             }
 
             if (ImGui::Button("Load")) {
-                file_dialog.Open();
+                IGFD::FileDialogConfig config;
+                config.countSelectionMax = 1;
+                config.path = indigo_root_dir_str + "/curriculum";
+                config.flags = ImGuiFileDialogFlags_Modal;
+                ImGuiFileDialog::Instance()->OpenDialog(
+                    "ChooseCurr", "Choose Curriculum", ".bin", config);
             }
-
             ImGui::SameLine();
             ImGui::Checkbox("Merge", &merge_load);
             ImGui::End();
         }
 
-        file_dialog.Display();
-        if (file_dialog.HasSelected()) {
-            curr_name = file_dialog.GetSelected().string();
-            load_curriculum(curriculum, curr_name, merge_load);
-            file_dialog.ClearSelected();
+        if (ImGuiFileDialog::Instance()->Display("ChooseCurr")) {
+            if (ImGuiFileDialog::Instance()->IsOk()) {
+                auto selected_file =
+                    ImGuiFileDialog::Instance()->GetSelection();
+                curr_name = selected_file.begin()->second;
+                load_curriculum(curriculum, curr_name, merge_load);
+            }
+            // close
+            ImGuiFileDialog::Instance()->Close();
         }
 
         {

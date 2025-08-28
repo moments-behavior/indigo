@@ -13,3 +13,6 @@
 [submodule "mujoco_rig_twin"]
 	path = mujoco_rig_twin
 	url = git@github.com:JohnsonLabJanelia/mujoco_rig_twin.git
+[submodule "third_party/ImGuiFileDialog"]
+	path = third_party/ImGuiFileDialog
+	url = https://github.com/aiekick/ImGuiFileDialog.git

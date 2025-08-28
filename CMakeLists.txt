@@ -16,7 +16,7 @@ include_directories(
     ./third_party/imgui/backends
     ./third_party/IconFontCppHeaders
     ./third_party/flatbuffers/include
-    ./third_party/imgui-filebrowser
+    ./third_party/ImGuiFileDialog
     $ENV{HOME}/build/mujoco-3.1.6/include
     $ENV{HOME}/build/mujoco-3.1.6/include/mujoco
     /usr/local/include
@@ -33,6 +33,10 @@ set(IMGUI_SOURCES
     ./third_party/imgui/backends/imgui_impl_opengl3.cpp
 )
 
+set(IMBROWSER_SOURCES
+    ./third_party/ImGuiFileDialog/ImGuiFileDialog.cpp
+)
+
 # Specify source files for the rest of the project
 set(SOURCES
     src/indigo.cpp
@@ -45,7 +49,7 @@ set(SOURCES
 )
 
 # Add executable target
-add_executable(indigo ${SOURCES} ${IMGUI_SOURCES})
+add_executable(indigo ${SOURCES} ${IMGUI_SOURCES} ${IMBROWSER_SOURCES})
 
 # Specify MuJoCo library path directly
 set(MUJOCO_LIB_DIR "$ENV{HOME}/build/mujoco-3.1.6/lib")
