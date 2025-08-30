@@ -24,6 +24,91 @@
 #include <stdio.h>
 #include <string.h>
 
+struct DragTeleport {
+    bool dragging = false;
+    int body = -1;
+    mjtNum grab_point[3] = {0, 0, 0}; // world point at initial click
+    mjtNum plane_n[3] = {0, 0, 1};    // plane normal; here a world Z-plane
+    int free_qpos_adr = -1;           // qpos address for free joint (pos+quat)
+};
+
+static DragTeleport g_drag;
+
+// Return qpos address of a FREE joint owned by this body, or -1 if none
+static int body_free_qpos_adr(const mjModel *m, int bodyid) {
+    if (bodyid < 0 || bodyid >= m->nbody)
+        return -1;
+    int jadr = m->body_jntadr[bodyid];
+    int jnum = m->body_jntnum[bodyid];
+    for (int j = jadr; j < jadr + jnum; ++j) {
+        if (m->jnt_type[j] == mjJNT_FREE)
+            return m->jnt_qposadr[j];
+    }
+    return -1;
+}
+
+// Ray-plane intersection: P(t) = ro + t*rd; solve dot(n, (p0 - ro)) / dot(n,
+// rd)
+static bool ray_plane_intersect(const mjtNum ro[3], const mjtNum rd[3],
+                                const mjtNum p0[3], const mjtNum n[3],
+                                mjtNum outP[3]) {
+    mjtNum denom = mju_dot3(n, rd);
+    if (mju_abs(denom) < 1e-9)
+        return false;
+    mjtNum r0p0[3];
+    mju_sub3(r0p0, p0, ro);
+    mjtNum t = mju_dot3(n, r0p0) / denom;
+    if (t < 0)
+        return false;
+    mju_addScl3(outP, ro, rd, t);
+    return true;
+}
+
+static inline void ComputeViewportInImage(const ImVec2 &imgMin,
+                                          const ImVec2 &imgSz, int fbW, int fbH,
+                                          ImVec2 &vpMin, ImVec2 &vpSz) {
+    vpMin = imgMin;
+    vpSz = imgSz;
+    if (imgSz.x <= 0.0f || imgSz.y <= 0.0f || fbW <= 0 || fbH <= 0)
+        return;
+
+    const double aspect_fb = (double)fbW / (double)fbH;
+    const double aspect_draw = (double)imgSz.x / (double)imgSz.y;
+
+    if (aspect_draw > aspect_fb) {
+        float wantW = (float)((double)imgSz.y * aspect_fb);
+        float padX = 0.5f * (imgSz.x - wantW);
+        vpMin.x += padX;
+        vpSz.x = wantW;
+    } else if (aspect_draw < aspect_fb) {
+        float wantH = (float)((double)imgSz.x / aspect_fb);
+        float padY = 0.5f * (imgSz.y - wantH);
+        vpMin.y += padY;
+        vpSz.y = wantH;
+    }
+}
+
+static inline int PickGeom_01(const mjModel *m, const mjData *d,
+                              const mjvOption *vopt, const mjvScene *scn,
+                              const ImVec2 &vpMin, const ImVec2 &vpSz,
+                              double aspect_fb, bool flipY) {
+    ImGuiIO &io = ImGui::GetIO();
+    ImVec2 local(io.MousePos.x - vpMin.x, io.MousePos.y - vpMin.y);
+    if (local.x < 0 || local.y < 0 || local.x > vpSz.x || local.y > vpSz.y)
+        return -1;
+
+    double relx = (double)local.x / (double)vpSz.x;
+    double rely = (double)local.y / (double)vpSz.y;
+    if (flipY)
+        rely = 1.0 - rely;
+
+    int selgeom = -1, selflex = -1, selskin = -1;
+    mjtNum selpnt[3];
+    mjv_select(m, d, vopt, aspect_fb, relx, rely, scn, selpnt, &selgeom,
+               &selflex, &selskin);
+    return selgeom;
+}
+
 int main(int argc, const char **argv) {
 
     std::filesystem::path cwd = std::filesystem::current_path();
@@ -96,10 +181,7 @@ int main(int argc, const char **argv) {
     initialize_mujoco_data(&mj_c,
                            "mujoco_rig_twin/assets/2c349/full_scene.xml");
 
-    sceneBuffer.Bind();
     set_mujoco_scene(&mj_c);
-    mjrRect viewport = mjr_maxViewport(&mj_c.con);
-    sceneBuffer.Unbind();
     set_mujoco_camera(&mj_c);
     mjcb_control = my_controller;
 
@@ -180,59 +262,187 @@ int main(int argc, const char **argv) {
             });
 
         step_mujoco(&mj_c);
-        sceneBuffer.Bind();
-        mujoco_update_render_scene(&mj_c, viewport);
-        sceneBuffer.Unbind();
-
         create_new_frame();
         {
             ImGui::Begin("Scene");
-            ImGui::BeginChild("GameRender");
-            float width = ImGui::GetContentRegionAvail().x;
-            float height = ImGui::GetContentRegionAvail().y;
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
 
-            ImGui::ImageButton(
-                "##scene",
-                (ImTextureID)((intptr_t)sceneBuffer.getFrameTexture()),
-                ImGui::GetContentRegionAvail(), ImVec2(0, 1), ImVec2(1, 0));
+            ImGui::BeginChild("GameRender", ImVec2(0, 0), false,
+                              ImGuiWindowFlags_NoScrollbar |
+                                  ImGuiWindowFlags_NoScrollWithMouse);
 
-            static ImVec2 scrolling(0.0f, 0.0f);
-            ImVec2 canvas_p0 =
-                ImGui::GetCursorScreenPos(); // ImDrawList API uses screen
-                                             // coordinates!
+            ImGuiIO &io = ImGui::GetIO();
 
-            const bool is_hovered = ImGui::IsItemHovered(); // Hovered
-            const bool is_active = ImGui::IsItemActive();   // Held
-            const ImVec2 origin(canvas_p0.x + scrolling.x,
-                                canvas_p0.y +
-                                    scrolling.y); // Lock scrolled origin
-            const ImVec2 mouse_pos_in_canvas(io.MousePos.x - origin.x,
-                                             io.MousePos.y - origin.y);
-            ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelY);
+            // --- UI and framebuffer sizes ---
+            ImVec2 avail_ui = ImGui::GetContentRegionAvail();
+            int fbW = (int)floorf(avail_ui.x);
+            int fbH = (int)floorf(avail_ui.y);
+            if (fbW < 1)
+                fbW = 1;
+            if (fbH < 1)
+                fbH = 1;
 
-            if (is_hovered) {
-                ImVec2 drag_delta_right =
-                    ImGui::GetMouseDragDelta(ImGuiMouseButton_Right);
-                mjv_moveCamera(mj_c.m, mjMOUSE_MOVE_H,
-                               5 * sign(drag_delta_right.x) / height,
-                               5 * sign(drag_delta_right.y) / height, &mj_c.scn,
-                               &mj_c.cam);
+            // --- resize FBO if needed ---
+            if (sceneBuffer.width() != fbW || sceneBuffer.height() != fbH)
+                sceneBuffer.RescaleFrameBuffer(fbW, fbH);
 
-                ImVec2 drag_delta_left =
-                    ImGui::GetMouseDragDelta(ImGuiMouseButton_Left);
-                mjv_moveCamera(mj_c.m, mjMOUSE_ROTATE_H,
-                               5 * sign(drag_delta_left.x) / height,
-                               5 * sign(drag_delta_left.y) / height, &mj_c.scn,
-                               &mj_c.cam);
+            // --- update scene ---
+            mjv_updateScene(mj_c.m, mj_c.d, &mj_c.opt, nullptr, &mj_c.cam,
+                            mjCAT_ALL, &mj_c.scn);
 
-                float wheel = ImGui::GetIO().MouseWheel;
-                if (wheel) {
-                    mjv_moveCamera(mj_c.m, mjMOUSE_ZOOM, 0, wheel / 10.0,
-                                   &mj_c.scn, &mj_c.cam);
+            // (optional) highlight current selection
+            static int s_selected_body = -1;
+
+            if (s_selected_body >= 0) {
+                for (int i = 0; i < mj_c.scn.ngeom; ++i) {
+                    mjvGeom &G = mj_c.scn.geoms[i];
+                    if (G.objtype != mjOBJ_GEOM)
+                        continue;
+
+                    int gid = G.objid;
+                    if (gid < 0 || gid >= mj_c.m->ngeom)
+                        continue;
+
+                    if (mj_c.m->geom_bodyid[gid] == s_selected_body) {
+                        // blend each channel slightly toward white (subtle
+                        // brighten)
+                        float blend = 0.2f; // 0=no change, 1=full white
+                        for (int c = 0; c < 3; c++) {
+                            G.rgba[c] =
+                                (1.0f - blend) * G.rgba[c] + blend * 1.0f;
+                        }
+
+                        // gentle emission bump
+                        G.emission = std::min(1.0f, G.emission + 0.15f);
+                    }
                 }
             }
 
+            // --- render to FBO ---
+            sceneBuffer.Bind();
+            glViewport(0, 0, fbW, fbH);
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            mjrRect view = {0, 0, fbW, fbH};
+            mjr_render(view, &mj_c.scn, &mj_c.con);
+            sceneBuffer.Unbind();
+
+            // --- draw the texture upright (flip V) ---
+            ImGui::Image((ImTextureID)(intptr_t)sceneBuffer.getFrameTexture(),
+                         ImVec2((float)fbW, (float)fbH), ImVec2(0, 1),
+                         ImVec2(1, 0));
+
+            // authoritative rect of the drawn image
+            ImVec2 imgMin = ImGui::GetItemRectMin();
+            ImVec2 imgMax = ImGui::GetItemRectMax();
+            ImVec2 imgSz = ImVec2(imgMax.x - imgMin.x, imgMax.y - imgMin.y);
+
+            ImGui::SetItemAllowOverlap();
+            ImGui::SetCursorScreenPos(imgMin);
+            ImGui::InvisibleButton("##scene_hitbox", imgSz,
+                                   ImGuiButtonFlags_MouseButtonLeft |
+                                       ImGuiButtonFlags_MouseButtonRight |
+                                       ImGuiButtonFlags_MouseButtonMiddle);
+
+            const bool hovered = ImGui::IsItemHovered(
+                ImGuiHoveredFlags_AllowWhenBlockedByActiveItem);
+            const bool focused =
+                ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
+
+            // --- compute effective viewport inside the image for picking ---
+            ImVec2 vpMin, vpSz;
+            ComputeViewportInImage(imgMin, imgSz, fbW, fbH, vpMin, vpSz);
+
+            // --- mouse-driven camera controls ---
+            bool cam_changed = false;
+            if (hovered && focused) {
+                const float norm = (vpSz.y > 0.f) ? (1.0f / vpSz.y) : 1.0f;
+                float extent = (float)mj_c.scn.scale;
+                if (extent <= 1e-6f)
+                    extent = 1.0f;
+
+                const float ROT_K = 2.0f * norm;          // LMB orbit
+                const float PAN_K = 1.0f * extent * norm; // RMB pan
+                const float ZOOM_DRAG_K = 0.5f * norm;    // MMB drag zoom
+                const float ZOOM_WHEEL_K = 0.012f;        // wheel zoom
+
+                float mod = (io.KeyShift ? 5.0f : 1.0f);
+                ImVec2 d = io.MouseDelta;
+
+                // Orbit (LMB)
+                if (ImGui::IsMouseDown(ImGuiMouseButton_Left) && (d.x || d.y)) {
+                    mjv_moveCamera(mj_c.m, mjMOUSE_ROTATE_H,
+                                   (mjtNum)(+ROT_K * mod * d.x), 0, &mj_c.scn,
+                                   &mj_c.cam);
+                    mjv_moveCamera(mj_c.m, mjMOUSE_ROTATE_V, 0,
+                                   (mjtNum)(ROT_K * mod * d.y), &mj_c.scn,
+                                   &mj_c.cam);
+                    cam_changed = true;
+                }
+                // Pan (RMB)
+                if (ImGui::IsMouseDown(ImGuiMouseButton_Right) &&
+                    (d.x || d.y)) {
+                    mjv_moveCamera(mj_c.m, mjMOUSE_MOVE_H,
+                                   (mjtNum)(+PAN_K * mod * d.x), 0, &mj_c.scn,
+                                   &mj_c.cam);
+                    mjv_moveCamera(mj_c.m, mjMOUSE_MOVE_V, 0,
+                                   (mjtNum)(+PAN_K * mod * d.y), &mj_c.scn,
+                                   &mj_c.cam);
+                    cam_changed = true;
+                }
+                // Zoom drag (MMB)
+                if (ImGui::IsMouseDown(ImGuiMouseButton_Middle) &&
+                    d.y != 0.0f) {
+                    mjv_moveCamera(mj_c.m, mjMOUSE_ZOOM, 0,
+                                   (mjtNum)(-ZOOM_DRAG_K * mod * d.y),
+                                   &mj_c.scn, &mj_c.cam);
+                    cam_changed = true;
+                }
+                // Wheel zoom
+                if (io.MouseWheel != 0.0f) {
+                    mjv_moveCamera(
+                        mj_c.m, mjMOUSE_ZOOM, 0,
+                        (mjtNum)(-ZOOM_WHEEL_K * mod * io.MouseWheel),
+                        &mj_c.scn, &mj_c.cam);
+                    cam_changed = true;
+                    ImGui::SetScrollY(ImGui::GetScrollY()); // consume scroll
+                }
+
+                // Double-click LMB to select a geom
+
+                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+                    const double aspect_fb = (double)fbW / (double)fbH;
+                    const bool flipY = true; // Image uv0=(0,1), uv1=(1,0)
+
+                    int gid = PickGeom_01(mj_c.m, mj_c.d, &mj_c.opt, &mj_c.scn,
+                                          vpMin, vpSz, aspect_fb, flipY);
+
+                    if (gid >= 0) {
+                        int bid = mj_c.m->geom_bodyid[gid];
+
+                        // Only allow selection if this body owns a FREE joint
+                        // (teleportable)
+                        if (body_free_qpos_adr(mj_c.m, bid) >= 0) {
+                            s_selected_body = bid;
+                        } else {
+                            // not movable by teleport → clear selection
+                            s_selected_body = -1;
+                            // (optional) ImGui::SetTooltip("Body has no free
+                            // joint (not teleportable).");
+                        }
+                    } else {
+                        s_selected_body = -1;
+                    }
+                }
+            }
+
+            if (cam_changed) {
+                mjv_updateScene(mj_c.m, mj_c.d, &mj_c.opt, nullptr, &mj_c.cam,
+                                mjCAT_ALL, &mj_c.scn);
+            }
+
             ImGui::EndChild();
+            ImGui::PopStyleVar(2);
             ImGui::End();
         }
 
