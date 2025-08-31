@@ -307,7 +307,7 @@ int main(int argc, const char **argv) {
                     if (mj_c.m->geom_bodyid[gid] == s_selected_body) {
                         // blend each channel slightly toward white (subtle
                         // brighten)
-                        float blend = 0.2f; // 0=no change, 1=full white
+                        float blend = 0.15f; // 0=no change, 1=full white
                         for (int c = 0; c < 3; c++) {
                             G.rgba[c] =
                                 (1.0f - blend) * G.rgba[c] + blend * 1.0f;
