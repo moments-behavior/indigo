@@ -127,7 +127,7 @@ static const char *const TrialStateNames[] = {
 
 enum SessionState { SessionIdle, CurriculumLoaded, SessionRunning };
 
-enum CurrMode { SingleBallTrain, RampBallTrain, Automatic, VisionTest };
+enum CurrMode { SingleBallTrain, RampBallTrain, Automatic };
 
 struct Curriculum {
     bool play_sound = true;

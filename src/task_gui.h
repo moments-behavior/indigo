@@ -512,7 +512,7 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
     ImGui::Spacing();
 
     const char *curr_mode_names[] = {"SingleBallTrain", "RampBallTrain",
-                                     "Automatic", "VisionTest"};
+                                     "Automatic"};
     int currentItem = static_cast<int>(curriculum->curr_mode);
     bool disable_listbox;
     if (curriculum->state == TR_WAIT_RAT_FETCH ||

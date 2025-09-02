@@ -98,11 +98,15 @@ void ramp_obstacle_task_state_machine(
                 } else if (current_state_v->state == ONARENA &&
                            next_state_v->state == ONARENA) {
                     if (object_moved(current_state_v, next_state_v)) {
-                        // replace object
-                        // set_next_container_tcp(&obstacles[i], next_state_v,
-                        //                        &robot_rig->robots[i], i);
-                        set_next_obstacle_tcp(&obstacles[i], next_state_v,
-                                              &robot_rig->robots[i]);
+                        if (obstacles[i].t_state.type ==
+                            ObjectType::Container) {
+                            set_next_container_tcp(&obstacles[i], next_state_v,
+                                                   &robot_rig->robots[i], i);
+                        } else {
+                            set_next_obstacle_tcp(&obstacles[i], next_state_v,
+                                                  &robot_rig->robots[i]);
+                        }
+
                         {
                             const std::lock_guard<std::mutex> lock(
                                 g_robot_mutex[i]);
@@ -179,6 +183,7 @@ void ramp_obstacle_task_state_machine(
                         // replace object
                         set_next_ramp_tcp(&ramps[i], next_state_v,
                                           &robot_rig->robots[i]);
+
                         set_next_ramp_ball_tcp(&ramps[i], &balls[i],
                                                &trial->balls[i],
                                                &robot_rig->robots[i]);
@@ -257,9 +262,25 @@ void ramp_obstacle_task_state_machine(
                         robot_rig->robots[i].queue->push(action);
                         g_robot_state[i] = RobotBusy;
                     }
+                } else if (trial->balls[i].state == ONCONTAINER) {
+                    set_next_container_ball_tcp(&obstacles[i], &balls[i],
+                                                &trial->balls[i],
+                                                &robot_rig->robots[i]);
+                    {
+                        const std::lock_guard<std::mutex> lock(
+                            g_robot_mutex[i]);
+
+                        action = {GrabBall, &balls[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        action = {PlaceBallOn, &balls[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        g_robot_state[i] = RobotBusy;
+                    }
                 }
             }
-            if (curriculum->curr_mode == VisionTest) {
+            if (trial->mode == OpenLoop) {
                 curriculum->state = TR_BALL_DROP_VISION;
             } else {
                 curriculum->state = TR_WAIT_SETUP;
@@ -291,7 +312,8 @@ void ramp_obstacle_task_state_machine(
                 enet_peer_send(shelter_context->peer, 0, packet);
             }
             shelter_context->entry_open = true;
-            if (curriculum->curr_mode == VisionTest) {
+            Trial *trial = &curriculum->exp_curr[curriculum->which_trial];
+            if (trial->mode == OpenLoop) {
                 curriculum->state = TR_WAIT_RAT_FETCH;
             } else {
                 curriculum->state = TR_WAIT_BALL_TRIGGER;
