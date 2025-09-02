@@ -9,7 +9,16 @@ extern mat3 rig2mujoco_r;
 extern vec3 rig2mujoco_tv;
 
 // jogging
-enum Cmd { CMD_IDLE = 0, CMD_UP, CMD_DOWN, CMD_LEFT, CMD_RIGHT };
+enum class Cmd {
+    IDLE,
+    UP,
+    DOWN,
+    LEFT,
+    RIGHT,
+    GRIPPER_ACTIVATE,
+    GRIPPER_OPEN,
+    GRIPPER_CLOSE
+};
 
 extern std::atomic<Cmd> g_cmd;
 extern std::atomic<double> g_speed_mag;

@@ -407,3 +407,66 @@ void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial,
                        &trial->give_balls[i], mj_c);
     }
 }
+
+void initialize_scene_objects(RobotRig *robot_rig, mj_context *mj_c) {
+    int ramp_offset = get_object_mj_offset(mj_c, "wedge_jnt_b");
+    initialize_mujoco_object(&robot_rig->ramps[0], mj_c, 0, ramp_offset);
+    initialize_mujoco_object(&robot_rig->ramps[1], mj_c, 1, ramp_offset);
+    initialize_mujoco_object(&robot_rig->ramps[2], mj_c, 2, ramp_offset);
+    for (int i = 0; i < 3; i++) {
+        memcpy(robot_rig->ramps[i].initial_robot_tcp, ramp_floor_tcp[i], 6);
+    }
+
+    int obstacle_offset = ramp_offset + 3 * 7;
+    initialize_mujoco_object(&robot_rig->obstacles[0], mj_c, 0,
+                             obstacle_offset);
+    initialize_mujoco_object(&robot_rig->obstacles[1], mj_c, 1,
+                             obstacle_offset);
+    initialize_mujoco_object(&robot_rig->obstacles[2], mj_c, 2,
+                             obstacle_offset);
+
+    for (int i = 0; i < 3; i++) {
+        if (robot_rig->obstacles[i].t_state.type == ObjectType::Container) {
+            memcpy(robot_rig->obstacles[i].initial_robot_tcp,
+                   container_floor_tcp[i], 6);
+        } else if (robot_rig->obstacles[i].t_state.type ==
+                   ObjectType::LongObstacle) {
+            memcpy(robot_rig->obstacles[i].initial_robot_tcp,
+                   long_obstacle_floor_tcp[i], 6);
+        }
+    }
+
+    int ball_offset = ramp_offset + 6 * 7;
+    initialize_mujoco_object(&robot_rig->balls[0], mj_c, 0, ball_offset);
+    initialize_mujoco_object(&robot_rig->balls[1], mj_c, 1, ball_offset);
+    initialize_mujoco_object(&robot_rig->balls[2], mj_c, 2, ball_offset);
+    int ball_qv_offset = ramp_offset + 6 * 6;
+    initialize_mujoco_ball_qv(&robot_rig->balls[0], mj_c, 0, ball_qv_offset);
+    initialize_mujoco_ball_qv(&robot_rig->balls[1], mj_c, 1, ball_qv_offset);
+    initialize_mujoco_ball_qv(&robot_rig->balls[2], mj_c, 2, ball_qv_offset);
+
+    int give_ball_offset = ramp_offset + 9 * 7;
+    initialize_mujoco_object(&robot_rig->give_balls[0], mj_c, 0,
+                             give_ball_offset);
+    initialize_mujoco_object(&robot_rig->give_balls[1], mj_c, 1,
+                             give_ball_offset);
+    initialize_mujoco_object(&robot_rig->give_balls[2], mj_c, 2,
+                             give_ball_offset);
+    int give_ball_qv_offset = ramp_offset + 9 * 6;
+    initialize_mujoco_ball_qv(&robot_rig->give_balls[0], mj_c, 0,
+                              give_ball_qv_offset);
+    initialize_mujoco_ball_qv(&robot_rig->give_balls[1], mj_c, 1,
+                              give_ball_qv_offset);
+    initialize_mujoco_ball_qv(&robot_rig->give_balls[2], mj_c, 2,
+                              give_ball_qv_offset);
+}
+
+bool object_moved(ObjectVariables *current_state_v,
+                  ObjectVariables *next_state_v) {
+    if (is_close(current_state_v->xyz, next_state_v->xyz) &&
+        fabs(current_state_v->rz - next_state_v->rz) < 1e-5) {
+        return false;
+    } else {
+        return true;
+    }
+}

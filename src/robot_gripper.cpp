@@ -22,31 +22,43 @@ RobotGripper::RobotGripper(std::string ip, int port_num, bool verbose,
         gripper->connect();
 
         if (activate) {
-            // Test emergency release functionality
-            if (!gripper->isActive()) {
-                gripper->emergencyRelease(RobotiqGripper::OPEN);
-            }
-            std::cout << "Fault status: 0x" << std::hex
-                      << gripper->faultStatus() << std::dec << std::endl;
-            std::cout << "activating gripper" << std::endl;
-            gripper->activate(true);
-            gripper->setUnit(RobotiqGripper::POSITION, RobotiqGripper::UNIT_MM);
-            gripper->setUnit(RobotiqGripper::SPEED,
-                             RobotiqGripper::UNIT_NORMALIZED);
-            gripper->setUnit(RobotiqGripper::FORCE,
-                             RobotiqGripper::UNIT_NORMALIZED);
-
-            gripper->autoCalibrate();
-            gripper->setPositionRange_mm(140);
-            this->open_pos = gripper->getOpenPosition();
-            this->close_pos = gripper->getClosedPosition();
-
-            // We preset force and and speed so we don't need to pass it to the
-            // following move functions
-            gripper->setForce(0.02);
-            gripper->setSpeed(1);
-            gripper->move(70);
+            active();
+            initialize();
         }
+    }
+}
+
+void RobotGripper::active() {
+    if (!m_offline_mode) {
+        // Test emergency release functionality
+        if (!gripper->isActive()) {
+            gripper->emergencyRelease(RobotiqGripper::OPEN);
+        }
+        std::cout << "Fault status: 0x" << std::hex << gripper->faultStatus()
+                  << std::dec << std::endl;
+        std::cout << "activating gripper" << std::endl;
+        gripper->activate(true);
+    }
+}
+
+void RobotGripper::initialize() {
+    if (m_offline_mode) {
+        gripper->setUnit(RobotiqGripper::POSITION, RobotiqGripper::UNIT_MM);
+        gripper->setUnit(RobotiqGripper::SPEED,
+                         RobotiqGripper::UNIT_NORMALIZED);
+        gripper->setUnit(RobotiqGripper::FORCE,
+                         RobotiqGripper::UNIT_NORMALIZED);
+
+        gripper->autoCalibrate();
+        gripper->setPositionRange_mm(140);
+        this->open_pos = gripper->getOpenPosition();
+        this->close_pos = gripper->getClosedPosition();
+
+        // We preset force and and speed so we don't need to pass it to the
+        // following move functions
+        gripper->setForce(0.02);
+        gripper->setSpeed(1);
+        gripper->move(70);
     }
 }
 

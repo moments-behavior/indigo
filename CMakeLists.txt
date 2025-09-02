@@ -48,6 +48,8 @@ set(SOURCES
     src/robot_base.cpp
     src/curr_utils.cpp
     src/mujoco_helper.cpp
+    src/robot_thread.cpp
+    src/robot_primitives.cpp
     include/glad/gl.cpp
 )
 

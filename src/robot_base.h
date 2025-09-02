@@ -202,3 +202,6 @@ void mj_ball_update(RigidObject *ball, ObjectVariables *ramp_variables,
                     ObjectVariables *object_variables, mj_context *mj_c);
 void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial,
                              mj_context *mj_c);
+void initialize_scene_objects(RobotRig *robot_rig, mj_context *mj_c);
+bool object_moved(ObjectVariables *current_state_v,
+                  ObjectVariables *next_state_v);

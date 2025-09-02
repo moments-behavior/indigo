@@ -580,7 +580,6 @@ int main(int argc, const char **argv) {
             if (!robot_activate) {
                 if (ImGui::Button("Start Jogging")) {
                     robot_activate = true;
-
                     for (u32 i = 0; i < robot_rig->num_robots; i++) {
                         auto &r = robot_rig->robots[i];
                         r.control_state.activate = true;
@@ -603,7 +602,6 @@ int main(int argc, const char **argv) {
                         auto &r = robot_rig->robots[i];
                         r.control_state.activate = false;
                     }
-
                     // join and clean up
                     for (u32 i = 0; i < robot_rig->num_robots; i++) {
                         auto &r = robot_rig->robots[i];
@@ -615,7 +613,6 @@ int main(int argc, const char **argv) {
                         delete r.queue;
                         r.queue = nullptr;
                     }
-
                     robot_activate = false;
                 }
             }
@@ -628,8 +625,8 @@ int main(int argc, const char **argv) {
                 g_selected_robot.store(selected, std::memory_order_release);
             }
 
-            if (ImGui::Button(ICON_FK_ARROW_UP,
-                              ImVec2(40, 40))) { /* click event not used */
+            // --- Jog buttons ---
+            if (ImGui::Button(ICON_FK_ARROW_UP, ImVec2(40, 40))) {
             }
             bool up_held = ImGui::IsItemActive();
 
@@ -648,16 +645,36 @@ int main(int argc, const char **argv) {
             }
             bool right_held = ImGui::IsItemActive();
 
-            Cmd c = CMD_IDLE;
+            Cmd c = Cmd::IDLE;
             if (up_held)
-                c = CMD_UP;
+                c = Cmd::UP;
             else if (down_held)
-                c = CMD_DOWN;
+                c = Cmd::DOWN;
             else if (left_held)
-                c = CMD_LEFT;
+                c = Cmd::LEFT;
             else if (right_held)
-                c = CMD_RIGHT;
+                c = Cmd::RIGHT;
+
             g_cmd.store(c, std::memory_order_release);
+
+            // --- Gripper buttons (edge-triggered) ---
+            ImGui::SeparatorText("Gripper");
+
+            ImGui::BeginDisabled(!robot_activate); // disable when not active
+
+            if (ImGui::Button("Activate")) {
+                g_cmd.store(Cmd::GRIPPER_ACTIVATE, std::memory_order_release);
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Open")) {
+                g_cmd.store(Cmd::GRIPPER_OPEN, std::memory_order_release);
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Close")) {
+                g_cmd.store(Cmd::GRIPPER_CLOSE, std::memory_order_release);
+            }
+
+            ImGui::EndDisabled();
             ImGui::End();
         }
 

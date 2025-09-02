@@ -66,10 +66,14 @@ void ramp_obstacle_task_state_machine(
                 if (current_state_v->state == OFFARENA &&
                     next_state_v->state == ONARENA) {
                     // add object to arena
-                    // set_next_container_tcp(&obstacles[i], next_state_v,
-                    //                        &robot_rig->robots[i], i);
-                    set_next_obstacle_tcp(&obstacles[i], next_state_v,
-                                          &robot_rig->robots[i]);
+                    if (obstacles[i].t_state.type == ObjectType::Container) {
+                        set_next_container_tcp(&obstacles[i], next_state_v,
+                                               &robot_rig->robots[i], i);
+                    } else {
+                        set_next_obstacle_tcp(&obstacles[i], next_state_v,
+                                              &robot_rig->robots[i]);
+                    }
+
                     {
                         const std::lock_guard<std::mutex> lock(
                             g_robot_mutex[i]);

@@ -11,6 +11,8 @@ class RobotGripper {
                  double *mujoco_actuator, double *mujoco_actuator_state,
                  bool offline_mode, bool activate);
     void move(f32 pos);
+    void active();
+    void initialize();
     void set_speed(f32 speed);
     void set_force(f32 force);
     void close();

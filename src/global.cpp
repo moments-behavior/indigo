@@ -3,7 +3,7 @@ double joint_position[21]{0}; // last dimension for the gripper
 mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
 vec3 rig2mujoco_tv = {0, 0, 350};
 
-std::atomic<Cmd> g_cmd{CMD_IDLE};
+std::atomic<Cmd> g_cmd{Cmd::IDLE};
 std::atomic<double> g_speed_mag{0.15};
 std::atomic<int> g_selected_robot{0}; // 0,1,2 for 3 robots
 
