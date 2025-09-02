@@ -103,6 +103,8 @@ void load_curriculum(Curriculum *curr, const std::string &curr_file_name,
 }
 
 bool save_curriculum(const Curriculum *curr, const std::string &out_file_name) {
+    std::cout << out_file_name << std::endl;
+
     if (!curr)
         return false;
 

@@ -29,9 +29,9 @@ enum class ObjectType { Ramp, Container, LongObstacle, Ball, GiveBall };
 
 struct ObjectVariables {
     ObjectState state;
+    ObjectType type;
     vec3 xyz = {0.0, 0.0, 0.0}; // mm
     f32 rz = 0.0f;              // radian
-    ObjectType type;
 };
 
 struct RigidObject {
@@ -199,9 +199,10 @@ void mj_objects_to_initial_pose(RigidObject *object, mj_context *mj_c,
 void mj_object_type_update(RigidObject *object,
                            ObjectVariables *object_variables, mj_context *mj_c);
 void mj_ball_update(RigidObject *ball, ObjectVariables *ramp_variables,
+                    ObjectVariables *obstacle_variables,
                     ObjectVariables *object_variables, mj_context *mj_c);
 void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial,
                              mj_context *mj_c);
-void initialize_scene_objects(RobotRig *robot_rig, mj_context *mj_c);
+void initialize_default_scene_objects(RobotRig *robot_rig, mj_context *mj_c);
 bool object_moved(ObjectVariables *current_state_v,
                   ObjectVariables *next_state_v);
