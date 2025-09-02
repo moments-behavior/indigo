@@ -1,8 +1,13 @@
 #ifndef GLOBAL_H
 #define GLOBAL_H
-
+#include "math.h"
 #include <atomic>
 #include <mutex>
+
+extern double joint_position[21]; // last dimension for the gripper
+extern mat3 rig2mujoco_r;
+extern vec3 rig2mujoco_tv;
+
 // jogging
 enum Cmd { CMD_IDLE = 0, CMD_UP, CMD_DOWN, CMD_LEFT, CMD_RIGHT };
 
@@ -48,7 +53,7 @@ extern double above_arena_tcp[3][6];
 extern double out_of_camera_low_j[3][6];
 extern double out_of_camera_low_tcp[3][6];
 extern double ramp_floor_tcp[3][6];
-extern double obstacle_floor_tcp[3][6];
+extern double long_obstacle_floor_tcp[3][6];
 extern double container_floor_tcp[3][6];
 extern double ball_tcp_close[3][6];
 extern double ball_tcp_far[3][6];
@@ -63,4 +68,5 @@ extern double bumblebee_calibration_tcp[42][6];
 extern double ball_calibration[9][6];
 // extern double optimus_ball_calibration[6][6];
 // extern double grimlock_ball_calibration[6][6];
+
 #endif // GLOBAL_H

@@ -38,7 +38,7 @@ enum ActionPrimitives {
     PutObjectFloor,
     PlaceObjectAt,
     PlaceObjectAtThenHome,
-    PlaceBallRamp,
+    PlaceBallOn,
     ReplaceObject,
     ReplaceObjectThenHome,
     UpdateObjectTcp,

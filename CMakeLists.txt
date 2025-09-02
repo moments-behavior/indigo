@@ -45,6 +45,9 @@ set(SOURCES
     src/robot_control.cpp
     src/utility.cpp
     src/global.cpp
+    src/robot_base.cpp
+    src/curr_utils.cpp
+    src/mujoco_helper.cpp
     include/glad/gl.cpp
 )
 

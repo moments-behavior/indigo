@@ -134,7 +134,7 @@ void ramp_obstacle_task_state_machine(
                             action = {GrabBall, &balls[i]};
                             robot_rig->robots[i].queue->push(action);
 
-                            action = {PlaceBallRamp, &balls[i]};
+                            action = {PlaceBallOn, &balls[i]};
                             robot_rig->robots[i].queue->push(action);
 
                             g_robot_state[i] = RobotBusy;
@@ -153,7 +153,7 @@ void ramp_obstacle_task_state_machine(
                             action = {CloseGripper, NULL};
                             robot_rig->robots[i].queue->push(action);
 
-                            action = {PlaceBallRamp, &balls[i]};
+                            action = {PlaceBallOn, &balls[i]};
                             robot_rig->robots[i].queue->push(action);
 
                             g_robot_state[i] = RobotBusy;
@@ -189,7 +189,7 @@ void ramp_obstacle_task_state_machine(
                                 action = {GrabBall, &balls[i]};
                                 robot_rig->robots[i].queue->push(action);
 
-                                action = {PlaceBallRamp, &balls[i]};
+                                action = {PlaceBallOn, &balls[i]};
                                 robot_rig->robots[i].queue->push(action);
 
                                 g_robot_state[i] = RobotBusy;
@@ -205,7 +205,7 @@ void ramp_obstacle_task_state_machine(
                                 action = {CloseGripper, NULL};
                                 robot_rig->robots[i].queue->push(action);
 
-                                action = {PlaceBallRamp, &balls[i]};
+                                action = {PlaceBallOn, &balls[i]};
                                 robot_rig->robots[i].queue->push(action);
 
                                 g_robot_state[i] = RobotBusy;
@@ -225,14 +225,14 @@ void ramp_obstacle_task_state_machine(
                             action = {GrabBall, &balls[i]};
                             robot_rig->robots[i].queue->push(action);
 
-                            action = {PlaceBallRamp, &balls[i]};
+                            action = {PlaceBallOn, &balls[i]};
                             robot_rig->robots[i].queue->push(action);
                             g_robot_state[i] = RobotBusy;
                         } else if (trial->balls[i].state == ONRAMPFAKE) {
                             action = {CloseGripper, NULL};
                             robot_rig->robots[i].queue->push(action);
 
-                            action = {PlaceBallRamp, &balls[i]};
+                            action = {PlaceBallOn, &balls[i]};
                             robot_rig->robots[i].queue->push(action);
                             g_robot_state[i] = RobotBusy;
                         }

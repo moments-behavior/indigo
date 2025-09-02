@@ -22,10 +22,15 @@ void initialize_scene_objects(RobotRig *robot_rig, mj_context *mj_c) {
                              obstacle_offset);
     initialize_mujoco_object(&robot_rig->obstacles[2], mj_c, 2,
                              obstacle_offset);
+
     for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 6; j++) {
-            robot_rig->obstacles[i].initial_robot_tcp[j] =
-                obstacle_floor_tcp[i][j];
+        if (robot_rig->obstacles[i].t_state.type == ObjectType::Container) {
+            memcpy(robot_rig->obstacles[i].initial_robot_tcp,
+                   container_floor_tcp[i], 6);
+        } else if (robot_rig->obstacles[i].t_state.type ==
+                   ObjectType::LongObstacle) {
+            memcpy(robot_rig->obstacles[i].initial_robot_tcp,
+                   long_obstacle_floor_tcp[i], 6);
         }
     }
 
@@ -398,12 +403,12 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 message.object->t_state.state = ONARENA;
                 break;
             }
-            case PlaceBallRamp: {
-                place_ball_ramp(&robot_control, &gripper, &robot->control_state,
-                                &message.object->robot_tcp,
-                                message.object->current_robot_tcp,
-                                above_arena_tcp[robot_idx], robot_speed,
-                                robot_acc);
+            case PlaceBallOn: {
+                place_ball_on(&robot_control, &gripper, &robot->control_state,
+                              &message.object->robot_tcp,
+                              message.object->current_robot_tcp,
+                              above_arena_tcp[robot_idx], robot_speed,
+                              robot_acc);
                 break;
             }
             case ReplaceObject: {

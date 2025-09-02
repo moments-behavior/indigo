@@ -612,10 +612,10 @@ void place_object_at_then_home(RTDEControlInterface *robot_control,
     }
 }
 
-void place_ball_ramp(RTDEControlInterface *robot_control, RobotGripper *gripper,
-                     ControlState *control_state, RobotTCP *robot_tcp,
-                     double *drop_ball_tcp, double *above_arena_tcp,
-                     f32 robot_speed, f32 robot_acc) {
+void place_ball_on(RTDEControlInterface *robot_control, RobotGripper *gripper,
+                   ControlState *control_state, RobotTCP *robot_tcp,
+                   double *drop_ball_tcp, double *above_arena_tcp,
+                   f32 robot_speed, f32 robot_acc) {
     tcp_from(robot_control, drop_ball_tcp, above_arena_tcp, &robot_tcp->pos,
              &robot_tcp->rz);
 

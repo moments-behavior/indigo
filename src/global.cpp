@@ -1,4 +1,8 @@
 #include "global.h"
+double joint_position[21]{0}; // last dimension for the gripper
+mat3 rig2mujoco_r = {0, -1, 0, 1, 0, 0, 0, 0, 1};
+vec3 rig2mujoco_tv = {0, 0, 350};
+
 std::atomic<Cmd> g_cmd{CMD_IDLE};
 std::atomic<double> g_speed_mag{0.15};
 std::atomic<int> g_selected_robot{0}; // 0,1,2 for 3 robots
@@ -37,13 +41,13 @@ double ramp_floor_tcp[3][6] = {{-0.3451, 0.2484, -0.1466, 0.0, -3.1414, 0.0},
                                {0.3451, 0.2484, -0.1466, 0.0, -3.1414, 0.0}};
 
 // container obstacle, used for current container obstacle
-// double obstacle_floor_tcp[3][6] = {
-//     {-0.572, 0.154103, -0.148, 0.0, -3.14139, 0.0},
-//     {-0.572, 0.154103, -0.146, 0.0, -3.14139, 0.0},
-//     {0.572, 0.154103, -0.146, 0.0, -3.14139, 0.0}};
+double container_floor_tcp[3][6] = {
+    {-0.572, 0.154103, -0.148, 0.0, -3.14139, 0.0},
+    {-0.572, 0.154103, -0.146, 0.0, -3.14139, 0.0},
+    {0.572, 0.154103, -0.146, 0.0, -3.14139, 0.0}};
 
 // for long obstacle
-double obstacle_floor_tcp[3][6] = {
+double long_obstacle_floor_tcp[3][6] = {
     {-0.5237726420373136, 0.1555734293857295, -0.11506432016526633,
      -0.043343354694275436, 3.1407901206516984, -0.0037359443939340236},
     {-0.5237726420373136, 0.1555734293857295, -0.11306432016526633,

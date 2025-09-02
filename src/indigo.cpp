@@ -1,6 +1,7 @@
 #define ENET_IMPLEMENTATION
 #include "FrameBuffer.h"
 #include "IconsForkAwesome.h"
+#include "curr_utils.h"
 #include "fetch_generated.h"
 #include "global.h"
 #include "gx_helper.h"
@@ -23,7 +24,6 @@
 #include <enet/enet.h>
 #include <stdio.h>
 #include <string.h>
-
 struct DragTeleport {
     bool dragging = false;
     int body = -1;
@@ -166,8 +166,7 @@ int main(int argc, const char **argv) {
     bool robot_offline = false;
     bool merge_load = false;
 
-    flatbuffers::FlatBufferBuilder *builder =
-        new flatbuffers::FlatBufferBuilder(1024);
+    flatbuffers::FlatBufferBuilder builder(1024);
     Trial interactive_trial;
     int selected_trial = -1;
 
@@ -207,7 +206,8 @@ int main(int argc, const char **argv) {
                 case ENET_EVENT_TYPE_CONNECT: {
                     if (evnt.peer == orange_connection) {
                         printf("Network: Successfully connected to Orange! \n");
-                        indigo_send_message(&client, builder, orange_connection,
+                        indigo_send_message(&client, &builder,
+                                            orange_connection,
                                             FetchGame::SignalType_INDIGO);
                     }
                     if (evnt.peer == shelter_context.peer) {
@@ -792,7 +792,7 @@ int main(int argc, const char **argv) {
                     curr_name = indigo_root_dir_str + "/curriculum/" +
                                 curr_name + ".bin";
                 }
-                save_curriculum(curriculum, builder, curr_name);
+                save_curriculum(curriculum, curr_name);
             }
 
             if (ImGui::Button("Load")) {
@@ -1367,11 +1367,11 @@ int main(int argc, const char **argv) {
         if (orange_connection != nullptr) {
             if (calib_state == CalibPoseReached) {
                 indigo_send_message(
-                    &client, builder, orange_connection,
+                    &client, &builder, orange_connection,
                     FetchGame::SignalType_CalibrationPoseReached);
                 calib_state = CalibWaitNext;
             } else if (calib_state == CalibDone) {
-                indigo_send_message(&client, builder, orange_connection,
+                indigo_send_message(&client, &builder, orange_connection,
                                     FetchGame::SignalType_CalibrationDone);
                 calib_state = CalibIdle;
             }
