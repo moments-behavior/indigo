@@ -109,4 +109,10 @@ void replace_object_then_home(
 void get_pose(RTDEReceiveInterface *robot_receive, mat3 rotation_matrix,
               vec3 tvec);
 
+void empty_container(RTDEControlInterface *robot_control, RobotGripper *gripper,
+                     ControlState *control_state, double *current_ramp_tcp,
+                     double *above_arena_j, double *empty_container_0_j,
+                     double *empty_container_1_tcp, f32 robot_speed,
+                     f32 robot_acc, int gripper_width);
+
 #endif

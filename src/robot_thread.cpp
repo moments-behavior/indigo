@@ -230,6 +230,19 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                         out_of_camera_low_j[robot_idx], 0.5, 0.5);
                 break;
             }
+            case EmptyContainer: {
+                pick_up_object(&robot_control, &gripper, &robot->control_state,
+                               above_arena_j[robot_idx],
+                               message.object->current_robot_tcp, robot_speed,
+                               robot_acc, message.object->gripper_grab_width);
+                empty_container(&robot_control, &gripper, &robot->control_state,
+                                message.object->current_robot_tcp,
+                                above_arena_j[robot_idx],
+                                empty_container_0_j[robot_idx],
+                                empty_container_1_tcp[robot_idx], robot_speed,
+                                robot_acc, message.object->gripper_grab_width);
+                break;
+            }
             case GrabBall: {
                 if (robot_rig->dispenser_close[robot_idx]) {
                     grab_ball(&robot_control, &gripper, &robot->control_state,

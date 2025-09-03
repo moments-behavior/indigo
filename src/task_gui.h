@@ -512,7 +512,7 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
     ImGui::Spacing();
 
     const char *curr_mode_names[] = {"SingleBallTrain", "RampBallTrain",
-                                     "Automatic"};
+                                     "Automatic", "ContainerTask"};
     int currentItem = static_cast<int>(curriculum->curr_mode);
     bool disable_listbox;
     if (curriculum->state == TR_WAIT_RAT_FETCH ||
@@ -745,6 +745,28 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                         train_repeat_count = 0;
                         train_last_selected_trial = train_which_trial;
                     }
+                }
+            } else if (curriculum->curr_mode == ContainerTask) {
+                if (curriculum->trial_counter != 0) {
+                    if (ImGui::Button("Clean and Repeat")) {
+                        curriculum->state = TR_CLEAN;
+                        // repeat the same trial
+                    }
+
+                    if (ImGui::Button("Repeat")) {
+                        curriculum->trial_counter++;
+                        curriculum->state = TR_START_NEW;
+                    }
+                }
+                if (ImGui::Button("Next")) {
+                    // move on to next trial
+                    curriculum->trial_counter++;
+                    curriculum->which_trial++;
+                    if (curriculum->which_trial ==
+                        curriculum->exp_curr.size()) {
+                        curriculum->which_trial = 0;
+                    }
+                    curriculum->state = TR_START_NEW;
                 }
             } else {
                 curriculum->trial_counter++;

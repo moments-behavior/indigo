@@ -46,7 +46,8 @@ enum ActionPrimitives {
     GoHome,
     CameraCalibration,
     GrabBallCalib,
-    BallMovement
+    BallMovement,
+    EmptyContainer
 };
 
 struct ControlState {

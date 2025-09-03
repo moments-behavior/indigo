@@ -105,6 +105,7 @@ enum TrialState {
     TR_SIMULATE_BALL,
     TR_WAIT_RAT_FETCH,
     TR_GIVE_BALL,
+    TR_CLEAN,
     TR_EXIT,
     TR_OPEN_GRIPPER,
     TR_WAIT_Robot_Move_Away
@@ -123,11 +124,12 @@ static const char *const TrialStateNames[] = {
     [TR_SIMULATE_BALL] = "TR_SIMULATE_BALL",
     [TR_WAIT_RAT_FETCH] = "TR_WAIT_RAT_FETCH",
     [TR_GIVE_BALL] = "TR_GIVE_BALL",
+    [TR_CLEAN] = "TR_CLEN",
     [TR_EXIT] = "TR_EXIT"};
 
 enum SessionState { SessionIdle, CurriculumLoaded, SessionRunning };
 
-enum CurrMode { SingleBallTrain, RampBallTrain, Automatic };
+enum CurrMode { SingleBallTrain, RampBallTrain, Automatic, ContainerTask };
 
 struct Curriculum {
     bool play_sound = true;

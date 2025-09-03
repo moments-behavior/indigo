@@ -55,6 +55,8 @@ extern std::mutex g_robot_mutex[3];
 // Robot speed and acceleration
 extern float robot_speed;
 extern float robot_acc;
+extern double empty_container_0_j[3][6];
+extern double empty_container_1_tcp[3][6];
 
 // Robot Position Data (Defined in global.cpp)
 extern double above_arena_j[3][6];
