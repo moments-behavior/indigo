@@ -37,22 +37,6 @@ inline FC::ObjectState map_state_local_to_fc(ObjectState s) {
         return FC::ObjectState_OFFARENA;
     }
 }
-inline FC::ObjectType map_type_local_to_fc(ObjectType t) {
-    switch (t) {
-    case ObjectType::Ramp:
-        return FC::ObjectType_Ramp;
-    case ObjectType::Container:
-        return FC::ObjectType_Container;
-    case ObjectType::LongObstacle:
-        return FC::ObjectType_LongObstacle;
-    case ObjectType::Ball:
-        return FC::ObjectType_Ball;
-    case ObjectType::GiveBall:
-        return FC::ObjectType_GiveBall;
-    default:
-        return FC::ObjectType_Ramp;
-    }
-}
 inline TrialMode map_mode_fc_to_local(FC::TrialType m) {
     return (m == FC::TrialType_CloseLoop) ? CloseLoop : OpenLoop;
 }

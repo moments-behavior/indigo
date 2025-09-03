@@ -1,4 +1,5 @@
 #include "curr_utils.h"
+#include "fetch_curr_generated.h"
 
 void load_curriculum(Curriculum *curr, const std::string &curr_file_name,
                      bool merge_load) {
@@ -67,27 +68,22 @@ void load_curriculum(Curriculum *curr, const std::string &curr_file_name,
 
             switch (t) {
             case FC::ObjectType_Ramp:
-                one_trial.ramps[rid].type = ObjectType::Ramp;
                 one_trial.ramps[rid].state = map_state_fc_to_local(st);
                 set_xyz_rz_from_fc(one_trial.ramps[rid], p, rz);
                 break;
             case FC::ObjectType_Container:
-                one_trial.obstacles[rid].type = ObjectType::Container;
-                one_trial.obstacles[rid].state = map_state_fc_to_local(st);
-                set_xyz_rz_from_fc(one_trial.obstacles[rid], p, rz);
+                one_trial.containers[rid].state = map_state_fc_to_local(st);
+                set_xyz_rz_from_fc(one_trial.containers[rid], p, rz);
                 break;
             case FC::ObjectType_LongObstacle:
-                one_trial.obstacles[rid].type = ObjectType::LongObstacle;
-                one_trial.obstacles[rid].state = map_state_fc_to_local(st);
-                set_xyz_rz_from_fc(one_trial.obstacles[rid], p, rz);
+                one_trial.long_obstacles[rid].state = map_state_fc_to_local(st);
+                set_xyz_rz_from_fc(one_trial.long_obstacles[rid], p, rz);
                 break;
             case FC::ObjectType_Ball:
-                one_trial.balls[rid].type = ObjectType::Ball;
                 one_trial.balls[rid].state = map_state_fc_to_local(st);
                 set_xyz_rz_from_fc(one_trial.balls[rid], p, rz);
                 break;
             case FC::ObjectType_GiveBall:
-                one_trial.give_balls[rid].type = ObjectType::GiveBall;
                 one_trial.give_balls[rid].state = map_state_fc_to_local(st);
                 set_xyz_rz_from_fc(one_trial.give_balls[rid], p, rz);
                 break;
@@ -117,33 +113,45 @@ bool save_curriculum(const Curriculum *curr, const std::string &out_file_name) {
 
         for (uint8_t rid = 0; rid < 3; ++rid) {
             const auto &r = t.ramps[rid];
-            const auto &c = t.obstacles[rid];
+            const auto &c = t.containers[rid];
             const auto &b = t.balls[rid];
             const auto &g = t.give_balls[rid];
+            const auto &lo = t.long_obstacles[rid];
 
-            if (r.type == ObjectType::Ramp) {
+            {
+
                 FC::Vec3 xyz(r.xyz.x, r.xyz.y, r.xyz.z);
                 objs.push_back(FC::CreateObjectVariables(
-                    fbb, map_type_local_to_fc(r.type), rid,
+                    fbb, FC::ObjectType_Ramp, rid,
                     map_state_local_to_fc(r.state), &xyz, r.rz));
             }
-            if (c.type == ObjectType::Container ||
-                c.type == ObjectType::LongObstacle) {
+
+            {
+
                 FC::Vec3 xyz(c.xyz.x, c.xyz.y, c.xyz.z);
                 objs.push_back(FC::CreateObjectVariables(
-                    fbb, map_type_local_to_fc(c.type), rid,
+                    fbb, FC::ObjectType_Container, rid,
                     map_state_local_to_fc(c.state), &xyz, c.rz));
             }
-            if (b.type == ObjectType::Ball) {
+
+            {
                 FC::Vec3 xyz(b.xyz.x, b.xyz.y, b.xyz.z);
                 objs.push_back(FC::CreateObjectVariables(
-                    fbb, map_type_local_to_fc(b.type), rid,
+                    fbb, FC::ObjectType_Ball, rid,
                     map_state_local_to_fc(b.state), &xyz, b.rz));
             }
-            if (g.type == ObjectType::GiveBall) {
+
+            {
                 FC::Vec3 xyz(g.xyz.x, g.xyz.y, g.xyz.z);
                 objs.push_back(FC::CreateObjectVariables(
-                    fbb, map_type_local_to_fc(g.type), rid,
+                    fbb, FC::ObjectType_GiveBall, rid,
+                    map_state_local_to_fc(g.state), &xyz, g.rz));
+            }
+
+            {
+                FC::Vec3 xyz(lo.xyz.x, lo.xyz.y, lo.xyz.z);
+                objs.push_back(FC::CreateObjectVariables(
+                    fbb, FC::ObjectType_LongObstacle, rid,
                     map_state_local_to_fc(g.state), &xyz, g.rz));
             }
         }

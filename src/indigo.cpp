@@ -169,16 +169,6 @@ int main(int argc, const char **argv) {
 
     flatbuffers::FlatBufferBuilder builder(1024);
     Trial interactive_trial;
-    for (int i = 0; i < 3; i++) {
-        interactive_trial.ramps[i].type = ObjectType::Ramp;
-        interactive_trial.ramps[i].state = OFFARENA;
-        interactive_trial.obstacles[i].type = ObjectType::Container;
-        interactive_trial.obstacles[i].state = OFFARENA;
-        interactive_trial.balls[i].type = ObjectType::Ball;
-        interactive_trial.balls[i].state = OFFARENA;
-        interactive_trial.give_balls[i].type = ObjectType::GiveBall;
-        interactive_trial.give_balls[i].state = OFFARENA;
-    }
 
     int selected_trial = -1;
 
@@ -685,7 +675,7 @@ int main(int argc, const char **argv) {
                 for (int i = 0; i < 3; i++) {
                     mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c,
                                                false);
-                    mj_objects_to_initial_pose(&robot_rig->obstacles[i], &mj_c,
+                    mj_objects_to_initial_pose(&robot_rig->containers[i], &mj_c,
                                                false);
                     mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c,
                                                true);
@@ -901,8 +891,8 @@ int main(int argc, const char **argv) {
                                     &robot_rig->balls[n],
                                     &interactive_trial.ramps[n],
                                     &interactive_trial
-                                         .obstacles[n], // <-- bugfix: use n,
-                                                        // not ball_selected
+                                         .containers[n], // <-- bugfix: use n,
+                                                         // not ball_selected
                                     &interactive_trial.balls[n], &mj_c);
                             }
 
@@ -918,7 +908,7 @@ int main(int argc, const char **argv) {
                 ImGui::EndTable();
             }
 
-            if (ImGui::BeginTable("Obstacle Selection", 3,
+            if (ImGui::BeginTable("Container Selection", 3,
                                   ImGuiTableFlags_Resizable |
                                       ImGuiTableFlags_NoSavedSettings |
                                       ImGuiTableFlags_Borders)) {
@@ -930,14 +920,15 @@ int main(int argc, const char **argv) {
                     ImGui::PushID(n);
 
                     char label[32];
-                    snprintf(label, sizeof(label), "Obstacle %d", n);
+                    snprintf(label, sizeof(label), "Container %d", n);
 
                     if (ImGui::Selectable(label, obstacle_selected == n))
                         obstacle_selected = n;
 
                     // Right-click popup (state)
-                    if (ImGui::BeginPopupContextItem("ObstacleStatePopup")) {
-                        int object_state = interactive_trial.obstacles[n].state;
+                    if (ImGui::BeginPopupContextItem("ContainerStatePopup")) {
+                        int object_state =
+                            interactive_trial.containers[n].state;
                         bool changed = false;
 
                         changed |= ImGui::RadioButton("OFFARENA", &object_state,
@@ -947,54 +938,15 @@ int main(int argc, const char **argv) {
                                                       ONARENA);
 
                         if (changed) {
-                            interactive_trial.obstacles[n].state =
+                            interactive_trial.containers[n].state =
                                 static_cast<ObjectState>(object_state);
                             if (object_state == ONARENA) {
-                                interactive_trial.obstacles[n].xyz = {512, 0,
-                                                                      50.0f};
+                                interactive_trial.containers[n].xyz = {512, 0,
+                                                                       50.0f};
                             }
                             mj_object_type_update(
-                                &robot_rig->obstacles[n],
-                                &interactive_trial.obstacles[n], &mj_c);
-                            ImGui::CloseCurrentPopup();
-                        }
-
-                        ImGui::EndPopup();
-                    }
-
-                    // Shift+left click popup (type)
-                    if (ImGui::IsItemClicked(ImGuiMouseButton_Left) &&
-                        ImGui::GetIO().KeyShift) {
-                        ImGui::OpenPopup("ObstacleTypePopup");
-                        ImGui::SetNextWindowPos(ImGui::GetMousePos(),
-                                                ImGuiCond_Always, ImVec2(0, 0));
-                        obstacle_selected = n;
-                    }
-
-                    if (ImGui::BeginPopup("ObstacleTypePopup")) {
-                        ObjectType &obj_type =
-                            interactive_trial.obstacles[obstacle_selected].type;
-                        int type_idx = static_cast<int>(obj_type);
-
-                        if (ImGui::RadioButton(
-                                "Container",
-                                type_idx ==
-                                    static_cast<int>(ObjectType::Container)))
-                            type_idx = static_cast<int>(ObjectType::Container);
-
-                        if (ImGui::RadioButton(
-                                "LongObstacle",
-                                type_idx ==
-                                    static_cast<int>(ObjectType::LongObstacle)))
-                            type_idx =
-                                static_cast<int>(ObjectType::LongObstacle);
-
-                        if (obj_type != static_cast<ObjectType>(type_idx)) {
-                            obj_type = static_cast<ObjectType>(type_idx);
-                            mj_object_type_update(
-                                &robot_rig->obstacles[obstacle_selected],
-                                &interactive_trial.obstacles[obstacle_selected],
-                                &mj_c);
+                                &robot_rig->containers[n],
+                                &interactive_trial.containers[n], &mj_c);
                             ImGui::CloseCurrentPopup();
                         }
 
@@ -1068,13 +1020,13 @@ int main(int argc, const char **argv) {
                             } else if (object_state == ONARENA) {
                                 mj_ball_update(&robot_rig->balls[n],
                                                &interactive_trial.ramps[n],
-                                               &interactive_trial.obstacles[n],
+                                               &interactive_trial.containers[n],
                                                &interactive_trial.balls[n],
                                                &mj_c);
                             } else {
                                 mj_ball_update(&robot_rig->balls[n],
                                                &interactive_trial.ramps[n],
-                                               &interactive_trial.obstacles[n],
+                                               &interactive_trial.containers[n],
                                                &interactive_trial.balls[n],
                                                &mj_c);
                             }
@@ -1130,7 +1082,7 @@ int main(int argc, const char **argv) {
                                 // Update ball + dependencies
                                 mj_ball_update(&robot_rig->give_balls[n],
                                                &interactive_trial.ramps[n],
-                                               &interactive_trial.obstacles[n],
+                                               &interactive_trial.containers[n],
                                                &interactive_trial.give_balls[n],
                                                &mj_c);
                             } else {
@@ -1196,11 +1148,11 @@ int main(int argc, const char **argv) {
 
             if (obstacle_selected > -1) {
                 {
-                    if (interactive_trial.obstacles[obstacle_selected].state ==
+                    if (interactive_trial.containers[obstacle_selected].state ==
                         ONARENA) {
                         if (ImGui::SliderFloat(
                                 "Obstacle X",
-                                &interactive_trial.obstacles[obstacle_selected]
+                                &interactive_trial.containers[obstacle_selected]
                                      .xyz.x,
                                 -700, 700)) {
                             trial_update_mj_objects(robot_rig,
@@ -1209,7 +1161,7 @@ int main(int argc, const char **argv) {
 
                         if (ImGui::SliderFloat(
                                 "Obstacle Y",
-                                &interactive_trial.obstacles[obstacle_selected]
+                                &interactive_trial.containers[obstacle_selected]
                                      .xyz.y,
                                 -700, 700)) {
                             trial_update_mj_objects(robot_rig,
@@ -1218,7 +1170,7 @@ int main(int argc, const char **argv) {
 
                         if (ImGui::SliderFloat(
                                 "Obstacle Z",
-                                &interactive_trial.obstacles[obstacle_selected]
+                                &interactive_trial.containers[obstacle_selected]
                                      .xyz.z,
                                 0, 100)) {
                             trial_update_mj_objects(robot_rig,
@@ -1226,10 +1178,10 @@ int main(int argc, const char **argv) {
                         }
 
                         f32 object_angle = degrees(
-                            interactive_trial.obstacles[obstacle_selected].rz);
+                            interactive_trial.containers[obstacle_selected].rz);
                         if (ImGui::SliderFloat("Obstacle Angle", &object_angle,
                                                -180, 180)) {
-                            interactive_trial.obstacles[obstacle_selected].rz =
+                            interactive_trial.containers[obstacle_selected].rz =
                                 radians(object_angle);
                             trial_update_mj_objects(robot_rig,
                                                     &interactive_trial, &mj_c);
@@ -1487,7 +1439,7 @@ int main(int argc, const char **argv) {
                         selected_obj = &robot_rig->ramps[obj_idx];
                     } else {
                         obj_idx = item_current - 3;
-                        selected_obj = &robot_rig->obstacles[obj_idx];
+                        selected_obj = &robot_rig->containers[obj_idx];
                     }
 
                     std::stringstream ss_qpos;
@@ -1571,9 +1523,11 @@ int main(int argc, const char **argv) {
                 }
             }
 
-            if (ImGui::Button("Hardware Initiation")) {
-                if (!robot_activate) {
-                    robot_activate = true;
+            if (ImGui::Button(robot_activate ? "Deactive Hardware"
+                                             : "Active Hardware")) {
+
+                robot_activate = !robot_activate;
+                if (robot_activate) {
                     for (u32 i = 0; i < robot_rig->num_robots; i++) {
                         robot_rig->robots[i].control_state.activate = true;
                         robot_rig->robots[i].control_state.mode = RemoteMode;
@@ -1585,38 +1539,57 @@ int main(int argc, const char **argv) {
                             &joint_position[joint_start_pos],
                             &mj_c.d->actuator_velocity[actuator_velocity_pos]);
                     }
-                }
 
-                for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                    ThreadMessage action;
-                    action = {GoHome, NULL};
-                    robot_rig->robots[i].queue->push(action);
-                    action = {OpenGripper, NULL};
-                    robot_rig->robots[i].queue->push(action);
-                }
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                        ThreadMessage action;
+                        action = {GoHome, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                        action = {OpenGripper, NULL};
+                        robot_rig->robots[i].queue->push(action);
+                    }
 
-                if (!shelter_context.offline) {
-                    if (!shelter_context.network_on) {
-                        shelter_context.peer =
-                            connect_peer(&client, 192, 168, 20, 40, 7777);
-                        std::cout << shelter_context.peer << std::endl;
-                        if (shelter_context.peer) {
-                            shelter_context.network_on = true;
+                    if (!shelter_context.offline) {
+                        if (!shelter_context.network_on) {
+                            shelter_context.peer =
+                                connect_peer(&client, 192, 168, 20, 40, 7777);
+                            std::cout << shelter_context.peer << std::endl;
+                            if (shelter_context.peer) {
+                                shelter_context.network_on = true;
+                            }
                         }
                     }
-                }
 
-                if (orange_connection != nullptr) {
-                    if (orange_connection->state == ENET_PEER_STATE_CONNECTED) {
-                        orange_connected = true;
+                    if (orange_connection != nullptr) {
+                        if (orange_connection->state ==
+                            ENET_PEER_STATE_CONNECTED) {
+                            orange_connected = true;
+                        }
                     }
-                }
 
-                if (orange_connected) {
-                    enet_peer_disconnect(orange_connection, 0);
+                    if (orange_connected) {
+                        enet_peer_disconnect(orange_connection, 0);
+                    } else {
+                        orange_connection =
+                            connect_peer(&client, 127, 0, 0, 1, 3333);
+                    }
                 } else {
-                    orange_connection =
-                        connect_peer(&client, 127, 0, 0, 1, 3333);
+                    // signal threads to exit
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                        auto &r = robot_rig->robots[i];
+                        r.control_state.activate = false;
+                    }
+                    // join and clean up
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                        auto &r = robot_rig->robots[i];
+                        if (r.thread && r.thread->joinable()) {
+                            r.thread->join();
+                            delete r.thread;
+                            r.thread = nullptr;
+                        }
+                        delete r.queue;
+                        r.queue = nullptr;
+                    }
+                    robot_activate = false;
                 }
             }
 
@@ -1642,7 +1615,6 @@ int main(int argc, const char **argv) {
             }
 
             if (robot_activate) {
-
                 bool all_remote = true;
                 for (int i = 0; i < 3; ++i) {
                     if (robot_rig->robots[i].control_state.mode != RemoteMode) {
@@ -1884,18 +1856,15 @@ int main(int argc, const char **argv) {
                     RigidObject *balls = robot_rig->balls;
 
                     Trial one_trial;
-                    one_trial.ramps[0] = {OFFARENA, ObjectType::Ramp};
-                    one_trial.ramps[1] = {OFFARENA, ObjectType::Ramp};
-                    one_trial.ramps[2] = {OFFARENA, ObjectType::Ramp};
-                    one_trial.obstacles[0] = {OFFARENA, ObjectType::Container};
-                    one_trial.obstacles[1] = {OFFARENA, ObjectType::Container};
-                    one_trial.obstacles[2] = {OFFARENA, ObjectType::Container};
-                    one_trial.balls[0] = {
-                        ONARENA, ObjectType::Ball, {0, -309, 180}};
-                    one_trial.balls[1] = {
-                        ONARENA, ObjectType::Ball, {-309, 0, 180}};
-                    one_trial.balls[2] = {
-                        ONARENA, ObjectType::Ball, {0, 309, 180}};
+                    one_trial.ramps[0] = {OFFARENA};
+                    one_trial.ramps[1] = {OFFARENA};
+                    one_trial.ramps[2] = {OFFARENA};
+                    one_trial.containers[0] = {OFFARENA};
+                    one_trial.containers[1] = {OFFARENA};
+                    one_trial.containers[2] = {OFFARENA};
+                    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+                    one_trial.balls[1] = {ONARENA, {-309, 0, 180}};
+                    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
 
                     set_next_ball_tcp(&balls[i], &one_trial.balls[i],
                                       &robot_rig->robots[i]);
@@ -1910,18 +1879,15 @@ int main(int argc, const char **argv) {
                     RigidObject *balls = robot_rig->balls;
 
                     Trial one_trial;
-                    one_trial.ramps[0] = {OFFARENA, ObjectType::Ramp};
-                    one_trial.ramps[1] = {OFFARENA, ObjectType::Ramp};
-                    one_trial.ramps[2] = {OFFARENA, ObjectType::Ramp};
-                    one_trial.obstacles[0] = {OFFARENA, ObjectType::Container};
-                    one_trial.obstacles[1] = {OFFARENA, ObjectType::Container};
-                    one_trial.obstacles[2] = {OFFARENA, ObjectType::Container};
-                    one_trial.balls[0] = {
-                        ONARENA, ObjectType::Ball, {0, -309, 180}};
-                    one_trial.balls[1] = {
-                        ONARENA, ObjectType::Ball, {-309, 0, 180}};
-                    one_trial.balls[2] = {
-                        ONARENA, ObjectType::Ball, {0, 309, 180}};
+                    one_trial.ramps[0] = {OFFARENA};
+                    one_trial.ramps[1] = {OFFARENA};
+                    one_trial.ramps[2] = {OFFARENA};
+                    one_trial.containers[0] = {OFFARENA};
+                    one_trial.containers[1] = {OFFARENA};
+                    one_trial.containers[2] = {OFFARENA};
+                    one_trial.balls[0] = {ONARENA, {0, -309, 180}};
+                    one_trial.balls[1] = {ONARENA, {-309, 0, 180}};
+                    one_trial.balls[2] = {ONARENA, {0, 309, 180}};
 
                     set_next_ball_tcp(&balls[i], &one_trial.balls[i],
                                       &robot_rig->robots[i]);
@@ -1939,7 +1905,7 @@ int main(int argc, const char **argv) {
 
                 if (ImGui::Button("Grab obstacle floor")) {
                     ThreadMessage action;
-                    action = {GrabObjectFloor, &robot_rig->obstacles[i]};
+                    action = {GrabObjectFloor, &robot_rig->containers[i]};
                     robot_rig->robots[i].queue->push(action);
                 }
 

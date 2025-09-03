@@ -25,11 +25,8 @@ enum ObjectState {
     ONCONTAINER = 4
 };
 
-enum class ObjectType { Ramp, Container, LongObstacle, Ball, GiveBall };
-
 struct ObjectVariables {
-    ObjectState state;
-    ObjectType type;
+    ObjectState state = OFFARENA;
     vec3 xyz = {0.0, 0.0, 0.0}; // mm
     f32 rz = 0.0f;              // radian
 };
@@ -73,9 +70,10 @@ struct RobotRig {
     u32 num_robots;
     RobotData robots[3];
     RigidObject ramps[3];
-    RigidObject obstacles[3];
+    RigidObject containers[3];
     RigidObject balls[3];
     RigidObject give_balls[3];
+    RigidObject long_obstacles[3];
     int decrese_ball_counter[3];
     bool dispenser_close[3];
     int max_number_of_dispense_balls = 25;
@@ -86,9 +84,10 @@ enum TrialMode { OpenLoop, CloseLoop };
 struct Trial {
     std::string name;
     ObjectVariables ramps[3];
-    ObjectVariables obstacles[3];
+    ObjectVariables containers[3];
     ObjectVariables balls[3];
     ObjectVariables give_balls[3];
+    ObjectVariables long_obstacles[3];
     TrialMode mode = TrialMode::CloseLoop;
 };
 

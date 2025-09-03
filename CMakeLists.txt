@@ -51,6 +51,7 @@ set(SOURCES
     src/robot_thread.cpp
     src/robot_primitives.cpp
     src/trial_generator.cpp
+    src/task_state_machine.cpp
     include/glad/gl.cpp
 )
 
