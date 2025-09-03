@@ -1523,8 +1523,8 @@ int main(int argc, const char **argv) {
                 }
             }
 
-            if (ImGui::Button(robot_activate ? "Deactive Hardware"
-                                             : "Active Hardware")) {
+            if (ImGui::Button(robot_activate ? "Deactivate Hardware"
+                                             : "Activate Hardware")) {
 
                 robot_activate = !robot_activate;
                 if (robot_activate) {
