@@ -1,4 +1,5 @@
 #include "task_state_machine.h"
+#include "robot_base.h"
 
 void shuffle(std::vector<int> &arr, int n) {
     for (int i = n - 1; i >= 1; i--) {
@@ -311,9 +312,7 @@ void ramp_obstacle_task_state_machine(
             std::cout << "task state machine: ball_drop" << std::endl;
             Trial *trial = &curriculum->exp_curr[curriculum->which_trial];
             for (uint i = 0; i < 3; i++) {
-                if (trial->balls[i].state == ONRAMP ||
-                    trial->balls[i].state == ONRAMPFAKE ||
-                    trial->balls[i].state == ONARENA) {
+                if (trial->balls[i].state != OFFARENA) {
                     const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
                     action = {DropBall, &balls[i]};
                     robot_rig->robots[i].queue->push(action);

@@ -85,6 +85,16 @@ void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
         robot->control_state.offline_mode ? robot->offline_ip : robot->ip;
 
     RTDEReceiveInterface robot_receive(work_ip);
+    DashboardClient dash(work_ip);
+    dash.connect();
+
+    if (robot_receive.isProtectiveStopped()) {
+        std::cout << "Clearing protective stop…: " << robot_idx << std::endl;
+        dash.closeSafetyPopup();
+        dash.closePopup();
+        dash.unlockProtectiveStop();
+    }
+
     RTDEControlInterface robot_control(work_ip);
     RobotGripper gripper(work_ip, 63352, true, &joint_position[6],
                          gripper_velocity, robot->control_state.offline_mode,
@@ -171,7 +181,6 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
         std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper,
                     joint_position, robot);
 
-    double speed_magnitude = 0.15;
     std::vector<double> speed_vector = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     // steady_clock::time_point t_start;
 
@@ -297,29 +306,30 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                     &robot_control, &gripper, &robot->control_state,
                     out_of_camera_low_j[robot_idx],
                     message.object->initial_robot_tcp, above_arena_j[robot_idx],
-                    robot_speed, robot_acc);
+                    robot_speed, robot_acc, message.object->gripper_grab_width);
                 break;
             }
             case PutObjectFloor: {
                 pick_up_object(&robot_control, &gripper, &robot->control_state,
                                above_arena_j[robot_idx],
                                message.object->current_robot_tcp, robot_speed,
-                               robot_acc);
+                               robot_acc, message.object->gripper_grab_width);
                 put_object_floor(
                     &robot_control, &gripper, &robot->control_state,
                     out_of_camera_low_j[robot_idx],
                     message.object->initial_robot_tcp, above_arena_j[robot_idx],
-                    robot_speed, robot_acc);
+                    robot_speed, robot_acc, message.object->gripper_grab_width);
                 message.object->t_state.state = OFFARENA;
                 break;
             }
             case PlaceObjectAt: {
-                place_object_at(
-                    &robot_control, &gripper, &robot->control_state,
-                    &message.object->robot_tcp,
-                    message.object->current_robot_tcp,
-                    out_of_camera_low_j[robot_idx], above_arena_j[robot_idx],
-                    above_arena_tcp[robot_idx], robot_speed, robot_acc);
+                place_object_at(&robot_control, &gripper, &robot->control_state,
+                                &message.object->robot_tcp,
+                                message.object->current_robot_tcp,
+                                out_of_camera_low_j[robot_idx],
+                                above_arena_j[robot_idx],
+                                above_arena_tcp[robot_idx], robot_speed,
+                                robot_acc, message.object->gripper_grab_width);
                 message.object->t_state.state = ONARENA;
                 break;
             }
@@ -329,7 +339,8 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                     &message.object->robot_tcp,
                     message.object->current_robot_tcp,
                     out_of_camera_low_j[robot_idx], above_arena_j[robot_idx],
-                    above_arena_tcp[robot_idx], robot_speed, robot_acc);
+                    above_arena_tcp[robot_idx], robot_speed, robot_acc,
+                    message.object->gripper_grab_width);
                 message.object->t_state.state = ONARENA;
                 break;
             }
@@ -342,12 +353,13 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 break;
             }
             case ReplaceObject: {
-                replace_object(
-                    &robot_control, &gripper, &robot->control_state,
-                    &message.object->robot_tcp,
-                    message.object->current_robot_tcp,
-                    out_of_camera_low_j[robot_idx], above_arena_j[robot_idx],
-                    above_arena_tcp[robot_idx], robot_speed, robot_acc);
+                replace_object(&robot_control, &gripper, &robot->control_state,
+                               &message.object->robot_tcp,
+                               message.object->current_robot_tcp,
+                               out_of_camera_low_j[robot_idx],
+                               above_arena_j[robot_idx],
+                               above_arena_tcp[robot_idx], robot_speed,
+                               robot_acc, message.object->gripper_grab_width);
                 message.object->t_state.state = ONARENA;
                 break;
             }
@@ -357,7 +369,8 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                     &message.object->robot_tcp,
                     message.object->current_robot_tcp,
                     out_of_camera_low_j[robot_idx], above_arena_j[robot_idx],
-                    above_arena_tcp[robot_idx], robot_speed, robot_acc);
+                    above_arena_tcp[robot_idx], robot_speed, robot_acc,
+                    message.object->gripper_grab_width);
                 message.object->t_state.state = ONARENA;
                 break;
             }

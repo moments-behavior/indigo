@@ -160,7 +160,7 @@ int main(int argc, const char **argv) {
     load_robot_configs(robot_rig, "config/2c349_robots2");
 
     Curriculum *curriculum = new Curriculum;
-    generate_ramp_orientation_locations(curriculum);
+    generate_container_task(curriculum);
 
     bool show_debug_window = false;
     bool robot_activate = false;
@@ -1903,7 +1903,7 @@ int main(int argc, const char **argv) {
                     robot_rig->robots[i].queue->push(action);
                 }
 
-                if (ImGui::Button("Grab obstacle floor")) {
+                if (ImGui::Button("Grab container floor")) {
                     ThreadMessage action;
                     action = {GrabObjectFloor, &robot_rig->containers[i]};
                     robot_rig->robots[i].queue->push(action);

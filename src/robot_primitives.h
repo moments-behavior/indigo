@@ -63,30 +63,31 @@ void drop_ball(RTDEControlInterface *robot_control, RobotGripper *gripper,
 void grab_object_floor(RTDEControlInterface *robot_control,
                        RobotGripper *gripper, ControlState *control_state,
                        double *out_of_camera_j_low, double *object_floor_tcp,
-                       double *above_arena_j, f32 robot_speed, f32 robot_acc);
+                       double *above_arena_j, f32 robot_speed, f32 robot_acc,
+                       int gripper_width);
 
 void put_object_floor(RTDEControlInterface *robot_control,
                       RobotGripper *gripper, ControlState *control_state,
                       double *out_of_camera_j_low, double *ramp_floor_tcp,
-                      double *above_arena_j, f32 robot_speed, f32 robot_acc);
+                      double *above_arena_j, f32 robot_speed, f32 robot_acc,
+                      int gripper_width);
 
 void pick_up_object(RTDEControlInterface *robot_control, RobotGripper *gripper,
                     ControlState *control_state, double *above_arena_j,
-                    double *current_ramp_tcp, f32 robot_speed, f32 robot_acc);
+                    double *current_ramp_tcp, f32 robot_speed, f32 robot_acc,
+                    int gripper_width);
 
 void place_object_at(RTDEControlInterface *robot_control, RobotGripper *gripper,
                      ControlState *control_state, RobotTCP *robot_tcp,
                      double *current_ramp_tcp, double *out_of_camera_j_low,
                      double *above_arena_j, double *above_arena_tcp,
-                     f32 robot_speed, f32 robot_acc);
+                     f32 robot_speed, f32 robot_acc, int gripper_width);
 
-void place_object_at_then_home(RTDEControlInterface *robot_control,
-                               RobotGripper *gripper,
-                               ControlState *control_state, RobotTCP *robot_tcp,
-                               double *current_ramp_tcp,
-                               double *out_of_camera_j_low,
-                               double *above_arena_j, double *above_arena_tcp,
-                               f32 robot_speed, f32 robot_acc);
+void place_object_at_then_home(
+    RTDEControlInterface *robot_control, RobotGripper *gripper,
+    ControlState *control_state, RobotTCP *robot_tcp, double *current_ramp_tcp,
+    double *out_of_camera_j_low, double *above_arena_j, double *above_arena_tcp,
+    f32 robot_speed, f32 robot_acc, int gripper_width);
 
 void place_ball_on(RTDEControlInterface *robot_control, RobotGripper *gripper,
                    ControlState *control_state, RobotTCP *robot_tcp,
@@ -97,15 +98,13 @@ void replace_object(RTDEControlInterface *robot_control, RobotGripper *gripper,
                     ControlState *control_state, RobotTCP *robot_tcp,
                     double *current_ramp_tcp, double *out_of_camera_j_low,
                     double *above_arena_j, double *above_arena_tcp,
-                    f32 robot_speed, f32 robot_acc);
+                    f32 robot_speed, f32 robot_acc, int gripper_width);
 
-void replace_object_then_home(RTDEControlInterface *robot_control,
-                              RobotGripper *gripper,
-                              ControlState *control_state, RobotTCP *robot_tcp,
-                              double *current_ramp_tcp,
-                              double *out_of_camera_j_low,
-                              double *above_arena_j, double *above_arena_tcp,
-                              f32 robot_speed, f32 robot_acc);
+void replace_object_then_home(
+    RTDEControlInterface *robot_control, RobotGripper *gripper,
+    ControlState *control_state, RobotTCP *robot_tcp, double *current_ramp_tcp,
+    double *out_of_camera_j_low, double *above_arena_j, double *above_arena_tcp,
+    f32 robot_speed, f32 robot_acc, int gripper_width);
 
 void get_pose(RTDEReceiveInterface *robot_receive, mat3 rotation_matrix,
               vec3 tvec);

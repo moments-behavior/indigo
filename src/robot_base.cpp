@@ -177,12 +177,14 @@ f32 world2robot_rz_transfer_2c349(f32 world_angle, RobotData *robot_data) {
 vec3 get_container_grab_pos_from_center(vec3 object_xyz, f32 container_angle,
                                         int robot_id) {
     mat3 ramp_rotation_matrix = get_object_rotation_matrix(container_angle);
-    // vec3 marker_to_grap = {-56.0f, 0.0f, 12.0f};
     vec3 marker_to_grap;
-    if (robot_id != 2) {
+    if (robot_id == 0) {
         marker_to_grap = {0.0f, -56.0f, 12.0f};
-    } else {
+    } else if (robot_id == 2) {
         marker_to_grap = {0.0f, 56.0f, 12.0f};
+    } else if (robot_id == 1) {
+        // temp: to do, make this more general
+        marker_to_grap = {0.0f, -50.0f, 22.0f};
     }
     vec3 ramp_grab_xyz = object_xyz + ramp_rotation_matrix * marker_to_grap;
     return ramp_grab_xyz;
@@ -437,6 +439,7 @@ void initialize_default_scene_objects(RobotRig *robot_rig, mj_context *mj_c) {
         for (int j = 0; j < 6; j++) {
             robot_rig->ramps[i].initial_robot_tcp[j] = ramp_floor_tcp[i][j];
         }
+        robot_rig->ramps[i].gripper_grab_width = 140;
     }
 
     int obstacle_offset = ramp_offset + 3 * 7;
@@ -452,6 +455,7 @@ void initialize_default_scene_objects(RobotRig *robot_rig, mj_context *mj_c) {
             robot_rig->containers[i].initial_robot_tcp[j] =
                 container_floor_tcp[i][j];
         }
+        robot_rig->containers[i].gripper_grab_width = 50;
     }
 
     int ball_offset = ramp_offset + 6 * 7;
