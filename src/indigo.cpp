@@ -1501,14 +1501,14 @@ int main(int argc, const char **argv) {
             ImGui::SameLine();
 
             if (ImGui::Button("PowerOFF")) {
-
-                for (u32 i = 0; i < robot_rig->num_robots; i++) {
-                    if (robot_rig->robots[i].control_state.activate) {
-                        robot_rig->robots[i].control_state.activate = false;
-                        robot_rig->robots[i].thread->join();
+                if (robot_activate) {
+                    for (u32 i = 0; i < robot_rig->num_robots; i++) {
+                        if (robot_rig->robots[i].control_state.activate) {
+                            robot_rig->robots[i].control_state.activate = false;
+                            robot_rig->robots[i].thread->join();
+                        }
                     }
                 }
-
                 std::vector<std::thread> threads;
 
                 // Launch 3 threads directly using the function pointer

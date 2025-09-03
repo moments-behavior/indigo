@@ -42,7 +42,7 @@ void RobotGripper::active() {
 }
 
 void RobotGripper::initialize() {
-    if (m_offline_mode) {
+    if (!m_offline_mode) {
         gripper->setUnit(RobotiqGripper::POSITION, RobotiqGripper::UNIT_MM);
         gripper->setUnit(RobotiqGripper::SPEED,
                          RobotiqGripper::UNIT_NORMALIZED);
