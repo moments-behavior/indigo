@@ -195,6 +195,8 @@ int main(int argc, const char **argv) {
     f32 current_time = tick();
     my_logger->info("init");
 
+    bool curr_old_format = false;
+
     while (!glfwWindowShouldClose(window->render_target)) {
         // networking
         current_time = tick();
@@ -814,6 +816,8 @@ int main(int argc, const char **argv) {
             }
             ImGui::SameLine();
             ImGui::Checkbox("Merge", &merge_load);
+            ImGui::SameLine();
+            ImGui::Checkbox("Old format", &curr_old_format);
             ImGui::End();
         }
 

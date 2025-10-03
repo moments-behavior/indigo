@@ -1,0 +1,48 @@
+namespace FetchCurr.v1;
+
+enum ObjectState: ubyte {
+    OFFARENA,
+    ONARENA,
+    ONRAMP,
+    ONRAMPFAKE,
+    ONCONTAINER
+}
+
+enum ObjectType: ubyte {
+    Ramp,
+    Container,
+    LongObstacle,
+    Ball,
+    GiveBall
+}
+
+struct Vec3 {
+  x:float;
+  y:float;
+  z:float;
+}
+
+table ObjectVariables {
+    type:ObjectType;
+    robot_id:ubyte;
+    state:ObjectState;
+    xyz:Vec3;
+    rz:float;
+}
+
+enum TrialType: ubyte {
+    OpenLoop,
+    CloseLoop
+}
+
+table Trial {
+    name:string;
+    mode:TrialType;
+    objects:[ObjectVariables];
+}
+
+table Curr {
+    trials:[Trial];
+}
+
+root_type Curr;

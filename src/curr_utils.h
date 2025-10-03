@@ -1,5 +1,5 @@
 #pragma once
-#include "fetch_curr_generated.h"
+#include "fetch_curr_v1.h"
 #include "robot_base.h"
 
 namespace FC = FetchCurr::v1;

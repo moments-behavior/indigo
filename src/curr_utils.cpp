@@ -1,5 +1,118 @@
 #include "curr_utils.h"
-#include "fetch_curr_generated.h"
+#include "fetch_curr_v0.h"
+
+void load_curriculum_v0(Curriculum *curr, std::string curr_file_name,
+                        bool merge_load) {
+
+    if (!merge_load) {
+        curr->exp_curr.clear();
+    }
+
+    std::ifstream infile;
+    infile.open(curr_file_name, std::ios::binary | std::ios::in);
+    infile.seekg(0, std::ios::end);
+    int length = infile.tellg();
+    infile.seekg(0, std::ios::beg);
+    char *data = new char[length];
+    infile.read(data, length);
+    infile.close();
+    std::cout << "load curriculum: " << curr_file_name << std::endl;
+
+    std::string delimiter = "/";
+    std::vector<std::string> tokenized_path =
+        string_split(curr_file_name, delimiter);
+
+    std::string last_element = tokenized_path.back();
+    int pos = last_element.find(".");
+    std::string curr_name = last_element.substr(0, pos);
+
+    auto curr_flat = FetchCurr::GetCurr(data);
+    auto trials = curr_flat->trials();
+    int num_trials = trials->size();
+
+    for (int i = 0; i < num_trials; i++) {
+        Trial one_trial;
+        auto trial_flat = trials->Get(i);
+
+        if (merge_load) {
+            one_trial.name = curr_name + "_" + trial_flat->name()->str();
+        } else {
+            one_trial.name = trial_flat->name()->str();
+        }
+
+        auto ramps_flat = trial_flat->ramps();
+        for (int j = 0; j < 3; j++) {
+            auto ramp_flat = ramps_flat->Get(j);
+            if (ramp_flat->state() == FetchCurr::ObjectState_OFFARENA) {
+                one_trial.ramps[j].state = OFFARENA;
+            } else {
+                one_trial.ramps[j].state = ONARENA;
+                one_trial.ramps[j].xyz.x = ramp_flat->xyz()->x();
+                one_trial.ramps[j].xyz.y = ramp_flat->xyz()->y();
+                one_trial.ramps[j].xyz.z = ramp_flat->xyz()->z();
+                one_trial.ramps[j].rz = ramp_flat->rz();
+            }
+        }
+
+        auto obstacles_flat = trial_flat->obstacles();
+        for (int j = 0; j < 3; j++) {
+            auto obstacle_flat = obstacles_flat->Get(j);
+            if (obstacle_flat->state() == FetchCurr::ObjectState_OFFARENA) {
+                one_trial.containers[j].state = OFFARENA;
+            } else {
+                one_trial.containers[j].state = ONARENA;
+                one_trial.containers[j].xyz.x = obstacle_flat->xyz()->x();
+                one_trial.containers[j].xyz.y = obstacle_flat->xyz()->y();
+                one_trial.containers[j].xyz.z = obstacle_flat->xyz()->z();
+                one_trial.containers[j].rz = obstacle_flat->rz();
+            }
+        }
+
+        auto balls_flat = trial_flat->balls();
+        for (int j = 0; j < 3; j++) {
+            auto ball_flat = balls_flat->Get(j);
+            if (ball_flat->state() == FetchCurr::ObjectState_OFFARENA) {
+                one_trial.balls[j].state = OFFARENA;
+            } else if (ball_flat->state() == FetchCurr::ObjectState_ONRAMP) {
+                one_trial.balls[j].state = ONRAMP;
+                one_trial.balls[j].xyz.x = ball_flat->xyz()->x();
+                one_trial.balls[j].xyz.y = ball_flat->xyz()->y();
+                one_trial.balls[j].xyz.z = ball_flat->xyz()->z();
+                one_trial.balls[j].rz = ball_flat->rz();
+            } else {
+                one_trial.balls[j].state = ONARENA;
+                one_trial.balls[j].xyz.x = ball_flat->xyz()->x();
+                one_trial.balls[j].xyz.y = ball_flat->xyz()->y();
+                one_trial.balls[j].xyz.z = ball_flat->xyz()->z();
+                one_trial.balls[j].rz = ball_flat->rz();
+            }
+        }
+
+        auto give_balls_flat = trial_flat->give_balls();
+        if (give_balls_flat != 0) {
+            for (int j = 0; j < 3; j++) {
+                auto give_ball_flat = give_balls_flat->Get(j);
+                if (give_ball_flat->state() ==
+                    FetchCurr::ObjectState_OFFARENA) {
+                    one_trial.give_balls[j].state = OFFARENA;
+                } else {
+                    one_trial.give_balls[j].state = ONARENA;
+                    one_trial.give_balls[j].xyz.x = give_ball_flat->xyz()->x();
+                    one_trial.give_balls[j].xyz.y = give_ball_flat->xyz()->y();
+                    one_trial.give_balls[j].xyz.z = give_ball_flat->xyz()->z();
+                    one_trial.give_balls[j].rz = give_ball_flat->rz();
+                }
+            }
+        }
+        curr->exp_curr.push_back(one_trial);
+    }
+
+    if (!merge_load) {
+        curr->name = curr_name;
+    }
+
+    initialize_fields_in_curriculum(curr);
+}
 
 void load_curriculum(Curriculum *curr, const std::string &curr_file_name,
                      bool merge_load) {
