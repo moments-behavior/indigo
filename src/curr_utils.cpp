@@ -1,5 +1,6 @@
 #include "curr_utils.h"
 #include "fetch_curr_v0.h"
+#include "robot_base.h"
 
 void load_curriculum_v0(Curriculum *curr, std::string curr_file_name,
                         bool merge_load) {
@@ -39,6 +40,8 @@ void load_curriculum_v0(Curriculum *curr, std::string curr_file_name,
         } else {
             one_trial.name = trial_flat->name()->str();
         }
+
+        one_trial.mode = CloseLoop;
 
         auto ramps_flat = trial_flat->ramps();
         for (int j = 0; j < 3; j++) {
