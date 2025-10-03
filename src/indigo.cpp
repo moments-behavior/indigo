@@ -826,7 +826,11 @@ int main(int argc, const char **argv) {
                 auto selected_file =
                     ImGuiFileDialog::Instance()->GetSelection();
                 curr_name = selected_file.begin()->second;
-                load_curriculum(curriculum, curr_name, merge_load);
+                if (curr_old_format) {
+                    load_curriculum_v0(curriculum, curr_name, merge_load);
+                } else {
+                    load_curriculum(curriculum, curr_name, merge_load);
+                }
             }
             // close
             ImGuiFileDialog::Instance()->Close();

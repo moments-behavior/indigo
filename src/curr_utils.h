@@ -54,6 +54,8 @@ inline void set_xyz_rz_from_fc(ObjectVariables &dst, const FC::Vec3 *p,
     dst.xyz.z = p->z();
     dst.rz = rz;
 }
+void load_curriculum_v0(Curriculum *curr, std::string curr_file_name,
+                        bool merge_load);
 
 void load_curriculum(Curriculum *curr, const std::string &curr_file_name,
                      bool merge_load);
