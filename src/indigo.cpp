@@ -686,10 +686,19 @@ int main(int argc, const char **argv) {
                 }
             }
 
-            std::string curriculum_info =
-                curriculum->name + ": " +
-                std::to_string(curriculum->exp_curr.size());
-            ImGui::TextUnformatted(curriculum_info.c_str());
+            ImGui::TextDisabled("Name:");
+            ImGui::SameLine();
+            ImGui::Text("%s", curriculum->name.c_str());
+            ImGui::SameLine();
+            ImGui::TextDisabled("Total Trials:");
+            ImGui::SameLine();
+            ImGui::Text("%zu", curriculum->exp_curr.size());
+            ImGui::SameLine();
+            ImGui::TextDisabled("Balls Per Robot:");
+            ImGui::SameLine();
+            ImGui::Text("[%d, %d, %d]", curriculum->balls_per_robot[0],
+                        curriculum->balls_per_robot[1],
+                        curriculum->balls_per_robot[2]);
 
             static ImGuiTableFlags scroll_table_flags =
                 ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg |

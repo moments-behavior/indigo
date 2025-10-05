@@ -143,6 +143,7 @@ struct Curriculum {
     int success = 0;
     int fail = 0;
     float acc_reward = 0;
+    int balls_per_robot[3];
     std::thread *thread;
     std::vector<Trial> exp_curr;
     std::string name;

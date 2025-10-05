@@ -31,6 +31,23 @@ void initialize_fields_in_curriculum(Curriculum *curr) {
     curr->which_trial = -1;
     curr->success = 0;
     curr->acc_reward = 0;
+
+    // check how many balls needed per robot
+    int balls_per_robot[3] = {0};
+    for (size_t i = 0; i < curr->exp_curr.size(); i++) {
+        Trial *trial = &curr->exp_curr[i];
+        for (size_t robot_idx = 0; robot_idx < 3; robot_idx++) {
+            if (trial->balls[robot_idx].state == ONARENA ||
+                trial->balls[robot_idx].state == ONRAMP ||
+                trial->balls[robot_idx].state == ONCONTAINER) {
+                balls_per_robot[robot_idx]++;
+            }
+        }
+    }
+
+    for (size_t robot_idx = 0; robot_idx < 3; robot_idx++) {
+        curr->balls_per_robot[robot_idx] = balls_per_robot[robot_idx];
+    }
 }
 
 vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord) {
