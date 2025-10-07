@@ -80,8 +80,6 @@ struct RobotRig {
     int max_number_of_dispense_balls = 25;
 };
 
-enum TrialMode { OpenLoop, CloseLoop };
-
 struct Trial {
     std::string name;
     ObjectVariables ramps[3];
@@ -89,7 +87,7 @@ struct Trial {
     ObjectVariables balls[3];
     ObjectVariables give_balls[3];
     ObjectVariables long_obstacles[3];
-    TrialMode mode = TrialMode::CloseLoop;
+    bool is_close_loop = true;
 };
 
 enum TrialState {

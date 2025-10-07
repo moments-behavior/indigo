@@ -853,6 +853,8 @@ int main(int argc, const char **argv) {
             static int ball_selected = -1;
             static int give_ball_selected = -1;
 
+            ImGui::Checkbox("close_loop", &interactive_trial.is_close_loop);
+
             if (ImGui::BeginTable("Ramp Selection", 3,
                                   ImGuiTableFlags_Resizable |
                                       ImGuiTableFlags_NoSavedSettings |

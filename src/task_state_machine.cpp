@@ -267,7 +267,7 @@ void ramp_obstacle_task_state_machine(
                     }
                 }
             }
-            if (trial->mode == OpenLoop) {
+            if (!trial->is_close_loop) {
                 curriculum->state = TR_BALL_DROP_VISION;
             } else {
                 curriculum->state = TR_WAIT_SETUP;
@@ -300,7 +300,7 @@ void ramp_obstacle_task_state_machine(
             }
             shelter_context->entry_open = true;
             Trial *trial = &curriculum->exp_curr[curriculum->which_trial];
-            if (trial->mode == OpenLoop) {
+            if (!trial->is_close_loop) {
                 curriculum->state = TR_WAIT_RAT_FETCH;
             } else {
                 curriculum->state = TR_WAIT_BALL_TRIGGER;

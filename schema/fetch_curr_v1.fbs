@@ -30,14 +30,9 @@ table ObjectVariables {
     rz:float;
 }
 
-enum TrialType: ubyte {
-    OpenLoop,
-    CloseLoop
-}
-
 table Trial {
     name:string;
-    mode:TrialType;
+    is_close_loop:bool;
     objects:[ObjectVariables];
 }
 

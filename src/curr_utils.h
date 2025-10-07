@@ -37,12 +37,6 @@ inline FC::ObjectState map_state_local_to_fc(ObjectState s) {
         return FC::ObjectState_OFFARENA;
     }
 }
-inline TrialMode map_mode_fc_to_local(FC::TrialType m) {
-    return (m == FC::TrialType_CloseLoop) ? CloseLoop : OpenLoop;
-}
-inline FC::TrialType map_mode_local_to_fc(TrialMode m) {
-    return (m == CloseLoop) ? FC::TrialType_CloseLoop : FC::TrialType_OpenLoop;
-}
 
 // Copy xyz + rz from FlatBuffer into our struct
 inline void set_xyz_rz_from_fc(ObjectVariables &dst, const FC::Vec3 *p,

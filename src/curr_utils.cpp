@@ -41,7 +41,7 @@ void load_curriculum_v0(Curriculum *curr, std::string curr_file_name,
             one_trial.name = trial_flat->name()->str();
         }
 
-        one_trial.mode = CloseLoop;
+        one_trial.is_close_loop = true;
 
         auto ramps_flat = trial_flat->ramps();
         for (int j = 0; j < 3; j++) {
@@ -160,7 +160,15 @@ void load_curriculum(Curriculum *curr, const std::string &curr_file_name,
                               ? trial_flat->name()->str()
                               : std::string("trial") + std::to_string(i));
 
-        one_trial.mode = map_mode_fc_to_local(trial_flat->mode());
+        // for backward compatible
+        try {
+            one_trial.is_close_loop = trial_flat->is_close_loop();
+
+        } catch (...) {
+            std::cout << "is_close_loop not defined, set to true by default."
+                      << std::endl;
+            one_trial.is_close_loop = true;
+        }
 
         const auto *objs = trial_flat->objects();
         if (!objs) {
@@ -274,8 +282,8 @@ bool save_curriculum(const Curriculum *curr, const std::string &out_file_name) {
 
         auto name_off = fbb.CreateString(t.name);
         auto objs_vec = fbb.CreateVector(objs);
-        auto trial_off = FC::CreateTrial(
-            fbb, name_off, map_mode_local_to_fc(t.mode), objs_vec);
+        auto trial_off =
+            FC::CreateTrial(fbb, name_off, t.is_close_loop, objs_vec);
         trial_offsets.push_back(trial_off);
     }
 

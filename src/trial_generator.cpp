@@ -5,7 +5,7 @@ void generate_container_task(Curriculum *curr) {
 
     Trial one_trial;
     one_trial.name = "0";
-    one_trial.mode = CloseLoop;
+    one_trial.is_close_loop = true;
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {OFFARENA};
     one_trial.ramps[2] = {OFFARENA};
@@ -21,7 +21,7 @@ void generate_container_task(Curriculum *curr) {
     curr->exp_curr.push_back(one_trial);
 
     one_trial.name = "1";
-    one_trial.mode = CloseLoop;
+    one_trial.is_close_loop = true;
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {OFFARENA};
     one_trial.ramps[2] = {OFFARENA};
@@ -37,7 +37,7 @@ void generate_container_task(Curriculum *curr) {
     curr->exp_curr.push_back(one_trial);
 
     one_trial.name = "2";
-    one_trial.mode = CloseLoop;
+    one_trial.is_close_loop = true;
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {OFFARENA};
     one_trial.ramps[2] = {OFFARENA};
@@ -54,7 +54,7 @@ void generate_container_task(Curriculum *curr) {
     curr->exp_curr.push_back(one_trial);
 
     one_trial.name = "3";
-    one_trial.mode = CloseLoop;
+    one_trial.is_close_loop = true;
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {OFFARENA};
     one_trial.ramps[2] = {OFFARENA};
@@ -76,7 +76,7 @@ void generate_ramp_orientation_locations(Curriculum *curr) {
 
     Trial one_trial;
     one_trial.name = "0";
-    one_trial.mode = CloseLoop;
+    one_trial.is_close_loop = true;
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {ONARENA, {-442.63, -33.202, 73}, radians(-29.545)};
     one_trial.ramps[2] = {OFFARENA};
