@@ -2,8 +2,8 @@
 #define ENET_IMPLEMENTATION
 #include "FrameBuffer.h"
 #include "IconsForkAwesome.h"
+#include "ctrl_generated.h"
 #include "curr_utils.h"
-#include "fetch_generated.h"
 #include "global.h"
 #include "gx_helper.h"
 #include "imgui.h"
@@ -25,6 +25,7 @@
 #include <enet/enet.h>
 #include <stdio.h>
 #include <string.h>
+
 struct DragTeleport {
     bool dragging = false;
     int body = -1;
@@ -210,9 +211,8 @@ int main(int argc, const char **argv) {
                 case ENET_EVENT_TYPE_CONNECT: {
                     if (evnt.peer == orange_connection) {
                         printf("Network: Successfully connected to Orange! \n");
-                        indigo_send_message(&client, &builder,
-                                            orange_connection,
-                                            FetchGame::SignalType_INDIGO);
+                        send_bringup_message(&client, builder,
+                                             orange_connection);
                     }
                     if (evnt.peer == shelter_context.peer) {
                         printf("Network: Successfully connected to "
@@ -226,21 +226,25 @@ int main(int argc, const char **argv) {
                            "%u.\n",
                            evnt.packet->dataLength, evnt.channelID);
 
-                    uint8_t *buffer_pointer = evnt.packet->data;
-                    auto server_control = FetchGame::GetServer(buffer_pointer);
-                    if (server_control->signal_type() ==
-                        FetchGame::SignalType_INDIGO_TRIAL_TRIGGER) {
-                        std::cout << "trigger ball drop" << std::endl;
-                        if (curriculum->session_state == SessionRunning) {
-                            if (curriculum->state == TR_WAIT_BALL_TRIGGER) {
-                                curriculum->state = TR_BALL_DROP;
-                            }
-                        }
-                    } else if (server_control->signal_type() ==
-                               FetchGame::SignalType_CalibrationNextPose) {
-                        std::cout << "calib next pose" << std::endl;
-                        calib_state = CalibNextPose;
-                    }
+                    // uint8_t *buffer_pointer = evnt.packet->data;
+                    // auto server_control =
+                    // FetchGame::GetServer(buffer_pointer); if
+                    // (server_control->signal_type() ==
+                    //     FetchGame::SignalType_INDIGO_TRIAL_TRIGGER) {
+                    //     std::cout << "trigger ball drop" << std::endl;
+                    //     if (curriculum->session_state == SessionRunning) {
+                    //         if (curriculum->state == TR_WAIT_BALL_TRIGGER) {
+                    //             curriculum->state = TR_BALL_DROP;
+                    //         }
+                    //     }
+                    // } else if (server_control->signal_type() ==
+                    //            FetchGame::SignalType_CalibrationNextPose) {
+                    //     std::cout << "calib next pose" << std::endl;
+                    //     calib_state = CalibNextPose;
+                    // }
+                    //
+                    //
+                    //
                     // auto enet_scene = FetchGame::GetScene(buffer_pointer);
                     // auto enet_ramp = enet_scene->ramp();
                     // ramp_object.pos.x  = enet_ramp->position()->x();
@@ -1478,18 +1482,18 @@ int main(int argc, const char **argv) {
             ImGui::End();
         }
 
-        if (orange_connection != nullptr) {
-            if (calib_state == CalibPoseReached) {
-                indigo_send_message(
-                    &client, &builder, orange_connection,
-                    FetchGame::SignalType_CalibrationPoseReached);
-                calib_state = CalibWaitNext;
-            } else if (calib_state == CalibDone) {
-                indigo_send_message(&client, &builder, orange_connection,
-                                    FetchGame::SignalType_CalibrationDone);
-                calib_state = CalibIdle;
-            }
-        }
+        // if (orange_connection != nullptr) {
+        //     if (calib_state == CalibPoseReached) {
+        //         indigo_send_message(
+        //             &client, &builder, orange_connection,
+        //             FetchGame::SignalType_CalibrationPoseReached);
+        //         calib_state = CalibWaitNext;
+        //     } else if (calib_state == CalibDone) {
+        //         indigo_send_message(&client, &builder, orange_connection,
+        //                             FetchGame::SignalType_CalibrationDone);
+        //         calib_state = CalibIdle;
+        //     }
+        // }
 
         {
             ImGui::Begin("Experiment");
