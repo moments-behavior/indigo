@@ -197,6 +197,7 @@ int main(int argc, const char **argv) {
     my_logger->info("init");
 
     bool curr_old_format = false;
+    CamCmd g_last_command;
 
     while (!glfwWindowShouldClose(window->render_target)) {
         // networking
@@ -211,8 +212,7 @@ int main(int argc, const char **argv) {
                 case ENET_EVENT_TYPE_CONNECT: {
                     if (evnt.peer == orange_connection) {
                         printf("Network: Successfully connected to Orange! \n");
-                        send_bringup_message(&client, builder,
-                                             orange_connection);
+                        send_bringup_message(builder, orange_connection);
                     }
                     if (evnt.peer == shelter_context.peer) {
                         printf("Network: Successfully connected to "
@@ -222,9 +222,43 @@ int main(int argc, const char **argv) {
 
                 // Server has sent us a new packet
                 case ENET_EVENT_TYPE_RECEIVE: {
-                    printf("\n A packet of length %zu was received on channel "
-                           "%u.\n",
-                           evnt.packet->dataLength, evnt.channelID);
+                    std::cout << " A packet of was received" << std::endl;
+
+                    std::vector<uint8_t> data_bytes;
+                    data_bytes.assign(evnt.packet->data,
+                                      evnt.packet->data +
+                                          evnt.packet->dataLength);
+
+                    const camnet::v1::Server *cmd = nullptr;
+                    if (!parse_server(data_bytes, cmd))
+                        break;
+                    if (!cmd || cmd->kind() != camnet::v1::Kind_KindCommand)
+                        break;
+                    auto ctrl = cmd->control();
+
+                    g_last_command.ctrl = ctrl;
+                    g_last_command.job_id = cmd->job_id()->str();
+                    g_last_command.epoch = cmd->epoch();
+                    g_last_command.seq = cmd->seq();
+
+                    switch (ctrl) {
+                    case camnet::v1::ServerControl_OPENCAMERA:
+                    case camnet::v1::ServerControl_STARTRECORDING:
+                    case camnet::v1::ServerControl_STARTSTREAMING:
+                    case camnet::v1::ServerControl_STOPRECORDING:
+                    case camnet::v1::ServerControl_STARTTHREAD:
+                        send_phase_reply(builder, orange_connection, cmd);
+                        break;
+
+                    case camnet::v1::ServerControl_BUMBLEBEEBOARD: {
+                        ThreadMessage action;
+                        action = {CameraCalibration, NULL};
+                        robot_rig->robots[0].queue->push(action);
+                        break;
+                    }
+                    default:
+                        break;
+                    }
 
                     // uint8_t *buffer_pointer = evnt.packet->data;
                     // auto server_control =
@@ -263,7 +297,8 @@ int main(int argc, const char **argv) {
                     if (evnt.peer == orange_connection) {
                         printf("Network: Orange has disconnected!\n");
                     } else if (evnt.peer == shelter_context.peer) {
-                        printf("Network: SimpleShelter has disconnected!\n");
+                        printf("Network: SimpleShelter has "
+                               "disconnected!\n");
                     }
                 } break;
                 }
@@ -313,8 +348,8 @@ int main(int argc, const char **argv) {
                         continue;
 
                     if (mj_c.m->geom_bodyid[gid] == s_selected_body) {
-                        // blend each channel slightly toward white (subtle
-                        // brighten)
+                        // blend each channel slightly toward white
+                        // (subtle brighten)
                         float blend = 0.15f; // 0=no change, 1=full white
                         for (int c = 0; c < 3; c++) {
                             G.rgba[c] =
@@ -357,7 +392,8 @@ int main(int argc, const char **argv) {
             const bool focused =
                 ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
 
-            // --- compute effective viewport inside the image for picking ---
+            // --- compute effective viewport inside the image for
+            // picking ---
             ImVec2 vpMin, vpSz;
             ComputeViewportInImage(imgMin, imgSz, fbW, fbH, vpMin, vpSz);
 
@@ -428,15 +464,15 @@ int main(int argc, const char **argv) {
                     if (gid >= 0) {
                         int bid = mj_c.m->geom_bodyid[gid];
 
-                        // Only allow selection if this body owns a FREE joint
-                        // (teleportable)
+                        // Only allow selection if this body owns a FREE
+                        // joint (teleportable)
                         if (body_free_qpos_adr(mj_c.m, bid) >= 0) {
                             s_selected_body = bid;
                         } else {
                             // not movable by teleport → clear selection
                             s_selected_body = -1;
-                            // (optional) ImGui::SetTooltip("Body has no free
-                            // joint (not teleportable).");
+                            // (optional) ImGui::SetTooltip("Body has no
+                            // free joint (not teleportable).");
                         }
                     } else {
                         s_selected_body = -1;
@@ -875,7 +911,8 @@ int main(int argc, const char **argv) {
                     if (ImGui::Selectable(label, ramp_selected == n))
                         ramp_selected = n;
 
-                    // Right-click context popup anchored to this selectable
+                    // Right-click context popup anchored to this
+                    // selectable
                     if (ImGui::BeginPopupContextItem("RampStatePopup")) {
                         int object_state = interactive_trial.ramps[n].state;
                         bool changed = false;
@@ -891,7 +928,8 @@ int main(int argc, const char **argv) {
                                 static_cast<ObjectState>(object_state);
 
                             if (object_state == ONARENA) {
-                                // default placement for ramp when turning on
+                                // default placement for ramp when
+                                // turning on
                                 interactive_trial.ramps[n].xyz = {512.0f, 0.0f,
                                                                   75.05f};
                             }
@@ -901,15 +939,16 @@ int main(int argc, const char **argv) {
                                                   &interactive_trial.ramps[n],
                                                   &mj_c);
 
-                            // Keep ball state consistent when ramp toggles
+                            // Keep ball state consistent when ramp
+                            // toggles
                             if (object_state == OFFARENA) {
                                 interactive_trial.balls[n].state = OFFARENA;
                                 mj_object_type_update(
                                     &robot_rig->balls[n],
                                     &interactive_trial.balls[n], &mj_c);
                             } else { // ONARENA
-                                // Refresh ball with current ramp/obstacle
-                                // context
+                                // Refresh ball with current
+                                // ramp/obstacle context
                                 mj_ball_update(
                                     &robot_rig->balls[n],
                                     &interactive_trial.ramps[n],
@@ -935,7 +974,8 @@ int main(int argc, const char **argv) {
                                   ImGuiTableFlags_Resizable |
                                       ImGuiTableFlags_NoSavedSettings |
                                       ImGuiTableFlags_Borders)) {
-                ImGui::TableNextRow(); // just one row for all 3 obstacles
+                ImGui::TableNextRow(); // just one row for all 3
+                                       // obstacles
 
                 for (int n = 0; n < 3; n++) {
                     ImGui::TableNextColumn(); // move to column n
@@ -1003,7 +1043,8 @@ int main(int argc, const char **argv) {
                         int object_state = interactive_trial.balls[n].state;
                         bool changed = false;
 
-                        // Layout: OFFARENA | ONRAMP | ONCONTAINER | ONARENA
+                        // Layout: OFFARENA | ONRAMP | ONCONTAINER |
+                        // ONARENA
                         changed |= ImGui::RadioButton("OFFARENA", &object_state,
                                                       OFFARENA);
                         ImGui::SameLine();
@@ -1020,7 +1061,8 @@ int main(int argc, const char **argv) {
                             interactive_trial.balls[n].state =
                                 static_cast<ObjectState>(object_state);
 
-                            // Optional default placements for convenience
+                            // Optional default placements for
+                            // convenience
                             switch (object_state) {
                             case ONRAMP:
                             case ONCONTAINER:
@@ -1035,7 +1077,8 @@ int main(int argc, const char **argv) {
                                 break; // OFFARENA
                             }
 
-                            // Update sim (use the path your engine expects)
+                            // Update sim (use the path your engine
+                            // expects)
                             if (object_state == OFFARENA) {
                                 mj_object_type_update(
                                     &robot_rig->balls[n],
@@ -1099,7 +1142,8 @@ int main(int argc, const char **argv) {
                                 static_cast<ObjectState>(object_state);
 
                             if (object_state == ONARENA) {
-                                // set a default spawn/placement when turning on
+                                // set a default spawn/placement when
+                                // turning on
                                 interactive_trial.give_balls[n].xyz = {
                                     512.0f, 0.0f, 180.0f};
                                 // Update ball + dependencies
@@ -1114,8 +1158,9 @@ int main(int argc, const char **argv) {
                                     &robot_rig->give_balls[n],
                                     &interactive_trial.give_balls[n], &mj_c);
                                 // (Optional) If your pipeline expects
-                                // mj_ball_update always, you can call it here
-                                // instead of mj_object_type_update.
+                                // mj_ball_update always, you can call
+                                // it here instead of
+                                // mj_object_type_update.
                             }
 
                             ImGui::CloseCurrentPopup();
@@ -1225,7 +1270,8 @@ int main(int argc, const char **argv) {
                     }
 
                     // if (ImGui::Button("Update Drop Height")) {
-                    //     exp_curr[selected_trial].balls[ramp_selected].xyz.z =
+                    //     exp_curr[selected_trial].balls[ramp_selected].xyz.z
+                    //     =
                     //     interactive_trial.balls[ramp_selected].xyz.z;
                     // }
 
@@ -1357,7 +1403,8 @@ int main(int argc, const char **argv) {
             }
 
             // if (ImGui::Button("Get ramp pose")) {
-            //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1, 7);
+            //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1,
+            //     7);
             // }
 
             // if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start
@@ -1482,6 +1529,18 @@ int main(int argc, const char **argv) {
             ImGui::End();
         }
 
+        if (orange_connection != nullptr) {
+            if (calib_state == CalibPoseReached) {
+                send_reply_for_last_cmd(builder, orange_connection,
+                                        &g_last_command);
+                calib_state = CalibWaitNext;
+            } else if (calib_state == CalibDone) {
+                send_reply_for_last_cmd(builder, orange_connection,
+                                        &g_last_command);
+                calib_state = CalibIdle;
+            }
+        }
+
         // if (orange_connection != nullptr) {
         //     if (calib_state == CalibPoseReached) {
         //         indigo_send_message(
@@ -1489,7 +1548,8 @@ int main(int argc, const char **argv) {
         //             FetchGame::SignalType_CalibrationPoseReached);
         //         calib_state = CalibWaitNext;
         //     } else if (calib_state == CalibDone) {
-        //         indigo_send_message(&client, &builder, orange_connection,
+        //         indigo_send_message(&client, &builder,
+        //         orange_connection,
         //                             FetchGame::SignalType_CalibrationDone);
         //         calib_state = CalibIdle;
         //     }
@@ -1763,8 +1823,8 @@ int main(int argc, const char **argv) {
         }
 
         // if (robot_rig->robots[0].control_state.activate) {
-        //     if (joystick_state->evt_queued && joystick_state->btn_id ==
-        //     JS_BTN_LB)
+        //     if (joystick_state->evt_queued && joystick_state->btn_id
+        //     == JS_BTN_LB)
         //     {
         //         ThreadMessage action;
         //         action = {CloseGripper, NULL};
@@ -1776,8 +1836,8 @@ int main(int argc, const char **argv) {
         // }
 
         // if (robot_rig->robots[2].control_state.activate) {
-        //     if (joystick_state->evt_queued && joystick_state->btn_id ==
-        //     JS_BTN_Y)
+        //     if (joystick_state->evt_queued && joystick_state->btn_id
+        //     == JS_BTN_Y)
         //     {
         //         ThreadMessage action;
         //         action = {CloseGripper, NULL};
@@ -1970,7 +2030,8 @@ int main(int argc, const char **argv) {
                 // if (ImGui::Button("Place obstacle at"))
                 // {
                 //     ThreadMessage action;
-                //     action = {PlaceObjectAt, &robot_rig->obstacles[i]};
+                //     action = {PlaceObjectAt,
+                //     &robot_rig->obstacles[i]};
                 //     robot_rig->robots[i].queue->push(action);
                 // }
 

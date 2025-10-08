@@ -28,8 +28,8 @@ bool enet_initialize(EnetContext *enet_context, uint16_t external_port_number,
                    // the host.
         1,         // the maximum number of channels allowed; if 0, then this is
                    // equivalent to ENET_PROTOCOL_MAXIMUM_CHANNEL_COUNT
-        0,  // downstream bandwidth of the host in bytes/second; if 0, ENet will
-            // assume unlimited bandwidth.
+        0, // downstream bandwidth of the host in bytes/second; if 0, ENet will
+           // assume unlimited bandwidth.
         0); // upstream bandwidth of the host in bytes/second; if 0, ENet will
             // assume unlimited bandwidth.
 
@@ -104,9 +104,8 @@ void service_network(EnetContext *enet_context, float dt,
     }
 }
 
-static void send_bringup_message(EnetContext *enet_context,
-                                 flatbuffers::FlatBufferBuilder &builder,
-                                 ENetPeer *server_connection) {
+void send_bringup_message(flatbuffers::FlatBufferBuilder &builder,
+                          ENetPeer *server_connection) {
 
     using namespace camnet::v1;
     auto sid = builder.CreateString("indigo");
@@ -128,5 +127,71 @@ static void send_bringup_message(EnetContext *enet_context,
     ENetPacket *enet_packet =
         enet_packet_create(builder.GetBufferPointer(), builder.GetSize(), 0);
     enet_peer_send(server_connection, 0, enet_packet);
+}
+
+void send_phase_reply(flatbuffers::FlatBufferBuilder &builder,
+                      ENetPeer *server_connection,
+                      const camnet::v1::Server *cmd, bool ok = true,
+                      int code = 0, const char *detail = "ok") {
+    using namespace camnet::v1;
+    auto sid = builder.CreateString("indigo");
+    auto det = builder.CreateString(detail ? detail : "");
+
+    auto rep = CreateReplyInfo(builder, ok, code, det,
+                               /*bringup*/ 0, sid);
+
+    // Preserve job/epoch/seq from command (if present)
+    flatbuffers::Offset<flatbuffers::String> jid =
+        cmd->job_id() ? builder.CreateString(cmd->job_id()->str())
+                      : flatbuffers::Offset<flatbuffers::String>{};
+
+    auto srv = CreateServer(builder, Kind_KindReply, cmd->control(), jid,
+                            cmd->epoch(), cmd->seq(), CommandBody_NONE, 0, rep);
+    builder.Finish(srv);
+
+    ENetPacket *enet_packet =
+        enet_packet_create(builder.GetBufferPointer(), builder.GetSize(), 0);
+    enet_peer_send(server_connection, 0, enet_packet);
+}
+
+struct CamCmd {
+    camnet::v1::ServerControl ctrl;
+    std::string job_id;
+    uint32_t epoch;
+    uint32_t seq;
+};
+
+void send_reply_for_last_cmd(flatbuffers::FlatBufferBuilder &builder,
+                             ENetPeer *server_connection, CamCmd *g_last_cmd,
+                             bool ok = true, int code = 0,
+                             const char *detail = "ok") {
+    using namespace camnet::v1;
+    auto jid = builder.CreateString(g_last_cmd->job_id);
+    auto sid = builder.CreateString("indigo");
+    auto det = builder.CreateString(detail ? detail : "");
+
+    auto rep = CreateReplyInfo(builder, ok, code, det,
+                               /*bringup*/ 0, sid);
+
+    auto srv = CreateServer(builder, Kind_KindReply, g_last_cmd->ctrl, jid,
+                            g_last_cmd->epoch, g_last_cmd->seq,
+                            CommandBody_NONE, 0, rep);
+    builder.Finish(srv);
+
+    ENetPacket *enet_packet =
+        enet_packet_create(builder.GetBufferPointer(), builder.GetSize(), 0);
+    enet_peer_send(server_connection, 0, enet_packet);
+}
+
+bool parse_server(const std::vector<uint8_t> &bytes,
+                  const camnet::v1::Server *&out) {
+    out = nullptr;
+    if (bytes.empty())
+        return false;
+    flatbuffers::Verifier v(bytes.data(), bytes.size());
+    if (!camnet::v1::VerifyServerBuffer(v))
+        return false;
+    out = camnet::v1::GetServer(bytes.data());
+    return out != nullptr;
 }
 #endif
