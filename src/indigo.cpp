@@ -264,6 +264,13 @@ int main(int argc, const char **argv) {
                         break;
                     }
 
+                    case camnet::v1::ServerControl_GRIMLOCKBOARD: {
+                        ThreadMessage action;
+                        action = {CameraCalibration, NULL};
+                        robot_rig->robots[2].queue->push(action);
+                        break;
+                    }
+
                     default:
                         break;
                     }
@@ -1540,11 +1547,11 @@ int main(int argc, const char **argv) {
         if (orange_connection != nullptr) {
             if (calib_state == CalibPoseReached) {
                 send_reply_for_last_cmd(builder, orange_connection,
-                                        &g_last_command);
+                                        &g_last_command, true, 0, "ok");
                 calib_state = CalibWaitNext;
             } else if (calib_state == CalibDone) {
                 send_reply_for_last_cmd(builder, orange_connection,
-                                        &g_last_command);
+                                        &g_last_command, true, 0, "done");
                 calib_state = CalibIdle;
             }
         }
