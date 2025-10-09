@@ -259,7 +259,8 @@ int main(int argc, const char **argv) {
                     }
 
                     case camnet::v1::ServerControl_NEXTPOSE: {
-
+                        std::cout << "next pose" << std::endl;
+                        calib_state = CalibNextPose;
                         break;
                     }
 
