@@ -247,6 +247,7 @@ int main(int argc, const char **argv) {
                     case camnet::v1::ServerControl_STARTSTREAMING:
                     case camnet::v1::ServerControl_STOPRECORDING:
                     case camnet::v1::ServerControl_STARTTHREAD:
+                    case camnet::v1::ServerControl_TAKEPICTURE:
                         send_phase_reply(builder, orange_connection, cmd);
                         break;
 
@@ -256,6 +257,12 @@ int main(int argc, const char **argv) {
                         robot_rig->robots[0].queue->push(action);
                         break;
                     }
+
+                    case camnet::v1::ServerControl_NEXTPOSE: {
+
+                        break;
+                    }
+
                     default:
                         break;
                     }
