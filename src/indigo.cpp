@@ -222,7 +222,7 @@ int main(int argc, const char **argv) {
 
                 // Server has sent us a new packet
                 case ENET_EVENT_TYPE_RECEIVE: {
-                    std::cout << " A packet of was received" << std::endl;
+                    // std::cout << " A packet was received" << std::endl;
 
                     std::vector<uint8_t> data_bytes;
                     data_bytes.assign(evnt.packet->data,
@@ -268,6 +268,15 @@ int main(int argc, const char **argv) {
                         ThreadMessage action;
                         action = {CameraCalibration, NULL};
                         robot_rig->robots[2].queue->push(action);
+                        break;
+                    }
+
+                    case camnet::v1::ServerControl_TRIALTRIGGER: {
+                        // std::cout << "trigger ball drop" << std::endl;
+                        if (curriculum->session_state == SessionRunning &&
+                            curriculum->state == TR_WAIT_BALL_TRIGGER) {
+                            curriculum->state = TR_BALL_DROP;
+                        }
                         break;
                     }
 
