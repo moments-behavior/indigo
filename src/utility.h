@@ -21,49 +21,61 @@ template <typename T> T clamp(T v, T lo, T hi) {
 // Thread-safe queue
 template <typename T> class TSQueue {
   private:
-    // Underlying queue
     std::vector<T> m_queue;
-
-    // mutex for thread synchronization
-    std::mutex m_mutex;
-
-    // Condition variable for signaling
+    mutable std::mutex m_mutex; // mutable allows const functions to lock
     std::condition_variable m_cond;
 
   public:
-    // Pushes an element to the queue
+    // Push an element
     void push(T item) {
-
-        // Acquire lock
-        std::unique_lock<std::mutex> lock(m_mutex);
-
-        // Add item
-        m_queue.push_back(item);
-
-        // Notify one thread that
-        // is waiting
+        {
+            std::unique_lock<std::mutex> lock(m_mutex);
+            m_queue.push_back(std::move(item));
+        }
         m_cond.notify_one();
     }
 
-    // Pops an element off the queue
+    // Blocking pop
     T pop() {
-
-        // acquire lock
         std::unique_lock<std::mutex> lock(m_mutex);
-
-        // wait until queue is not empty
         m_cond.wait(lock, [this]() { return !m_queue.empty(); });
 
-        // retrieve item
-        T item = m_queue.front();
+        T item = std::move(m_queue.front());
         m_queue.erase(m_queue.begin());
-        // return item
         return item;
     }
-    T size() { return m_queue.size(); }
-    bool empty() { return m_queue.empty(); }
-    T front() { return m_queue.front(); }
-    T at(int idx) { return m_queue[idx]; }
+
+    // Non-blocking pop
+    bool try_pop(T &out) {
+        std::unique_lock<std::mutex> lock(m_mutex);
+        if (m_queue.empty())
+            return false;
+
+        out = std::move(m_queue.front());
+        m_queue.erase(m_queue.begin());
+        return true;
+    }
+
+    // Utility accessors
+    size_t size() const {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        return m_queue.size();
+    }
+
+    bool empty() const {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        return m_queue.empty();
+    }
+
+    T front() const {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        return m_queue.front();
+    }
+
+    T at(size_t idx) const {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        return m_queue.at(idx);
+    }
 };
 
 inline float tick() {

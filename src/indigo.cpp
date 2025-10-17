@@ -4,6 +4,7 @@
 #include "IconsForkAwesome.h"
 #include "ctrl_generated.h"
 #include "curr_utils.h"
+#include "enet_thread.h"
 #include "global.h"
 #include "gx_helper.h"
 #include "imgui.h"
@@ -25,7 +26,6 @@
 #include <enet/enet.h>
 #include <stdio.h>
 #include <string.h>
-
 struct DragTeleport {
     bool dragging = false;
     int body = -1;
@@ -168,7 +168,7 @@ int main(int argc, const char **argv) {
     bool robot_offline = false;
     bool merge_load = false;
 
-    flatbuffers::FlatBufferBuilder builder(1024);
+    flatbuffers::FlatBufferBuilder builder(256);
     Trial interactive_trial;
 
     int selected_trial = -1;
@@ -192,142 +192,17 @@ int main(int argc, const char **argv) {
 
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
-    f32 last_time = tick();
-    f32 current_time = tick();
     my_logger->info("init");
 
     bool curr_old_format = false;
     CamCmd g_last_command;
+    bool quit_enet = false;
+
+    std::thread enet_thread = std::thread(
+        &create_enet_thread, &client, std::ref(orange_connection),
+        &shelter_context, &g_last_command, robot_rig, curriculum, &quit_enet);
 
     while (!glfwWindowShouldClose(window->render_target)) {
-        // networking
-        current_time = tick();
-        // Handle All Incoming Packets and Send any enqued packets, does this
-        // need to be on another thread?
-        service_network(
-            &client, current_time - last_time, [&](const ENetEvent &evnt) {
-                switch (evnt.type) {
-                // New connection request or an existing peer accepted our
-                // connection request
-                case ENET_EVENT_TYPE_CONNECT: {
-                    if (evnt.peer == orange_connection) {
-                        printf("Network: Successfully connected to Orange! \n");
-                        send_bringup_message(builder, orange_connection);
-                    }
-                    if (evnt.peer == shelter_context.peer) {
-                        printf("Network: Successfully connected to "
-                               "SimpleShelter! \n");
-                    }
-                } break;
-
-                // Server has sent us a new packet
-                case ENET_EVENT_TYPE_RECEIVE: {
-                    // std::cout << " A packet was received" << std::endl;
-
-                    std::vector<uint8_t> data_bytes;
-                    data_bytes.assign(evnt.packet->data,
-                                      evnt.packet->data +
-                                          evnt.packet->dataLength);
-
-                    const camnet::v1::Server *cmd = nullptr;
-                    if (!parse_server(data_bytes, cmd))
-                        break;
-                    if (!cmd || cmd->kind() != camnet::v1::Kind_KindCommand)
-                        break;
-                    auto ctrl = cmd->control();
-
-                    g_last_command.ctrl = ctrl;
-                    g_last_command.job_id = cmd->job_id()->str();
-                    g_last_command.epoch = cmd->epoch();
-                    g_last_command.seq = cmd->seq();
-
-                    switch (ctrl) {
-                    case camnet::v1::ServerControl_OPENCAMERA:
-                    case camnet::v1::ServerControl_STARTRECORDING:
-                    case camnet::v1::ServerControl_STARTSTREAMING:
-                    case camnet::v1::ServerControl_STOPRECORDING:
-                    case camnet::v1::ServerControl_STARTTHREAD:
-                    case camnet::v1::ServerControl_TAKEPICTURE:
-                        send_phase_reply(builder, orange_connection, cmd);
-                        break;
-
-                    case camnet::v1::ServerControl_BUMBLEBEEBOARD: {
-                        ThreadMessage action;
-                        action = {CameraCalibration, NULL};
-                        robot_rig->robots[0].queue->push(action);
-                        break;
-                    }
-
-                    case camnet::v1::ServerControl_NEXTPOSE: {
-                        std::cout << "next pose" << std::endl;
-                        calib_state = CalibNextPose;
-                        break;
-                    }
-
-                    case camnet::v1::ServerControl_GRIMLOCKBOARD: {
-                        ThreadMessage action;
-                        action = {CameraCalibration, NULL};
-                        robot_rig->robots[2].queue->push(action);
-                        break;
-                    }
-
-                    case camnet::v1::ServerControl_TRIALTRIGGER: {
-                        // std::cout << "trigger ball drop" << std::endl;
-                        if (curriculum->session_state == SessionRunning &&
-                            curriculum->state == TR_WAIT_BALL_TRIGGER) {
-                            curriculum->state = TR_BALL_DROP;
-                        }
-                        break;
-                    }
-
-                    default:
-                        break;
-                    }
-
-                    // uint8_t *buffer_pointer = evnt.packet->data;
-                    // auto server_control =
-                    // FetchGame::GetServer(buffer_pointer); if
-                    // (server_control->signal_type() ==
-                    //     FetchGame::SignalType_INDIGO_TRIAL_TRIGGER) {
-                    //     std::cout << "trigger ball drop" << std::endl;
-                    //     if (curriculum->session_state == SessionRunning) {
-                    //         if (curriculum->state == TR_WAIT_BALL_TRIGGER) {
-                    //             curriculum->state = TR_BALL_DROP;
-                    //         }
-                    //     }
-                    // } else if (server_control->signal_type() ==
-                    //            FetchGame::SignalType_CalibrationNextPose) {
-                    //     std::cout << "calib next pose" << std::endl;
-                    //     calib_state = CalibNextPose;
-                    // }
-                    //
-                    //
-                    //
-                    // auto enet_scene = FetchGame::GetScene(buffer_pointer);
-                    // auto enet_ramp = enet_scene->ramp();
-                    // ramp_object.pos.x  = enet_ramp->position()->x();
-                    // ramp_object.pos.y  = enet_ramp->position()->y();
-                    // ramp_object.pos.z  = enet_ramp->position()->z();
-                    // ramp_object.orien = enet_ramp->orientation();
-                    // f32 ramp_angle_degree = degrees(ramp_object.orien);
-                    // std::cout << "Ramp: " << ramp_object.pos.x << ", "  <<
-                    // ramp_object.pos.y << ", " << ramp_object.pos.z << "," <<
-                    // "at angle (degrees):" << ramp_angle_degree << std::endl;
-                    enet_packet_destroy(evnt.packet);
-                } break;
-
-                // Server has disconnected
-                case ENET_EVENT_TYPE_DISCONNECT: {
-                    if (evnt.peer == orange_connection) {
-                        printf("Network: Orange has disconnected!\n");
-                    } else if (evnt.peer == shelter_context.peer) {
-                        printf("Network: SimpleShelter has "
-                               "disconnected!\n");
-                    }
-                } break;
-                }
-            });
-
         step_mujoco(&mj_c);
         create_new_frame();
         {
@@ -977,8 +852,9 @@ int main(int argc, const char **argv) {
                                     &robot_rig->balls[n],
                                     &interactive_trial.ramps[n],
                                     &interactive_trial
-                                         .containers[n], // <-- bugfix: use n,
-                                                         // not ball_selected
+                                         .containers[n], // <-- bugfix: use
+                                                         // n, not
+                                                         // ball_selected
                                     &interactive_trial.balls[n], &mj_c);
                             }
 
@@ -2101,6 +1977,9 @@ int main(int argc, const char **argv) {
             robot_rig->robots[i].thread->join();
         }
     }
+
+    quit_enet = true;
+    enet_thread.join();
 
     enet_release(&client);
     deinitialize_mujoco(&mj_c);

@@ -28,8 +28,8 @@ bool enet_initialize(EnetContext *enet_context, uint16_t external_port_number,
                    // the host.
         1,         // the maximum number of channels allowed; if 0, then this is
                    // equivalent to ENET_PROTOCOL_MAXIMUM_CHANNEL_COUNT
-        0, // downstream bandwidth of the host in bytes/second; if 0, ENet will
-           // assume unlimited bandwidth.
+        0,  // downstream bandwidth of the host in bytes/second; if 0, ENet will
+            // assume unlimited bandwidth.
         0); // upstream bandwidth of the host in bytes/second; if 0, ENet will
             // assume unlimited bandwidth.
 
