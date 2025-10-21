@@ -37,6 +37,7 @@ struct RigidObject {
     int mju_id;
     int mju_id_qv;
     float initial_pose[7];       // initial mujoco pose
+    float active_pose[7];        // mujoco pose for active object
     double initial_robot_tcp[6]; // actionalble initial tcp
     int gripper_grab_width;
     RobotTCP robot_tcp;          // future tcp in robot reference system

@@ -48,7 +48,7 @@ void set_mujoco_scene(mj_context *mj_c) {
 }
 
 void set_mujoco_camera(mj_context *mj_c) {
-    mj_c->cam.distance = 5;
+    mj_c->cam.distance = 7;
     mj_c->cam.lookat[0] = 0;
     mj_c->cam.lookat[0] = 0;
     mj_c->cam.lookat[0] = 0;

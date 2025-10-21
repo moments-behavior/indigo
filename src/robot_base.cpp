@@ -1,4 +1,5 @@
 #include "robot_base.h"
+#include "global.h"
 
 void prepare_application_folders(std::string indigo_root_dir_str) {
     std::filesystem::path indigo_root_dir(indigo_root_dir_str);
@@ -512,6 +513,14 @@ void initialize_default_scene_objects(RobotRig *robot_rig, mj_context *mj_c) {
                              long_obstacle);
     initialize_mujoco_object(&robot_rig->long_obstacles[2], mj_c, 2,
                              long_obstacle);
+
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 6; j++) {
+            robot_rig->long_obstacles[i].initial_robot_tcp[j] =
+                long_obstacle_floor_tcp[i][j];
+        }
+        robot_rig->long_obstacles[i].gripper_grab_width = 100;
+    }
 }
 
 bool object_moved(ObjectVariables *current_state_v,

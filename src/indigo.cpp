@@ -623,6 +623,8 @@ int main(int argc, const char **argv) {
                                                true);
                     mj_objects_to_initial_pose(&robot_rig->give_balls[i], &mj_c,
                                                true);
+                    mj_objects_to_initial_pose(&robot_rig->long_obstacles[i],
+                                               &mj_c, false);
                 }
             }
 

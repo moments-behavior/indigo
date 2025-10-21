@@ -454,33 +454,66 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
     }
 
     if (ImGui::TreeNode("Rig Objects")) {
-        {
-            const char *items[] = {"Ramp0",     "Ramp1",     "Ramp2",
-                                   "Obstacle0", "Obstacle1", "Obstacle2"};
-            static int item_current = 0;
-            ImGui::Combo("Objects", &item_current, items, IM_ARRAYSIZE(items));
+        // --- Object picker ---
+        static int type_current = 0;  // 0=Ramp, 1=Container, 2=LongObstacle
+        static int index_current = 0; // 0..2
+        const char *type_labels[] = {"Ramp", "Container", "Long Obstacle"};
+        ImGui::PushItemWidth(120);
+        ImGui::Combo("Type", &type_current, type_labels,
+                     IM_ARRAYSIZE(type_labels));
+        ImGui::PopItemWidth();
 
-            int obj_idx;
-            RigidObject *selected_obj;
-            if (item_current < 3) {
-                obj_idx = item_current;
-                selected_obj = &robot_rig->ramps[obj_idx];
-            } else {
-                obj_idx = item_current - 3;
-                selected_obj = &robot_rig->containers[obj_idx];
-            }
+        ImGui::SameLine();
+        const char *items[] = {"0", "1", "2"};
+        ImGui::PushItemWidth(120);
+        ImGui::Combo("Index", &index_current, items, IM_ARRAYSIZE(items));
+        ImGui::PopItemWidth();
 
-            std::stringstream ss_qpos;
-            for (int j = 0; j < 7; j++) {
-                if (j != 0) {
-                    ss_qpos << ",";
-                }
-                ss_qpos << std::fixed << std::setprecision(3)
-                        << mj_c.d->qpos[selected_obj->mju_id + j];
+        // Resolve selected object
+        RigidObject *selected_obj = nullptr;
+        if (type_current == 0)
+            selected_obj = &robot_rig->ramps[index_current];
+        else if (type_current == 1)
+            selected_obj = &robot_rig->containers[index_current];
+        else
+            selected_obj = &robot_rig->long_obstacles[index_current];
+
+        // Helper: clamp tiny values and clear negative zero
+        auto pretty0 = [](float v, float eps = 1e-4f) {
+            if (fabsf(v) < eps)
+                return 0.0f; // becomes +0.0f
+            return v;
+        };
+
+        if (selected_obj && selected_obj->mju_id >= 0) {
+            // qpos = [x y z qw qx qy qz]
+            const mjtNum *q = &mj_c.d->qpos[selected_obj->mju_id];
+            float px = pretty0((float)q[0]);
+            float py = pretty0((float)q[1]);
+            float pz = pretty0((float)q[2]);
+            float qw = pretty0((float)q[3]);
+            float qx = pretty0((float)q[4]);
+            float qy = pretty0((float)q[5]);
+            float qz = pretty0((float)q[6]);
+
+            // One compact line: "x,y,z | qw,qx,qy,qz"
+            char pose_buf[192];
+            snprintf(pose_buf, sizeof(pose_buf),
+                     "%.3f, %.3f, %.3f %.4f, %.4f, %.4f, %.4f", px, py, pz, qw,
+                     qx, qy, qz);
+
+            ImGui::TextUnformatted("Pose (x,y,z qw,qx,qy,qz)");
+            ImGui::SameLine();
+            ImGui::InputText("##pose", pose_buf, sizeof(pose_buf),
+                             ImGuiInputTextFlags_ReadOnly);
+            ImGui::SameLine();
+            if (ImGui::SmallButton("Copy")) {
+                ImGui::SetClipboardText(pose_buf);
             }
-            std::string s_qpos = ss_qpos.str();
-            ImGui::Text("%s", s_qpos.c_str());
+        } else {
+            ImGui::TextDisabled("No valid object or invalid mju_id");
         }
+
         ImGui::TreePop();
     }
 
