@@ -453,6 +453,8 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
         }
     }
 
+    ImGui::Separator();
+
     if (ImGui::TreeNode("Rig Objects")) {
         // --- Object picker ---
         static int type_current = 0;  // 0=Ramp, 1=Container, 2=LongObstacle
@@ -502,7 +504,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                      "%.3f, %.3f, %.3f %.4f, %.4f, %.4f, %.4f", px, py, pz, qw,
                      qx, qy, qz);
 
-            ImGui::TextUnformatted("Pose (x,y,z qw,qx,qy,qz)");
+            ImGui::TextUnformatted("Pose (x,y,z,qw,qx,qy,qz)");
             ImGui::SameLine();
             ImGui::InputText("##pose", pose_buf, sizeof(pose_buf),
                              ImGuiInputTextFlags_ReadOnly);

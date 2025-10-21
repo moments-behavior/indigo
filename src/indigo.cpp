@@ -25,6 +25,7 @@
 #include <ImGuiFileDialog.h>
 #include <chrono>
 #include <enet/enet.h>
+#include <misc/cpp/imgui_stdlib.h> // for InputText(std::string&)
 #include <stdio.h>
 #include <string.h>
 
@@ -129,8 +130,6 @@ int main(int argc, const char **argv) {
         printf("Network innitialize failed.");
     }
 
-    std::string curr_name;
-
     ENetPeer *orange_connection = nullptr;
     EnetContext client;
     if (enet_initialize(&client, 0, 2)) {
@@ -175,10 +174,6 @@ int main(int argc, const char **argv) {
 
     int selected_trial = -1;
     std::string trial_name;
-
-    char *prefix_buf = (char *)malloc(64);
-    strcpy(prefix_buf, "");
-    char *temp_string = (char *)malloc(64);
 
     mj_context mj_c;
     initialize_mujoco_data(&mj_c,
@@ -782,25 +777,38 @@ int main(int argc, const char **argv) {
                 }
             }
 
-            static std::string curr_name;
-            if (ImGui::InputText("##Curr Name", prefix_buf, 64)) {
-                curr_name = prefix_buf;
+            if (ImGui::Button("Save")) {
+                // Build the suggested filename, same as your old logic
+                std::string suggestedName;
+                if (curriculum->name.empty()) {
+                    char temp_string[64] = {0};
+                    current_date_time(temp_string);
+                    suggestedName = std::string(temp_string) + ".bin";
+                } else {
+                    suggestedName = curriculum->name + ".bin";
+                }
+
+                // Configure the dialog
+                IGFD::FileDialogConfig config;
+                config.path =
+                    indigo_root_dir_str + "/curriculum"; // starting folder
+                config.fileName = suggestedName;         // prefill name
+                config.countSelectionMax = 1;
+                config.flags =
+                    ImGuiFileDialogFlags_ConfirmOverwrite; // warn on
+                                                           // overwrite
+
+                // Filter examples:
+                //  - simple: "*.bin"
+                //  - collections (depending on your ImGuiFileDialog
+                //  version):
+                //    "Binary file{.bin},All files{.*}"
+                ImGuiFileDialog::Instance()->OpenDialog(
+                    "SaveCurriculumDlg", "Save Curriculum",
+                    "Binary file{.bin},All files{.*}", config);
             }
 
             ImGui::SameLine();
-            if (ImGui::Button("Save")) {
-                std::string filename;
-                if (curr_name.empty()) {
-                    current_date_time(temp_string);
-                    filename = indigo_root_dir_str + "/curriculum/" +
-                               std::string(temp_string) + ".bin";
-                } else {
-                    filename = indigo_root_dir_str + "/curriculum/" +
-                               curr_name + ".bin";
-                }
-                save_curriculum(curriculum, filename);
-            }
-
             if (ImGui::Button("Load")) {
                 IGFD::FileDialogConfig config;
                 config.countSelectionMax = 1;
@@ -820,7 +828,7 @@ int main(int argc, const char **argv) {
             if (ImGuiFileDialog::Instance()->IsOk()) {
                 auto selected_file =
                     ImGuiFileDialog::Instance()->GetSelection();
-                curr_name = selected_file.begin()->second;
+                std::string curr_name = selected_file.begin()->second;
                 if (curr_old_format) {
                     load_curriculum_v0(curriculum, curr_name, merge_load);
                 } else {
@@ -828,6 +836,33 @@ int main(int argc, const char **argv) {
                 }
             }
             // close
+            ImGuiFileDialog::Instance()->Close();
+        }
+
+        // Draw the dialog each frame
+        if (ImGuiFileDialog::Instance()->Display("SaveCurriculumDlg")) {
+            if (ImGuiFileDialog::Instance()->IsOk()) {
+                // Full path the user chose (may contain or omit extension)
+                std::string outPath =
+                    ImGuiFileDialog::Instance()->GetFilePathName();
+
+                // Append .bin if missing
+                auto has_bin_ext = [](const std::string &s) {
+                    auto pos = s.find_last_of('.');
+                    if (pos == std::string::npos)
+                        return false;
+                    std::string ext = s.substr(pos);
+                    for (auto &c : ext)
+                        c = (char)tolower(c);
+                    return (ext == ".bin");
+                };
+                if (!has_bin_ext(outPath)) {
+                    outPath += ".bin";
+                }
+
+                // Save using your existing function
+                save_curriculum(curriculum, outPath);
+            }
             ImGuiFileDialog::Instance()->Close();
         }
 
