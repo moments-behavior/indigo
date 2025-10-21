@@ -1,0 +1,488 @@
+#include "parameters.h"
+#include "imgui.h"
+
+void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
+                         mj_context &mj_c, Curriculum *curriculum,
+                         int &selected_trial, std::string &trial_name) {
+    ImGui::Begin("Parameters");
+
+    // === Robot selector ===
+    static int robot_selected = 0; // 0..2
+    const char *robot_labels[] = {"Robot 0", "Robot 1", "Robot 2"};
+    ImGui::Combo("Robot", &robot_selected, robot_labels,
+                 IM_ARRAYSIZE(robot_labels));
+    const int idx = std::clamp(robot_selected, 0, 2);
+
+    Trial *trial = &interactive_trial;
+
+    ImGui::Checkbox("close_loop", &trial->is_close_loop);
+
+    // --- Helpers for dropdowns ---
+    auto DrawStateCombo2 = [](const char *label, int &state) -> bool {
+        const char *opts[] = {"OFFARENA", "ONARENA"};
+        int cur = (state == ONARENA) ? 1 : 0;
+        if (ImGui::Combo(label, &cur, opts, IM_ARRAYSIZE(opts))) {
+            state = (cur == 1) ? ONARENA : OFFARENA;
+            return true;
+        }
+        return false;
+    };
+
+    auto DrawStateComboBall = [](const char *label, int &state) -> bool {
+        const char *opts[] = {"OFFARENA", "ONRAMP", "ONCONTAINER", "ONARENA"};
+        int cur = 0;
+        switch (state) {
+        case ONRAMP:
+            cur = 1;
+            break;
+        case ONCONTAINER:
+            cur = 2;
+            break;
+        case ONARENA:
+            cur = 3;
+            break;
+        default:
+            cur = 0;
+            break;
+        }
+        if (ImGui::Combo(label, &cur, opts, IM_ARRAYSIZE(opts))) {
+            state = (cur == 1)   ? ONRAMP
+                    : (cur == 2) ? ONCONTAINER
+                    : (cur == 3) ? ONARENA
+                                 : OFFARENA;
+            return true;
+        }
+        return false;
+    };
+
+    // --- Table layout ---
+    if (ImGui::BeginTable(
+            "ObjectsTable", 2,
+            ImGuiTableFlags_Resizable | ImGuiTableFlags_NoSavedSettings |
+                ImGuiTableFlags_Borders | ImGuiTableFlags_SizingStretchProp)) {
+
+        ImGui::TableSetupColumn("Object");
+        ImGui::TableSetupColumn("State");
+        ImGui::TableHeadersRow();
+
+        // Ramp
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::Text("Ramp %d", idx);
+        ImGui::TableSetColumnIndex(1);
+        {
+            int state = trial->ramps[idx].state;
+            if (DrawStateCombo2("##r", state)) {
+                trial->ramps[idx].state = static_cast<ObjectState>(state);
+                if (state == ONARENA)
+                    trial->ramps[idx].xyz = {512.0f, 0.0f, 75.05f};
+                mj_object_type_update(&robot_rig->ramps[idx],
+                                      &trial->ramps[idx], &mj_c);
+
+                if (state == OFFARENA) {
+                    trial->balls[idx].state = OFFARENA;
+                    mj_object_type_update(&robot_rig->balls[idx],
+                                          &trial->balls[idx], &mj_c);
+                } else {
+                    mj_ball_update(&robot_rig->balls[idx], &trial->ramps[idx],
+                                   &trial->containers[idx], &trial->balls[idx],
+                                   &mj_c);
+                }
+            }
+        }
+
+        // Container
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::Text("Container %d", idx);
+        ImGui::TableSetColumnIndex(1);
+        {
+            int state = trial->containers[idx].state;
+            if (DrawStateCombo2("##c", state)) {
+                trial->containers[idx].state = static_cast<ObjectState>(state);
+                if (state == ONARENA)
+                    trial->containers[idx].xyz = {512.0f, 0.0f, 50.0f};
+                mj_object_type_update(&robot_rig->containers[idx],
+                                      &trial->containers[idx], &mj_c);
+            }
+        }
+
+        // Long Obstacle
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::Text("Long Obstacle %d", idx);
+        ImGui::TableSetColumnIndex(1);
+        {
+            int state = trial->long_obstacles[idx].state;
+            if (DrawStateCombo2("##lo", state)) {
+                trial->long_obstacles[idx].state =
+                    static_cast<ObjectState>(state);
+                if (state == ONARENA)
+                    trial->long_obstacles[idx].xyz = {512.0f, 0.0f, 50.0f};
+                mj_object_type_update(&robot_rig->long_obstacles[idx],
+                                      &trial->long_obstacles[idx], &mj_c);
+            }
+        }
+
+        // Ball
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::Text("Ball %d", idx);
+        ImGui::TableSetColumnIndex(1);
+        {
+            int state = trial->balls[idx].state;
+            if (DrawStateComboBall("##b", state)) {
+                trial->balls[idx].state = static_cast<ObjectState>(state);
+                switch (state) {
+                case ONRAMP:
+                case ONCONTAINER:
+                    trial->balls[idx].xyz = {0.0f, 0.0f, 100.0f};
+                    break;
+                case ONARENA:
+                    trial->balls[idx].xyz = {512.0f, 0.0f, 180.0f};
+                    break;
+                default:
+                    break;
+                }
+                if (state == OFFARENA)
+                    mj_object_type_update(&robot_rig->balls[idx],
+                                          &trial->balls[idx], &mj_c);
+                else
+                    mj_ball_update(&robot_rig->balls[idx], &trial->ramps[idx],
+                                   &trial->containers[idx], &trial->balls[idx],
+                                   &mj_c);
+            }
+        }
+
+        // Give Ball
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::Text("Give Ball %d", idx);
+        ImGui::TableSetColumnIndex(1);
+        {
+            int state = trial->give_balls[idx].state;
+            if (DrawStateCombo2("##gb", state)) {
+                trial->give_balls[idx].state = static_cast<ObjectState>(state);
+                if (state == ONARENA) {
+                    trial->give_balls[idx].xyz = {512.0f, 0.0f, 180.0f};
+                    mj_ball_update(&robot_rig->give_balls[idx],
+                                   &trial->ramps[idx], &trial->containers[idx],
+                                   &trial->give_balls[idx], &mj_c);
+                } else {
+                    mj_object_type_update(&robot_rig->give_balls[idx],
+                                          &trial->give_balls[idx], &mj_c);
+                }
+            }
+        }
+
+        ImGui::EndTable();
+    }
+
+    // ---- Sliders for ALL active objects (indices 0..2) ----
+    if (ImGui::CollapsingHeader("Active Objects",
+                                ImGuiTreeNodeFlags_DefaultOpen)) {
+
+        for (int n = 0; n < 3; ++n) {
+            // --- Ramp n ---
+            if (interactive_trial.ramps[n].state == ONARENA) {
+                ImGui::PushID(100 + n);
+                ImGui::Text("Ramp %d", n);
+
+                if (ImGui::SliderFloat("Ramp X",
+                                       &interactive_trial.ramps[n].xyz.x, -700,
+                                       700) ||
+                    ImGui::SliderFloat("Ramp Y",
+                                       &interactive_trial.ramps[n].xyz.y, -700,
+                                       700) ||
+                    ImGui::SliderFloat(
+                        "Ramp Z", &interactive_trial.ramps[n].xyz.z, 0, 100)) {
+                    trial_update_mj_objects(robot_rig, &interactive_trial,
+                                            &mj_c);
+                }
+
+                f32 ramp_angle_deg = degrees(interactive_trial.ramps[n].rz);
+                if (ImGui::SliderFloat("Ramp Angle", &ramp_angle_deg, -180,
+                                       180)) {
+                    interactive_trial.ramps[n].rz = radians(ramp_angle_deg);
+                    trial_update_mj_objects(robot_rig, &interactive_trial,
+                                            &mj_c);
+                }
+                ImGui::PopID();
+            }
+
+            // --- Container n ---
+            if (interactive_trial.containers[n].state == ONARENA) {
+                ImGui::PushID(200 + n);
+                ImGui::Text("Container %d", n);
+
+                if (ImGui::SliderFloat("Container X",
+                                       &interactive_trial.containers[n].xyz.x,
+                                       -700, 700) ||
+                    ImGui::SliderFloat("Container Y",
+                                       &interactive_trial.containers[n].xyz.y,
+                                       -700, 700) ||
+                    ImGui::SliderFloat("Container Z",
+                                       &interactive_trial.containers[n].xyz.z,
+                                       0, 100)) {
+                    trial_update_mj_objects(robot_rig, &interactive_trial,
+                                            &mj_c);
+                }
+
+                f32 obstacle_angle_deg =
+                    degrees(interactive_trial.containers[n].rz);
+                if (ImGui::SliderFloat("Container Angle", &obstacle_angle_deg,
+                                       -180, 180)) {
+                    interactive_trial.containers[n].rz =
+                        radians(obstacle_angle_deg);
+                    trial_update_mj_objects(robot_rig, &interactive_trial,
+                                            &mj_c);
+                }
+                ImGui::PopID();
+            }
+
+            // --- long obstacle n ---
+            if (interactive_trial.long_obstacles[n].state == ONARENA) {
+                ImGui::PushID(500 + n);
+                ImGui::Text("Long Obstacle %d", n);
+
+                if (ImGui::SliderFloat(
+                        "Long Obstacle X",
+                        &interactive_trial.long_obstacles[n].xyz.x, -700,
+                        700) ||
+                    ImGui::SliderFloat(
+                        "Long Obstacle Y",
+                        &interactive_trial.long_obstacles[n].xyz.y, -700,
+                        700) ||
+                    ImGui::SliderFloat(
+                        "Long Obstacle Z",
+                        &interactive_trial.long_obstacles[n].xyz.z, 0, 100)) {
+                    trial_update_mj_objects(robot_rig, &interactive_trial,
+                                            &mj_c);
+                }
+
+                f32 obstacle_angle_deg =
+                    degrees(interactive_trial.long_obstacles[n].rz);
+                if (ImGui::SliderFloat("Long Obstacle Angle",
+                                       &obstacle_angle_deg, -180, 180)) {
+                    interactive_trial.long_obstacles[n].rz =
+                        radians(obstacle_angle_deg);
+                    trial_update_mj_objects(robot_rig, &interactive_trial,
+                                            &mj_c);
+                }
+                ImGui::PopID();
+            }
+
+            // --- Ball n ---
+            if (interactive_trial.balls[n].state != OFFARENA) {
+                ImGui::PushID(300 + n);
+                ImGui::Text("Ball %d", n);
+
+                const int ball_state = interactive_trial.balls[n].state;
+                if (ball_state == ONRAMP) {
+                    if (ImGui::SliderFloat("Ball Drop Height",
+                                           &interactive_trial.balls[n].xyz.z, 0,
+                                           110.05f)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
+                    }
+                } else if (ball_state == ONARENA) {
+                    if (ImGui::SliderFloat("Ball X",
+                                           &interactive_trial.balls[n].xyz.x,
+                                           -700, 700) ||
+                        ImGui::SliderFloat("Ball Y",
+                                           &interactive_trial.balls[n].xyz.y,
+                                           -700, 700) ||
+                        ImGui::SliderFloat("Ball Z",
+                                           &interactive_trial.balls[n].xyz.z, 0,
+                                           200)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
+                    }
+                } else if (ball_state == ONCONTAINER) {
+                    if (ImGui::SliderFloat("Ball Drop Height",
+                                           &interactive_trial.balls[n].xyz.z, 0,
+                                           200)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
+                    }
+                }
+                ImGui::PopID();
+            }
+
+            // --- Give Ball n ---
+            if (interactive_trial.give_balls[n].state == ONARENA) {
+                ImGui::PushID(400 + n);
+                ImGui::Text("GiveBall %d", n);
+
+                if (ImGui::SliderFloat("Ball X",
+                                       &interactive_trial.give_balls[n].xyz.x,
+                                       -700, 700) ||
+                    ImGui::SliderFloat("Ball Y",
+                                       &interactive_trial.give_balls[n].xyz.y,
+                                       -700, 700) ||
+                    ImGui::SliderFloat("Ball Z",
+                                       &interactive_trial.give_balls[n].xyz.z,
+                                       0, 200)) {
+                    trial_update_mj_objects(robot_rig, &interactive_trial,
+                                            &mj_c);
+                }
+                ImGui::PopID();
+            }
+
+            // Optional: a thin visual spacer between indices
+            // ImGui::Dummy(ImVec2(0, 4));
+        }
+    }
+
+    ImGui::Spacing();
+    ImGui::Separator();
+
+    char buf[64];
+    strncpy(buf, trial_name.c_str(), sizeof(buf));
+    buf[sizeof(buf) - 1] = '\0'; // ensure null termination
+
+    if (ImGui::InputText("Trial name", buf, sizeof(buf))) {
+        trial_name = buf;
+        interactive_trial.name = trial_name;
+    }
+
+    if (ImGui::Button("Update Selected Trial")) {
+        curriculum->exp_curr[selected_trial] = interactive_trial;
+    }
+
+    if (ImGui::Button("Create New Trial")) {
+        selected_trial++;
+        int new_trial_idx = curriculum->exp_curr.size();
+        if (interactive_trial.name.empty()) {
+            interactive_trial.name = std::to_string(new_trial_idx);
+        }
+        curriculum->exp_curr.insert(
+            curriculum->exp_curr.begin() + selected_trial, interactive_trial);
+    }
+
+    if (selected_trial != -1) {
+        if (ImGui::Button("Delete Trial")) {
+            curriculum->exp_curr.erase(curriculum->exp_curr.begin() +
+                                       selected_trial);
+            selected_trial--;
+            if (selected_trial == -1) {
+                selected_trial = 0;
+            }
+            interactive_trial = curriculum->exp_curr[selected_trial];
+            trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+        }
+    }
+
+    // if (ImGui::Button("Get ramp pose")) {
+    //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1,
+    //     7);
+    // }
+
+    // if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start
+    // mocap")) {
+    //     ramp_object.mocap = !ramp_object.mocap;
+    // }
+
+    if (ImGui::Button("Mirror Selected Trial")) {
+        Trial *trial_to_mirror = &curriculum->exp_curr[selected_trial];
+        // swap left and right ramp
+        ObjectVariables temp_object;
+        memcpy((void *)&temp_object, (void *)&trial_to_mirror->ramps[0],
+               sizeof(temp_object));
+        memcpy((void *)&trial_to_mirror->ramps[0],
+               (void *)&trial_to_mirror->ramps[2], sizeof(temp_object));
+        memcpy((void *)&trial_to_mirror->ramps[2], (void *)&temp_object,
+               sizeof(temp_object));
+
+        if (trial_to_mirror->ramps[2].state == ONARENA) {
+            trial_to_mirror->ramps[2].xyz.y = -trial_to_mirror->ramps[2].xyz.y;
+            trial_to_mirror->ramps[2].rz = -trial_to_mirror->ramps[2].rz;
+        }
+
+        if (trial_to_mirror->ramps[0].state == ONARENA) {
+            trial_to_mirror->ramps[0].xyz.y = -trial_to_mirror->ramps[0].xyz.y;
+            trial_to_mirror->ramps[0].rz = -trial_to_mirror->ramps[0].rz;
+        }
+
+        // mirror the ball on the ramp
+        memcpy((void *)&temp_object, (void *)&trial_to_mirror->balls[0],
+               sizeof(temp_object));
+        memcpy((void *)&trial_to_mirror->balls[0],
+               (void *)&trial_to_mirror->balls[2], sizeof(temp_object));
+        memcpy((void *)&trial_to_mirror->balls[2], (void *)&temp_object,
+               sizeof(temp_object));
+
+        trial_update_mj_objects(robot_rig, trial_to_mirror, &mj_c);
+    }
+
+    if (ImGui::Button("Mirror All")) {
+        for (int i = 0; i < curriculum->exp_curr.size(); i++) {
+            Trial *trial_to_mirror = &curriculum->exp_curr[i];
+            // swap left and right ramp
+            ObjectVariables temp_object;
+            memcpy((void *)&temp_object, (void *)&trial_to_mirror->ramps[0],
+                   sizeof(temp_object));
+            memcpy((void *)&trial_to_mirror->ramps[0],
+                   (void *)&trial_to_mirror->ramps[2], sizeof(temp_object));
+            memcpy((void *)&trial_to_mirror->ramps[2], (void *)&temp_object,
+                   sizeof(temp_object));
+
+            if (trial_to_mirror->ramps[2].state == ONARENA) {
+                trial_to_mirror->ramps[2].xyz.y =
+                    -trial_to_mirror->ramps[2].xyz.y;
+                trial_to_mirror->ramps[2].rz = -trial_to_mirror->ramps[2].rz;
+            }
+
+            if (trial_to_mirror->ramps[0].state == ONARENA) {
+                trial_to_mirror->ramps[0].xyz.y =
+                    -trial_to_mirror->ramps[0].xyz.y;
+                trial_to_mirror->ramps[0].rz = -trial_to_mirror->ramps[0].rz;
+            }
+
+            // mirror the ball on the ramp
+            memcpy((void *)&temp_object, (void *)&trial_to_mirror->balls[0],
+                   sizeof(temp_object));
+            memcpy((void *)&trial_to_mirror->balls[0],
+                   (void *)&trial_to_mirror->balls[2], sizeof(temp_object));
+            memcpy((void *)&trial_to_mirror->balls[2], (void *)&temp_object,
+                   sizeof(temp_object));
+        }
+        if (selected_trial != -1) {
+            trial_update_mj_objects(
+                robot_rig, &curriculum->exp_curr[selected_trial], &mj_c);
+        }
+    }
+
+    if (ImGui::TreeNode("Rig Objects")) {
+        {
+            const char *items[] = {"Ramp0",     "Ramp1",     "Ramp2",
+                                   "Obstacle0", "Obstacle1", "Obstacle2"};
+            static int item_current = 0;
+            ImGui::Combo("Objects", &item_current, items, IM_ARRAYSIZE(items));
+
+            int obj_idx;
+            RigidObject *selected_obj;
+            if (item_current < 3) {
+                obj_idx = item_current;
+                selected_obj = &robot_rig->ramps[obj_idx];
+            } else {
+                obj_idx = item_current - 3;
+                selected_obj = &robot_rig->containers[obj_idx];
+            }
+
+            std::stringstream ss_qpos;
+            for (int j = 0; j < 7; j++) {
+                if (j != 0) {
+                    ss_qpos << ",";
+                }
+                ss_qpos << std::fixed << std::setprecision(3)
+                        << mj_c.d->qpos[selected_obj->mju_id + j];
+            }
+            std::string s_qpos = ss_qpos.str();
+            ImGui::Text("%s", s_qpos.c_str());
+        }
+        ImGui::TreePop();
+    }
+
+    ImGui::End();
+}

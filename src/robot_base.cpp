@@ -437,6 +437,11 @@ void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial,
     }
 
     for (int i = 0; i < 3; i++) {
+        mj_object_type_update(&robot_rig->long_obstacles[i],
+                              &trial->long_obstacles[i], mj_c);
+    }
+
+    for (int i = 0; i < 3; i++) {
         mj_ball_update(&robot_rig->balls[i], &trial->ramps[i],
                        &trial->containers[i], &trial->balls[i], mj_c);
     }
@@ -452,6 +457,7 @@ void initialize_default_scene_objects(RobotRig *robot_rig, mj_context *mj_c) {
     initialize_mujoco_object(&robot_rig->ramps[0], mj_c, 0, ramp_offset);
     initialize_mujoco_object(&robot_rig->ramps[1], mj_c, 1, ramp_offset);
     initialize_mujoco_object(&robot_rig->ramps[2], mj_c, 2, ramp_offset);
+
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 6; j++) {
             robot_rig->ramps[i].initial_robot_tcp[j] = ramp_floor_tcp[i][j];
@@ -498,6 +504,14 @@ void initialize_default_scene_objects(RobotRig *robot_rig, mj_context *mj_c) {
                               give_ball_qv_offset);
     initialize_mujoco_ball_qv(&robot_rig->give_balls[2], mj_c, 2,
                               give_ball_qv_offset);
+
+    int long_obstacle = ramp_offset + 12 * 7;
+    initialize_mujoco_object(&robot_rig->long_obstacles[0], mj_c, 0,
+                             long_obstacle);
+    initialize_mujoco_object(&robot_rig->long_obstacles[1], mj_c, 1,
+                             long_obstacle);
+    initialize_mujoco_object(&robot_rig->long_obstacles[2], mj_c, 2,
+                             long_obstacle);
 }
 
 bool object_moved(ObjectVariables *current_state_v,
