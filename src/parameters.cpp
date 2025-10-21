@@ -5,6 +5,8 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                          mj_context &mj_c, Curriculum *curriculum,
                          int &selected_trial, std::string &trial_name) {
     ImGui::Begin("Parameters");
+    Trial *trial = &interactive_trial;
+    ImGui::Checkbox("close_loop", &trial->is_close_loop);
 
     // === Robot selector ===
     static int robot_selected = 0; // 0..2
@@ -12,10 +14,6 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
     ImGui::Combo("Robot", &robot_selected, robot_labels,
                  IM_ARRAYSIZE(robot_labels));
     const int idx = std::clamp(robot_selected, 0, 2);
-
-    Trial *trial = &interactive_trial;
-
-    ImGui::Checkbox("close_loop", &trial->is_close_loop);
 
     // --- Helpers for dropdowns ---
     auto DrawStateCombo2 = [](const char *label, int &state) -> bool {
@@ -455,7 +453,9 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
 
     ImGui::Separator();
 
-    if (ImGui::TreeNode("Rig Objects")) {
+    if (ImGui::CollapsingHeader("Rig Objects",
+                                ImGuiTreeNodeFlags_DefaultOpen)) {
+
         // --- Object picker ---
         static int type_current = 0;  // 0=Ramp, 1=Container, 2=LongObstacle
         static int index_current = 0; // 0..2
@@ -515,9 +515,6 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
         } else {
             ImGui::TextDisabled("No valid object or invalid mju_id");
         }
-
-        ImGui::TreePop();
     }
-
     ImGui::End();
 }
