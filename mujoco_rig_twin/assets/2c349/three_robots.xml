@@ -1,0 +1,765 @@
+<mujoco model="three_robots">
+  <compiler autolimits="true" meshdir="assets" angle="radian"/>
+  <default>
+    <default class="/"/>
+    <default class="ur10e_bumblebee/">
+      <joint axis="0 1 0" range="-6.2831900000000003 6.2831900000000003"/>
+      <site group="4" rgba="0.5 0.5 0.5 0.29999999999999999" size="0.001"/>
+      <position ctrlrange="-6.2831000000000001 6.2831000000000001"/>
+      <default class="ur10e_bumblebee/visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+      </default>
+      <default class="ur10e_bumblebee/collision">
+        <geom type="capsule" group="3"/>
+        <default class="ur10e_bumblebee/eef_collision">
+          <geom type="cylinder"/>
+        </default>
+      </default>
+      <default class="ur10e_bumblebee/size4">
+        <joint armature="0.10000000000000001" damping="350"/>
+        <position forcerange="-330 330" kp="4000"/>
+        <default class="ur10e_bumblebee/size4_limited">
+          <joint range="-3.1415000000000002 3.1415000000000002"/>
+          <position ctrlrange="-3.1415000000000002 3.1415000000000002"/>
+        </default>
+      </default>
+      <default class="ur10e_bumblebee/size3">
+        <joint armature="0.10000000000000001" damping="200"/>
+        <position forcerange="-150 150" kp="3500"/>
+        <default class="ur10e_bumblebee/size3_limited">
+          <joint range="-3.1415000000000002 3.1415000000000002"/>
+          <position ctrlrange="-3.1415000000000002 3.1415000000000002"/>
+        </default>
+      </default>
+      <default class="ur10e_bumblebee/size2">
+        <joint armature="0.10000000000000001" damping="30"/>
+        <position forcerange="-56 56" kp="3200"/>
+        <default class="ur10e_bumblebee/size2_limited">
+          <joint range="-3.1415000000000002 3.1415000000000002"/>
+          <position ctrlrange="-3.1415000000000002 3.1415000000000002"/>
+        </default>
+      </default>
+      <default class="ur10e_bumblebee/2f140">
+        <mesh scale="0.001 0.001 0.001"/>
+        <joint axis="0 1 0"/>
+        <general biastype="affine"/>
+        <default class="ur10e_bumblebee/driver">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="0 0.80000000000000004" armature="0.0050000000000000001" damping="0.10000000000000001"/>
+        </default>
+        <default class="ur10e_bumblebee/follower">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="-0.872664 0.872664"/>
+        </default>
+        <default class="ur10e_bumblebee/spring_link">
+          <joint stiffness="0.050000000000000003" range="-0.29670597283 0.80000000000000004" springref="2.7999999999999998" damping="0.125"/>
+        </default>
+        <default class="ur10e_bumblebee/coupler">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="-1.5700000000000001 1.5700000000000001"/>
+        </default>
+        <default class="ur10e_bumblebee/visual_gripper">
+          <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+        </default>
+        <default class="ur10e_bumblebee/collision_gripper">
+          <geom type="mesh" group="3"/>
+          <default class="ur10e_bumblebee/pad_box1">
+            <geom type="box" priority="1" size="0.010999999999999999 0.0040000000000000001 0.0093749999999999997" rgba="0.55000000000000004 0.55000000000000004 0.55000000000000004 1" friction="0.69999999999999996" mass="0" solref="0.0040000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" pos="0 -0.0025999999999999999 0.028125000000000001"/>
+          </default>
+          <default class="ur10e_bumblebee/pad_box2">
+            <geom type="box" priority="1" size="0.010999999999999999 0.0040000000000000001 0.0093749999999999997" rgba="0.45000000000000001 0.45000000000000001 0.45000000000000001 1" friction="0.59999999999999998" mass="0" solref="0.0040000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" pos="0 -0.0025999999999999999 0.0093749999999999997"/>
+          </default>
+        </default>
+      </default>
+    </default>
+    <default class="ur10e_optimus/">
+      <joint axis="0 1 0" range="-6.2831900000000003 6.2831900000000003"/>
+      <site group="4" rgba="0.5 0.5 0.5 0.29999999999999999" size="0.001"/>
+      <position ctrlrange="-6.2831000000000001 6.2831000000000001"/>
+      <default class="ur10e_optimus/visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+      </default>
+      <default class="ur10e_optimus/collision">
+        <geom type="capsule" group="3"/>
+        <default class="ur10e_optimus/eef_collision">
+          <geom type="cylinder"/>
+        </default>
+      </default>
+      <default class="ur10e_optimus/size4">
+        <joint armature="0.10000000000000001" damping="350"/>
+        <position forcerange="-330 330" kp="4000"/>
+        <default class="ur10e_optimus/size4_limited">
+          <joint range="-3.1415000000000002 3.1415000000000002"/>
+          <position ctrlrange="-3.1415000000000002 3.1415000000000002"/>
+        </default>
+      </default>
+      <default class="ur10e_optimus/size3">
+        <joint armature="0.10000000000000001" damping="200"/>
+        <position forcerange="-150 150" kp="3500"/>
+        <default class="ur10e_optimus/size3_limited">
+          <joint range="-3.1415000000000002 3.1415000000000002"/>
+          <position ctrlrange="-3.1415000000000002 3.1415000000000002"/>
+        </default>
+      </default>
+      <default class="ur10e_optimus/size2">
+        <joint armature="0.10000000000000001" damping="30"/>
+        <position forcerange="-56 56" kp="3200"/>
+        <default class="ur10e_optimus/size2_limited">
+          <joint range="-3.1415000000000002 3.1415000000000002"/>
+          <position ctrlrange="-3.1415000000000002 3.1415000000000002"/>
+        </default>
+      </default>
+      <default class="ur10e_optimus/2f140">
+        <mesh scale="0.001 0.001 0.001"/>
+        <joint axis="0 1 0"/>
+        <general biastype="affine"/>
+        <default class="ur10e_optimus/driver">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="0 0.80000000000000004" armature="0.0050000000000000001" damping="0.10000000000000001"/>
+        </default>
+        <default class="ur10e_optimus/follower">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="-0.872664 0.872664"/>
+        </default>
+        <default class="ur10e_optimus/spring_link">
+          <joint stiffness="0.050000000000000003" range="-0.29670597283 0.80000000000000004" springref="2.7999999999999998" damping="0.125"/>
+        </default>
+        <default class="ur10e_optimus/coupler">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="-1.5700000000000001 1.5700000000000001"/>
+        </default>
+        <default class="ur10e_optimus/visual_gripper">
+          <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+        </default>
+        <default class="ur10e_optimus/collision_gripper">
+          <geom type="mesh" group="3"/>
+          <default class="ur10e_optimus/pad_box1">
+            <geom type="box" priority="1" size="0.010999999999999999 0.0040000000000000001 0.0093749999999999997" rgba="0.55000000000000004 0.55000000000000004 0.55000000000000004 1" friction="0.69999999999999996" mass="0" solref="0.0040000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" pos="0 -0.0025999999999999999 0.028125000000000001"/>
+          </default>
+          <default class="ur10e_optimus/pad_box2">
+            <geom type="box" priority="1" size="0.010999999999999999 0.0040000000000000001 0.0093749999999999997" rgba="0.45000000000000001 0.45000000000000001 0.45000000000000001 1" friction="0.59999999999999998" mass="0" solref="0.0040000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" pos="0 -0.0025999999999999999 0.0093749999999999997"/>
+          </default>
+        </default>
+      </default>
+    </default>
+    <default class="ur10e_grimlock/">
+      <joint axis="0 1 0" range="-6.2831900000000003 6.2831900000000003"/>
+      <site group="4" rgba="0.5 0.5 0.5 0.29999999999999999" size="0.001"/>
+      <position ctrlrange="-6.2831000000000001 6.2831000000000001"/>
+      <default class="ur10e_grimlock/visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+      </default>
+      <default class="ur10e_grimlock/collision">
+        <geom type="capsule" group="3"/>
+        <default class="ur10e_grimlock/eef_collision">
+          <geom type="cylinder"/>
+        </default>
+      </default>
+      <default class="ur10e_grimlock/size4">
+        <joint armature="0.10000000000000001" damping="350"/>
+        <position forcerange="-330 330" kp="4000"/>
+        <default class="ur10e_grimlock/size4_limited">
+          <joint range="-3.1415000000000002 3.1415000000000002"/>
+          <position ctrlrange="-3.1415000000000002 3.1415000000000002"/>
+        </default>
+      </default>
+      <default class="ur10e_grimlock/size3">
+        <joint armature="0.10000000000000001" damping="200"/>
+        <position forcerange="-150 150" kp="3500"/>
+        <default class="ur10e_grimlock/size3_limited">
+          <joint range="-3.1415000000000002 3.1415000000000002"/>
+          <position ctrlrange="-3.1415000000000002 3.1415000000000002"/>
+        </default>
+      </default>
+      <default class="ur10e_grimlock/size2">
+        <joint armature="0.10000000000000001" damping="30"/>
+        <position forcerange="-56 56" kp="3200"/>
+        <default class="ur10e_grimlock/size2_limited">
+          <joint range="-3.1415000000000002 3.1415000000000002"/>
+          <position ctrlrange="-3.1415000000000002 3.1415000000000002"/>
+        </default>
+      </default>
+      <default class="ur10e_grimlock/2f140">
+        <mesh scale="0.001 0.001 0.001"/>
+        <joint axis="0 1 0"/>
+        <general biastype="affine"/>
+        <default class="ur10e_grimlock/driver">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="0 0.80000000000000004" armature="0.0050000000000000001" damping="0.10000000000000001"/>
+        </default>
+        <default class="ur10e_grimlock/follower">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="-0.872664 0.872664"/>
+        </default>
+        <default class="ur10e_grimlock/spring_link">
+          <joint stiffness="0.050000000000000003" range="-0.29670597283 0.80000000000000004" springref="2.7999999999999998" damping="0.125"/>
+        </default>
+        <default class="ur10e_grimlock/coupler">
+          <joint solreflimit="0.0050000000000000001 1" solimplimit="0.94999999999999996 0.98999999999999999 0.001" range="-1.5700000000000001 1.5700000000000001"/>
+        </default>
+        <default class="ur10e_grimlock/visual_gripper">
+          <geom type="mesh" contype="0" conaffinity="0" group="2"/>
+        </default>
+        <default class="ur10e_grimlock/collision_gripper">
+          <geom type="mesh" group="3"/>
+          <default class="ur10e_grimlock/pad_box1">
+            <geom type="box" priority="1" size="0.010999999999999999 0.0040000000000000001 0.0093749999999999997" rgba="0.55000000000000004 0.55000000000000004 0.55000000000000004 1" friction="0.69999999999999996" mass="0" solref="0.0040000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" pos="0 -0.0025999999999999999 0.028125000000000001"/>
+          </default>
+          <default class="ur10e_grimlock/pad_box2">
+            <geom type="box" priority="1" size="0.010999999999999999 0.0040000000000000001 0.0093749999999999997" rgba="0.45000000000000001 0.45000000000000001 0.45000000000000001 1" friction="0.59999999999999998" mass="0" solref="0.0040000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" pos="0 -0.0025999999999999999 0.0093749999999999997"/>
+          </default>
+        </default>
+      </default>
+    </default>
+  </default>
+  <asset>
+    <material name="ur10e_bumblebee/black" class="ur10e_bumblebee/" specular="0.5" shininess="0.25" rgba="0.033000000000000002 0.033000000000000002 0.033000000000000002 1"/>
+    <material name="ur10e_bumblebee/jointgray" class="ur10e_bumblebee/" specular="0.5" shininess="0.25" rgba="0.27800000000000002 0.27800000000000002 0.27800000000000002 1"/>
+    <material name="ur10e_bumblebee/linkgray" class="ur10e_bumblebee/" specular="0.5" shininess="0.25" rgba="0.81999999999999995 0.81999999999999995 0.81999999999999995 1"/>
+    <material name="ur10e_bumblebee/urblue" class="ur10e_bumblebee/" specular="0.5" shininess="0.25" rgba="0.48999999999999999 0.67800000000000005 0.80000000000000004 1"/>
+    <mesh name="ur10e_bumblebee/base_0" class="ur10e_bumblebee/" file="base_0.obj"/>
+    <mesh name="ur10e_bumblebee/base_1" class="ur10e_bumblebee/" file="base_1.obj"/>
+    <mesh name="ur10e_bumblebee/shoulder_0" class="ur10e_bumblebee/" file="shoulder_0.obj"/>
+    <mesh name="ur10e_bumblebee/shoulder_1" class="ur10e_bumblebee/" file="shoulder_1.obj"/>
+    <mesh name="ur10e_bumblebee/shoulder_2" class="ur10e_bumblebee/" file="shoulder_2.obj"/>
+    <mesh name="ur10e_bumblebee/upperarm_0" class="ur10e_bumblebee/" file="upperarm_0.obj"/>
+    <mesh name="ur10e_bumblebee/upperarm_1" class="ur10e_bumblebee/" file="upperarm_1.obj"/>
+    <mesh name="ur10e_bumblebee/upperarm_2" class="ur10e_bumblebee/" file="upperarm_2.obj"/>
+    <mesh name="ur10e_bumblebee/upperarm_3" class="ur10e_bumblebee/" file="upperarm_3.obj"/>
+    <mesh name="ur10e_bumblebee/forearm_0" class="ur10e_bumblebee/" file="forearm_0.obj"/>
+    <mesh name="ur10e_bumblebee/forearm_1" class="ur10e_bumblebee/" file="forearm_1.obj"/>
+    <mesh name="ur10e_bumblebee/forearm_2" class="ur10e_bumblebee/" file="forearm_2.obj"/>
+    <mesh name="ur10e_bumblebee/forearm_3" class="ur10e_bumblebee/" file="forearm_3.obj"/>
+    <mesh name="ur10e_bumblebee/wrist1_0" class="ur10e_bumblebee/" file="wrist1_0.obj"/>
+    <mesh name="ur10e_bumblebee/wrist1_1" class="ur10e_bumblebee/" file="wrist1_1.obj"/>
+    <mesh name="ur10e_bumblebee/wrist1_2" class="ur10e_bumblebee/" file="wrist1_2.obj"/>
+    <mesh name="ur10e_bumblebee/wrist2_0" class="ur10e_bumblebee/" file="wrist2_0.obj"/>
+    <mesh name="ur10e_bumblebee/wrist2_1" class="ur10e_bumblebee/" file="wrist2_1.obj"/>
+    <mesh name="ur10e_bumblebee/wrist2_2" class="ur10e_bumblebee/" file="wrist2_2.obj"/>
+    <mesh name="ur10e_bumblebee/wrist3" class="ur10e_bumblebee/" file="wrist3.obj"/>
+    <material name="ur10e_bumblebee/metal" class="ur10e_bumblebee/" specular="0.5" shininess="0.25" rgba="0.57999999999999996 0.57999999999999996 0.57999999999999996 1"/>
+    <material name="ur10e_bumblebee/silicone" class="ur10e_bumblebee/" specular="0.5" shininess="0.25" rgba="0.18820000000000001 0.18820000000000001 0.18820000000000001 1"/>
+    <material name="ur10e_bumblebee/gray" class="ur10e_bumblebee/" specular="0.5" shininess="0.25" rgba="0.4627 0.4627 0.4627 1"/>
+    <mesh name="ur10e_bumblebee/base_mount" class="ur10e_bumblebee/2f140" file="base_mount_zeroed.obj"/>
+    <mesh name="ur10e_bumblebee/base" class="ur10e_bumblebee/2f140" file="base_zeroed.obj"/>
+    <mesh name="ur10e_bumblebee/driver" class="ur10e_bumblebee/2f140" file="driver_zeroed.obj"/>
+    <mesh name="ur10e_bumblebee/coupler" class="ur10e_bumblebee/2f140" file="coupler_zeroed.obj"/>
+    <mesh name="ur10e_bumblebee/follower" class="ur10e_bumblebee/2f140" file="follower_zeroed.obj"/>
+    <mesh name="ur10e_bumblebee/pad" class="ur10e_bumblebee/2f140" file="pad_zeroed.obj"/>
+    <mesh name="ur10e_bumblebee/spring_link" class="ur10e_bumblebee/2f140" file="spring_link_zeroed.obj"/>
+    <material name="ur10e_optimus/black" class="ur10e_optimus/" specular="0.5" shininess="0.25" rgba="0.033000000000000002 0.033000000000000002 0.033000000000000002 1"/>
+    <material name="ur10e_optimus/jointgray" class="ur10e_optimus/" specular="0.5" shininess="0.25" rgba="0.27800000000000002 0.27800000000000002 0.27800000000000002 1"/>
+    <material name="ur10e_optimus/linkgray" class="ur10e_optimus/" specular="0.5" shininess="0.25" rgba="0.81999999999999995 0.81999999999999995 0.81999999999999995 1"/>
+    <material name="ur10e_optimus/urblue" class="ur10e_optimus/" specular="0.5" shininess="0.25" rgba="0.48999999999999999 0.67800000000000005 0.80000000000000004 1"/>
+    <mesh name="ur10e_optimus/base_0" class="ur10e_optimus/" file="base_0.obj"/>
+    <mesh name="ur10e_optimus/base_1" class="ur10e_optimus/" file="base_1.obj"/>
+    <mesh name="ur10e_optimus/shoulder_0" class="ur10e_optimus/" file="shoulder_0.obj"/>
+    <mesh name="ur10e_optimus/shoulder_1" class="ur10e_optimus/" file="shoulder_1.obj"/>
+    <mesh name="ur10e_optimus/shoulder_2" class="ur10e_optimus/" file="shoulder_2.obj"/>
+    <mesh name="ur10e_optimus/upperarm_0" class="ur10e_optimus/" file="upperarm_0.obj"/>
+    <mesh name="ur10e_optimus/upperarm_1" class="ur10e_optimus/" file="upperarm_1.obj"/>
+    <mesh name="ur10e_optimus/upperarm_2" class="ur10e_optimus/" file="upperarm_2.obj"/>
+    <mesh name="ur10e_optimus/upperarm_3" class="ur10e_optimus/" file="upperarm_3.obj"/>
+    <mesh name="ur10e_optimus/forearm_0" class="ur10e_optimus/" file="forearm_0.obj"/>
+    <mesh name="ur10e_optimus/forearm_1" class="ur10e_optimus/" file="forearm_1.obj"/>
+    <mesh name="ur10e_optimus/forearm_2" class="ur10e_optimus/" file="forearm_2.obj"/>
+    <mesh name="ur10e_optimus/forearm_3" class="ur10e_optimus/" file="forearm_3.obj"/>
+    <mesh name="ur10e_optimus/wrist1_0" class="ur10e_optimus/" file="wrist1_0.obj"/>
+    <mesh name="ur10e_optimus/wrist1_1" class="ur10e_optimus/" file="wrist1_1.obj"/>
+    <mesh name="ur10e_optimus/wrist1_2" class="ur10e_optimus/" file="wrist1_2.obj"/>
+    <mesh name="ur10e_optimus/wrist2_0" class="ur10e_optimus/" file="wrist2_0.obj"/>
+    <mesh name="ur10e_optimus/wrist2_1" class="ur10e_optimus/" file="wrist2_1.obj"/>
+    <mesh name="ur10e_optimus/wrist2_2" class="ur10e_optimus/" file="wrist2_2.obj"/>
+    <mesh name="ur10e_optimus/wrist3" class="ur10e_optimus/" file="wrist3.obj"/>
+    <material name="ur10e_optimus/metal" class="ur10e_optimus/" specular="0.5" shininess="0.25" rgba="0.57999999999999996 0.57999999999999996 0.57999999999999996 1"/>
+    <material name="ur10e_optimus/silicone" class="ur10e_optimus/" specular="0.5" shininess="0.25" rgba="0.18820000000000001 0.18820000000000001 0.18820000000000001 1"/>
+    <material name="ur10e_optimus/gray" class="ur10e_optimus/" specular="0.5" shininess="0.25" rgba="0.4627 0.4627 0.4627 1"/>
+    <mesh name="ur10e_optimus/base_mount" class="ur10e_optimus/2f140" file="base_mount_zeroed.obj"/>
+    <mesh name="ur10e_optimus/base" class="ur10e_optimus/2f140" file="base_zeroed.obj"/>
+    <mesh name="ur10e_optimus/driver" class="ur10e_optimus/2f140" file="driver_zeroed.obj"/>
+    <mesh name="ur10e_optimus/coupler" class="ur10e_optimus/2f140" file="coupler_zeroed.obj"/>
+    <mesh name="ur10e_optimus/follower" class="ur10e_optimus/2f140" file="follower_zeroed.obj"/>
+    <mesh name="ur10e_optimus/pad" class="ur10e_optimus/2f140" file="pad_zeroed.obj"/>
+    <mesh name="ur10e_optimus/spring_link" class="ur10e_optimus/2f140" file="spring_link_zeroed.obj"/>
+    <material name="ur10e_grimlock/black" class="ur10e_grimlock/" specular="0.5" shininess="0.25" rgba="0.033000000000000002 0.033000000000000002 0.033000000000000002 1"/>
+    <material name="ur10e_grimlock/jointgray" class="ur10e_grimlock/" specular="0.5" shininess="0.25" rgba="0.27800000000000002 0.27800000000000002 0.27800000000000002 1"/>
+    <material name="ur10e_grimlock/linkgray" class="ur10e_grimlock/" specular="0.5" shininess="0.25" rgba="0.81999999999999995 0.81999999999999995 0.81999999999999995 1"/>
+    <material name="ur10e_grimlock/urblue" class="ur10e_grimlock/" specular="0.5" shininess="0.25" rgba="0.48999999999999999 0.67800000000000005 0.80000000000000004 1"/>
+    <mesh name="ur10e_grimlock/base_0" class="ur10e_grimlock/" file="base_0.obj"/>
+    <mesh name="ur10e_grimlock/base_1" class="ur10e_grimlock/" file="base_1.obj"/>
+    <mesh name="ur10e_grimlock/shoulder_0" class="ur10e_grimlock/" file="shoulder_0.obj"/>
+    <mesh name="ur10e_grimlock/shoulder_1" class="ur10e_grimlock/" file="shoulder_1.obj"/>
+    <mesh name="ur10e_grimlock/shoulder_2" class="ur10e_grimlock/" file="shoulder_2.obj"/>
+    <mesh name="ur10e_grimlock/upperarm_0" class="ur10e_grimlock/" file="upperarm_0.obj"/>
+    <mesh name="ur10e_grimlock/upperarm_1" class="ur10e_grimlock/" file="upperarm_1.obj"/>
+    <mesh name="ur10e_grimlock/upperarm_2" class="ur10e_grimlock/" file="upperarm_2.obj"/>
+    <mesh name="ur10e_grimlock/upperarm_3" class="ur10e_grimlock/" file="upperarm_3.obj"/>
+    <mesh name="ur10e_grimlock/forearm_0" class="ur10e_grimlock/" file="forearm_0.obj"/>
+    <mesh name="ur10e_grimlock/forearm_1" class="ur10e_grimlock/" file="forearm_1.obj"/>
+    <mesh name="ur10e_grimlock/forearm_2" class="ur10e_grimlock/" file="forearm_2.obj"/>
+    <mesh name="ur10e_grimlock/forearm_3" class="ur10e_grimlock/" file="forearm_3.obj"/>
+    <mesh name="ur10e_grimlock/wrist1_0" class="ur10e_grimlock/" file="wrist1_0.obj"/>
+    <mesh name="ur10e_grimlock/wrist1_1" class="ur10e_grimlock/" file="wrist1_1.obj"/>
+    <mesh name="ur10e_grimlock/wrist1_2" class="ur10e_grimlock/" file="wrist1_2.obj"/>
+    <mesh name="ur10e_grimlock/wrist2_0" class="ur10e_grimlock/" file="wrist2_0.obj"/>
+    <mesh name="ur10e_grimlock/wrist2_1" class="ur10e_grimlock/" file="wrist2_1.obj"/>
+    <mesh name="ur10e_grimlock/wrist2_2" class="ur10e_grimlock/" file="wrist2_2.obj"/>
+    <mesh name="ur10e_grimlock/wrist3" class="ur10e_grimlock/" file="wrist3.obj"/>
+    <material name="ur10e_grimlock/metal" class="ur10e_grimlock/" specular="0.5" shininess="0.25" rgba="0.57999999999999996 0.57999999999999996 0.57999999999999996 1"/>
+    <material name="ur10e_grimlock/silicone" class="ur10e_grimlock/" specular="0.5" shininess="0.25" rgba="0.18820000000000001 0.18820000000000001 0.18820000000000001 1"/>
+    <material name="ur10e_grimlock/gray" class="ur10e_grimlock/" specular="0.5" shininess="0.25" rgba="0.4627 0.4627 0.4627 1"/>
+    <mesh name="ur10e_grimlock/base_mount" class="ur10e_grimlock/2f140" file="base_mount_zeroed.obj"/>
+    <mesh name="ur10e_grimlock/base" class="ur10e_grimlock/2f140" file="base_zeroed.obj"/>
+    <mesh name="ur10e_grimlock/driver" class="ur10e_grimlock/2f140" file="driver_zeroed.obj"/>
+    <mesh name="ur10e_grimlock/coupler" class="ur10e_grimlock/2f140" file="coupler_zeroed.obj"/>
+    <mesh name="ur10e_grimlock/follower" class="ur10e_grimlock/2f140" file="follower_zeroed.obj"/>
+    <mesh name="ur10e_grimlock/pad" class="ur10e_grimlock/2f140" file="pad_zeroed.obj"/>
+    <mesh name="ur10e_grimlock/spring_link" class="ur10e_grimlock/2f140" file="spring_link_zeroed.obj"/>
+  </asset>
+  <worldbody>
+    <site name="bumblebee_site" class="/" size="9.9999999999999995e-07 9.9999999999999995e-07 9.9999999999999995e-07" pos="-1.1693927333333332 0.0074611966666666783 0.3043213111111111" axisangle="0 0 1 3.1415926535897931"/>
+    <body pos="-1.1693927333333332 0.0074611966666666783 0.3043213111111111" axisangle="0 0 1 3.1415926535897931" name="ur10e_bumblebee/">
+      <light name="ur10e_bumblebee/spotlight" class="ur10e_bumblebee/" mode="targetbodycom" target="ur10e_bumblebee/wrist_2_link" pos="0 -1 2"/>
+      <body name="ur10e_bumblebee/base" quat="1 0 0 1">
+        <inertial pos="0 0 0" mass="4" diaginertia="0.0061063308907999998 0.0061063308907999998 0.01125"/>
+        <geom name="ur10e_bumblebee//unnamed_geom_0" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/black" mesh="ur10e_bumblebee/base_0"/>
+        <geom name="ur10e_bumblebee//unnamed_geom_1" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/jointgray" mesh="ur10e_bumblebee/base_1"/>
+        <body name="ur10e_bumblebee/shoulder_link" pos="0 0 0.18099999999999999">
+          <inertial pos="0 0 0" mass="7.7779999999999996" diaginertia="0.031474299999999997 0.031474299999999997 0.021875599999999999"/>
+          <joint name="ur10e_bumblebee/shoulder_pan_joint" class="ur10e_bumblebee/size4" axis="0 0 1"/>
+          <geom name="ur10e_bumblebee//unnamed_geom_2" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/urblue" mesh="ur10e_bumblebee/shoulder_0"/>
+          <geom name="ur10e_bumblebee//unnamed_geom_3" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/black" mesh="ur10e_bumblebee/shoulder_1"/>
+          <geom name="ur10e_bumblebee//unnamed_geom_4" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/jointgray" mesh="ur10e_bumblebee/shoulder_2"/>
+          <geom name="ur10e_bumblebee//unnamed_geom_5" class="ur10e_bumblebee/collision" size="0.078 0.080000000000000002" pos="0 0 -0.050000000000000003"/>
+          <body name="ur10e_bumblebee/upper_arm_link" pos="0 0.17599999999999999 0" quat="1 0 1 0">
+            <inertial pos="0 0 0.30649999999999999" mass="12.93" diaginertia="0.42307400000000001 0.42307400000000001 0.036365599999999998"/>
+            <joint name="ur10e_bumblebee/shoulder_lift_joint" class="ur10e_bumblebee/size4" axis="0 1 0"/>
+            <geom name="ur10e_bumblebee//unnamed_geom_6" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/black" mesh="ur10e_bumblebee/upperarm_0"/>
+            <geom name="ur10e_bumblebee//unnamed_geom_7" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/jointgray" mesh="ur10e_bumblebee/upperarm_1"/>
+            <geom name="ur10e_bumblebee//unnamed_geom_8" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/urblue" mesh="ur10e_bumblebee/upperarm_2"/>
+            <geom name="ur10e_bumblebee//unnamed_geom_9" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/linkgray" mesh="ur10e_bumblebee/upperarm_3"/>
+            <geom name="ur10e_bumblebee//unnamed_geom_10" class="ur10e_bumblebee/collision" size="0.078 0.080000000000000002" pos="0 -0.050000000000000003 0" quat="1 1 0 0"/>
+            <geom name="ur10e_bumblebee//unnamed_geom_11" class="ur10e_bumblebee/collision" size="0.059999999999999998 0.29999999999999999" pos="0 0 0.29999999999999999"/>
+            <body name="ur10e_bumblebee/forearm_link" pos="0 -0.13700000000000001 0.61299999999999999">
+              <inertial pos="0 0 0.28549999999999998" mass="3.8700000000000001" diaginertia="0.11058999999999999 0.11058999999999999 0.010884400000000001"/>
+              <joint name="ur10e_bumblebee/elbow_joint" class="ur10e_bumblebee/size3_limited" axis="0 1 0"/>
+              <geom name="ur10e_bumblebee//unnamed_geom_12" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/urblue" mesh="ur10e_bumblebee/forearm_0"/>
+              <geom name="ur10e_bumblebee//unnamed_geom_13" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/black" mesh="ur10e_bumblebee/forearm_1"/>
+              <geom name="ur10e_bumblebee//unnamed_geom_14" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/jointgray" mesh="ur10e_bumblebee/forearm_2"/>
+              <geom name="ur10e_bumblebee//unnamed_geom_15" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/linkgray" mesh="ur10e_bumblebee/forearm_3"/>
+              <geom name="ur10e_bumblebee//unnamed_geom_16" class="ur10e_bumblebee/collision" size="0.058000000000000003 0.065000000000000002" pos="0 0.080000000000000002 0" quat="1 1 0 0"/>
+              <geom name="ur10e_bumblebee//unnamed_geom_17" class="ur10e_bumblebee/collision" size="0.042999999999999997 0.28000000000000003" pos="0 0 0.28999999999999998"/>
+              <body name="ur10e_bumblebee/wrist_1_link" pos="0 0 0.57099999999999995" quat="1 0 1 0">
+                <inertial pos="0 0.13500000000000001 0" quat="0.5 0.5 -0.5 0.5" mass="1.96" diaginertia="0.0055125 0.0051082499999999999 0.0051082499999999999"/>
+                <joint name="ur10e_bumblebee/wrist_1_joint" class="ur10e_bumblebee/size2" axis="0 1 0"/>
+                <geom name="ur10e_bumblebee//unnamed_geom_18" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/black" mesh="ur10e_bumblebee/wrist1_0"/>
+                <geom name="ur10e_bumblebee//unnamed_geom_19" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/urblue" mesh="ur10e_bumblebee/wrist1_1"/>
+                <geom name="ur10e_bumblebee//unnamed_geom_20" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/jointgray" mesh="ur10e_bumblebee/wrist1_2"/>
+                <geom name="ur10e_bumblebee//unnamed_geom_21" class="ur10e_bumblebee/collision" size="0.050000000000000003 0.070000000000000007" pos="0 0.059999999999999998 0" quat="1 1 0 0"/>
+                <body name="ur10e_bumblebee/wrist_2_link" pos="0 0.13500000000000001 0">
+                  <inertial pos="0 0 0.12" quat="0.5 0.5 -0.5 0.5" mass="1.96" diaginertia="0.0055125 0.0051082499999999999 0.0051082499999999999"/>
+                  <joint name="ur10e_bumblebee/wrist_2_joint" class="ur10e_bumblebee/size2" axis="0 0 1"/>
+                  <geom name="ur10e_bumblebee//unnamed_geom_22" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/black" mesh="ur10e_bumblebee/wrist2_0"/>
+                  <geom name="ur10e_bumblebee//unnamed_geom_23" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/urblue" mesh="ur10e_bumblebee/wrist2_1"/>
+                  <geom name="ur10e_bumblebee//unnamed_geom_24" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/jointgray" mesh="ur10e_bumblebee/wrist2_2"/>
+                  <geom name="ur10e_bumblebee//unnamed_geom_25" class="ur10e_bumblebee/collision" size="0.045999999999999999 0.065000000000000002" pos="0 0 0.050000000000000003"/>
+                  <geom name="ur10e_bumblebee//unnamed_geom_26" class="ur10e_bumblebee/collision" size="0.045999999999999999 0.042999999999999997" pos="0 0.028000000000000001 0.12" quat="1 1 0 0"/>
+                  <body name="ur10e_bumblebee/wrist_3_link" pos="0 0 0.12">
+                    <inertial pos="0 0.091999999999999998 0" quat="0 1 -1 0" mass="0.20200000000000001" diaginertia="0.000204525 0.000144346 0.000144346"/>
+                    <joint name="ur10e_bumblebee/wrist_3_joint" class="ur10e_bumblebee/size2" axis="0 1 0"/>
+                    <geom name="ur10e_bumblebee//unnamed_geom_27" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/linkgray" mesh="ur10e_bumblebee/wrist3"/>
+                    <geom name="ur10e_bumblebee//unnamed_geom_28" class="ur10e_bumblebee/eef_collision" size="0.045999999999999999 0.02" pos="0 0.097000000000000003 0" quat="1 1 0 0"/>
+                    <site name="ur10e_bumblebee/attachment_site" class="ur10e_bumblebee/" pos="0 0.10000000000000001 0" quat="-1 1 0 0"/>
+                    <body name="ur10e_bumblebee/base_mount" childclass="ur10e_bumblebee/2f140" pos="0 0.10000000000000001 0" quat="0.70709999999999995 -0.70709999999999995 0 0">
+                      <geom name="ur10e_bumblebee//unnamed_geom_29" class="ur10e_bumblebee/visual_gripper" material="ur10e_bumblebee/black" mesh="ur10e_bumblebee/base_mount"/>
+                      <body name="ur10e_bumblebee/base_gripper" pos="0 0 0.0038" quat="1 0 0 0">
+                        <geom name="ur10e_bumblebee//unnamed_geom_30" class="ur10e_bumblebee/visual_gripper" material="ur10e_bumblebee/black" mesh="ur10e_bumblebee/base"/>
+                        <geom name="ur10e_bumblebee//unnamed_geom_31" class="ur10e_bumblebee/collision_gripper" mesh="ur10e_bumblebee/base"/>
+                        <body name="ur10e_bumblebee/right_driver" pos="-0.030601 0 0.054905000000000002">
+                          <joint name="ur10e_bumblebee/right_driver_joint" class="ur10e_bumblebee/driver" pos="0 0 0"/>
+                          <geom name="ur10e_bumblebee/right_driver" class="ur10e_bumblebee/visual" material="ur10e_bumblebee/gray" mesh="ur10e_bumblebee/driver"/>
+                          <geom name="ur10e_bumblebee//unnamed_geom_33" class="ur10e_bumblebee/collision_gripper" mesh="ur10e_bumblebee/driver"/>
+                          <body name="ur10e_bumblebee/right_coupler" pos="-0.031530000000000002 0 -0.0037330000000000002">
+                            <geom name="ur10e_bumblebee/right_coupler" class="ur10e_bumblebee/visual_gripper" material="ur10e_bumblebee/black" mesh="ur10e_bumblebee/coupler"/>
+                            <geom name="ur10e_bumblebee//unnamed_geom_35" class="ur10e_bumblebee/collision_gripper" mesh="ur10e_bumblebee/coupler"/>
+                            <body name="ur10e_bumblebee/right_follower" pos="-0.015514 0 0.086289000000000005">
+                              <joint name="ur10e_bumblebee/right_follower_joint" class="ur10e_bumblebee/follower" pos="-0.017901 0 -0.006515"/>
+                              <geom name="ur10e_bumblebee/right_follower" class="ur10e_bumblebee/visual_gripper" material="ur10e_bumblebee/black" mesh="ur10e_bumblebee/follower"/>
+                              <geom name="ur10e_bumblebee//unnamed_geom_37" class="ur10e_bumblebee/collision_gripper" mesh="ur10e_bumblebee/follower"/>
+                              <body name="ur10e_bumblebee/right_pad" pos="-0.0066 0 0.0062500000000000003">
+                                <geom name="ur10e_bumblebee/right_pad" class="ur10e_bumblebee/visual_gripper" mesh="ur10e_bumblebee/pad"/>
+                                <geom name="ur10e_bumblebee//unnamed_geom_39" class="ur10e_bumblebee/collision_gripper" mesh="ur10e_bumblebee/pad"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                        <body name="ur10e_bumblebee/right_spring_link" pos="-0.012699999999999999 0 0.061420000000000002">
+                          <joint name="ur10e_bumblebee/right_spring_link_joint" class="ur10e_bumblebee/spring_link" pos="0 0 0"/>
+                          <geom name="ur10e_bumblebee/right_spring_link" class="ur10e_bumblebee/visual_gripper" material="ur10e_bumblebee/black" mesh="ur10e_bumblebee/spring_link"/>
+                          <geom name="ur10e_bumblebee//unnamed_geom_41" class="ur10e_bumblebee/collision_gripper" mesh="ur10e_bumblebee/spring_link"/>
+                        </body>
+                        <body name="ur10e_bumblebee/left_driver" pos="0.030601 0 0.054905000000000002" quat="0 0 0 1">
+                          <joint name="ur10e_bumblebee/left_driver_joint" class="ur10e_bumblebee/driver" pos="0 0 0" axis="0 1 0"/>
+                          <geom name="ur10e_bumblebee/left_driver" class="ur10e_bumblebee/visual_gripper" material="ur10e_bumblebee/gray" quat="1 0 0 0" mesh="ur10e_bumblebee/driver"/>
+                          <geom name="ur10e_bumblebee//unnamed_geom_43" class="ur10e_bumblebee/collision_gripper" mesh="ur10e_bumblebee/driver"/>
+                          <body name="ur10e_bumblebee/left_coupler" pos="-0.031530000000000002 0 -0.0037330000000000002" quat="1 0 0 0">
+                            <geom name="ur10e_bumblebee/left_coupler" class="ur10e_bumblebee/visual_gripper" material="ur10e_bumblebee/black" quat="1 0 0 0" mesh="ur10e_bumblebee/coupler"/>
+                            <geom name="ur10e_bumblebee//unnamed_geom_45" class="ur10e_bumblebee/collision_gripper" mesh="ur10e_bumblebee/coupler"/>
+                            <body name="ur10e_bumblebee/left_follower" pos="-0.015514 0 0.086289000000000005" quat="1 0 0 0">
+                              <joint name="ur10e_bumblebee/left_follower_joint" class="ur10e_bumblebee/follower" pos="-0.017901 0 -0.006515" axis="0 1 0"/>
+                              <geom name="ur10e_bumblebee/left_follower" class="ur10e_bumblebee/visual_gripper" material="ur10e_bumblebee/black" quat="1 0 0 0" mesh="ur10e_bumblebee/follower"/>
+                              <geom name="ur10e_bumblebee//unnamed_geom_47" class="ur10e_bumblebee/collision_gripper" mesh="ur10e_bumblebee/follower"/>
+                              <body name="ur10e_bumblebee/left_pad" pos="-0.0066 0 0.0062500000000000003" quat="1 0 0 0">
+                                <geom name="ur10e_bumblebee/left_pad" class="ur10e_bumblebee/visual_gripper" quat="1 0 0 0" mesh="ur10e_bumblebee/pad"/>
+                                <geom name="ur10e_bumblebee//unnamed_geom_49" class="ur10e_bumblebee/collision_gripper" mesh="ur10e_bumblebee/pad"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                        <body name="ur10e_bumblebee/left_spring_link" pos="0.012699999999999999 0 0.061420000000000002" quat="0 0 0 1">
+                          <joint name="ur10e_bumblebee/left_spring_link_joint" class="ur10e_bumblebee/spring_link" pos="0 0 0" axis="0 1 0"/>
+                          <geom name="ur10e_bumblebee/left_spring_link" class="ur10e_bumblebee/visual_gripper" material="ur10e_bumblebee/black" quat="1 0 0 0" mesh="ur10e_bumblebee/spring_link"/>
+                          <geom name="ur10e_bumblebee//unnamed_geom_51" class="ur10e_bumblebee/collision_gripper" mesh="ur10e_bumblebee/spring_link"/>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <site name="optimus_site" class="/" size="9.9999999999999995e-07 9.9999999999999995e-07 9.9999999999999995e-07" pos="0.0018670003333333266 1.1625922111111111 0.29779681111111106" axisangle="0 0 1 1.5707963267948966"/>
+    <body pos="0.0018670003333333266 1.1625922111111111 0.29779681111111106" axisangle="0 0 1 1.5707963267948966" name="ur10e_optimus/">
+      <light name="ur10e_optimus/spotlight" class="ur10e_optimus/" mode="targetbodycom" target="ur10e_optimus/wrist_2_link" pos="0 -1 2"/>
+      <body name="ur10e_optimus/base" quat="1 0 0 1">
+        <inertial pos="0 0 0" mass="4" diaginertia="0.0061063308907999998 0.0061063308907999998 0.01125"/>
+        <geom name="ur10e_optimus//unnamed_geom_0" class="ur10e_optimus/visual" material="ur10e_optimus/black" mesh="ur10e_optimus/base_0"/>
+        <geom name="ur10e_optimus//unnamed_geom_1" class="ur10e_optimus/visual" material="ur10e_optimus/jointgray" mesh="ur10e_optimus/base_1"/>
+        <body name="ur10e_optimus/shoulder_link" pos="0 0 0.18099999999999999">
+          <inertial pos="0 0 0" mass="7.7779999999999996" diaginertia="0.031474299999999997 0.031474299999999997 0.021875599999999999"/>
+          <joint name="ur10e_optimus/shoulder_pan_joint" class="ur10e_optimus/size4" axis="0 0 1"/>
+          <geom name="ur10e_optimus//unnamed_geom_2" class="ur10e_optimus/visual" material="ur10e_optimus/urblue" mesh="ur10e_optimus/shoulder_0"/>
+          <geom name="ur10e_optimus//unnamed_geom_3" class="ur10e_optimus/visual" material="ur10e_optimus/black" mesh="ur10e_optimus/shoulder_1"/>
+          <geom name="ur10e_optimus//unnamed_geom_4" class="ur10e_optimus/visual" material="ur10e_optimus/jointgray" mesh="ur10e_optimus/shoulder_2"/>
+          <geom name="ur10e_optimus//unnamed_geom_5" class="ur10e_optimus/collision" size="0.078 0.080000000000000002" pos="0 0 -0.050000000000000003"/>
+          <body name="ur10e_optimus/upper_arm_link" pos="0 0.17599999999999999 0" quat="1 0 1 0">
+            <inertial pos="0 0 0.30649999999999999" mass="12.93" diaginertia="0.42307400000000001 0.42307400000000001 0.036365599999999998"/>
+            <joint name="ur10e_optimus/shoulder_lift_joint" class="ur10e_optimus/size4" axis="0 1 0"/>
+            <geom name="ur10e_optimus//unnamed_geom_6" class="ur10e_optimus/visual" material="ur10e_optimus/black" mesh="ur10e_optimus/upperarm_0"/>
+            <geom name="ur10e_optimus//unnamed_geom_7" class="ur10e_optimus/visual" material="ur10e_optimus/jointgray" mesh="ur10e_optimus/upperarm_1"/>
+            <geom name="ur10e_optimus//unnamed_geom_8" class="ur10e_optimus/visual" material="ur10e_optimus/urblue" mesh="ur10e_optimus/upperarm_2"/>
+            <geom name="ur10e_optimus//unnamed_geom_9" class="ur10e_optimus/visual" material="ur10e_optimus/linkgray" mesh="ur10e_optimus/upperarm_3"/>
+            <geom name="ur10e_optimus//unnamed_geom_10" class="ur10e_optimus/collision" size="0.078 0.080000000000000002" pos="0 -0.050000000000000003 0" quat="1 1 0 0"/>
+            <geom name="ur10e_optimus//unnamed_geom_11" class="ur10e_optimus/collision" size="0.059999999999999998 0.29999999999999999" pos="0 0 0.29999999999999999"/>
+            <body name="ur10e_optimus/forearm_link" pos="0 -0.13700000000000001 0.61299999999999999">
+              <inertial pos="0 0 0.28549999999999998" mass="3.8700000000000001" diaginertia="0.11058999999999999 0.11058999999999999 0.010884400000000001"/>
+              <joint name="ur10e_optimus/elbow_joint" class="ur10e_optimus/size3_limited" axis="0 1 0"/>
+              <geom name="ur10e_optimus//unnamed_geom_12" class="ur10e_optimus/visual" material="ur10e_optimus/urblue" mesh="ur10e_optimus/forearm_0"/>
+              <geom name="ur10e_optimus//unnamed_geom_13" class="ur10e_optimus/visual" material="ur10e_optimus/black" mesh="ur10e_optimus/forearm_1"/>
+              <geom name="ur10e_optimus//unnamed_geom_14" class="ur10e_optimus/visual" material="ur10e_optimus/jointgray" mesh="ur10e_optimus/forearm_2"/>
+              <geom name="ur10e_optimus//unnamed_geom_15" class="ur10e_optimus/visual" material="ur10e_optimus/linkgray" mesh="ur10e_optimus/forearm_3"/>
+              <geom name="ur10e_optimus//unnamed_geom_16" class="ur10e_optimus/collision" size="0.058000000000000003 0.065000000000000002" pos="0 0.080000000000000002 0" quat="1 1 0 0"/>
+              <geom name="ur10e_optimus//unnamed_geom_17" class="ur10e_optimus/collision" size="0.042999999999999997 0.28000000000000003" pos="0 0 0.28999999999999998"/>
+              <body name="ur10e_optimus/wrist_1_link" pos="0 0 0.57099999999999995" quat="1 0 1 0">
+                <inertial pos="0 0.13500000000000001 0" quat="0.5 0.5 -0.5 0.5" mass="1.96" diaginertia="0.0055125 0.0051082499999999999 0.0051082499999999999"/>
+                <joint name="ur10e_optimus/wrist_1_joint" class="ur10e_optimus/size2" axis="0 1 0"/>
+                <geom name="ur10e_optimus//unnamed_geom_18" class="ur10e_optimus/visual" material="ur10e_optimus/black" mesh="ur10e_optimus/wrist1_0"/>
+                <geom name="ur10e_optimus//unnamed_geom_19" class="ur10e_optimus/visual" material="ur10e_optimus/urblue" mesh="ur10e_optimus/wrist1_1"/>
+                <geom name="ur10e_optimus//unnamed_geom_20" class="ur10e_optimus/visual" material="ur10e_optimus/jointgray" mesh="ur10e_optimus/wrist1_2"/>
+                <geom name="ur10e_optimus//unnamed_geom_21" class="ur10e_optimus/collision" size="0.050000000000000003 0.070000000000000007" pos="0 0.059999999999999998 0" quat="1 1 0 0"/>
+                <body name="ur10e_optimus/wrist_2_link" pos="0 0.13500000000000001 0">
+                  <inertial pos="0 0 0.12" quat="0.5 0.5 -0.5 0.5" mass="1.96" diaginertia="0.0055125 0.0051082499999999999 0.0051082499999999999"/>
+                  <joint name="ur10e_optimus/wrist_2_joint" class="ur10e_optimus/size2" axis="0 0 1"/>
+                  <geom name="ur10e_optimus//unnamed_geom_22" class="ur10e_optimus/visual" material="ur10e_optimus/black" mesh="ur10e_optimus/wrist2_0"/>
+                  <geom name="ur10e_optimus//unnamed_geom_23" class="ur10e_optimus/visual" material="ur10e_optimus/urblue" mesh="ur10e_optimus/wrist2_1"/>
+                  <geom name="ur10e_optimus//unnamed_geom_24" class="ur10e_optimus/visual" material="ur10e_optimus/jointgray" mesh="ur10e_optimus/wrist2_2"/>
+                  <geom name="ur10e_optimus//unnamed_geom_25" class="ur10e_optimus/collision" size="0.045999999999999999 0.065000000000000002" pos="0 0 0.050000000000000003"/>
+                  <geom name="ur10e_optimus//unnamed_geom_26" class="ur10e_optimus/collision" size="0.045999999999999999 0.042999999999999997" pos="0 0.028000000000000001 0.12" quat="1 1 0 0"/>
+                  <body name="ur10e_optimus/wrist_3_link" pos="0 0 0.12">
+                    <inertial pos="0 0.091999999999999998 0" quat="0 1 -1 0" mass="0.20200000000000001" diaginertia="0.000204525 0.000144346 0.000144346"/>
+                    <joint name="ur10e_optimus/wrist_3_joint" class="ur10e_optimus/size2" axis="0 1 0"/>
+                    <geom name="ur10e_optimus//unnamed_geom_27" class="ur10e_optimus/visual" material="ur10e_optimus/linkgray" mesh="ur10e_optimus/wrist3"/>
+                    <geom name="ur10e_optimus//unnamed_geom_28" class="ur10e_optimus/eef_collision" size="0.045999999999999999 0.02" pos="0 0.097000000000000003 0" quat="1 1 0 0"/>
+                    <site name="ur10e_optimus/attachment_site" class="ur10e_optimus/" pos="0 0.10000000000000001 0" quat="-1 1 0 0"/>
+                    <body name="ur10e_optimus/base_mount" childclass="ur10e_optimus/2f140" pos="0 0.10000000000000001 0" quat="0.70709999999999995 -0.70709999999999995 0 0">
+                      <geom name="ur10e_optimus//unnamed_geom_29" class="ur10e_optimus/visual_gripper" material="ur10e_optimus/black" mesh="ur10e_optimus/base_mount"/>
+                      <body name="ur10e_optimus/base_gripper" pos="0 0 0.0038" quat="1 0 0 0">
+                        <geom name="ur10e_optimus//unnamed_geom_30" class="ur10e_optimus/visual_gripper" material="ur10e_optimus/black" mesh="ur10e_optimus/base"/>
+                        <geom name="ur10e_optimus//unnamed_geom_31" class="ur10e_optimus/collision_gripper" mesh="ur10e_optimus/base"/>
+                        <body name="ur10e_optimus/right_driver" pos="-0.030601 0 0.054905000000000002">
+                          <joint name="ur10e_optimus/right_driver_joint" class="ur10e_optimus/driver" pos="0 0 0"/>
+                          <geom name="ur10e_optimus/right_driver" class="ur10e_optimus/visual" material="ur10e_optimus/gray" mesh="ur10e_optimus/driver"/>
+                          <geom name="ur10e_optimus//unnamed_geom_33" class="ur10e_optimus/collision_gripper" mesh="ur10e_optimus/driver"/>
+                          <body name="ur10e_optimus/right_coupler" pos="-0.031530000000000002 0 -0.0037330000000000002">
+                            <geom name="ur10e_optimus/right_coupler" class="ur10e_optimus/visual_gripper" material="ur10e_optimus/black" mesh="ur10e_optimus/coupler"/>
+                            <geom name="ur10e_optimus//unnamed_geom_35" class="ur10e_optimus/collision_gripper" mesh="ur10e_optimus/coupler"/>
+                            <body name="ur10e_optimus/right_follower" pos="-0.015514 0 0.086289000000000005">
+                              <joint name="ur10e_optimus/right_follower_joint" class="ur10e_optimus/follower" pos="-0.017901 0 -0.006515"/>
+                              <geom name="ur10e_optimus/right_follower" class="ur10e_optimus/visual_gripper" material="ur10e_optimus/black" mesh="ur10e_optimus/follower"/>
+                              <geom name="ur10e_optimus//unnamed_geom_37" class="ur10e_optimus/collision_gripper" mesh="ur10e_optimus/follower"/>
+                              <body name="ur10e_optimus/right_pad" pos="-0.0066 0 0.0062500000000000003">
+                                <geom name="ur10e_optimus/right_pad" class="ur10e_optimus/visual_gripper" mesh="ur10e_optimus/pad"/>
+                                <geom name="ur10e_optimus//unnamed_geom_39" class="ur10e_optimus/collision_gripper" mesh="ur10e_optimus/pad"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                        <body name="ur10e_optimus/right_spring_link" pos="-0.012699999999999999 0 0.061420000000000002">
+                          <joint name="ur10e_optimus/right_spring_link_joint" class="ur10e_optimus/spring_link" pos="0 0 0"/>
+                          <geom name="ur10e_optimus/right_spring_link" class="ur10e_optimus/visual_gripper" material="ur10e_optimus/black" mesh="ur10e_optimus/spring_link"/>
+                          <geom name="ur10e_optimus//unnamed_geom_41" class="ur10e_optimus/collision_gripper" mesh="ur10e_optimus/spring_link"/>
+                        </body>
+                        <body name="ur10e_optimus/left_driver" pos="0.030601 0 0.054905000000000002" quat="0 0 0 1">
+                          <joint name="ur10e_optimus/left_driver_joint" class="ur10e_optimus/driver" pos="0 0 0" axis="0 1 0"/>
+                          <geom name="ur10e_optimus/left_driver" class="ur10e_optimus/visual_gripper" material="ur10e_optimus/gray" quat="1 0 0 0" mesh="ur10e_optimus/driver"/>
+                          <geom name="ur10e_optimus//unnamed_geom_43" class="ur10e_optimus/collision_gripper" mesh="ur10e_optimus/driver"/>
+                          <body name="ur10e_optimus/left_coupler" pos="-0.031530000000000002 0 -0.0037330000000000002" quat="1 0 0 0">
+                            <geom name="ur10e_optimus/left_coupler" class="ur10e_optimus/visual_gripper" material="ur10e_optimus/black" quat="1 0 0 0" mesh="ur10e_optimus/coupler"/>
+                            <geom name="ur10e_optimus//unnamed_geom_45" class="ur10e_optimus/collision_gripper" mesh="ur10e_optimus/coupler"/>
+                            <body name="ur10e_optimus/left_follower" pos="-0.015514 0 0.086289000000000005" quat="1 0 0 0">
+                              <joint name="ur10e_optimus/left_follower_joint" class="ur10e_optimus/follower" pos="-0.017901 0 -0.006515" axis="0 1 0"/>
+                              <geom name="ur10e_optimus/left_follower" class="ur10e_optimus/visual_gripper" material="ur10e_optimus/black" quat="1 0 0 0" mesh="ur10e_optimus/follower"/>
+                              <geom name="ur10e_optimus//unnamed_geom_47" class="ur10e_optimus/collision_gripper" mesh="ur10e_optimus/follower"/>
+                              <body name="ur10e_optimus/left_pad" pos="-0.0066 0 0.0062500000000000003" quat="1 0 0 0">
+                                <geom name="ur10e_optimus/left_pad" class="ur10e_optimus/visual_gripper" quat="1 0 0 0" mesh="ur10e_optimus/pad"/>
+                                <geom name="ur10e_optimus//unnamed_geom_49" class="ur10e_optimus/collision_gripper" mesh="ur10e_optimus/pad"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                        <body name="ur10e_optimus/left_spring_link" pos="0.012699999999999999 0 0.061420000000000002" quat="0 0 0 1">
+                          <joint name="ur10e_optimus/left_spring_link_joint" class="ur10e_optimus/spring_link" pos="0 0 0" axis="0 1 0"/>
+                          <geom name="ur10e_optimus/left_spring_link" class="ur10e_optimus/visual_gripper" material="ur10e_optimus/black" quat="1 0 0 0" mesh="ur10e_optimus/spring_link"/>
+                          <geom name="ur10e_optimus//unnamed_geom_51" class="ur10e_optimus/collision_gripper" mesh="ur10e_optimus/spring_link"/>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <site name="grimlock_site" class="/" size="9.9999999999999995e-07 9.9999999999999995e-07 9.9999999999999995e-07" pos="1.1657766333333335 0.0022586872222222268 0.30358492222222216"/>
+    <body pos="1.1657766333333335 0.0022586872222222268 0.30358492222222216" name="ur10e_grimlock/">
+      <light name="ur10e_grimlock/spotlight" class="ur10e_grimlock/" mode="targetbodycom" target="ur10e_grimlock/wrist_2_link" pos="0 -1 2"/>
+      <body name="ur10e_grimlock/base" quat="1 0 0 1">
+        <inertial pos="0 0 0" mass="4" diaginertia="0.0061063308907999998 0.0061063308907999998 0.01125"/>
+        <geom name="ur10e_grimlock//unnamed_geom_0" class="ur10e_grimlock/visual" material="ur10e_grimlock/black" mesh="ur10e_grimlock/base_0"/>
+        <geom name="ur10e_grimlock//unnamed_geom_1" class="ur10e_grimlock/visual" material="ur10e_grimlock/jointgray" mesh="ur10e_grimlock/base_1"/>
+        <body name="ur10e_grimlock/shoulder_link" pos="0 0 0.18099999999999999">
+          <inertial pos="0 0 0" mass="7.7779999999999996" diaginertia="0.031474299999999997 0.031474299999999997 0.021875599999999999"/>
+          <joint name="ur10e_grimlock/shoulder_pan_joint" class="ur10e_grimlock/size4" axis="0 0 1"/>
+          <geom name="ur10e_grimlock//unnamed_geom_2" class="ur10e_grimlock/visual" material="ur10e_grimlock/urblue" mesh="ur10e_grimlock/shoulder_0"/>
+          <geom name="ur10e_grimlock//unnamed_geom_3" class="ur10e_grimlock/visual" material="ur10e_grimlock/black" mesh="ur10e_grimlock/shoulder_1"/>
+          <geom name="ur10e_grimlock//unnamed_geom_4" class="ur10e_grimlock/visual" material="ur10e_grimlock/jointgray" mesh="ur10e_grimlock/shoulder_2"/>
+          <geom name="ur10e_grimlock//unnamed_geom_5" class="ur10e_grimlock/collision" size="0.078 0.080000000000000002" pos="0 0 -0.050000000000000003"/>
+          <body name="ur10e_grimlock/upper_arm_link" pos="0 0.17599999999999999 0" quat="1 0 1 0">
+            <inertial pos="0 0 0.30649999999999999" mass="12.93" diaginertia="0.42307400000000001 0.42307400000000001 0.036365599999999998"/>
+            <joint name="ur10e_grimlock/shoulder_lift_joint" class="ur10e_grimlock/size4" axis="0 1 0"/>
+            <geom name="ur10e_grimlock//unnamed_geom_6" class="ur10e_grimlock/visual" material="ur10e_grimlock/black" mesh="ur10e_grimlock/upperarm_0"/>
+            <geom name="ur10e_grimlock//unnamed_geom_7" class="ur10e_grimlock/visual" material="ur10e_grimlock/jointgray" mesh="ur10e_grimlock/upperarm_1"/>
+            <geom name="ur10e_grimlock//unnamed_geom_8" class="ur10e_grimlock/visual" material="ur10e_grimlock/urblue" mesh="ur10e_grimlock/upperarm_2"/>
+            <geom name="ur10e_grimlock//unnamed_geom_9" class="ur10e_grimlock/visual" material="ur10e_grimlock/linkgray" mesh="ur10e_grimlock/upperarm_3"/>
+            <geom name="ur10e_grimlock//unnamed_geom_10" class="ur10e_grimlock/collision" size="0.078 0.080000000000000002" pos="0 -0.050000000000000003 0" quat="1 1 0 0"/>
+            <geom name="ur10e_grimlock//unnamed_geom_11" class="ur10e_grimlock/collision" size="0.059999999999999998 0.29999999999999999" pos="0 0 0.29999999999999999"/>
+            <body name="ur10e_grimlock/forearm_link" pos="0 -0.13700000000000001 0.61299999999999999">
+              <inertial pos="0 0 0.28549999999999998" mass="3.8700000000000001" diaginertia="0.11058999999999999 0.11058999999999999 0.010884400000000001"/>
+              <joint name="ur10e_grimlock/elbow_joint" class="ur10e_grimlock/size3_limited" axis="0 1 0"/>
+              <geom name="ur10e_grimlock//unnamed_geom_12" class="ur10e_grimlock/visual" material="ur10e_grimlock/urblue" mesh="ur10e_grimlock/forearm_0"/>
+              <geom name="ur10e_grimlock//unnamed_geom_13" class="ur10e_grimlock/visual" material="ur10e_grimlock/black" mesh="ur10e_grimlock/forearm_1"/>
+              <geom name="ur10e_grimlock//unnamed_geom_14" class="ur10e_grimlock/visual" material="ur10e_grimlock/jointgray" mesh="ur10e_grimlock/forearm_2"/>
+              <geom name="ur10e_grimlock//unnamed_geom_15" class="ur10e_grimlock/visual" material="ur10e_grimlock/linkgray" mesh="ur10e_grimlock/forearm_3"/>
+              <geom name="ur10e_grimlock//unnamed_geom_16" class="ur10e_grimlock/collision" size="0.058000000000000003 0.065000000000000002" pos="0 0.080000000000000002 0" quat="1 1 0 0"/>
+              <geom name="ur10e_grimlock//unnamed_geom_17" class="ur10e_grimlock/collision" size="0.042999999999999997 0.28000000000000003" pos="0 0 0.28999999999999998"/>
+              <body name="ur10e_grimlock/wrist_1_link" pos="0 0 0.57099999999999995" quat="1 0 1 0">
+                <inertial pos="0 0.13500000000000001 0" quat="0.5 0.5 -0.5 0.5" mass="1.96" diaginertia="0.0055125 0.0051082499999999999 0.0051082499999999999"/>
+                <joint name="ur10e_grimlock/wrist_1_joint" class="ur10e_grimlock/size2" axis="0 1 0"/>
+                <geom name="ur10e_grimlock//unnamed_geom_18" class="ur10e_grimlock/visual" material="ur10e_grimlock/black" mesh="ur10e_grimlock/wrist1_0"/>
+                <geom name="ur10e_grimlock//unnamed_geom_19" class="ur10e_grimlock/visual" material="ur10e_grimlock/urblue" mesh="ur10e_grimlock/wrist1_1"/>
+                <geom name="ur10e_grimlock//unnamed_geom_20" class="ur10e_grimlock/visual" material="ur10e_grimlock/jointgray" mesh="ur10e_grimlock/wrist1_2"/>
+                <geom name="ur10e_grimlock//unnamed_geom_21" class="ur10e_grimlock/collision" size="0.050000000000000003 0.070000000000000007" pos="0 0.059999999999999998 0" quat="1 1 0 0"/>
+                <body name="ur10e_grimlock/wrist_2_link" pos="0 0.13500000000000001 0">
+                  <inertial pos="0 0 0.12" quat="0.5 0.5 -0.5 0.5" mass="1.96" diaginertia="0.0055125 0.0051082499999999999 0.0051082499999999999"/>
+                  <joint name="ur10e_grimlock/wrist_2_joint" class="ur10e_grimlock/size2" axis="0 0 1"/>
+                  <geom name="ur10e_grimlock//unnamed_geom_22" class="ur10e_grimlock/visual" material="ur10e_grimlock/black" mesh="ur10e_grimlock/wrist2_0"/>
+                  <geom name="ur10e_grimlock//unnamed_geom_23" class="ur10e_grimlock/visual" material="ur10e_grimlock/urblue" mesh="ur10e_grimlock/wrist2_1"/>
+                  <geom name="ur10e_grimlock//unnamed_geom_24" class="ur10e_grimlock/visual" material="ur10e_grimlock/jointgray" mesh="ur10e_grimlock/wrist2_2"/>
+                  <geom name="ur10e_grimlock//unnamed_geom_25" class="ur10e_grimlock/collision" size="0.045999999999999999 0.065000000000000002" pos="0 0 0.050000000000000003"/>
+                  <geom name="ur10e_grimlock//unnamed_geom_26" class="ur10e_grimlock/collision" size="0.045999999999999999 0.042999999999999997" pos="0 0.028000000000000001 0.12" quat="1 1 0 0"/>
+                  <body name="ur10e_grimlock/wrist_3_link" pos="0 0 0.12">
+                    <inertial pos="0 0.091999999999999998 0" quat="0 1 -1 0" mass="0.20200000000000001" diaginertia="0.000204525 0.000144346 0.000144346"/>
+                    <joint name="ur10e_grimlock/wrist_3_joint" class="ur10e_grimlock/size2" axis="0 1 0"/>
+                    <geom name="ur10e_grimlock//unnamed_geom_27" class="ur10e_grimlock/visual" material="ur10e_grimlock/linkgray" mesh="ur10e_grimlock/wrist3"/>
+                    <geom name="ur10e_grimlock//unnamed_geom_28" class="ur10e_grimlock/eef_collision" size="0.045999999999999999 0.02" pos="0 0.097000000000000003 0" quat="1 1 0 0"/>
+                    <site name="ur10e_grimlock/attachment_site" class="ur10e_grimlock/" pos="0 0.10000000000000001 0" quat="-1 1 0 0"/>
+                    <body name="ur10e_grimlock/base_mount" childclass="ur10e_grimlock/2f140" pos="0 0.10000000000000001 0" quat="0.70709999999999995 -0.70709999999999995 0 0">
+                      <geom name="ur10e_grimlock//unnamed_geom_29" class="ur10e_grimlock/visual_gripper" material="ur10e_grimlock/black" mesh="ur10e_grimlock/base_mount"/>
+                      <body name="ur10e_grimlock/base_gripper" pos="0 0 0.0038" quat="1 0 0 0">
+                        <geom name="ur10e_grimlock//unnamed_geom_30" class="ur10e_grimlock/visual_gripper" material="ur10e_grimlock/black" mesh="ur10e_grimlock/base"/>
+                        <geom name="ur10e_grimlock//unnamed_geom_31" class="ur10e_grimlock/collision_gripper" mesh="ur10e_grimlock/base"/>
+                        <body name="ur10e_grimlock/right_driver" pos="-0.030601 0 0.054905000000000002">
+                          <joint name="ur10e_grimlock/right_driver_joint" class="ur10e_grimlock/driver" pos="0 0 0"/>
+                          <geom name="ur10e_grimlock/right_driver" class="ur10e_grimlock/visual" material="ur10e_grimlock/gray" mesh="ur10e_grimlock/driver"/>
+                          <geom name="ur10e_grimlock//unnamed_geom_33" class="ur10e_grimlock/collision_gripper" mesh="ur10e_grimlock/driver"/>
+                          <body name="ur10e_grimlock/right_coupler" pos="-0.031530000000000002 0 -0.0037330000000000002">
+                            <geom name="ur10e_grimlock/right_coupler" class="ur10e_grimlock/visual_gripper" material="ur10e_grimlock/black" mesh="ur10e_grimlock/coupler"/>
+                            <geom name="ur10e_grimlock//unnamed_geom_35" class="ur10e_grimlock/collision_gripper" mesh="ur10e_grimlock/coupler"/>
+                            <body name="ur10e_grimlock/right_follower" pos="-0.015514 0 0.086289000000000005">
+                              <joint name="ur10e_grimlock/right_follower_joint" class="ur10e_grimlock/follower" pos="-0.017901 0 -0.006515"/>
+                              <geom name="ur10e_grimlock/right_follower" class="ur10e_grimlock/visual_gripper" material="ur10e_grimlock/black" mesh="ur10e_grimlock/follower"/>
+                              <geom name="ur10e_grimlock//unnamed_geom_37" class="ur10e_grimlock/collision_gripper" mesh="ur10e_grimlock/follower"/>
+                              <body name="ur10e_grimlock/right_pad" pos="-0.0066 0 0.0062500000000000003">
+                                <geom name="ur10e_grimlock/right_pad" class="ur10e_grimlock/visual_gripper" mesh="ur10e_grimlock/pad"/>
+                                <geom name="ur10e_grimlock//unnamed_geom_39" class="ur10e_grimlock/collision_gripper" mesh="ur10e_grimlock/pad"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                        <body name="ur10e_grimlock/right_spring_link" pos="-0.012699999999999999 0 0.061420000000000002">
+                          <joint name="ur10e_grimlock/right_spring_link_joint" class="ur10e_grimlock/spring_link" pos="0 0 0"/>
+                          <geom name="ur10e_grimlock/right_spring_link" class="ur10e_grimlock/visual_gripper" material="ur10e_grimlock/black" mesh="ur10e_grimlock/spring_link"/>
+                          <geom name="ur10e_grimlock//unnamed_geom_41" class="ur10e_grimlock/collision_gripper" mesh="ur10e_grimlock/spring_link"/>
+                        </body>
+                        <body name="ur10e_grimlock/left_driver" pos="0.030601 0 0.054905000000000002" quat="0 0 0 1">
+                          <joint name="ur10e_grimlock/left_driver_joint" class="ur10e_grimlock/driver" pos="0 0 0" axis="0 1 0"/>
+                          <geom name="ur10e_grimlock/left_driver" class="ur10e_grimlock/visual_gripper" material="ur10e_grimlock/gray" quat="1 0 0 0" mesh="ur10e_grimlock/driver"/>
+                          <geom name="ur10e_grimlock//unnamed_geom_43" class="ur10e_grimlock/collision_gripper" mesh="ur10e_grimlock/driver"/>
+                          <body name="ur10e_grimlock/left_coupler" pos="-0.031530000000000002 0 -0.0037330000000000002" quat="1 0 0 0">
+                            <geom name="ur10e_grimlock/left_coupler" class="ur10e_grimlock/visual_gripper" material="ur10e_grimlock/black" quat="1 0 0 0" mesh="ur10e_grimlock/coupler"/>
+                            <geom name="ur10e_grimlock//unnamed_geom_45" class="ur10e_grimlock/collision_gripper" mesh="ur10e_grimlock/coupler"/>
+                            <body name="ur10e_grimlock/left_follower" pos="-0.015514 0 0.086289000000000005" quat="1 0 0 0">
+                              <joint name="ur10e_grimlock/left_follower_joint" class="ur10e_grimlock/follower" pos="-0.017901 0 -0.006515" axis="0 1 0"/>
+                              <geom name="ur10e_grimlock/left_follower" class="ur10e_grimlock/visual_gripper" material="ur10e_grimlock/black" quat="1 0 0 0" mesh="ur10e_grimlock/follower"/>
+                              <geom name="ur10e_grimlock//unnamed_geom_47" class="ur10e_grimlock/collision_gripper" mesh="ur10e_grimlock/follower"/>
+                              <body name="ur10e_grimlock/left_pad" pos="-0.0066 0 0.0062500000000000003" quat="1 0 0 0">
+                                <geom name="ur10e_grimlock/left_pad" class="ur10e_grimlock/visual_gripper" quat="1 0 0 0" mesh="ur10e_grimlock/pad"/>
+                                <geom name="ur10e_grimlock//unnamed_geom_49" class="ur10e_grimlock/collision_gripper" mesh="ur10e_grimlock/pad"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                        <body name="ur10e_grimlock/left_spring_link" pos="0.012699999999999999 0 0.061420000000000002" quat="0 0 0 1">
+                          <joint name="ur10e_grimlock/left_spring_link_joint" class="ur10e_grimlock/spring_link" pos="0 0 0" axis="0 1 0"/>
+                          <geom name="ur10e_grimlock/left_spring_link" class="ur10e_grimlock/visual_gripper" material="ur10e_grimlock/black" quat="1 0 0 0" mesh="ur10e_grimlock/spring_link"/>
+                          <geom name="ur10e_grimlock//unnamed_geom_51" class="ur10e_grimlock/collision_gripper" mesh="ur10e_grimlock/spring_link"/>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude name="ur10e_bumblebee//unnamed_contact_0" body1="ur10e_bumblebee/base_gripper" body2="ur10e_bumblebee/left_driver"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_1" body1="ur10e_bumblebee/base_gripper" body2="ur10e_bumblebee/right_driver"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_2" body1="ur10e_bumblebee/base_gripper" body2="ur10e_bumblebee/left_spring_link"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_3" body1="ur10e_bumblebee/base_gripper" body2="ur10e_bumblebee/right_spring_link"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_4" body1="ur10e_bumblebee/base_gripper" body2="ur10e_bumblebee/left_follower"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_5" body1="ur10e_bumblebee/base_gripper" body2="ur10e_bumblebee/right_follower"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_6" body1="ur10e_bumblebee/left_driver" body2="ur10e_bumblebee/left_spring_link"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_7" body1="ur10e_bumblebee/right_driver" body2="ur10e_bumblebee/right_spring_link"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_8" body1="ur10e_bumblebee/left_follower" body2="ur10e_bumblebee/left_spring_link"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_9" body1="ur10e_bumblebee/right_follower" body2="ur10e_bumblebee/right_spring_link"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_10" body1="ur10e_bumblebee/left_spring_link" body2="ur10e_bumblebee/left_pad"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_11" body1="ur10e_bumblebee/right_spring_link" body2="ur10e_bumblebee/right_pad"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_12" body1="ur10e_bumblebee/left_follower" body2="ur10e_bumblebee/left_pad"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_13" body1="ur10e_bumblebee/right_follower" body2="ur10e_bumblebee/right_pad"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_14" body1="ur10e_bumblebee/left_coupler" body2="ur10e_bumblebee/left_spring_link"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_15" body1="ur10e_bumblebee/right_coupler" body2="ur10e_bumblebee/right_spring_link"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_16" body1="ur10e_bumblebee/left_coupler" body2="ur10e_bumblebee/right_spring_link"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_17" body1="ur10e_bumblebee/right_coupler" body2="ur10e_bumblebee/left_spring_link"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_18" body1="ur10e_bumblebee/right_coupler" body2="ur10e_bumblebee/right_follower"/>
+    <exclude name="ur10e_bumblebee//unnamed_contact_19" body1="ur10e_bumblebee/left_coupler" body2="ur10e_bumblebee/left_follower"/>
+    <exclude name="ur10e_optimus//unnamed_contact_0" body1="ur10e_optimus/base_gripper" body2="ur10e_optimus/left_driver"/>
+    <exclude name="ur10e_optimus//unnamed_contact_1" body1="ur10e_optimus/base_gripper" body2="ur10e_optimus/right_driver"/>
+    <exclude name="ur10e_optimus//unnamed_contact_2" body1="ur10e_optimus/base_gripper" body2="ur10e_optimus/left_spring_link"/>
+    <exclude name="ur10e_optimus//unnamed_contact_3" body1="ur10e_optimus/base_gripper" body2="ur10e_optimus/right_spring_link"/>
+    <exclude name="ur10e_optimus//unnamed_contact_4" body1="ur10e_optimus/base_gripper" body2="ur10e_optimus/left_follower"/>
+    <exclude name="ur10e_optimus//unnamed_contact_5" body1="ur10e_optimus/base_gripper" body2="ur10e_optimus/right_follower"/>
+    <exclude name="ur10e_optimus//unnamed_contact_6" body1="ur10e_optimus/left_driver" body2="ur10e_optimus/left_spring_link"/>
+    <exclude name="ur10e_optimus//unnamed_contact_7" body1="ur10e_optimus/right_driver" body2="ur10e_optimus/right_spring_link"/>
+    <exclude name="ur10e_optimus//unnamed_contact_8" body1="ur10e_optimus/left_follower" body2="ur10e_optimus/left_spring_link"/>
+    <exclude name="ur10e_optimus//unnamed_contact_9" body1="ur10e_optimus/right_follower" body2="ur10e_optimus/right_spring_link"/>
+    <exclude name="ur10e_optimus//unnamed_contact_10" body1="ur10e_optimus/left_spring_link" body2="ur10e_optimus/left_pad"/>
+    <exclude name="ur10e_optimus//unnamed_contact_11" body1="ur10e_optimus/right_spring_link" body2="ur10e_optimus/right_pad"/>
+    <exclude name="ur10e_optimus//unnamed_contact_12" body1="ur10e_optimus/left_follower" body2="ur10e_optimus/left_pad"/>
+    <exclude name="ur10e_optimus//unnamed_contact_13" body1="ur10e_optimus/right_follower" body2="ur10e_optimus/right_pad"/>
+    <exclude name="ur10e_optimus//unnamed_contact_14" body1="ur10e_optimus/left_coupler" body2="ur10e_optimus/left_spring_link"/>
+    <exclude name="ur10e_optimus//unnamed_contact_15" body1="ur10e_optimus/right_coupler" body2="ur10e_optimus/right_spring_link"/>
+    <exclude name="ur10e_optimus//unnamed_contact_16" body1="ur10e_optimus/left_coupler" body2="ur10e_optimus/right_spring_link"/>
+    <exclude name="ur10e_optimus//unnamed_contact_17" body1="ur10e_optimus/right_coupler" body2="ur10e_optimus/left_spring_link"/>
+    <exclude name="ur10e_optimus//unnamed_contact_18" body1="ur10e_optimus/right_coupler" body2="ur10e_optimus/right_follower"/>
+    <exclude name="ur10e_optimus//unnamed_contact_19" body1="ur10e_optimus/left_coupler" body2="ur10e_optimus/left_follower"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_0" body1="ur10e_grimlock/base_gripper" body2="ur10e_grimlock/left_driver"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_1" body1="ur10e_grimlock/base_gripper" body2="ur10e_grimlock/right_driver"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_2" body1="ur10e_grimlock/base_gripper" body2="ur10e_grimlock/left_spring_link"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_3" body1="ur10e_grimlock/base_gripper" body2="ur10e_grimlock/right_spring_link"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_4" body1="ur10e_grimlock/base_gripper" body2="ur10e_grimlock/left_follower"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_5" body1="ur10e_grimlock/base_gripper" body2="ur10e_grimlock/right_follower"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_6" body1="ur10e_grimlock/left_driver" body2="ur10e_grimlock/left_spring_link"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_7" body1="ur10e_grimlock/right_driver" body2="ur10e_grimlock/right_spring_link"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_8" body1="ur10e_grimlock/left_follower" body2="ur10e_grimlock/left_spring_link"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_9" body1="ur10e_grimlock/right_follower" body2="ur10e_grimlock/right_spring_link"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_10" body1="ur10e_grimlock/left_spring_link" body2="ur10e_grimlock/left_pad"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_11" body1="ur10e_grimlock/right_spring_link" body2="ur10e_grimlock/right_pad"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_12" body1="ur10e_grimlock/left_follower" body2="ur10e_grimlock/left_pad"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_13" body1="ur10e_grimlock/right_follower" body2="ur10e_grimlock/right_pad"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_14" body1="ur10e_grimlock/left_coupler" body2="ur10e_grimlock/left_spring_link"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_15" body1="ur10e_grimlock/right_coupler" body2="ur10e_grimlock/right_spring_link"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_16" body1="ur10e_grimlock/left_coupler" body2="ur10e_grimlock/right_spring_link"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_17" body1="ur10e_grimlock/right_coupler" body2="ur10e_grimlock/left_spring_link"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_18" body1="ur10e_grimlock/right_coupler" body2="ur10e_grimlock/right_follower"/>
+    <exclude name="ur10e_grimlock//unnamed_contact_19" body1="ur10e_grimlock/left_coupler" body2="ur10e_grimlock/left_follower"/>
+  </contact>
+  <equality>
+    <connect name="ur10e_bumblebee//unnamed_equality_0" class="ur10e_bumblebee/" active="true" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" body1="ur10e_bumblebee/right_follower" body2="ur10e_bumblebee/right_spring_link" anchor="-0 0 0"/>
+    <connect name="ur10e_bumblebee//unnamed_equality_1" class="ur10e_bumblebee/" active="true" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" body1="ur10e_bumblebee/left_follower" body2="ur10e_bumblebee/left_spring_link" anchor="-0 0 0"/>
+    <joint name="ur10e_bumblebee//unnamed_equality_2" class="ur10e_bumblebee/" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" joint1="ur10e_bumblebee/right_driver_joint" joint2="ur10e_bumblebee/left_driver_joint" polycoef="0 1 0 0 0"/>
+    <connect name="ur10e_optimus//unnamed_equality_0" class="ur10e_optimus/" active="true" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" body1="ur10e_optimus/right_follower" body2="ur10e_optimus/right_spring_link" anchor="-0 0 0"/>
+    <connect name="ur10e_optimus//unnamed_equality_1" class="ur10e_optimus/" active="true" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" body1="ur10e_optimus/left_follower" body2="ur10e_optimus/left_spring_link" anchor="-0 0 0"/>
+    <joint name="ur10e_optimus//unnamed_equality_2" class="ur10e_optimus/" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" joint1="ur10e_optimus/right_driver_joint" joint2="ur10e_optimus/left_driver_joint" polycoef="0 1 0 0 0"/>
+    <connect name="ur10e_grimlock//unnamed_equality_0" class="ur10e_grimlock/" active="true" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" body1="ur10e_grimlock/right_follower" body2="ur10e_grimlock/right_spring_link" anchor="-0 0 0"/>
+    <connect name="ur10e_grimlock//unnamed_equality_1" class="ur10e_grimlock/" active="true" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" body1="ur10e_grimlock/left_follower" body2="ur10e_grimlock/left_spring_link" anchor="-0 0 0"/>
+    <joint name="ur10e_grimlock//unnamed_equality_2" class="ur10e_grimlock/" solref="0.0050000000000000001 1" solimp="0.94999999999999996 0.98999999999999999 0.001" joint1="ur10e_grimlock/right_driver_joint" joint2="ur10e_grimlock/left_driver_joint" polycoef="0 1 0 0 0"/>
+  </equality>
+  <tendon>
+    <fixed name="ur10e_bumblebee/split" class="ur10e_bumblebee/">
+      <joint joint="ur10e_bumblebee/right_driver_joint" coef="0.5"/>
+      <joint joint="ur10e_bumblebee/left_driver_joint" coef="0.5"/>
+    </fixed>
+    <fixed name="ur10e_optimus/split" class="ur10e_optimus/">
+      <joint joint="ur10e_optimus/right_driver_joint" coef="0.5"/>
+      <joint joint="ur10e_optimus/left_driver_joint" coef="0.5"/>
+    </fixed>
+    <fixed name="ur10e_grimlock/split" class="ur10e_grimlock/">
+      <joint joint="ur10e_grimlock/right_driver_joint" coef="0.5"/>
+      <joint joint="ur10e_grimlock/left_driver_joint" coef="0.5"/>
+    </fixed>
+  </tendon>
+  <actuator>
+    <position name="ur10e_bumblebee/shoulder_pan" class="ur10e_bumblebee/size4" joint="ur10e_bumblebee/shoulder_pan_joint"/>
+    <position name="ur10e_bumblebee/shoulder_lift" class="ur10e_bumblebee/size4" joint="ur10e_bumblebee/shoulder_lift_joint"/>
+    <position name="ur10e_bumblebee/elbow" class="ur10e_bumblebee/size3_limited" joint="ur10e_bumblebee/elbow_joint"/>
+    <position name="ur10e_bumblebee/wrist_1" class="ur10e_bumblebee/size2" joint="ur10e_bumblebee/wrist_1_joint"/>
+    <position name="ur10e_bumblebee/wrist_2" class="ur10e_bumblebee/size2" joint="ur10e_bumblebee/wrist_2_joint"/>
+    <position name="ur10e_bumblebee/wrist_3" class="ur10e_bumblebee/size2" joint="ur10e_bumblebee/wrist_3_joint"/>
+    <general name="ur10e_bumblebee/fingers_actuator" class="ur10e_bumblebee/2f140" ctrlrange="0 255" forcerange="-5 5" tendon="ur10e_bumblebee/split" gainprm="0.31372549999999999 0 0" biasprm="0 -100 -10"/>
+    <position name="ur10e_optimus/shoulder_pan" class="ur10e_optimus/size4" joint="ur10e_optimus/shoulder_pan_joint"/>
+    <position name="ur10e_optimus/shoulder_lift" class="ur10e_optimus/size4" joint="ur10e_optimus/shoulder_lift_joint"/>
+    <position name="ur10e_optimus/elbow" class="ur10e_optimus/size3_limited" joint="ur10e_optimus/elbow_joint"/>
+    <position name="ur10e_optimus/wrist_1" class="ur10e_optimus/size2" joint="ur10e_optimus/wrist_1_joint"/>
+    <position name="ur10e_optimus/wrist_2" class="ur10e_optimus/size2" joint="ur10e_optimus/wrist_2_joint"/>
+    <position name="ur10e_optimus/wrist_3" class="ur10e_optimus/size2" joint="ur10e_optimus/wrist_3_joint"/>
+    <general name="ur10e_optimus/fingers_actuator" class="ur10e_optimus/2f140" ctrlrange="0 255" forcerange="-5 5" tendon="ur10e_optimus/split" gainprm="0.31372549999999999 0 0" biasprm="0 -100 -10"/>
+    <position name="ur10e_grimlock/shoulder_pan" class="ur10e_grimlock/size4" joint="ur10e_grimlock/shoulder_pan_joint"/>
+    <position name="ur10e_grimlock/shoulder_lift" class="ur10e_grimlock/size4" joint="ur10e_grimlock/shoulder_lift_joint"/>
+    <position name="ur10e_grimlock/elbow" class="ur10e_grimlock/size3_limited" joint="ur10e_grimlock/elbow_joint"/>
+    <position name="ur10e_grimlock/wrist_1" class="ur10e_grimlock/size2" joint="ur10e_grimlock/wrist_1_joint"/>
+    <position name="ur10e_grimlock/wrist_2" class="ur10e_grimlock/size2" joint="ur10e_grimlock/wrist_2_joint"/>
+    <position name="ur10e_grimlock/wrist_3" class="ur10e_grimlock/size2" joint="ur10e_grimlock/wrist_3_joint"/>
+    <general name="ur10e_grimlock/fingers_actuator" class="ur10e_grimlock/2f140" ctrlrange="0 255" forcerange="-5 5" tendon="ur10e_grimlock/split" gainprm="0.31372549999999999 0 0" biasprm="0 -100 -10"/>
+  </actuator>
+</mujoco>
