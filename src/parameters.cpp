@@ -515,6 +515,64 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
         } else {
             ImGui::TextDisabled("No valid object or invalid mju_id");
         }
+
+        if (ImGui::Button("Dump Current Pose")) {
+            std::ostringstream oss;
+            oss.setf(std::ios::fixed);
+            oss << std::setprecision(8);
+
+            for (int i = 0; i < mj_c.m->nq; ++i) {
+                if (i > 0)
+                    oss << ' ';
+                oss << mj_c.d->qpos[i];
+            }
+
+            std::string qpos_str = oss.str();
+            std::cout << qpos_str << std::endl;
+        }
+
+        {
+            // Build (or refresh) the keyframe name list
+            static int last_nkey = -1;
+            static std::vector<std::string> key_names;
+            static int selected_key = -1;
+
+            if (last_nkey != mj_c.m->nkey) {
+                key_names.clear();
+                key_names.reserve(mj_c.m->nkey);
+                for (int i = 0; i < mj_c.m->nkey; ++i) {
+                    const char *nm = mj_id2name(mj_c.m, mjOBJ_KEY, i);
+                    key_names.emplace_back(nm ? nm
+                                              : ("key_" + std::to_string(i)));
+                }
+                last_nkey = mj_c.m->nkey;
+                if (!key_names.empty())
+                    selected_key = 0; // default to first key
+            }
+
+            // Getter for ImGui::Combo that works with std::vector<std::string>
+            auto items_getter = [](void *data, int idx,
+                                   const char **out_text) -> bool {
+                auto *v = static_cast<std::vector<std::string> *>(data);
+                if (idx < 0 || idx >= (int)v->size())
+                    return false;
+                *out_text = (*v)[idx].c_str();
+                return true;
+            };
+
+            ImGui::SetNextItemWidth(180);
+            int prev = selected_key;
+            if (ImGui::Combo("Keyframe", &selected_key, items_getter,
+                             (void *)&key_names, (int)key_names.size())) {
+                // Selection changed -> apply the keyframe to the whole model
+                if (selected_key >= 0) {
+                    mj_resetDataKeyframe(mj_c.m, mj_c.d, selected_key);
+                    // If you only want to set positions (not ctrl/vel), you can
+                    // instead copy m->key_qpos slice to d->qpos and call
+                    // mj_forward(...)
+                }
+            }
+        }
     }
     ImGui::End();
 }

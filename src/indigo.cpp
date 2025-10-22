@@ -161,9 +161,6 @@ int main(int argc, const char **argv) {
     initialize_robot_rig_2c349(robot_rig);
     load_robot_configs(robot_rig, "config/2c349_robots2");
 
-    Curriculum *curriculum = new Curriculum;
-    generate_container_task(curriculum);
-
     bool show_debug_window = false;
     bool robot_activate = false;
     bool robot_offline = false;
@@ -184,6 +181,11 @@ int main(int argc, const char **argv) {
     mjcb_control = my_controller;
 
     initialize_default_scene_objects(robot_rig, &mj_c);
+
+    Curriculum *curriculum = new Curriculum;
+    generate_container_task(curriculum);
+    intialize_mujoco_objects(robot_rig, mj_c, curriculum->active_obstcle);
+
     bool orange_connected = false;
 
     ImGuiIO &io = ImGui::GetIO();
@@ -609,18 +611,9 @@ int main(int argc, const char **argv) {
             ImGui::Begin("Curriculum");
 
             if (ImGui::Button("Initial Position")) {
-                for (int i = 0; i < 3; i++) {
-                    mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c,
-                                               false);
-                    mj_objects_to_initial_pose(&robot_rig->containers[i], &mj_c,
-                                               false);
-                    mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c,
-                                               true);
-                    mj_objects_to_initial_pose(&robot_rig->give_balls[i], &mj_c,
-                                               true);
-                    mj_objects_to_initial_pose(&robot_rig->long_obstacles[i],
-                                               &mj_c, false);
-                }
+                detect_active_obstacles(curriculum);
+                intialize_mujoco_objects(robot_rig, mj_c,
+                                         curriculum->active_obstcle);
             }
 
             ImGui::TextDisabled("Name:");
@@ -834,6 +827,8 @@ int main(int argc, const char **argv) {
                 } else {
                     load_curriculum(curriculum, curr_name, merge_load);
                 }
+                intialize_mujoco_objects(robot_rig, mj_c,
+                                         curriculum->active_obstcle);
             }
             // close
             ImGuiFileDialog::Instance()->Close();
@@ -1218,13 +1213,6 @@ int main(int argc, const char **argv) {
                     u32 joint_start_pos = i * 7;
                     for (int j = 0; j < 6; j++) {
                         std::cout << joint_position[joint_start_pos + j] << " ";
-                    }
-                    std::cout << std::endl;
-                }
-
-                if (ImGui::Button("Qpos")) {
-                    for (int i = 0; i < 120; i++) {
-                        std::cout << mj_c.d->qpos[i] << " ";
                     }
                     std::cout << std::endl;
                 }

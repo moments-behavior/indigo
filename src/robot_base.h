@@ -36,8 +36,9 @@ struct RigidObject {
     bool mocap = false;
     int mju_id;
     int mju_id_qv;
-    float initial_pose[7];       // initial mujoco pose
-    double initial_robot_tcp[6]; // actionalble initial tcp
+    float mujoco_initial_pose[7]; // initial mujoco pose
+    float mujoco_curr_pose[7];    // initial mujoco pose
+    double initial_robot_tcp[6];  // actionalble initial tcp
     int gripper_grab_width;
     RobotTCP robot_tcp;          // future tcp in robot reference system
     double current_robot_tcp[6]; // actionable tcp
@@ -129,6 +130,8 @@ enum SessionState { SessionIdle, CurriculumLoaded, SessionRunning };
 
 enum CurrMode { SingleBallTrain, RampBallTrain, Automatic, ContainerTask };
 
+enum class ActiveObstacle { None, Container, LongObstacle };
+
 struct Curriculum {
     bool play_sound = true;
     bool auto_door_open = true;
@@ -145,6 +148,7 @@ struct Curriculum {
     std::thread *thread;
     std::vector<Trial> exp_curr;
     std::string name;
+    ActiveObstacle active_obstcle[3] = {ActiveObstacle::None};
 };
 
 void prepare_application_folders(std::string indigo_root_dir_str);
@@ -207,3 +211,6 @@ void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial,
 void initialize_default_scene_objects(RobotRig *robot_rig, mj_context *mj_c);
 bool object_moved(ObjectVariables *current_state_v,
                   ObjectVariables *next_state_v);
+void intialize_mujoco_objects(RobotRig *robot_rig, mj_context &mj_c,
+                              ActiveObstacle *active_obstcle);
+void detect_active_obstacles(Curriculum *curr);

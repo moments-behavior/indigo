@@ -47,6 +47,16 @@ constexpr double long_obstacle_floor_tcp[3][6] = {
 //     {0.515058, 0.154103, -0.171675, 0.0, -3.1414, 0.0}
 // };
 
+double long_obstacle_active_mujoco_init[3][7] = {
+    {-1.301, -0.503, 0.195, 0.7175, 0, 0, -0.6965},
+    {-0.498, 1.316, 0.195, 0.0096, 0, 0, -1.0000},
+    {1.311, -0.503, 0.195, -0.7175, -0, 0, -0.6965}};
+
+double container_active_mujoco_init[3][7] = {
+    {-1.338, -0.522, 0.18, 0.707, 0.0, 0.0, -0.707},
+    {-0.507, 1.324, 0.18, 0.0, 0, 0, -1.0},
+    {1.333, -0.511, 0.18, -0.707, 0, 0, -0.707}};
+
 void prepare_application_folders(std::string indigo_root_dir_str) {
     std::filesystem::path indigo_root_dir(indigo_root_dir_str);
 
@@ -71,7 +81,46 @@ void prepare_application_folders(std::string indigo_root_dir_str) {
     }
 }
 
+void detect_active_obstacles(Curriculum *curr) {
+    // 1) Initialize to None
+    curr->active_obstcle[0] = ActiveObstacle::None;
+    curr->active_obstcle[1] = ActiveObstacle::None;
+    curr->active_obstcle[2] = ActiveObstacle::None;
+
+    int remaining = 3; // how many indices still undecided
+
+    // 2) Scan trials; stop per-index after first non-NONE found
+    for (const Trial &t : curr->exp_curr) {
+        for (int i = 0; i < 3; ++i) {
+            if (curr->active_obstcle[i] != ActiveObstacle::None) {
+                continue; // already decided for this index
+            }
+
+            const bool container_on = (t.containers[i].state != OFFARENA);
+            const bool long_obstacle_on =
+                (t.long_obstacles[i].state != OFFARENA);
+
+            // If both are somehow on in the same trial, prefer Container or
+            // handle as you like.
+            if (container_on) {
+                curr->active_obstcle[i] = ActiveObstacle::Container;
+                if (--remaining == 0)
+                    return; // all decided
+                continue;
+            }
+            if (long_obstacle_on) {
+                curr->active_obstcle[i] = ActiveObstacle::LongObstacle;
+                if (--remaining == 0)
+                    return; // all decided
+            }
+        }
+        if (remaining == 0)
+            break; // overall early exit
+    }
+}
+
 void initialize_fields_in_curriculum(Curriculum *curr) {
+    detect_active_obstacles(curr);
     curr->session_state = SessionIdle;
     curr->state = TR_IDLE;
     curr->start_from = 0;
@@ -135,7 +184,8 @@ void initialize_mujoco_object(RigidObject *rigid_object, mj_context *mj_c,
     rigid_object->mocap = false;
     rigid_object->mju_id = robot_id * 7 + object_type_offset;
     for (int i = 0; i < 7; i++) {
-        rigid_object->initial_pose[i] = mj_c->d->qpos[rigid_object->mju_id + i];
+        rigid_object->mujoco_initial_pose[i] =
+            mj_c->d->qpos[rigid_object->mju_id + i];
     }
 }
 
@@ -377,13 +427,48 @@ void mj_objects_to_initial_pose(RigidObject *object, mj_context *mj_c,
                                 bool zero_qvel) {
     mjtNum pose_new_wedge[7];
     for (int j = 0; j < 7; j++) {
-        pose_new_wedge[j] = object->initial_pose[j];
+        pose_new_wedge[j] = object->mujoco_curr_pose[j];
     }
     mju_copy(&mj_c->d->qpos[object->mju_id], pose_new_wedge, 7);
 
     if (zero_qvel) {
         mjtNum zero_qvel[6] = {0, 0, 0, 0, 0, 0};
         mju_copy(&mj_c->d->qvel[object->mju_id_qv], zero_qvel, 6);
+    }
+}
+
+void intialize_mujoco_objects(RobotRig *robot_rig, mj_context &mj_c,
+                              ActiveObstacle *active_obstcle) {
+    int k_pose_size = 7;
+    for (int i = 0; i < 3; ++i) {
+        std::copy_n(robot_rig->ramps[i].mujoco_initial_pose, k_pose_size,
+                    robot_rig->ramps[i].mujoco_curr_pose);
+        std::copy_n(robot_rig->balls[i].mujoco_initial_pose, k_pose_size,
+                    robot_rig->balls[i].mujoco_curr_pose);
+        std::copy_n(robot_rig->give_balls[i].mujoco_initial_pose, k_pose_size,
+                    robot_rig->give_balls[i].mujoco_curr_pose);
+
+        std::copy_n(robot_rig->containers[i].mujoco_initial_pose, k_pose_size,
+                    robot_rig->containers[i].mujoco_curr_pose);
+
+        std::copy_n(robot_rig->long_obstacles[i].mujoco_initial_pose,
+                    k_pose_size, robot_rig->long_obstacles[i].mujoco_curr_pose);
+
+        if (active_obstcle[i] == ActiveObstacle::Container) {
+            std::copy_n(container_active_mujoco_init[i], k_pose_size,
+                        robot_rig->containers[i].mujoco_curr_pose);
+        } else if (active_obstcle[i] == ActiveObstacle::LongObstacle) {
+            std::copy_n(long_obstacle_active_mujoco_init[i], k_pose_size,
+                        robot_rig->long_obstacles[i].mujoco_curr_pose);
+        }
+        // If ActiveObstacle::None, we keep the rig defaults already copied
+        // above.
+
+        mj_objects_to_initial_pose(&robot_rig->ramps[i], &mj_c, false);
+        mj_objects_to_initial_pose(&robot_rig->containers[i], &mj_c, false);
+        mj_objects_to_initial_pose(&robot_rig->balls[i], &mj_c, true);
+        mj_objects_to_initial_pose(&robot_rig->give_balls[i], &mj_c, true);
+        mj_objects_to_initial_pose(&robot_rig->long_obstacles[i], &mj_c, false);
     }
 }
 

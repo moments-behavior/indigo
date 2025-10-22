@@ -1,19 +1,19 @@
 <mujoco>  
   <compiler meshdir="assets"/>
   <worldbody>
-    <body name="obstacle_grab_b" pos="-1.338 -0.522 0.18" quat= "0.707 0.0 0.0 -0.707">
+    <body name="obstacle_grab_b" pos="-1.65 -0.222 0.18" quat= "0.707 0.0 0.0 -0.707">
         <freejoint name="obstacle_jnt_b"/>
         <geom group="2" type="mesh" mesh="hollow" contype="0" conaffinity="0" rgba="0.62 0.52 0.3 1"/>
         <geom group="3" type="box" size="0.06 0.06 0.06" mass="0.1" friction="0.8" rgba="0.62 0.52 0.3 1"/>
     </body>
 
-    <body name="obstacle_grab_o" pos="-0.507 1.324 0.18" quat="0.0 0 0 -1.0">
+    <body name="obstacle_grab_o" pos="-0.207 1.65 0.18" quat="0.0 0 0 -1.0">
         <freejoint name="obstacle_jnt_o"/>
         <geom group="2" type="mesh" mesh="hollow" contype="0" conaffinity="0" rgba="0.6 0.3 0.3 1"/>
         <geom group="3" type="box" size="0.06 0.06 0.06" mass="0.1" friction="0.8" rgba="0.6 0.3 0.3 1"/>
     </body>
   
-    <body name="obstacle_grab_g" pos="1.333 -0.511 0.18" quat= "-0.707 0 0 -0.707">
+    <body name="obstacle_grab_g" pos="1.65 -0.211 0.18" quat= "-0.707 0 0 -0.707">
         <freejoint name="obstacle_jnt_g"/>
         <geom group="2" type="mesh" mesh="hollow" contype="0" conaffinity="0" rgba="0.3 0.5 0.3 1"/>
         <geom group="3" type="box" size="0.06 0.06 0.06" mass="0.1" friction="0.8" rgba="0.3 0.5 0.3 1"/>

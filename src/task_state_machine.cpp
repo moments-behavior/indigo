@@ -34,6 +34,7 @@ void ramp_obstacle_task_state_machine(
     RigidObject *balls = robot_rig->balls;
     RigidObject *containers = robot_rig->containers;
     RigidObject *give_balls = robot_rig->give_balls;
+    RigidObject *long_obstacles = robot_rig->long_obstacles;
 
     ThreadMessage action;
 
@@ -52,7 +53,8 @@ void ramp_obstacle_task_state_machine(
             for (int i = 0; i < 3; i++) {
                 ObjectVariables *current_state_v; // current ramp state
                 ObjectVariables *next_state_v;    // next ramp state
-                // for obstacle
+
+                // for container
                 current_state_v =
                     &containers[i].t_state;           // current obstacle state
                 next_state_v = &trial->containers[i]; // next obstacle state
@@ -103,6 +105,53 @@ void ramp_obstacle_task_state_machine(
                         }
                     }
                 }
+
+                // for long obstacles
+                current_state_v =
+                    &long_obstacles[i].t_state; // current obstacle state
+                next_state_v = &trial->long_obstacles[i]; // next obstacle state
+
+                if (current_state_v->state == OFFARENA &&
+                    next_state_v->state == ONARENA) {
+                    // add object to arena
+                    set_next_obstacle_tcp(&long_obstacles[i], next_state_v,
+                                          &robot_rig->robots[i]);
+                    {
+                        const std::lock_guard<std::mutex> lock(
+                            g_robot_mutex[i]);
+                        action = {GrabObjectFloor, &long_obstacles[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        action = {PlaceObjectAtThenHome, &long_obstacles[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        g_robot_state[i] = RobotBusy;
+                    }
+                } else if (current_state_v->state == ONARENA &&
+                           next_state_v->state == OFFARENA) {
+                    {
+                        const std::lock_guard<std::mutex> lock(
+                            g_robot_mutex[i]);
+                        action = {PutObjectFloor, &long_obstacles[i]};
+                        robot_rig->robots[i].queue->push(action);
+                        g_robot_state[i] = RobotBusy;
+                    }
+                } else if (current_state_v->state == ONARENA &&
+                           next_state_v->state == ONARENA) {
+                    if (object_moved(current_state_v, next_state_v)) {
+                        set_next_obstacle_tcp(&long_obstacles[i], next_state_v,
+                                              &robot_rig->robots[i]);
+                        {
+                            const std::lock_guard<std::mutex> lock(
+                                g_robot_mutex[i]);
+                            action = {ReplaceObjectThenHome,
+                                      &long_obstacles[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            g_robot_state[i] = RobotBusy;
+                        }
+                    }
+                }
+
                 // ramp
                 current_state_v = &ramps[i].t_state; // current ramp state
                 next_state_v = &trial->ramps[i];     // next ramp state
@@ -443,6 +492,18 @@ void ramp_obstacle_task_state_machine(
                         const std::lock_guard<std::mutex> lock(
                             g_robot_mutex[i]);
                         action = {PutObjectFloor, &containers[i]};
+                        robot_rig->robots[i].queue->push(action);
+                        g_robot_state[i] = RobotBusy;
+                    }
+                }
+            }
+
+            for (int i = 0; i < 3; i++) {
+                if (long_obstacles[i].t_state.state == ONARENA) {
+                    {
+                        const std::lock_guard<std::mutex> lock(
+                            g_robot_mutex[i]);
+                        action = {PutObjectFloor, &long_obstacles[i]};
                         robot_rig->robots[i].queue->push(action);
                         g_robot_state[i] = RobotBusy;
                     }
