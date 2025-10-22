@@ -132,6 +132,8 @@ enum CurrMode { SingleBallTrain, RampBallTrain, Automatic, ContainerTask };
 
 enum class ActiveObstacle { None, Container, LongObstacle };
 
+const char *active_obstcle_to_string(ActiveObstacle o);
+
 struct Curriculum {
     bool play_sound = true;
     bool auto_door_open = true;

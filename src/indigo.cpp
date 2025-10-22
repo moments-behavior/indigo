@@ -623,12 +623,23 @@ int main(int argc, const char **argv) {
             ImGui::TextDisabled("Total Trials:");
             ImGui::SameLine();
             ImGui::Text("%zu", curriculum->exp_curr.size());
-            ImGui::SameLine();
-            ImGui::TextDisabled("Balls Per Robot:");
+
+            ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
+                               "Number of balls:");
             ImGui::SameLine();
             ImGui::Text("[%d, %d, %d]", curriculum->balls_per_robot[0],
                         curriculum->balls_per_robot[1],
                         curriculum->balls_per_robot[2]);
+
+            ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
+                               "Active Obstacles:");
+            ImGui::SameLine();
+
+            ImGui::Text(
+                "[%s, %s, %s]",
+                active_obstcle_to_string(curriculum->active_obstcle[0]),
+                active_obstcle_to_string(curriculum->active_obstcle[1]),
+                active_obstcle_to_string(curriculum->active_obstcle[2]));
 
             // Flags & sizing (same as yours)
             static ImGuiTableFlags scroll_table_flags =
@@ -747,28 +758,6 @@ int main(int argc, const char **argv) {
                     interactive_trial = curriculum->exp_curr[selected_trial];
                 }
             };
-
-            if (ImGui::Button(ICON_FK_ARROW_UP)) {
-                if (selected_trial > 0) {
-                    Trial temp_trial = curriculum->exp_curr[selected_trial - 1];
-                    curriculum->exp_curr[selected_trial - 1] =
-                        curriculum->exp_curr[selected_trial];
-                    curriculum->exp_curr[selected_trial] = temp_trial;
-                    selected_trial--;
-                }
-            }
-
-            ImGui::SameLine();
-
-            if (ImGui::Button(ICON_FK_ARROW_DOWN)) {
-                if (selected_trial < curriculum->exp_curr.size() - 1) {
-                    Trial temp_trial = curriculum->exp_curr[selected_trial + 1];
-                    curriculum->exp_curr[selected_trial + 1] =
-                        curriculum->exp_curr[selected_trial];
-                    curriculum->exp_curr[selected_trial] = temp_trial;
-                    selected_trial++;
-                }
-            }
 
             if (ImGui::Button("Save")) {
                 // Build the suggested filename, same as your old logic

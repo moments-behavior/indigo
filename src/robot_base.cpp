@@ -663,3 +663,16 @@ bool object_moved(ObjectVariables *current_state_v,
         return true;
     }
 }
+
+const char *active_obstcle_to_string(ActiveObstacle o) {
+    switch (o) {
+    case ActiveObstacle::None:
+        return "None";
+    case ActiveObstacle::Container:
+        return "Container";
+    case ActiveObstacle::LongObstacle:
+        return "LongObstacle";
+    default:
+        return "?";
+    }
+}

@@ -1,12 +1,35 @@
 #include "parameters.h"
+#include "IconsForkAwesome.h"
 #include "imgui.h"
 
 void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                          mj_context &mj_c, Curriculum *curriculum,
                          int &selected_trial, std::string &trial_name) {
-    ImGui::Begin("Parameters");
+    ImGui::Begin("Planner");
     Trial *trial = &interactive_trial;
     ImGui::Checkbox("close_loop", &trial->is_close_loop);
+
+    if (ImGui::Button(ICON_FK_ARROW_UP)) {
+        if (selected_trial > 0) {
+            Trial temp_trial = curriculum->exp_curr[selected_trial - 1];
+            curriculum->exp_curr[selected_trial - 1] =
+                curriculum->exp_curr[selected_trial];
+            curriculum->exp_curr[selected_trial] = temp_trial;
+            selected_trial--;
+        }
+    }
+
+    ImGui::SameLine();
+
+    if (ImGui::Button(ICON_FK_ARROW_DOWN)) {
+        if (selected_trial < curriculum->exp_curr.size() - 1) {
+            Trial temp_trial = curriculum->exp_curr[selected_trial + 1];
+            curriculum->exp_curr[selected_trial + 1] =
+                curriculum->exp_curr[selected_trial];
+            curriculum->exp_curr[selected_trial] = temp_trial;
+            selected_trial++;
+        }
+    }
 
     // === Robot selector ===
     static int robot_selected = 0; // 0..2
