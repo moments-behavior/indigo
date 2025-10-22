@@ -612,7 +612,6 @@ int main(int argc, const char **argv) {
             ImGui::Begin("Curriculum");
 
             if (ImGui::Button("Initial Position")) {
-                detect_active_obstacles(curriculum);
                 intialize_mujoco_objects(robot_rig, mj_c,
                                          curriculum->active_obstcle);
             }
@@ -860,6 +859,21 @@ int main(int argc, const char **argv) {
 
                 // Save using your existing function
                 save_curriculum(curriculum, outPath);
+
+                std::string file_name;
+                {
+                    // Remove directory part
+                    auto slash = outPath.find_last_of("/\\");
+                    std::string fname = (slash == std::string::npos)
+                                            ? outPath
+                                            : outPath.substr(slash + 1);
+                    // Remove extension
+                    auto dot = fname.find_last_of('.');
+                    file_name = (dot == std::string::npos)
+                                    ? fname
+                                    : fname.substr(0, dot);
+                }
+                curriculum->name = file_name;
             }
             ImGuiFileDialog::Instance()->Close();
         }

@@ -295,7 +295,7 @@ bool save_curriculum(const Curriculum *curr, const std::string &out_file_name) {
                 FC::Vec3 xyz(lo.xyz.x, lo.xyz.y, lo.xyz.z);
                 objs.push_back(FC::CreateObjectVariables(
                     fbb, FC::ObjectType_LongObstacle, rid,
-                    map_state_local_to_fc(g.state), &xyz, g.rz));
+                    map_state_local_to_fc(lo.state), &xyz, lo.rz));
             }
         }
 
