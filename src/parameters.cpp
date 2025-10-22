@@ -73,7 +73,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
             if (DrawStateCombo2("##r", state)) {
                 trial->ramps[idx].state = static_cast<ObjectState>(state);
                 if (state == ONARENA)
-                    trial->ramps[idx].xyz = {512.0f, 0.0f, 75.05f};
+                    trial->ramps[idx].xyz = {0.0f, 0.0f, 73.0f};
                 mj_object_type_update(&robot_rig->ramps[idx],
                                       &trial->ramps[idx], &mj_c);
 
@@ -99,7 +99,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
             if (DrawStateCombo2("##c", state)) {
                 trial->containers[idx].state = static_cast<ObjectState>(state);
                 if (state == ONARENA)
-                    trial->containers[idx].xyz = {512.0f, 0.0f, 50.0f};
+                    trial->containers[idx].xyz = {0.0f, 0.0f, 60.0f};
                 mj_object_type_update(&robot_rig->containers[idx],
                                       &trial->containers[idx], &mj_c);
             }
@@ -116,7 +116,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                 trial->long_obstacles[idx].state =
                     static_cast<ObjectState>(state);
                 if (state == ONARENA)
-                    trial->long_obstacles[idx].xyz = {512.0f, 0.0f, 50.0f};
+                    trial->long_obstacles[idx].xyz = {0.0f, 0.0f, 105.0f};
                 mj_object_type_update(&robot_rig->long_obstacles[idx],
                                       &trial->long_obstacles[idx], &mj_c);
             }
@@ -133,11 +133,13 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                 trial->balls[idx].state = static_cast<ObjectState>(state);
                 switch (state) {
                 case ONRAMP:
-                case ONCONTAINER:
                     trial->balls[idx].xyz = {0.0f, 0.0f, 100.0f};
                     break;
+                case ONCONTAINER:
+                    trial->balls[idx].xyz = {0.0f, 0.0f, 180.0f};
+                    break;
                 case ONARENA:
-                    trial->balls[idx].xyz = {512.0f, 0.0f, 180.0f};
+                    trial->balls[idx].xyz = {0.0f, 0.0f, 180.0f};
                     break;
                 default:
                     break;
@@ -162,7 +164,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
             if (DrawStateCombo2("##gb", state)) {
                 trial->give_balls[idx].state = static_cast<ObjectState>(state);
                 if (state == ONARENA) {
-                    trial->give_balls[idx].xyz = {512.0f, 0.0f, 180.0f};
+                    trial->give_balls[idx].xyz = {0.0f, 0.0f, 180.0f};
                     mj_ball_update(&robot_rig->give_balls[idx],
                                    &trial->ramps[idx], &trial->containers[idx],
                                    &trial->give_balls[idx], &mj_c);
@@ -191,7 +193,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
         detect_active_obstacles(curriculum);
     }
 
-    if (ImGui::Button("Create New Trial")) {
+    if (ImGui::Button("Create New Trial From")) {
         selected_trial++;
         int new_trial_idx = curriculum->exp_curr.size();
         if (interactive_trial.name.empty()) {

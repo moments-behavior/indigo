@@ -813,8 +813,11 @@ int main(int argc, const char **argv) {
             ImGui::Checkbox("Merge", &merge_load);
             ImGui::SameLine();
             ImGui::Checkbox("Old Format", &curr_old_format);
-            ImGui::SameLine();
-            ImGui::Checkbox("Obstacle is Container", &obstacle_is_container);
+            if (curr_old_format) {
+                ImGui::SameLine();
+                ImGui::Checkbox("Obstacle is Container",
+                                &obstacle_is_container);
+            }
             ImGui::End();
         }
 
