@@ -165,6 +165,7 @@ int main(int argc, const char **argv) {
     bool robot_activate = false;
     bool robot_offline = false;
     bool merge_load = false;
+    bool obstacle_is_container = true;
 
     flatbuffers::FlatBufferBuilder builder(256);
     Trial interactive_trial;
@@ -801,7 +802,6 @@ int main(int argc, const char **argv) {
                     "Binary file{.bin},All files{.*}", config);
             }
 
-            ImGui::SameLine();
             if (ImGui::Button("Load")) {
                 IGFD::FileDialogConfig config;
                 config.countSelectionMax = 1;
@@ -813,7 +813,9 @@ int main(int argc, const char **argv) {
             ImGui::SameLine();
             ImGui::Checkbox("Merge", &merge_load);
             ImGui::SameLine();
-            ImGui::Checkbox("Old format", &curr_old_format);
+            ImGui::Checkbox("Old Format", &curr_old_format);
+            ImGui::SameLine();
+            ImGui::Checkbox("Obstacle is Container", &obstacle_is_container);
             ImGui::End();
         }
 
@@ -823,7 +825,8 @@ int main(int argc, const char **argv) {
                     ImGuiFileDialog::Instance()->GetSelection();
                 std::string curr_name = selected_file.begin()->second;
                 if (curr_old_format) {
-                    load_curriculum_v0(curriculum, curr_name, merge_load);
+                    load_curriculum_v0(curriculum, curr_name, merge_load,
+                                       obstacle_is_container);
                 } else {
                     load_curriculum(curriculum, curr_name, merge_load);
                 }

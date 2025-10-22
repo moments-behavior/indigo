@@ -501,7 +501,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
             // One compact line: "x,y,z | qw,qx,qy,qz"
             char pose_buf[192];
             snprintf(pose_buf, sizeof(pose_buf),
-                     "%.3f, %.3f, %.3f %.4f, %.4f, %.4f, %.4f", px, py, pz, qw,
+                     "%.3f, %.3f, %.3f, %.4f, %.4f, %.4f, %.4f", px, py, pz, qw,
                      qx, qy, qz);
 
             ImGui::TextUnformatted("Pose (x,y,z,qw,qx,qy,qz)");

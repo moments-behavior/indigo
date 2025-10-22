@@ -3,7 +3,7 @@
 #include "robot_base.h"
 
 void load_curriculum_v0(Curriculum *curr, std::string curr_file_name,
-                        bool merge_load) {
+                        bool merge_load, bool obstacle_is_container) {
 
     if (!merge_load) {
         curr->exp_curr.clear();
@@ -57,17 +57,36 @@ void load_curriculum_v0(Curriculum *curr, std::string curr_file_name,
             }
         }
 
-        auto obstacles_flat = trial_flat->obstacles();
-        for (int j = 0; j < 3; j++) {
-            auto obstacle_flat = obstacles_flat->Get(j);
-            if (obstacle_flat->state() == FetchCurr::ObjectState_OFFARENA) {
-                one_trial.containers[j].state = OFFARENA;
-            } else {
-                one_trial.containers[j].state = ONARENA;
-                one_trial.containers[j].xyz.x = obstacle_flat->xyz()->x();
-                one_trial.containers[j].xyz.y = obstacle_flat->xyz()->y();
-                one_trial.containers[j].xyz.z = obstacle_flat->xyz()->z();
-                one_trial.containers[j].rz = obstacle_flat->rz();
+        if (obstacle_is_container) {
+            auto obstacles_flat = trial_flat->obstacles();
+            for (int j = 0; j < 3; j++) {
+                auto obstacle_flat = obstacles_flat->Get(j);
+                if (obstacle_flat->state() == FetchCurr::ObjectState_OFFARENA) {
+                    one_trial.containers[j].state = OFFARENA;
+                } else {
+                    one_trial.containers[j].state = ONARENA;
+                    one_trial.containers[j].xyz.x = obstacle_flat->xyz()->x();
+                    one_trial.containers[j].xyz.y = obstacle_flat->xyz()->y();
+                    one_trial.containers[j].xyz.z = obstacle_flat->xyz()->z();
+                    one_trial.containers[j].rz = obstacle_flat->rz();
+                }
+            }
+        } else {
+            auto obstacles_flat = trial_flat->obstacles();
+            for (int j = 0; j < 3; j++) {
+                auto obstacle_flat = obstacles_flat->Get(j);
+                if (obstacle_flat->state() == FetchCurr::ObjectState_OFFARENA) {
+                    one_trial.long_obstacles[j].state = OFFARENA;
+                } else {
+                    one_trial.long_obstacles[j].state = ONARENA;
+                    one_trial.long_obstacles[j].xyz.x =
+                        obstacle_flat->xyz()->x();
+                    one_trial.long_obstacles[j].xyz.y =
+                        obstacle_flat->xyz()->y();
+                    one_trial.long_obstacles[j].xyz.z =
+                        obstacle_flat->xyz()->z();
+                    one_trial.long_obstacles[j].rz = obstacle_flat->rz();
+                }
             }
         }
 
