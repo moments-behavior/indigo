@@ -611,11 +611,6 @@ int main(int argc, const char **argv) {
         {
             ImGui::Begin("Curriculum");
 
-            if (ImGui::Button("Initial Position")) {
-                intialize_mujoco_objects(robot_rig, mj_c,
-                                         curriculum->active_obstcle);
-            }
-
             ImGui::TextDisabled("Name:");
             ImGui::SameLine();
             ImGui::Text("%s", curriculum->name.c_str());
@@ -624,22 +619,42 @@ int main(int argc, const char **argv) {
             ImGui::SameLine();
             ImGui::Text("%zu", curriculum->exp_curr.size());
 
-            ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
-                               "Number of balls:");
-            ImGui::SameLine();
-            ImGui::Text("[%d, %d, %d]", curriculum->balls_per_robot[0],
-                        curriculum->balls_per_robot[1],
-                        curriculum->balls_per_robot[2]);
+            if (ImGui::BeginTable("CurriculumRobotTable", 4,
+                                  ImGuiTableFlags_Borders |
+                                      ImGuiTableFlags_RowBg)) {
+                // Header row
+                ImGui::TableNextRow();
+                ImGui::TableSetColumnIndex(0);
+                ImGui::Text(""); // Empty top-left cell
+                ImGui::TableSetColumnIndex(1);
+                ImGui::Text("Bumblebee");
+                ImGui::TableSetColumnIndex(2);
+                ImGui::Text("Optimus");
+                ImGui::TableSetColumnIndex(3);
+                ImGui::Text("Grilock");
 
-            ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
-                               "Active Obstacles:");
-            ImGui::SameLine();
+                // Row 1: Number of Balls
+                ImGui::TableNextRow();
+                ImGui::TableSetColumnIndex(0);
+                ImGui::TextColored(ImVec4(0.8f, 0.2f, 1.0f, 1.0f),
+                                   "No. of Balls");
+                for (int i = 0; i < 3; ++i) {
+                    ImGui::TableSetColumnIndex(i + 1);
+                    ImGui::Text("%d", curriculum->balls_per_robot[i]);
+                }
 
-            ImGui::Text(
-                "[%s, %s, %s]",
-                active_obstcle_to_string(curriculum->active_obstcle[0]),
-                active_obstcle_to_string(curriculum->active_obstcle[1]),
-                active_obstcle_to_string(curriculum->active_obstcle[2]));
+                // Row 2: Active Obstacles
+                ImGui::TableNextRow();
+                ImGui::TableSetColumnIndex(0);
+                ImGui::TextColored(ImVec4(0.8f, 0.2f, 1.0f, 1.0f), "Obstacle");
+                for (int i = 0; i < 3; ++i) {
+                    ImGui::TableSetColumnIndex(i + 1);
+                    ImGui::Text("%s", active_obstcle_to_string(
+                                          curriculum->active_obstcle[i]));
+                }
+
+                ImGui::EndTable();
+            }
 
             // Flags & sizing (same as yours)
             static ImGuiTableFlags scroll_table_flags =
@@ -758,6 +773,11 @@ int main(int argc, const char **argv) {
                     interactive_trial = curriculum->exp_curr[selected_trial];
                 }
             };
+
+            if (ImGui::Button("Initial Position")) {
+                intialize_mujoco_objects(robot_rig, mj_c,
+                                         curriculum->active_obstcle);
+            }
 
             if (ImGui::Button("Save")) {
                 // Build the suggested filename, same as your old logic

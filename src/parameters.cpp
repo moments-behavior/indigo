@@ -7,7 +7,127 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                          int &selected_trial, std::string &trial_name) {
     ImGui::Begin("Planner");
     Trial *trial = &interactive_trial;
-    ImGui::Checkbox("close_loop", &trial->is_close_loop);
+    char buf[64];
+    strncpy(buf, trial_name.c_str(), sizeof(buf));
+    buf[sizeof(buf) - 1] = '\0'; // ensure null termination
+
+    if (ImGui::InputText("Trial name", buf, sizeof(buf))) {
+        trial_name = buf;
+        interactive_trial.name = trial_name;
+    }
+
+    if (ImGui::Button("Update Selected Trial")) {
+        curriculum->exp_curr[selected_trial] = interactive_trial;
+        initialize_fields_in_curriculum(curriculum);
+        detect_active_obstacles(curriculum);
+    }
+
+    if (ImGui::Button("Create New Trial From")) {
+        selected_trial++;
+        int new_trial_idx = curriculum->exp_curr.size();
+        if (interactive_trial.name.empty()) {
+            interactive_trial.name = std::to_string(new_trial_idx);
+        }
+        curriculum->exp_curr.insert(
+            curriculum->exp_curr.begin() + selected_trial, interactive_trial);
+        initialize_fields_in_curriculum(curriculum);
+        detect_active_obstacles(curriculum);
+    }
+
+    if (selected_trial != -1) {
+        if (ImGui::Button("Delete Trial")) {
+            curriculum->exp_curr.erase(curriculum->exp_curr.begin() +
+                                       selected_trial);
+            selected_trial--;
+            if (selected_trial == -1) {
+                selected_trial = 0;
+            }
+            interactive_trial = curriculum->exp_curr[selected_trial];
+            initialize_fields_in_curriculum(curriculum);
+            detect_active_obstacles(curriculum);
+            trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
+        }
+    }
+
+    // if (ImGui::Button("Get ramp pose")) {
+    //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1,
+    //     7);
+    // }
+
+    // if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start
+    // mocap")) {
+    //     ramp_object.mocap = !ramp_object.mocap;
+    // }
+
+    if (ImGui::Button("Mirror Selected Trial")) {
+        Trial *trial_to_mirror = &curriculum->exp_curr[selected_trial];
+        // swap left and right ramp
+        ObjectVariables temp_object;
+        memcpy((void *)&temp_object, (void *)&trial_to_mirror->ramps[0],
+               sizeof(temp_object));
+        memcpy((void *)&trial_to_mirror->ramps[0],
+               (void *)&trial_to_mirror->ramps[2], sizeof(temp_object));
+        memcpy((void *)&trial_to_mirror->ramps[2], (void *)&temp_object,
+               sizeof(temp_object));
+
+        if (trial_to_mirror->ramps[2].state == ONARENA) {
+            trial_to_mirror->ramps[2].xyz.y = -trial_to_mirror->ramps[2].xyz.y;
+            trial_to_mirror->ramps[2].rz = -trial_to_mirror->ramps[2].rz;
+        }
+
+        if (trial_to_mirror->ramps[0].state == ONARENA) {
+            trial_to_mirror->ramps[0].xyz.y = -trial_to_mirror->ramps[0].xyz.y;
+            trial_to_mirror->ramps[0].rz = -trial_to_mirror->ramps[0].rz;
+        }
+
+        // mirror the ball on the ramp
+        memcpy((void *)&temp_object, (void *)&trial_to_mirror->balls[0],
+               sizeof(temp_object));
+        memcpy((void *)&trial_to_mirror->balls[0],
+               (void *)&trial_to_mirror->balls[2], sizeof(temp_object));
+        memcpy((void *)&trial_to_mirror->balls[2], (void *)&temp_object,
+               sizeof(temp_object));
+
+        trial_update_mj_objects(robot_rig, trial_to_mirror, &mj_c);
+    }
+
+    if (ImGui::Button("Mirror All")) {
+        for (int i = 0; i < curriculum->exp_curr.size(); i++) {
+            Trial *trial_to_mirror = &curriculum->exp_curr[i];
+            // swap left and right ramp
+            ObjectVariables temp_object;
+            memcpy((void *)&temp_object, (void *)&trial_to_mirror->ramps[0],
+                   sizeof(temp_object));
+            memcpy((void *)&trial_to_mirror->ramps[0],
+                   (void *)&trial_to_mirror->ramps[2], sizeof(temp_object));
+            memcpy((void *)&trial_to_mirror->ramps[2], (void *)&temp_object,
+                   sizeof(temp_object));
+
+            if (trial_to_mirror->ramps[2].state == ONARENA) {
+                trial_to_mirror->ramps[2].xyz.y =
+                    -trial_to_mirror->ramps[2].xyz.y;
+                trial_to_mirror->ramps[2].rz = -trial_to_mirror->ramps[2].rz;
+            }
+
+            if (trial_to_mirror->ramps[0].state == ONARENA) {
+                trial_to_mirror->ramps[0].xyz.y =
+                    -trial_to_mirror->ramps[0].xyz.y;
+                trial_to_mirror->ramps[0].rz = -trial_to_mirror->ramps[0].rz;
+            }
+
+            // mirror the ball on the ramp
+            memcpy((void *)&temp_object, (void *)&trial_to_mirror->balls[0],
+                   sizeof(temp_object));
+            memcpy((void *)&trial_to_mirror->balls[0],
+                   (void *)&trial_to_mirror->balls[2], sizeof(temp_object));
+            memcpy((void *)&trial_to_mirror->balls[2], (void *)&temp_object,
+                   sizeof(temp_object));
+        }
+        if (selected_trial != -1) {
+            trial_update_mj_objects(
+                robot_rig, &curriculum->exp_curr[selected_trial], &mj_c);
+        }
+    }
 
     if (ImGui::Button(ICON_FK_ARROW_UP)) {
         if (selected_trial > 0) {
@@ -30,6 +150,9 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
             selected_trial++;
         }
     }
+    ImGui::SeparatorText("Parameters");
+
+    ImGui::Checkbox("close_loop", &trial->is_close_loop);
 
     // === Robot selector ===
     static int robot_selected = 0; // 0..2
@@ -200,130 +323,6 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
 
         ImGui::EndTable();
     }
-
-    char buf[64];
-    strncpy(buf, trial_name.c_str(), sizeof(buf));
-    buf[sizeof(buf) - 1] = '\0'; // ensure null termination
-
-    if (ImGui::InputText("Trial name", buf, sizeof(buf))) {
-        trial_name = buf;
-        interactive_trial.name = trial_name;
-    }
-
-    if (ImGui::Button("Update Selected Trial")) {
-        curriculum->exp_curr[selected_trial] = interactive_trial;
-        initialize_fields_in_curriculum(curriculum);
-        detect_active_obstacles(curriculum);
-    }
-
-    if (ImGui::Button("Create New Trial From")) {
-        selected_trial++;
-        int new_trial_idx = curriculum->exp_curr.size();
-        if (interactive_trial.name.empty()) {
-            interactive_trial.name = std::to_string(new_trial_idx);
-        }
-        curriculum->exp_curr.insert(
-            curriculum->exp_curr.begin() + selected_trial, interactive_trial);
-        initialize_fields_in_curriculum(curriculum);
-        detect_active_obstacles(curriculum);
-    }
-
-    if (selected_trial != -1) {
-        if (ImGui::Button("Delete Trial")) {
-            curriculum->exp_curr.erase(curriculum->exp_curr.begin() +
-                                       selected_trial);
-            selected_trial--;
-            if (selected_trial == -1) {
-                selected_trial = 0;
-            }
-            interactive_trial = curriculum->exp_curr[selected_trial];
-            initialize_fields_in_curriculum(curriculum);
-            detect_active_obstacles(curriculum);
-            trial_update_mj_objects(robot_rig, &interactive_trial, &mj_c);
-        }
-    }
-
-    // if (ImGui::Button("Get ramp pose")) {
-    //     mju_printMat(&mj_c.d->qpos[ramp_object.mju_id], 1,
-    //     7);
-    // }
-
-    // if (ImGui::Button(ramp_object.mocap? "Stop mocap": "Start
-    // mocap")) {
-    //     ramp_object.mocap = !ramp_object.mocap;
-    // }
-
-    if (ImGui::Button("Mirror Selected Trial")) {
-        Trial *trial_to_mirror = &curriculum->exp_curr[selected_trial];
-        // swap left and right ramp
-        ObjectVariables temp_object;
-        memcpy((void *)&temp_object, (void *)&trial_to_mirror->ramps[0],
-               sizeof(temp_object));
-        memcpy((void *)&trial_to_mirror->ramps[0],
-               (void *)&trial_to_mirror->ramps[2], sizeof(temp_object));
-        memcpy((void *)&trial_to_mirror->ramps[2], (void *)&temp_object,
-               sizeof(temp_object));
-
-        if (trial_to_mirror->ramps[2].state == ONARENA) {
-            trial_to_mirror->ramps[2].xyz.y = -trial_to_mirror->ramps[2].xyz.y;
-            trial_to_mirror->ramps[2].rz = -trial_to_mirror->ramps[2].rz;
-        }
-
-        if (trial_to_mirror->ramps[0].state == ONARENA) {
-            trial_to_mirror->ramps[0].xyz.y = -trial_to_mirror->ramps[0].xyz.y;
-            trial_to_mirror->ramps[0].rz = -trial_to_mirror->ramps[0].rz;
-        }
-
-        // mirror the ball on the ramp
-        memcpy((void *)&temp_object, (void *)&trial_to_mirror->balls[0],
-               sizeof(temp_object));
-        memcpy((void *)&trial_to_mirror->balls[0],
-               (void *)&trial_to_mirror->balls[2], sizeof(temp_object));
-        memcpy((void *)&trial_to_mirror->balls[2], (void *)&temp_object,
-               sizeof(temp_object));
-
-        trial_update_mj_objects(robot_rig, trial_to_mirror, &mj_c);
-    }
-
-    if (ImGui::Button("Mirror All")) {
-        for (int i = 0; i < curriculum->exp_curr.size(); i++) {
-            Trial *trial_to_mirror = &curriculum->exp_curr[i];
-            // swap left and right ramp
-            ObjectVariables temp_object;
-            memcpy((void *)&temp_object, (void *)&trial_to_mirror->ramps[0],
-                   sizeof(temp_object));
-            memcpy((void *)&trial_to_mirror->ramps[0],
-                   (void *)&trial_to_mirror->ramps[2], sizeof(temp_object));
-            memcpy((void *)&trial_to_mirror->ramps[2], (void *)&temp_object,
-                   sizeof(temp_object));
-
-            if (trial_to_mirror->ramps[2].state == ONARENA) {
-                trial_to_mirror->ramps[2].xyz.y =
-                    -trial_to_mirror->ramps[2].xyz.y;
-                trial_to_mirror->ramps[2].rz = -trial_to_mirror->ramps[2].rz;
-            }
-
-            if (trial_to_mirror->ramps[0].state == ONARENA) {
-                trial_to_mirror->ramps[0].xyz.y =
-                    -trial_to_mirror->ramps[0].xyz.y;
-                trial_to_mirror->ramps[0].rz = -trial_to_mirror->ramps[0].rz;
-            }
-
-            // mirror the ball on the ramp
-            memcpy((void *)&temp_object, (void *)&trial_to_mirror->balls[0],
-                   sizeof(temp_object));
-            memcpy((void *)&trial_to_mirror->balls[0],
-                   (void *)&trial_to_mirror->balls[2], sizeof(temp_object));
-            memcpy((void *)&trial_to_mirror->balls[2], (void *)&temp_object,
-                   sizeof(temp_object));
-        }
-        if (selected_trial != -1) {
-            trial_update_mj_objects(
-                robot_rig, &curriculum->exp_curr[selected_trial], &mj_c);
-        }
-    }
-
-    ImGui::Separator();
 
     // ---- Sliders for ALL active objects (indices 0..2) ----
     if (ImGui::CollapsingHeader("Active Objects",
