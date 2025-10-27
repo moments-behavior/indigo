@@ -51,5 +51,5 @@ inline void set_xyz_rz_from_fc(ObjectVariables &dst, const FC::Vec3 *p,
 void load_curriculum_v0(Curriculum *curr, std::string curr_file_name,
                         bool merge_load, bool obstacle_is_container);
 void load_curriculum(Curriculum *curr, const std::string &curr_file_name,
-                     bool merge_load);
+                     bool merge_load, bool disable_lo);
 bool save_curriculum(const Curriculum *curr, const std::string &out_file_name);

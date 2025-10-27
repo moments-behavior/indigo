@@ -628,11 +628,15 @@ int main(int argc, const char **argv) {
                 ImGui::TableSetColumnIndex(0);
                 ImGui::Text(""); // Empty top-left cell
                 ImGui::TableSetColumnIndex(1);
-                ImGui::Text("Bumblebee");
+                ImGui::TextColored(ImVec4(0.9f, 0.75f, 0.45f, 1.0f),
+                                   "Bumblebee");
+
                 ImGui::TableSetColumnIndex(2);
-                ImGui::Text("Optimus");
+                ImGui::TextColored(ImVec4(0.9f, 0.45f, 0.45f, 1.0f), "Optimus");
+
                 ImGui::TableSetColumnIndex(3);
-                ImGui::Text("Grilock");
+                ImGui::TextColored(ImVec4(0.45f, 0.75f, 0.45f, 1.0f),
+                                   "Grimlock");
 
                 // Row 1: Number of Balls
                 ImGui::TableNextRow();
@@ -817,9 +821,8 @@ int main(int argc, const char **argv) {
                 config.path = indigo_root_dir_str + "/curriculum";
                 config.flags = ImGuiFileDialogFlags_Modal;
                 ImGuiFileDialog::Instance()->OpenDialog(
-                    "ChooseCurr", "Choose Curriculum", ".bin", config);
+                    "LoadCurr", "Load Curriculum", ".bin", config);
             }
-            ImGui::SameLine();
             ImGui::Checkbox("Merge", &merge_load);
             ImGui::SameLine();
             ImGui::Checkbox("No Long Obstacle", &curr_disable_lo);
@@ -833,7 +836,7 @@ int main(int argc, const char **argv) {
             ImGui::End();
         }
 
-        if (ImGuiFileDialog::Instance()->Display("ChooseCurr")) {
+        if (ImGuiFileDialog::Instance()->Display("LoadCurr")) {
             if (ImGuiFileDialog::Instance()->IsOk()) {
                 auto selected_file =
                     ImGuiFileDialog::Instance()->GetSelection();
@@ -842,7 +845,8 @@ int main(int argc, const char **argv) {
                     load_curriculum_v0(curriculum, curr_name, merge_load,
                                        obstacle_is_container);
                 } else {
-                    load_curriculum(curriculum, curr_name, merge_load);
+                    load_curriculum(curriculum, curr_name, merge_load,
+                                    curr_disable_lo);
                 }
                 intialize_mujoco_objects(robot_rig, mj_c,
                                          curriculum->active_obstcle);

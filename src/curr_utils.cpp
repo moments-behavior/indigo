@@ -137,7 +137,7 @@ void load_curriculum_v0(Curriculum *curr, std::string curr_file_name,
 }
 
 void load_curriculum(Curriculum *curr, const std::string &curr_file_name,
-                     bool merge_load) {
+                     bool merge_load, bool disable_lo) {
     if (!merge_load)
         curr->exp_curr.clear();
 
@@ -219,8 +219,11 @@ void load_curriculum(Curriculum *curr, const std::string &curr_file_name,
                 set_xyz_rz_from_fc(one_trial.containers[rid], p, rz);
                 break;
             case FC::ObjectType_LongObstacle:
-                one_trial.long_obstacles[rid].state = map_state_fc_to_local(st);
-                set_xyz_rz_from_fc(one_trial.long_obstacles[rid], p, rz);
+                if (!disable_lo) {
+                    one_trial.long_obstacles[rid].state =
+                        map_state_fc_to_local(st);
+                    set_xyz_rz_from_fc(one_trial.long_obstacles[rid], p, rz);
+                }
                 break;
             case FC::ObjectType_Ball:
                 one_trial.balls[rid].state = map_state_fc_to_local(st);
