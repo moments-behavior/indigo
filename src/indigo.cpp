@@ -194,6 +194,7 @@ int main(int argc, const char **argv) {
     my_logger->info("init");
 
     bool curr_old_format = false;
+    bool curr_disable_lo = false;
     CamCmd g_last_command;
     bool quit_enet = false;
 
@@ -820,6 +821,8 @@ int main(int argc, const char **argv) {
             }
             ImGui::SameLine();
             ImGui::Checkbox("Merge", &merge_load);
+            ImGui::SameLine();
+            ImGui::Checkbox("No Long Obstacle", &curr_disable_lo);
             ImGui::SameLine();
             ImGui::Checkbox("Old Format", &curr_old_format);
             if (curr_old_format) {
