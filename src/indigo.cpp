@@ -508,13 +508,62 @@ int main(int argc, const char **argv) {
         {
             ImGui::Begin("Jogging");
 
+            bool in_jog_mode =
+                (robot_rig->robots[0].control_state.mode == JogMode);
+
             if (!robot_activate) {
                 if (ImGui::Button("Start Jogging")) {
                     robot_activate = true;
+
+                    // --- Initialize per-robot UI state ---
+
+                    // Atomics: store initial values (no resize)
+                    for (u32 i = 0; i < robot_rig->num_robots; ++i) {
+                        g_ui_mode[i].store(UIMode::Jog,
+                                           std::memory_order_release);
+                        g_servo_hold[i].store(false, std::memory_order_release);
+                        g_servo_kind_idx[i].store((int)ServoKind::SpeedL,
+                                                  std::memory_order_release);
+                        g_ik_request[i].store(false, std::memory_order_relaxed);
+                        g_ik_status[i].store(IKStatus::Idle,
+                                             std::memory_order_relaxed);
+                    }
+
+                    // Servo targets can be a vector (movable type)
+                    // Resize g_servo_target for however many robots are active
+                    g_servo_target.resize(robot_rig->num_robots);
+                    g_servo_target_q.resize(robot_rig->num_robots);
+
+                    // Copy each robot's default target pose from
+                    // above_arena_tcp
+                    double above_arena_tcp[3][6] = {
+                        {-0.1200, -0.6039, 0.4552, 0.0293, -3.1394, 0.0005},
+                        {-0.1200, -0.6039, 0.4552, 0.0293, -3.1394, 0.0005},
+                        {0.0864, -0.5978, 0.4372, 0.0389, 3.1413, -0.00007}};
+
+                    for (u32 i = 0; i < robot_rig->num_robots; ++i) {
+                        for (int j = 0; j < 6; ++j) {
+                            g_servo_target[i][j] = above_arena_tcp[i][j];
+                        }
+                    }
+
+                    double above_arena_j[3][6] = {
+                        {-1.4784, -1.4068, -1.6802, -1.6254, 1.5698, 0.0731},
+                        {-1.4784, -1.4068, -1.6802, -1.6254, 1.5698, 0.0731},
+                        {1.4221, -1.7557, 1.7293, -1.5435, -1.5725, -0.1246}};
+
+                    for (u32 i = 0; i < robot_rig->num_robots; ++i) {
+                        for (int j = 0; j < 6; ++j) {
+                            g_servo_target_q[i][j] = above_arena_j[i][j];
+                        }
+                    }
+
+                    // --- Spin up robot threads (unchanged logic) ---
                     for (u32 i = 0; i < robot_rig->num_robots; i++) {
                         auto &r = robot_rig->robots[i];
                         r.control_state.activate = true;
-                        r.control_state.mode = JogMode;
+                        r.control_state.mode =
+                            JogMode; // you keep using JogMode here
                         r.queue = new TSQueue<ThreadMessage>;
 
                         u32 joint_start_pos = i * 7;
@@ -526,7 +575,7 @@ int main(int argc, const char **argv) {
                             &mj_c.d->actuator_velocity[actuator_velocity_pos]);
                     }
                 }
-            } else {
+            } else if (in_jog_mode) {
                 if (ImGui::Button("Stop Jogging")) {
                     // signal threads to exit
                     for (u32 i = 0; i < robot_rig->num_robots; i++) {
@@ -548,14 +597,19 @@ int main(int argc, const char **argv) {
                 }
             }
 
+            bool jog_ready = robot_activate && in_jog_mode;
+            ImGui::BeginDisabled(!jog_ready);
+
             int selected = g_selected_robot.load(std::memory_order_relaxed);
             const char *items[] = {"Robot 0", "Robot 1", "Robot 2"};
-
             if (ImGui::Combo("Jog Robot", &selected, items,
                              IM_ARRAYSIZE(items))) {
                 g_selected_robot.store(selected, std::memory_order_release);
             }
 
+            // -------------------- Jog buttons (unchanged)
+            // --------------------
+            //
             // --- Jog buttons ---
             if (ImGui::Button(ICON_FK_ARROW_UP, ImVec2(40, 40))) {
             }
@@ -576,6 +630,17 @@ int main(int argc, const char **argv) {
             }
             bool right_held = ImGui::IsItemActive();
 
+            ImGui::SameLine();
+            if (ImGui::Button(ICON_FK_ARROW_CIRCLE_UP, ImVec2(40, 40))) {
+            }
+            bool forward_held = ImGui::IsItemActive();
+
+            ImGui::SameLine();
+            if (ImGui::Button(ICON_FK_ARROW_CIRCLE_DOWN, ImVec2(40, 40))) {
+            }
+            bool backward_held = ImGui::IsItemActive();
+
+            // Map held button → command
             Cmd c = Cmd::IDLE;
             if (up_held)
                 c = Cmd::UP;
@@ -585,13 +650,153 @@ int main(int argc, const char **argv) {
                 c = Cmd::LEFT;
             else if (right_held)
                 c = Cmd::RIGHT;
+            else if (forward_held)
+                c = Cmd::FORWARD;
+            else if (backward_held)
+                c = Cmd::BACKWARD;
 
             g_cmd.store(c, std::memory_order_release);
 
-            // --- Gripper buttons (edge-triggered) ---
-            ImGui::SeparatorText("Gripper");
+            ImGui::EndDisabled();
 
-            ImGui::BeginDisabled(!robot_activate); // disable when not active
+            // -------------------- NEW: Servo controls
+            // ------------------------
+            //
+            ImGui::SeparatorText("Servo (hold-to-move)");
+
+            bool ready = robot_activate && jog_ready && selected >= 0 &&
+                         selected < (int)robot_rig->num_robots &&
+                         selected < (int)g_servo_target.size() &&
+                         selected < (int)g_servo_target_q.size();
+
+            ImGui::BeginDisabled(!ready);
+            if (ready) {
+                static const char *kinds[] = {"speedL (Cartesian vel)",
+                                              "speedJ (Joint vel)"};
+                int kind =
+                    g_servo_kind_idx[selected].load(std::memory_order_acquire);
+                if (ImGui::Combo("Mode", &kind, kinds, IM_ARRAYSIZE(kinds)))
+                    g_servo_kind_idx[selected].store(kind,
+                                                     std::memory_order_release);
+
+                auto &tgt = g_servo_target[selected];
+                auto &tgtq = g_servo_target_q[selected];
+
+                if (kind == (int)ServoKind::SpeedL) {
+                    // Cartesian target (x, y, z)
+                    double pos[3] = {tgt[0], tgt[1], tgt[2]};
+                    if (ImGui::InputScalarN("Target Pos [m]",
+                                            ImGuiDataType_Double, pos, 3,
+                                            nullptr, nullptr, "%.6f")) {
+                        tgt[0] = pos[0];
+                        tgt[1] = pos[1];
+                        tgt[2] = pos[2];
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Copy Pos")) {
+                        char buf[128];
+                        snprintf(buf, sizeof(buf), "%.6f, %.6f, %.6f", tgt[0],
+                                 tgt[1], tgt[2]);
+                        ImGui::SetClipboardText(buf);
+                    }
+
+                    // Orientation target (rx, ry, rz)
+                    double rot[3] = {tgt[3], tgt[4], tgt[5]};
+                    if (ImGui::InputScalarN("Target Rot [rad]",
+                                            ImGuiDataType_Double, rot, 3,
+                                            nullptr, nullptr, "%.6f")) {
+                        tgt[3] = rot[0];
+                        tgt[4] = rot[1];
+                        tgt[5] = rot[2];
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Copy Rot")) {
+                        char buf[128];
+                        snprintf(buf, sizeof(buf), "%.6f, %.6f, %.6f", tgt[3],
+                                 tgt[4], tgt[5]);
+                        ImGui::SetClipboardText(buf);
+                    }
+                }
+
+                // Joint target only shown when SpeedJ selected
+                if (kind == (int)ServoKind::SpeedJ) {
+                    double q[6] = {tgtq[0], tgtq[1], tgtq[2],
+                                   tgtq[3], tgtq[4], tgtq[5]};
+                    if (ImGui::InputScalarN("Joint Target q [rad]",
+                                            ImGuiDataType_Double, q, 6, nullptr,
+                                            nullptr, "%.6f")) {
+                        for (int i = 0; i < 6; ++i)
+                            tgtq[i] = q[i];
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Copy q")) {
+                        char buf[256];
+                        snprintf(buf, sizeof(buf),
+                                 "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f", tgtq[0],
+                                 tgtq[1], tgtq[2], tgtq[3], tgtq[4], tgtq[5]);
+                        ImGui::SetClipboardText(buf);
+                    }
+                }
+
+                // Hold-to-move button
+                if (ImGui::Button("Hold to Move", ImVec2(140, 36))) {
+                }
+                bool hold = ImGui::IsItemActive();
+                g_servo_hold[selected].store(hold, std::memory_order_release);
+                g_ui_mode[selected].store(hold ? UIMode::Servo : UIMode::Jog,
+                                          std::memory_order_release);
+
+                ImGui::SeparatorText("Inverse Kinematics");
+
+                ImGui::BeginDisabled(!robot_activate || selected < 0 ||
+                                     selected >= (int)robot_rig->num_robots);
+                {
+                    // Button to request IK conversion
+                    if (ImGui::Button("Target TCP to q", ImVec2(160, 0))) {
+                        g_ik_status[selected].store(IKStatus::Idle,
+                                                    std::memory_order_release);
+                        g_ik_request[selected].store(true,
+                                                     std::memory_order_release);
+                    }
+
+                    // Status indicator
+                    ImGui::SameLine();
+                    IKStatus st =
+                        g_ik_status[selected].load(std::memory_order_acquire);
+                    if (st == IKStatus::Ok)
+                        ImGui::TextColored(ImVec4(0.2f, 0.8f, 0.2f, 1.0f),
+                                           "OK");
+                    else if (st == IKStatus::Fail)
+                        ImGui::TextColored(ImVec4(0.9f, 0.3f, 0.3f, 1.0f),
+                                           "Fail");
+                    else
+                        ImGui::TextDisabled("waiting...");
+
+                    // (optional) show computed joint vector
+                    if (st == IKStatus::Ok) {
+                        const auto &q = g_servo_target_q[selected];
+                        ImGui::Text(
+                            "q [rad]: %.3f, %.3f, %.3f, %.3f, %.3f, %.3f", q[0],
+                            q[1], q[2], q[3], q[4], q[5]);
+
+                        ImGui::SameLine();
+                        if (ImGui::Button("Copy q##ik")) {
+                            char buf[256];
+                            snprintf(buf, sizeof(buf),
+                                     "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f", q[0],
+                                     q[1], q[2], q[3], q[4], q[5]);
+                            ImGui::SetClipboardText(buf);
+                        }
+                    }
+                }
+                ImGui::EndDisabled();
+            }
+            ImGui::EndDisabled();
+
+            // -------------------- Gripper (unchanged)
+            // ------------------------
+            ImGui::SeparatorText("Gripper");
+            ImGui::BeginDisabled(!jog_ready);
 
             if (ImGui::Button("Activate")) {
                 g_cmd.store(Cmd::GRIPPER_ACTIVATE, std::memory_order_release);
@@ -672,7 +877,8 @@ int main(int argc, const char **argv) {
                 ImGui::GetTextLineHeightWithSpacing();
             ImVec2 outer_size = ImVec2(0.0f, TEXT_BASE_HEIGHT * 8);
 
-            // Track last centered active trial so we don't fight user scroll
+            // Track last centered active trial so we don't fight user
+            // scroll
             static int last_centered_trial = -1;
 
             if (ImGui::BeginTable("TrialSelectionTable", 1, scroll_table_flags,
@@ -695,8 +901,8 @@ int main(int argc, const char **argv) {
                 ImGuiListClipper clipper;
                 clipper.Begin(total, TEXT_BASE_HEIGHT);
 
-                // Make sure the active row is processed this frame even if it
-                // would be clipped
+                // Make sure the active row is processed this frame even if
+                // it would be clipped
                 if (need_center) {
                     clipper.IncludeItemByIndex(
                         active_i); // ImGui 1.92 available
@@ -722,7 +928,8 @@ int main(int argc, const char **argv) {
                                 ImVec4(0.85f, 0.35f, 1.0f, 1.0f));
                         }
 
-                        // Center the active row (do it when we draw that row)
+                        // Center the active row (do it when we draw that
+                        // row)
                         if (is_active && need_center) {
                             ImGui::SetScrollHereY(
                                 0.5f); // center in visible area

@@ -76,16 +76,16 @@ double jet_board_init_j[3][6] = {
     {2.104741096496582, -1.3684180539897461, 1.649609390889303,
      0.4824001032062988, 1.192514419555664, 2.8381967544555664}};
 
-// TODO: these two needs to update robot 3
 double empty_container_0_j[3][6] = {
     {-0.430937, -1.40881, -1.68048, -1.62535, 1.56987, 0.0731649},
     {-0.430937, -1.40881, -1.68048, -1.62535, 1.56987, 0.0731649},
-    {-0.430937, -1.40881, -1.68048, -1.62535, 1.56987, 0.0731649}};
+    {0.8, -1.7557, 1.7293, -1.5435, -1.5725, -0.1246}};
 
 double empty_container_1_tcp[3][6] = {
     {0.562837, -0.101776, 0.757065, 0.342621, 0.137841, 2.04318},
     {0.562837, -0.101776, 0.757065, 0.342621, 0.137841, 2.04318},
-    {0.562837, -0.101776, 0.757065, 0.342621, 0.137841, 2.04318}};
+    {-0.6866874161394346, -0.11697694720489238, 0.6744188951215364,
+     0.6775397897043435, 0.006328421684981414, -1.496652455300482}};
 
 double bumblebee_calibration_tcp[42][6] = {
     {-0.4013659632557875, -0.48051180533217386, 0.31932112803691237,
@@ -323,7 +323,7 @@ void robot_power_off(RobotRig *robot_rig, int robot_idx) {
 
 static bool is_motion_cmd(Cmd c) {
     return (c == Cmd::UP || c == Cmd::DOWN || c == Cmd::LEFT ||
-            c == Cmd::RIGHT);
+            c == Cmd::RIGHT || c == Cmd::FORWARD || c == Cmd::BACKWARD);
 }
 
 static std::vector<double> make_motion_vector(Cmd c, double s) {
@@ -333,9 +333,13 @@ static std::vector<double> make_motion_vector(Cmd c, double s) {
     case Cmd::DOWN:
         return {0.0, 0.0, s, 0.0, 0.0, 0.0};
     case Cmd::LEFT:
-        return {s, 0.0, 0.0, 0.0, 0.0, 0.0};
-    case Cmd::RIGHT:
         return {-s, 0.0, 0.0, 0.0, 0.0, 0.0};
+    case Cmd::RIGHT:
+        return {s, 0.0, 0.0, 0.0, 0.0, 0.0};
+    case Cmd::FORWARD:
+        return {0.0, -s, 0.0, 0.0, 0.0, 0.0};
+    case Cmd::BACKWARD:
+        return {0.0, s, 0.0, 0.0, 0.0, 0.0};
     default:
         return std::vector<double>(6, 0.0);
     }
@@ -367,51 +371,200 @@ void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
     std::thread virtual_robot_thread(&sync_virtual_robot_thread, &robot_receive,
                                      &gripper, joint_position, robot);
 
+    // --- Jog state (your existing) ---
     std::vector<double> speed_vector(6, 0.0);
     robot_control.jogStart(speed_vector, RTDEControlInterface::FEATURE_TOOL);
-
     Cmd last_motion_cmd = Cmd::IDLE;
+
+    // --- Servo params (gentle defaults) ---
+    const double CONTROL_DT = 1.0 / 125.0; // 125 Hz
+    const double V_MIN_L = 0.005;          // m/s (cartesian min)
+    const double V_MAX_L = 0.05;           // m/s (cartesian max)
+    const double A_LINEAR = 1.0;           // m/s^2 for speedL
+    const double P_GAIN_L =
+        1.0; // speed = clamp(P_GAIN_L*dist, V_MIN_L, V_MAX_L)
+
+    const double A_JOINT = 1.0; // rad/s^2 for speedJ
+    const double V_MAX_J = 0.5; // rad/s cap per joint (tune)
+    const double KQ = 1.0; // proportional gain for joint error -> joint vel
+
+    // Optional stop thresholds
+    const double POS_TOL = 0.5e-3;         // 0.5 mm
+    const double Q_TOL = 0.5 * M_PI / 180; // 0.5 deg in rad
+
+    // Mode tracking to do clean hand-offs
+    UIMode last_mode = UIMode::Jog;
 
     while (robot->control_state.activate) {
         auto t_start = robot_control.initPeriod();
 
-        if (g_selected_robot.load(std::memory_order_acquire) == robot_idx) {
-            Cmd cmd = g_cmd.load(std::memory_order_acquire);
-            double speed_magnitude =
-                g_speed_mag.load(std::memory_order_acquire);
+        // --------- One-shot IK request handler (runs in robot_jog thread)
+        // ----------
+        if (g_ik_request[robot_idx].exchange(false,
+                                             std::memory_order_acq_rel)) {
+            try {
+                // Read the current target TCP for this robot
+                const auto &tcp =
+                    g_servo_target[robot_idx]; // [x,y,z,rx,ry,rz] base frame
 
-            if (is_motion_cmd(cmd)) {
-                if (cmd != last_motion_cmd) {
-                    speed_vector = make_motion_vector(cmd, speed_magnitude);
-                    robot_control.jogStart(speed_vector,
-                                           RTDEControlInterface::FEATURE_TOOL);
-                    last_motion_cmd = cmd;
+                // Use current joints as seed to bias a nearby IK solution
+                auto qnear =
+                    robot_receive.getActualQ(); // std::vector<double> size 6
+
+                // Some ur_rtde versions expose different overloads; try with
+                // qnear first
+                std::vector<double> q_sol = robot_control.getInverseKinematics(
+                    std::vector<double>(tcp.begin(), tcp.end()));
+
+                if (q_sol.size() == 6) {
+                    for (int i = 0; i < 6; ++i)
+                        g_servo_target_q[robot_idx][i] = q_sol[i];
+                    g_ik_status[robot_idx].store(IKStatus::Ok,
+                                                 std::memory_order_release);
+                } else {
+                    g_ik_status[robot_idx].store(IKStatus::Fail,
+                                                 std::memory_order_release);
                 }
+            } catch (...) {
+                g_ik_status[robot_idx].store(IKStatus::Fail,
+                                             std::memory_order_release);
+            }
+        }
+        // ---------------------------------------------------------------------------
+
+        // --- Decide UI mode for this robot ---
+        UIMode mode = g_ui_mode[robot_idx].load(std::memory_order_acquire);
+
+        // --- Handle transitions between Jog <-> Servo ---
+        if (mode != last_mode) {
+            if (last_mode == UIMode::Jog) {
+                robot_control.jogStop(); // leaving Jog
             } else {
-                // Stop motion if active
-                if (last_motion_cmd != Cmd::IDLE) {
-                    speed_vector.assign(6, 0.0);
-                    robot_control.jogStart(speed_vector,
-                                           RTDEControlInterface::FEATURE_TOOL);
-                    last_motion_cmd = Cmd::IDLE;
-                }
+                robot_control.speedStop(); // leaving Servo
+            }
+            last_motion_cmd = Cmd::IDLE;
+            std::fill(speed_vector.begin(), speed_vector.end(), 0.0);
 
-                // Edge-triggered gripper actions
-                switch (cmd) {
-                case Cmd::GRIPPER_ACTIVATE:
-                    gripper.active();
-                    g_cmd.store(Cmd::IDLE, std::memory_order_release);
-                    break;
-                case Cmd::GRIPPER_OPEN:
-                    gripper.open_async(&robot->control_state);
-                    g_cmd.store(Cmd::IDLE, std::memory_order_release);
-                    break;
-                case Cmd::GRIPPER_CLOSE:
-                    gripper.close_async(&robot->control_state);
-                    g_cmd.store(Cmd::IDLE, std::memory_order_release);
-                    break;
-                default:
-                    break; // IDLE or unknown
+            if (mode == UIMode::Jog) {
+                // restart jogging with zero speed so it's ready
+                robot_control.jogStart(speed_vector,
+                                       RTDEControlInterface::FEATURE_TOOL);
+            }
+            last_mode = mode;
+        }
+
+        if (mode == UIMode::Jog) {
+            // ----------------- JOG MODE (your code) -----------------
+            if (g_selected_robot.load(std::memory_order_acquire) == robot_idx) {
+                Cmd cmd = g_cmd.load(std::memory_order_acquire);
+                double speed_magnitude =
+                    g_speed_mag.load(std::memory_order_acquire);
+
+                if (is_motion_cmd(cmd)) {
+                    if (cmd != last_motion_cmd) {
+                        speed_vector = make_motion_vector(cmd, speed_magnitude);
+                        robot_control.jogStart(
+                            speed_vector, RTDEControlInterface::FEATURE_TOOL);
+                        last_motion_cmd = cmd;
+                    }
+                } else {
+                    // Stop motion if active
+                    if (last_motion_cmd != Cmd::IDLE) {
+                        speed_vector.assign(6, 0.0);
+                        robot_control.jogStart(
+                            speed_vector, RTDEControlInterface::FEATURE_TOOL);
+                        last_motion_cmd = Cmd::IDLE;
+                    }
+
+                    // Edge-triggered gripper actions
+                    switch (cmd) {
+                    case Cmd::GRIPPER_ACTIVATE:
+                        gripper.active();
+                        g_cmd.store(Cmd::IDLE, std::memory_order_release);
+                        break;
+                    case Cmd::GRIPPER_OPEN:
+                        gripper.open_async(&robot->control_state);
+                        g_cmd.store(Cmd::IDLE, std::memory_order_release);
+                        break;
+                    case Cmd::GRIPPER_CLOSE:
+                        gripper.close_async(&robot->control_state);
+                        g_cmd.store(Cmd::IDLE, std::memory_order_release);
+                        break;
+                    default:
+                        break; // IDLE or unknown
+                    }
+                }
+            }
+            // --------------------------------------------------------
+
+        } else { // ----------------- UIMode::Servo --------------------
+            // ImGui "hold" drives this flag
+            bool held = g_servo_hold[robot_idx].load(std::memory_order_acquire);
+
+            if (!held) {
+                robot_control.speedStop(); // immediate gentle halt
+            } else {
+                // Which servo kind? 0 = SpeedL, 1 = SpeedJ
+                int kind_idx =
+                    g_servo_kind_idx[robot_idx].load(std::memory_order_acquire);
+
+                if (kind_idx == 0) {
+                    // -------- SpeedL: Cartesian velocity toward target pose
+                    // --------
+                    auto curr = robot_receive.getActualTCPPose(); // size 6
+                    const auto &tgt = g_servo_target[robot_idx];
+
+                    double dx = tgt[0] - curr[0];
+                    double dy = tgt[1] - curr[1];
+                    double dz = tgt[2] - curr[2];
+                    double dist = std::sqrt(dx * dx + dy * dy + dz * dz);
+
+                    // Stop if close enough
+                    if (dist <= POS_TOL) {
+                        robot_control.speedStop();
+                    } else {
+                        std::array<double, 6> v{0, 0, 0, 0, 0, 0};
+                        double vmag =
+                            std::clamp(P_GAIN_L * dist, V_MIN_L, V_MAX_L);
+                        v[0] = vmag * dx / dist;
+                        v[1] = vmag * dy / dist;
+                        v[2] = vmag * dz / dist;
+                        // Orientation closure optional: add small P terms to
+                        // v[3..5] if desired.
+
+                        robot_control.speedL(
+                            std::vector<double>{v.begin(), v.end()}, A_LINEAR,
+                            CONTROL_DT);
+                    }
+
+                } else {
+                    // -------- SpeedJ: Joint velocity toward joint target
+                    // --------
+                    const auto &q_tgt = g_servo_target_q[robot_idx];
+                    auto q_cur = robot_receive.getActualQ();
+
+                    // Compute max joint error to allow stop near target
+                    double max_abs_err = 0.0;
+                    std::array<double, 6> dq{};
+                    for (int i = 0; i < 6; ++i) {
+                        double e = q_tgt[i] - q_cur[i]; // rad
+                        max_abs_err = std::max(max_abs_err, std::abs(e));
+                        double v = KQ * e; // rad/s
+                        // clamp velocity
+                        if (v > V_MAX_J)
+                            v = V_MAX_J;
+                        if (v < -V_MAX_J)
+                            v = -V_MAX_J;
+                        dq[i] = v;
+                    }
+
+                    if (max_abs_err <= Q_TOL) {
+                        robot_control.speedStop();
+                    } else {
+                        robot_control.speedJ(
+                            std::vector<double>{dq.begin(), dq.end()}, A_JOINT,
+                            CONTROL_DT);
+                    }
                 }
             }
         }
@@ -419,7 +572,9 @@ void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
         robot_control.waitPeriod(t_start);
     }
 
+    // Shutdown
     robot_control.jogStop();
+    robot_control.speedStop();
     robot_control.stopScript();
 
     if (virtual_robot_thread.joinable())
