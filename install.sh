@@ -8,6 +8,7 @@ SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BIN_SRC="$SRC_DIR/release/$APP_NAME"
 FONTS_SRC="$SRC_DIR/fonts"
 ICON_SRC="$SRC_DIR/icon.png"
+ROBOT_CONFS="$SRC_DIR/config/2c349_robots2"
 
 # Optional prefix (default to ~/.local)
 PREFIX="${1:-"$HOME/.local"}"
@@ -21,6 +22,7 @@ echo "[*] Installing $APP_NAME into: $PREFIX"
 echo "    - Binary:  $BIN_SRC"
 echo "    - Fonts:   $FONTS_SRC (if exists)"
 echo "    - Icon:    $ICON_SRC  (if exists)"
+echo "    - RobotConfs:   $ROBOT_CONFS (if exists)"
 
 # --- Sanity checks ---
 if [[ ! -f "$BIN_SRC" ]]; then
@@ -44,6 +46,19 @@ if [[ -d "$FONTS_SRC" ]]; then
   fi
 else
   echo "WARN: fonts/ not found; continuing without it."
+fi
+
+# --- Copy robot configs (if present) ---
+if [[ -d "$ROBOT_CONFS" ]]; then
+  mkdir -p "$APPDIR/config/2c349_robots2"
+  if command -v rsync >/dev/null 2>&1; then
+    rsync -a --delete "$ROBOT_CONFS"/ "$APPDIR/config/2c349_robots2"/
+  else
+    # -a preserves perms; '/.' copies contents not the dir itself
+    cp -a "$ROBOT_CONFS"/. "$APPDIR/config/2c349_robots2"/
+  fi
+else
+  echo "WARN: robot config folder not found; continuing without it."
 fi
 
 # --- Install icon into appdir and reference it by absolute path in .desktop ---
