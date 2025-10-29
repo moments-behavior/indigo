@@ -22,7 +22,8 @@ enum ObjectState {
     ONARENA = 1,
     ONRAMP = 2,
     ONRAMPFAKE = 3, // for distractor ramp ball
-    ONCONTAINER = 4
+    ONCONTAINER = 4,
+    ONLONGCONTAINER = 5
 };
 
 struct ObjectVariables {
@@ -76,6 +77,7 @@ struct RobotRig {
     RigidObject balls[3];
     RigidObject give_balls[3];
     RigidObject long_obstacles[3];
+    RigidObject long_containers[3];
     int decrese_ball_counter[3];
     bool dispenser_close[3];
     int max_number_of_dispense_balls = 25;
@@ -88,6 +90,7 @@ struct Trial {
     ObjectVariables balls[3];
     ObjectVariables give_balls[3];
     ObjectVariables long_obstacles[3];
+    ObjectVariables long_containers[3];
     bool is_close_loop = true;
 };
 
@@ -130,7 +133,7 @@ enum SessionState { SessionIdle, CurriculumLoaded, SessionRunning };
 
 enum CurrMode { SingleBallTrain, RampBallTrain, Automatic, ContainerTask };
 
-enum class ActiveObstacle { None, Container, LongObstacle };
+enum class ActiveObstacle { None, Container, LongObstacle, LongContainer };
 
 const char *active_obstcle_to_string(ActiveObstacle o);
 
@@ -206,7 +209,8 @@ void mj_objects_to_initial_pose(RigidObject *object, mj_context *mj_c,
 void mj_object_type_update(RigidObject *object,
                            ObjectVariables *object_variables, mj_context *mj_c);
 void mj_ball_update(RigidObject *ball, ObjectVariables *ramp_variables,
-                    ObjectVariables *obstacle_variables,
+                    ObjectVariables *container_variables,
+                    ObjectVariables *longcontainer_variables,
                     ObjectVariables *object_variables, mj_context *mj_c);
 void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial,
                              mj_context *mj_c);

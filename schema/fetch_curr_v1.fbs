@@ -5,7 +5,8 @@ enum ObjectState: ubyte {
     ONARENA,
     ONRAMP,
     ONRAMPFAKE,
-    ONCONTAINER
+    ONCONTAINER,
+    ONLONGCONTAINER
 }
 
 enum ObjectType: ubyte {
@@ -13,7 +14,8 @@ enum ObjectType: ubyte {
     Container,
     LongObstacle,
     Ball,
-    GiveBall
+    GiveBall,
+    LongContainer
 }
 
 struct Vec3 {

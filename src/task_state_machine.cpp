@@ -35,6 +35,7 @@ void ramp_obstacle_task_state_machine(
     RigidObject *containers = robot_rig->containers;
     RigidObject *give_balls = robot_rig->give_balls;
     RigidObject *long_obstacles = robot_rig->long_obstacles;
+    RigidObject *long_containers = robot_rig->long_containers;
 
     ThreadMessage action;
 
@@ -100,6 +101,55 @@ void ramp_obstacle_task_state_machine(
                             const std::lock_guard<std::mutex> lock(
                                 g_robot_mutex[i]);
                             action = {ReplaceObjectThenHome, &containers[i]};
+                            robot_rig->robots[i].queue->push(action);
+                            g_robot_state[i] = RobotBusy;
+                        }
+                    }
+                }
+
+                // for long container
+                current_state_v =
+                    &long_containers[i].t_state; // current obstacle state
+                next_state_v =
+                    &trial->long_containers[i]; // next obstacle state
+
+                if (current_state_v->state == OFFARENA &&
+                    next_state_v->state == ONARENA) {
+                    // add object to arena
+                    set_next_container_tcp(&long_containers[i], next_state_v,
+                                           &robot_rig->robots[i], i);
+                    {
+                        const std::lock_guard<std::mutex> lock(
+                            g_robot_mutex[i]);
+                        action = {GrabObjectFloor, &long_containers[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        action = {PlaceObjectAtThenHome, &long_containers[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        g_robot_state[i] = RobotBusy;
+                    }
+                } else if (current_state_v->state == ONARENA &&
+                           next_state_v->state == OFFARENA) {
+                    // remove ojbect from arena
+                    {
+                        const std::lock_guard<std::mutex> lock(
+                            g_robot_mutex[i]);
+                        action = {PutObjectFloor, &long_containers[i]};
+                        robot_rig->robots[i].queue->push(action);
+                        g_robot_state[i] = RobotBusy;
+                    }
+                } else if (current_state_v->state == ONARENA &&
+                           next_state_v->state == ONARENA) {
+                    if (object_moved(current_state_v, next_state_v)) {
+                        set_next_container_tcp(&long_containers[i],
+                                               next_state_v,
+                                               &robot_rig->robots[i], i);
+                        {
+                            const std::lock_guard<std::mutex> lock(
+                                g_robot_mutex[i]);
+                            action = {ReplaceObjectThenHome,
+                                      &long_containers[i]};
                             robot_rig->robots[i].queue->push(action);
                             g_robot_state[i] = RobotBusy;
                         }
@@ -314,6 +364,22 @@ void ramp_obstacle_task_state_machine(
 
                         g_robot_state[i] = RobotBusy;
                     }
+                } else if (trial->balls[i].state == ONLONGCONTAINER) {
+                    set_next_container_ball_tcp(&long_containers[i], &balls[i],
+                                                &trial->balls[i],
+                                                &robot_rig->robots[i]);
+                    {
+                        const std::lock_guard<std::mutex> lock(
+                            g_robot_mutex[i]);
+
+                        action = {GrabBall, &balls[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        action = {PlaceBallOn, &balls[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        g_robot_state[i] = RobotBusy;
+                    }
                 }
             }
             if (!trial->is_close_loop) {
@@ -456,6 +522,20 @@ void ramp_obstacle_task_state_machine(
                         g_robot_state[i] = RobotBusy;
                     }
                 }
+                // long container
+                if (long_containers[i].t_state.state == ONARENA) {
+                    {
+                        const std::lock_guard<std::mutex> lock(
+                            g_robot_mutex[i]);
+                        action = {EmptyContainer, &long_containers[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        action = {PlaceObjectAt, &long_containers[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        g_robot_state[i] = RobotBusy;
+                    }
+                }
             }
             // wait for cleaning done
             for (int i = 0; i < 3; i++) {
@@ -504,6 +584,18 @@ void ramp_obstacle_task_state_machine(
                         const std::lock_guard<std::mutex> lock(
                             g_robot_mutex[i]);
                         action = {PutObjectFloor, &long_obstacles[i]};
+                        robot_rig->robots[i].queue->push(action);
+                        g_robot_state[i] = RobotBusy;
+                    }
+                }
+            }
+
+            for (int i = 0; i < 3; i++) {
+                if (long_containers[i].t_state.state == ONARENA) {
+                    {
+                        const std::lock_guard<std::mutex> lock(
+                            g_robot_mutex[i]);
+                        action = {PutObjectFloor, &long_containers[i]};
                         robot_rig->robots[i].queue->push(action);
                         g_robot_state[i] = RobotBusy;
                     }

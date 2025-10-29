@@ -83,7 +83,7 @@ def trials_to_flatbuffer(trials: List[Trial]) -> bytes:
     """
     Build a FlatBuffer for root type `Curr` from a list of your Python `Trial` dataclasses.
 
-    - Each Trial's (ramps, containers, long_obstacles, balls, give_balls) must have length 3.
+    - Each Trial's (ramps, containers, long_obstacles, long_containers, balls, give_balls) must have length 3.
     - `robot_id` is set from position (0,1,2) in each group.
     - Result is bytes suitable for writing to a .bin file or sending over the wire.
     """
@@ -95,6 +95,7 @@ def trials_to_flatbuffer(trials: List[Trial]) -> bytes:
         _ensure_len3("ramps", tr.ramps)
         _ensure_len3("containers", tr.containers)
         _ensure_len3("long_obstacles", tr.long_obstacles)
+        _ensure_len3("long_containers", tr.long_containers)
         _ensure_len3("balls", tr.balls)
         _ensure_len3("give_balls", tr.give_balls)
 

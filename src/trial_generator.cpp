@@ -1,4 +1,5 @@
 #include "trial_generator.h"
+#include "robot_base.h"
 
 void generate_container_task(Curriculum *curr) {
     curr->name = "container";
@@ -12,6 +13,9 @@ void generate_container_task(Curriculum *curr) {
     one_trial.containers[0] = {ONARENA, {0, -300, 60}, radians(90)};
     one_trial.containers[1] = {OFFARENA};
     one_trial.containers[2] = {OFFARENA};
+    one_trial.long_containers[0] = {OFFARENA};
+    one_trial.long_containers[1] = {OFFARENA};
+    one_trial.long_containers[2] = {OFFARENA};
     one_trial.balls[0] = {ONCONTAINER, {0, 0, 200}};
     one_trial.balls[1] = {OFFARENA};
     one_trial.balls[2] = {OFFARENA};
@@ -28,6 +32,9 @@ void generate_container_task(Curriculum *curr) {
     one_trial.containers[0] = {ONARENA, {200, -350, 60}, radians(90)};
     one_trial.containers[1] = {OFFARENA};
     one_trial.containers[2] = {OFFARENA};
+    one_trial.long_containers[0] = {OFFARENA};
+    one_trial.long_containers[1] = {OFFARENA};
+    one_trial.long_containers[2] = {OFFARENA};
     one_trial.balls[0] = {ONCONTAINER, {0, 0, 200}};
     one_trial.balls[1] = {OFFARENA};
     one_trial.balls[2] = {OFFARENA};
@@ -42,11 +49,14 @@ void generate_container_task(Curriculum *curr) {
     one_trial.ramps[1] = {OFFARENA};
     one_trial.ramps[2] = {OFFARENA};
     one_trial.containers[0] = {OFFARENA};
-    one_trial.containers[1] = {
-        ONARENA, {-442.63, -33.202, 50}, radians(-29.545)};
+    one_trial.containers[1] = {OFFARENA};
     one_trial.containers[2] = {OFFARENA};
+    one_trial.long_containers[0] = {OFFARENA};
+    one_trial.long_containers[1] = {
+        ONARENA, {-442.63, -33.202, 50}, radians(-29.545)};
+    one_trial.long_containers[2] = {OFFARENA};
     one_trial.balls[0] = {OFFARENA};
-    one_trial.balls[1] = {ONCONTAINER, {0, 0, 200}};
+    one_trial.balls[1] = {ONLONGCONTAINER, {0, 0, 200}};
     one_trial.balls[2] = {OFFARENA};
     one_trial.give_balls[0] = {OFFARENA};
     one_trial.give_balls[1] = {OFFARENA};
@@ -59,10 +69,14 @@ void generate_container_task(Curriculum *curr) {
     one_trial.ramps[1] = {OFFARENA};
     one_trial.ramps[2] = {OFFARENA};
     one_trial.containers[0] = {OFFARENA};
-    one_trial.containers[1] = {ONARENA, {-442.63, 150.202, 50}, radians(0)};
+    one_trial.containers[1] = {OFFARENA};
     one_trial.containers[2] = {OFFARENA};
+    one_trial.long_containers[0] = {OFFARENA};
+    one_trial.long_containers[1] = {
+        ONARENA, {-442.63, 150.202, 50}, radians(0)};
+    one_trial.long_containers[2] = {OFFARENA};
     one_trial.balls[0] = {OFFARENA};
-    one_trial.balls[1] = {ONCONTAINER, {0, 0, 200}};
+    one_trial.balls[1] = {ONLONGCONTAINER, {0, 0, 200}};
     one_trial.balls[2] = {OFFARENA};
     one_trial.give_balls[0] = {OFFARENA};
     one_trial.give_balls[1] = {OFFARENA};

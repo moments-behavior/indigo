@@ -173,7 +173,8 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
     };
 
     auto DrawStateComboBall = [](const char *label, int &state) -> bool {
-        const char *opts[] = {"OFFARENA", "ONRAMP", "ONCONTAINER", "ONARENA"};
+        const char *opts[] = {"OFFARENA", "ONRAMP", "ONCONTAINER", "ONARENA",
+                              "ONLONGCONTAINER"};
         int cur = 0;
         switch (state) {
         case ONRAMP:
@@ -185,14 +186,19 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
         case ONARENA:
             cur = 3;
             break;
+        case ONLONGCONTAINER:
+            cur = 4;
+            break;
         default:
             cur = 0;
             break;
         }
+
         if (ImGui::Combo(label, &cur, opts, IM_ARRAYSIZE(opts))) {
             state = (cur == 1)   ? ONRAMP
                     : (cur == 2) ? ONCONTAINER
                     : (cur == 3) ? ONARENA
+                    : (cur == 4) ? ONLONGCONTAINER
                                  : OFFARENA;
             return true;
         }
@@ -229,8 +235,9 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                                           &trial->balls[idx], &mj_c);
                 } else {
                     mj_ball_update(&robot_rig->balls[idx], &trial->ramps[idx],
-                                   &trial->containers[idx], &trial->balls[idx],
-                                   &mj_c);
+                                   &trial->containers[idx],
+                                   &trial->long_containers[idx],
+                                   &trial->balls[idx], &mj_c);
                 }
             }
         }
@@ -268,6 +275,23 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
             }
         }
 
+        // Long Container
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::Text("Long Container %d", idx);
+        ImGui::TableSetColumnIndex(1);
+        {
+            int state = trial->long_containers[idx].state;
+            if (DrawStateCombo2("##lc", state)) {
+                trial->long_containers[idx].state =
+                    static_cast<ObjectState>(state);
+                if (state == ONARENA)
+                    trial->long_containers[idx].xyz = {0.0f, 0.0f, 105.0f};
+                mj_object_type_update(&robot_rig->long_containers[idx],
+                                      &trial->long_containers[idx], &mj_c);
+            }
+        }
+
         // Ball
         ImGui::TableNextRow();
         ImGui::TableSetColumnIndex(0);
@@ -295,8 +319,9 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                                           &trial->balls[idx], &mj_c);
                 else
                     mj_ball_update(&robot_rig->balls[idx], &trial->ramps[idx],
-                                   &trial->containers[idx], &trial->balls[idx],
-                                   &mj_c);
+                                   &trial->containers[idx],
+                                   &trial->long_containers[idx],
+                                   &trial->balls[idx], &mj_c);
             }
         }
 
@@ -313,6 +338,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                     trial->give_balls[idx].xyz = {0.0f, 0.0f, 180.0f};
                     mj_ball_update(&robot_rig->give_balls[idx],
                                    &trial->ramps[idx], &trial->containers[idx],
+                                   &trial->long_containers[idx],
                                    &trial->give_balls[idx], &mj_c);
                 } else {
                     mj_object_type_update(&robot_rig->give_balls[idx],
@@ -418,6 +444,38 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                 ImGui::PopID();
             }
 
+            // --- long container n ---
+            if (interactive_trial.long_containers[n].state == ONARENA) {
+                ImGui::PushID(600 + n);
+                ImGui::Text("Long Container %d", n);
+
+                if (ImGui::SliderFloat(
+                        "Long Container X",
+                        &interactive_trial.long_containers[n].xyz.x, -700,
+                        700) ||
+                    ImGui::SliderFloat(
+                        "Long Container Y",
+                        &interactive_trial.long_containers[n].xyz.y, -700,
+                        700) ||
+                    ImGui::SliderFloat(
+                        "Long Container Z",
+                        &interactive_trial.long_containers[n].xyz.z, 0, 100)) {
+                    trial_update_mj_objects(robot_rig, &interactive_trial,
+                                            &mj_c);
+                }
+
+                f32 obstacle_angle_deg =
+                    degrees(interactive_trial.long_containers[n].rz);
+                if (ImGui::SliderFloat("Long Container Angle",
+                                       &obstacle_angle_deg, -180, 180)) {
+                    interactive_trial.long_containers[n].rz =
+                        radians(obstacle_angle_deg);
+                    trial_update_mj_objects(robot_rig, &interactive_trial,
+                                            &mj_c);
+                }
+                ImGui::PopID();
+            }
+
             // --- Ball n ---
             if (interactive_trial.balls[n].state != OFFARENA) {
                 ImGui::PushID(300 + n);
@@ -487,16 +545,18 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                                 ImGuiTreeNodeFlags_DefaultOpen)) {
 
         // --- Object picker ---
-        static int type_current = 0;  // 0=Ramp, 1=Container, 2=LongObstacle
+        static int type_current =
+            0; // 0=Ramp, 1=Container, 2=LongObstacle, 3=LongContainer
         static int index_current = 0; // 0..2
-        const char *type_labels[] = {"Ramp", "Container", "Long Obstacle"};
+        const char *type_labels[] = {"Ramp", "Container", "Long Obstacle",
+                                     "Long Container"};
         ImGui::PushItemWidth(120);
         ImGui::Combo("Type", &type_current, type_labels,
                      IM_ARRAYSIZE(type_labels));
         ImGui::PopItemWidth();
 
         ImGui::SameLine();
-        const char *items[] = {"0", "1", "2"};
+        const char *items[] = {"0", "1", "2", "3"};
         ImGui::PushItemWidth(120);
         ImGui::Combo("Index", &index_current, items, IM_ARRAYSIZE(items));
         ImGui::PopItemWidth();
@@ -507,8 +567,10 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
             selected_obj = &robot_rig->ramps[index_current];
         else if (type_current == 1)
             selected_obj = &robot_rig->containers[index_current];
-        else
+        else if (type_current == 2)
             selected_obj = &robot_rig->long_obstacles[index_current];
+        else
+            selected_obj = &robot_rig->long_containers[index_current];
 
         // Helper: clamp tiny values and clear negative zero
         auto pretty0 = [](float v, float eps = 1e-4f) {

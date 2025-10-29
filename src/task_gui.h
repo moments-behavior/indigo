@@ -645,6 +645,8 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                         &curriculum->exp_curr[curriculum->which_trial].ramps[i],
                         &curriculum->exp_curr[curriculum->which_trial]
                              .containers[i],
+                        &curriculum->exp_curr[curriculum->which_trial]
+                             .long_containers[i],
                         &curriculum->exp_curr[curriculum->which_trial].balls[i],
                         mj_c);
                 }

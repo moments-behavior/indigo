@@ -43,3 +43,4 @@ class Trial:
     balls: List[ObjectVariables] = field(default_factory=_objvars3)
     give_balls: List[ObjectVariables] = field(default_factory=_objvars3)
     long_obstacles: List[ObjectVariables] = field(default_factory=_objvars3)
+    long_containers: List[ObjectVariables] = field(default_factory=_objvars3)

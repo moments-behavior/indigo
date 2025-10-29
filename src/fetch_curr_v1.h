@@ -33,35 +33,38 @@ enum ObjectState : uint8_t {
   ObjectState_ONRAMP = 2,
   ObjectState_ONRAMPFAKE = 3,
   ObjectState_ONCONTAINER = 4,
+  ObjectState_ONLONGCONTAINER = 5,
   ObjectState_MIN = ObjectState_OFFARENA,
-  ObjectState_MAX = ObjectState_ONCONTAINER
+  ObjectState_MAX = ObjectState_ONLONGCONTAINER
 };
 
-inline const ObjectState (&EnumValuesObjectState())[5] {
+inline const ObjectState (&EnumValuesObjectState())[6] {
   static const ObjectState values[] = {
     ObjectState_OFFARENA,
     ObjectState_ONARENA,
     ObjectState_ONRAMP,
     ObjectState_ONRAMPFAKE,
-    ObjectState_ONCONTAINER
+    ObjectState_ONCONTAINER,
+    ObjectState_ONLONGCONTAINER
   };
   return values;
 }
 
 inline const char * const *EnumNamesObjectState() {
-  static const char * const names[6] = {
+  static const char * const names[7] = {
     "OFFARENA",
     "ONARENA",
     "ONRAMP",
     "ONRAMPFAKE",
     "ONCONTAINER",
+    "ONLONGCONTAINER",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameObjectState(ObjectState e) {
-  if (::flatbuffers::IsOutRange(e, ObjectState_OFFARENA, ObjectState_ONCONTAINER)) return "";
+  if (::flatbuffers::IsOutRange(e, ObjectState_OFFARENA, ObjectState_ONLONGCONTAINER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesObjectState()[index];
 }
@@ -72,35 +75,38 @@ enum ObjectType : uint8_t {
   ObjectType_LongObstacle = 2,
   ObjectType_Ball = 3,
   ObjectType_GiveBall = 4,
+  ObjectType_LongContainer = 5,
   ObjectType_MIN = ObjectType_Ramp,
-  ObjectType_MAX = ObjectType_GiveBall
+  ObjectType_MAX = ObjectType_LongContainer
 };
 
-inline const ObjectType (&EnumValuesObjectType())[5] {
+inline const ObjectType (&EnumValuesObjectType())[6] {
   static const ObjectType values[] = {
     ObjectType_Ramp,
     ObjectType_Container,
     ObjectType_LongObstacle,
     ObjectType_Ball,
-    ObjectType_GiveBall
+    ObjectType_GiveBall,
+    ObjectType_LongContainer
   };
   return values;
 }
 
 inline const char * const *EnumNamesObjectType() {
-  static const char * const names[6] = {
+  static const char * const names[7] = {
     "Ramp",
     "Container",
     "LongObstacle",
     "Ball",
     "GiveBall",
+    "LongContainer",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameObjectType(ObjectType e) {
-  if (::flatbuffers::IsOutRange(e, ObjectType_Ramp, ObjectType_GiveBall)) return "";
+  if (::flatbuffers::IsOutRange(e, ObjectType_Ramp, ObjectType_LongContainer)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesObjectType()[index];
 }

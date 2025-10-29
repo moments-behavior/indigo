@@ -33,11 +33,13 @@ FB2PY_STATE = {
     FBObjectState.ONCONTAINER: PyObjectState.ONCONTAINER,
 }
 
+
 def _map_state_fb_to_py(state_fb: int) -> PyObjectState:
     try:
         return FB2PY_STATE[state_fb]
     except KeyError:
         raise ValueError(f"Unknown FB ObjectState value: {state_fb}")
+
 
 # ------------------------
 # FlatBuffers Python API shims (handle 1-arg vs 2-arg accessors)
@@ -55,7 +57,10 @@ def _trial_at(root: FBCurr.Curr, i: int) -> FBTrial.Trial:
     except TypeError:
         return root.Trials(i)  # type: ignore[return-value]
 
-def _object_at(tr_fb: FBTrial.Trial, j: int) -> FBObjectVariables.ObjectVariables:
+
+def _object_at(
+    tr_fb: FBTrial.Trial, j: int
+) -> FBObjectVariables.ObjectVariables:
     """
     Return FBObjectVariables at index j for either API style:
       - tr_fb.Objects(obj, j)
@@ -68,10 +73,12 @@ def _object_at(tr_fb: FBTrial.Trial, j: int) -> FBObjectVariables.ObjectVariable
     except TypeError:
         return tr_fb.Objects(j)  # type: ignore[return-value]
 
+
 def _fb_str(s: Optional[bytes]) -> str:
     if s is None:
         return ""
     return s.decode("utf-8") if isinstance(s, (bytes, bytearray)) else str(s)
+
 
 # ------------------------
 # Group assembly helpers
@@ -79,6 +86,7 @@ def _fb_str(s: Optional[bytes]) -> str:
 def _empty_group() -> list[Optional[PyObjectVariables]]:
     # exactly three slots, one per robot_id {0,1,2}
     return [None, None, None]
+
 
 def _insert_into_group(
     groups: dict[str, list[Optional[PyObjectVariables]]],
@@ -95,6 +103,8 @@ def _insert_into_group(
         key = "containers"
     elif fb_type == FBObjectType.LongObstacle:
         key = "long_obstacles"
+    elif fb_type == FBObjectType.LongContainer:
+        key = "long_containers"
     elif fb_type == FBObjectType.Ball:
         key = "balls"
     elif fb_type == FBObjectType.GiveBall:
@@ -106,12 +116,18 @@ def _insert_into_group(
         raise ValueError(f"Duplicate {key} for robot_id={robot_id}")
     groups[key][robot_id] = item
 
-def _finalize_group(name: str, vals: list[Optional[PyObjectVariables]]) -> list[PyObjectVariables]:
+
+def _finalize_group(
+    name: str, vals: list[Optional[PyObjectVariables]]
+) -> list[PyObjectVariables]:
     missing = [i for i, v in enumerate(vals) if v is None]
     if missing:
-        raise ValueError(f"Group '{name}' missing entries for robot_id(s): {missing}")
+        raise ValueError(
+            f"Group '{name}' missing entries for robot_id(s): {missing}"
+        )
     # mypy: guaranteed non-None here
     return [v for v in vals]  # type: ignore[return-value]
+
 
 # ------------------------
 # Public API
@@ -134,6 +150,7 @@ def flatbuffer_to_trials(buf: bytes) -> List[PyTrial]:
             "ramps": _empty_group(),
             "containers": _empty_group(),
             "long_obstacles": _empty_group(),
+            "long_containers": _empty_group(),
             "balls": _empty_group(),
             "give_balls": _empty_group(),
         }
@@ -161,7 +178,12 @@ def flatbuffer_to_trials(buf: bytes) -> List[PyTrial]:
 
         ramps = _finalize_group("ramps", groups["ramps"])
         containers = _finalize_group("containers", groups["containers"])
-        long_obstacles = _finalize_group("long_obstacles", groups["long_obstacles"])
+        long_obstacles = _finalize_group(
+            "long_obstacles", groups["long_obstacles"]
+        )
+        long_containers = _finalize_group(
+            "long_containers", groups["long_containers"]
+        )
         balls = _finalize_group("balls", groups["balls"])
         give_balls = _finalize_group("give_balls", groups["give_balls"])
 
@@ -172,6 +194,7 @@ def flatbuffer_to_trials(buf: bytes) -> List[PyTrial]:
                 ramps=ramps,
                 containers=containers,
                 long_obstacles=long_obstacles,
+                long_containers=long_containers,
                 balls=balls,
                 give_balls=give_balls,
             )
@@ -179,10 +202,12 @@ def flatbuffer_to_trials(buf: bytes) -> List[PyTrial]:
 
     return trials
 
+
 def load_trials_from_file(path: str) -> List[PyTrial]:
     with open(path, "rb") as f:
         buf = f.read()
     return flatbuffer_to_trials(buf)
+
 
 # ------------------------
 # Optional quick CLI test
@@ -191,12 +216,18 @@ if __name__ == "__main__":
     import os
     import sys
 
-    path = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/indigo_data/curriculum/tube_3.bin")
+    path = (
+        sys.argv[1]
+        if len(sys.argv) > 1
+        else os.path.expanduser("~/indigo_data/curriculum/tube_3.bin")
+    )
     print(f"Reading: {path}")
     trials = load_trials_from_file(path)
     print(f"Loaded {len(trials)} trial(s).")
     if trials:
         t0 = trials[0]
-        print("Trial[0] -> name:", t0.name, "| is_close_loop:", t0.is_close_loop)
+        print(
+            "Trial[0] -> name:", t0.name, "| is_close_loop:", t0.is_close_loop
+        )
         print("  ramps[0]:", t0.ramps[0])
         print("  containers[0]:", t0.containers[0])
