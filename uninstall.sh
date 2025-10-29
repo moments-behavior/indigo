@@ -1,84 +1,55 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_NAME="red"
+APP_NAME="indigo"
 
-YES=0
-DRYRUN=0
-PREFIX="$HOME/.local"   # matches install.sh default
+# Optional prefix (default to ~/.local) — should match the installer’s usage
+PREFIX="${1:-"$HOME/.local"}"
 
-usage() {
-  cat <<EOF
-Usage: $0 [OPTIONS] [PREFIX]
-
-Remove user-local installation of $APP_NAME.
-
-Options:
-  -y, --yes       Do not prompt for confirmation
-  -n, --dry-run   Show what would be removed without deleting
-  -h, --help      Show this help
-
-Arguments:
-  PREFIX          Install prefix used earlier (default: \$HOME/.local)
-EOF
-}
-
-# ---- Parse args
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    -y|--yes) YES=1; shift ;;
-    -n|--dry-run) DRYRUN=1; shift ;;
-    -h|--help) usage; exit 0 ;;
-    *) PREFIX="$1"; shift ;;
-  esac
-done
-
+# Derived paths (must mirror the installer)
 BINDIR="$PREFIX/bin"
 APPDIR="$PREFIX/opt/$APP_NAME"
-DESKTOP_FILE="$HOME/.local/share/applications/$APP_NAME.desktop"
-ICON_BASE="$HOME/.local/share/icons/hicolor"
-ICON_256="$ICON_BASE/256x256/apps/$APP_NAME.png"
+DESKTOP_DIR="$HOME/.local/share/applications"
 
-targets=(
-  "$APPDIR"
-  "$BINDIR/$APP_NAME"
-  "$DESKTOP_FILE"
-  "$ICON_256"
-)
+WRAPPER="$BINDIR/$APP_NAME"
+DESKTOP_FILE="$DESKTOP_DIR/$APP_NAME.desktop"
 
-echo "[*] Uninstalling $APP_NAME from prefix: $PREFIX"
-echo "    This will remove:"
-for t in "${targets[@]}"; do
-  echo "      - $t"
-done
+echo "[*] Uninstalling $APP_NAME from: $PREFIX"
+echo "    - Wrapper:  $WRAPPER"
+echo "    - Appdir:   $APPDIR"
+echo "    - Desktop:  $DESKTOP_FILE"
 
-if [[ $YES -eq 0 ]]; then
-  read -r -p "Proceed? [y/N] " ans
-  [[ "${ans:-}" =~ ^[Yy]$ ]] || { echo "Aborted."; exit 1; }
+# Basic safety guard — refuse to run with PREFIX="/" to avoid nuking system paths
+if [[ "$PREFIX" == "/" ]]; then
+  echo "ERROR: Refusing to run with PREFIX='/'." >&2
+  exit 1
 fi
 
 remove_path() {
   local p="$1"
   if [[ -e "$p" || -L "$p" ]]; then
-    echo "rm -rf \"$p\""
-    [[ $DRYRUN -eq 0 ]] && rm -rf "$p"
+    rm -rf -- "$p"
+    echo "  ✔ Removed: $p"
   else
-    echo "(not found) $p"
+    echo "  • Not found (ok): $p"
   fi
 }
 
-for t in "${targets[@]}"; do
-  remove_path "$t"
-done
+# Remove wrapper, app bundle, and desktop file
+remove_path "$WRAPPER"
+remove_path "$APPDIR"
+remove_path "$DESKTOP_FILE"
 
-# Refresh caches (if not dry-run and tools present)
-if [[ $DRYRUN -eq 0 ]]; then
-  command -v update-desktop-database >/dev/null 2>&1 && \
-    update-desktop-database "$HOME/.local/share/applications" || true
-
-  command -v gtk-update-icon-cache >/dev/null 2>&1 && \
-    gtk-update-icon-cache -f "$ICON_BASE" || true
+# Optionally prune now-empty parent dirs (ignore if non-empty)
+if command -v rmdir >/dev/null 2>&1; then
+  rmdir --ignore-fail-on-non-empty "$PREFIX/opt" 2>/dev/null || true
+  rmdir --ignore-fail-on-non-empty "$BINDIR" 2>/dev/null || true
 fi
 
-echo "✔ Uninstall complete."
+# Refresh desktop database if available
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database "$DESKTOP_DIR" || true
+fi
 
+echo
+echo "✔ Uninstall complete."

@@ -9,6 +9,7 @@ BIN_SRC="$SRC_DIR/release/$APP_NAME"
 FONTS_SRC="$SRC_DIR/fonts"
 ICON_SRC="$SRC_DIR/icon.png"
 ROBOT_CONFS="$SRC_DIR/config/2c349_robots2"
+ROBOT_RIG="$SRC_DIR/mujoco_rig_twin"
 
 # Optional prefix (default to ~/.local)
 PREFIX="${1:-"$HOME/.local"}"
@@ -23,6 +24,7 @@ echo "    - Binary:  $BIN_SRC"
 echo "    - Fonts:   $FONTS_SRC (if exists)"
 echo "    - Icon:    $ICON_SRC  (if exists)"
 echo "    - RobotConfs:   $ROBOT_CONFS (if exists)"
+echo "    - RobotRig:   $ROBOT_RIG(if exists)"
 
 # --- Sanity checks ---
 if [[ ! -f "$BIN_SRC" ]]; then
@@ -59,6 +61,18 @@ if [[ -d "$ROBOT_CONFS" ]]; then
   fi
 else
   echo "WARN: robot config folder not found; continuing without it."
+fi
+
+# --- Copy robot rig (if present) ---
+if [[ -d "$ROBOT_RIG" ]]; then
+  mkdir -p "$APPDIR/mujoco_rig_twin"
+  if command -v rsync >/dev/null 2>&1; then
+    rsync -a --delete "$ROBOT_RIG"/ "$APPDIR/mujoco_rig_twin"/
+  else
+    cp -a "$ROBOT_RIG"/. "$APPDIR/mujoco_rig_twin"/
+  fi
+else
+  echo "WARN: mujoco_rig_twin/ not found; continuing without it."
 fi
 
 # --- Install icon into appdir and reference it by absolute path in .desktop ---
