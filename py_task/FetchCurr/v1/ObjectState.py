@@ -8,3 +8,4 @@ class ObjectState(object):
     ONRAMP = 2
     ONRAMPFAKE = 3
     ONCONTAINER = 4
+    ONLONGCONTAINER = 5

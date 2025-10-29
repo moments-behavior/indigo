@@ -90,7 +90,7 @@ def AddObjects(builder, objects):
 def TrialStartObjectsVector(builder, numElems):
     return builder.StartVector(4, numElems, 4)
 
-def StartObjectsVector(builder, numElems: int) -> int:
+def StartObjectsVector(builder, numElems):
     return TrialStartObjectsVector(builder, numElems)
 
 def TrialEnd(builder):

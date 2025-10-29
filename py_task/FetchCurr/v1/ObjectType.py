@@ -8,3 +8,4 @@ class ObjectType(object):
     LongObstacle = 2
     Ball = 3
     GiveBall = 4
+    LongContainer = 5

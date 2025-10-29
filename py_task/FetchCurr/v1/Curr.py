@@ -64,7 +64,7 @@ def AddTrials(builder, trials):
 def CurrStartTrialsVector(builder, numElems):
     return builder.StartVector(4, numElems, 4)
 
-def StartTrialsVector(builder, numElems: int) -> int:
+def StartTrialsVector(builder, numElems):
     return CurrStartTrialsVector(builder, numElems)
 
 def CurrEnd(builder):
