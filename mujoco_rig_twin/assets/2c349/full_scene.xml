@@ -9,7 +9,7 @@
   <include file="cube_grab_three.xml"/>
   <include file="ball_grab_three.xml"/>
   <include file="extra_ball_three.xml"/>
-  <include file="long_obstacles.xml"/>
+  <include file="long_obstacles_three.xml"/>
   <include file="long_container_three.xml"/>
 
   <visual>

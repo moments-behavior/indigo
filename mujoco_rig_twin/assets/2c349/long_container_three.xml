@@ -1,18 +1,39 @@
-<mujoco>
+<mujoco model="three_open_containers">
+  <option timestep="0.002" gravity="0 0 -9.81"/>
+
+  <default>
+    <geom friction="0.8 0.1 0.1" condim="3"/>
+  </default>
+
   <worldbody>
-    <body name="lc_grab_b" pos="-1.638 0.0 0.18" quat= "0.707 0.0 0.0 -0.707">
-        <freejoint name="lc_jnt_b"/>
-        <geom type="box" size="0.05 0.1 0.05" mass="0.1" friction="0.8" rgba="0.62 0.52 0.3 1"/>
+    <!-- Container B (100mm x 200mm) -->
+    <body name="lc_grab_b" pos="-1.638 0.0 0.18" quat="0.707 0.0 0.0 -0.707">
+      <freejoint name="lc_jnt_b"/>
+      <geom name="lc_b_bottom"       type="box" pos="0 0 0.0025"    size="0.05 0.10 0.0025" density="1200" rgba="0.62 0.52 0.3 1"/>
+      <geom name="lc_b_wall_y_plus"  type="box" pos="0  0.0975 0.055" size="0.05 0.0025 0.05" density="1200" rgba="0.62 0.52 0.3 1"/>
+      <geom name="lc_b_wall_y_minus" type="box" pos="0 -0.0975 0.055" size="0.05 0.0025 0.05" density="1200" rgba="0.62 0.52 0.3 1"/>
+      <geom name="lc_b_wall_x_plus"  type="box" pos=" 0.0475 0 0.055" size="0.0025 0.10 0.05" density="1200" rgba="0.62 0.52 0.3 1"/>
+      <geom name="lc_b_wall_x_minus" type="box" pos="-0.0475 0 0.055" size="0.0025 0.10 0.05" density="1200" rgba="0.62 0.52 0.3 1"/>
     </body>
 
-    <body name="lc_grab_o" pos="-0.0 1.624 0.18" quat="0.0 0 0 -1.0">
-        <freejoint name="lc_jnt_o"/>
-        <geom type="box" size="0.05 0.1 0.05" mass="0.1" friction="0.8" rgba="0.6 0.3 0.3 1"/>
+    <!-- Container O (100mm x 200mm) -->
+    <body name="lc_grab_o" pos="0.0 1.624 0.18" quat="0.0 0 0 -1.0">
+      <freejoint name="lc_jnt_o"/>
+      <geom name="lc_o_bottom"       type="box" pos="0 0 0.0025"    size="0.05 0.10 0.0025" density="1200" rgba="0.6 0.3 0.3 1"/>
+      <geom name="lc_o_wall_y_plus"  type="box" pos="0  0.0975 0.055" size="0.05 0.0025 0.05" density="1200" rgba="0.6 0.3 0.3 1"/>
+      <geom name="lc_o_wall_y_minus" type="box" pos="0 -0.0975 0.055" size="0.05 0.0025 0.05" density="1200" rgba="0.6 0.3 0.3 1"/>
+      <geom name="lc_o_wall_x_plus"  type="box" pos=" 0.0475 0 0.055" size="0.0025 0.10 0.05" density="1200" rgba="0.6 0.3 0.3 1"/>
+      <geom name="lc_o_wall_x_minus" type="box" pos="-0.0475 0 0.055" size="0.0025 0.10 0.05" density="1200" rgba="0.6 0.3 0.3 1"/>
     </body>
-  
-    <body name="lc_grab_g" pos="1.633 -0.0 0.18" quat= "-0.707 0 0 -0.707">
-        <freejoint name="lc_jnt_g"/>
-        <geom type="box" size="0.05 0.1 0.05" mass="0.1" friction="0.8" rgba="0.3 0.5 0.3 1"/>
+
+    <!-- Container G (100mm x 200mm) -->
+    <body name="lc_grab_g" pos="1.633 0.0 0.18" quat="-0.707 0 0 -0.707">
+      <freejoint name="lc_jnt_g"/>
+      <geom name="lc_g_bottom"       type="box" pos="0 0 0.0025"    size="0.05 0.10 0.0025" density="1200" rgba="0.3 0.5 0.3 1"/>
+      <geom name="lc_g_wall_y_plus"  type="box" pos="0  0.0975 0.055" size="0.05 0.0025 0.05" density="1200" rgba="0.3 0.5 0.3 1"/>
+      <geom name="lc_g_wall_y_minus" type="box" pos="0 -0.0975 0.055" size="0.05 0.0025 0.05" density="1200" rgba="0.3 0.5 0.3 1"/>
+      <geom name="lc_g_wall_x_plus"  type="box" pos=" 0.0475 0 0.055" size="0.0025 0.10 0.05" density="1200" rgba="0.3 0.5 0.3 1"/>
+      <geom name="lc_g_wall_x_minus" type="box" pos="-0.0475 0 0.055" size="0.0025 0.10 0.05" density="1200" rgba="0.3 0.5 0.3 1"/>
     </body>
   </worldbody>
 </mujoco>
