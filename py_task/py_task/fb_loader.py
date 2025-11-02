@@ -5,17 +5,17 @@ from typing import List, Optional
 import flatbuffers
 
 # --- generated modules from your FlatBuffers schema ---
-from FetchCurr.v1 import (
+from .FetchCurr.v1 import (
     ObjectVariables as FBObjectVariables,
     Vec3 as FBVec3,  # not used directly, but kept for clarity
     Trial as FBTrial,
     Curr as FBCurr,
 )
-from FetchCurr.v1.ObjectState import ObjectState as FBObjectState
-from FetchCurr.v1.ObjectType import ObjectType as FBObjectType
+from .FetchCurr.v1.ObjectState import ObjectState as FBObjectState
+from .FetchCurr.v1.ObjectType import ObjectType as FBObjectType
 
 # --- your Python-side structures (as you shared) ---
-from trial_structure import (
+from .trial_structure import (
     ObjectState as PyObjectState,
     Vec3 as PyVec3,
     ObjectVariables as PyObjectVariables,

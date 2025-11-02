@@ -1,13 +1,16 @@
 import os
 import sys
 from datetime import datetime
-from fb_loader import load_trials_from_file
-from fb_writer import trials_to_flatbuffer
 import random
+from py_task import load_trials_from_file, trials_to_flatbuffer
 
 random.seed(42)  # any fixed integer works
-    
-path = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/indigo_data/curriculum/tube_3.bin")
+
+path = (
+    sys.argv[1]
+    if len(sys.argv) > 1
+    else os.path.expanduser("~/indigo_data/curriculum/tube_3.bin")
+)
 print(f"Reading: {path}")
 trials = load_trials_from_file(path)
 print(f"Loaded {len(trials)} trial(s).")
@@ -40,5 +43,3 @@ file_path = os.path.expanduser(
 print(file_path)
 with open(file_path, "wb") as file:
     file.write(buf)
-
-

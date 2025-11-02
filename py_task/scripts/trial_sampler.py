@@ -1,4 +1,4 @@
-from trial_structure import Trial, ObjectState, ObjectVariables, Vec3
+from py_task import Trial, ObjectState, ObjectVariables, Vec3
 import numpy as np
 import random
 
