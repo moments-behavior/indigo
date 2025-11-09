@@ -608,7 +608,9 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
             ImGui::TextDisabled("No valid object or invalid mju_id");
         }
 
-        if (ImGui::Button("Dump Current Pose")) {
+        if (ImGui::Button("Dump Current Pose") ||
+            ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_D,
+                            ImGuiInputFlags_RouteGlobal)) {
             std::ostringstream oss;
             oss.setf(std::ios::fixed);
             oss << std::setprecision(8);

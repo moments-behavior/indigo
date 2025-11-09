@@ -4,10 +4,12 @@
 
 import flatbuffers
 from flatbuffers.compat import import_numpy
+
 np = import_numpy()
 
+
 class ObjectVariables(object):
-    __slots__ = ['_tab']
+    __slots__ = ["_tab"]
 
     @classmethod
     def GetRootAs(cls, buf, offset=0):
@@ -20,6 +22,7 @@ class ObjectVariables(object):
     def GetRootAsObjectVariables(cls, buf, offset=0):
         """This method is deprecated. Please switch to GetRootAs."""
         return cls.GetRootAs(buf, offset)
+
     # ObjectVariables
     def Init(self, buf, pos):
         self._tab = flatbuffers.table.Table(buf, pos)
@@ -28,29 +31,38 @@ class ObjectVariables(object):
     def Type(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(4))
         if o != 0:
-            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+            return self._tab.Get(
+                flatbuffers.number_types.Uint8Flags, o + self._tab.Pos
+            )
         return 0
 
     # ObjectVariables
     def RobotId(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(6))
         if o != 0:
-            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+            return self._tab.Get(
+                flatbuffers.number_types.Uint8Flags, o + self._tab.Pos
+            )
         return 0
 
     # ObjectVariables
     def State(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
         if o != 0:
-            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+            return self._tab.Get(
+                flatbuffers.number_types.Uint8Flags, o + self._tab.Pos
+            )
         return 0
 
     # ObjectVariables
     def Xyz(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(
+            self._tab.Offset(10)
+        )
         if o != 0:
             x = o + self._tab.Pos
-            from FetchCurr.v1.Vec3 import Vec3
+            from .Vec3 import Vec3
+
             obj = Vec3()
             obj.Init(self._tab.Bytes, x)
             return obj
@@ -58,49 +70,69 @@ class ObjectVariables(object):
 
     # ObjectVariables
     def Rz(self):
-        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(
+            self._tab.Offset(12)
+        )
         if o != 0:
-            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+            return self._tab.Get(
+                flatbuffers.number_types.Float32Flags, o + self._tab.Pos
+            )
         return 0.0
+
 
 def ObjectVariablesStart(builder):
     builder.StartObject(5)
 
+
 def Start(builder):
     ObjectVariablesStart(builder)
+
 
 def ObjectVariablesAddType(builder, type):
     builder.PrependUint8Slot(0, type, 0)
 
+
 def AddType(builder, type):
     ObjectVariablesAddType(builder, type)
+
 
 def ObjectVariablesAddRobotId(builder, robotId):
     builder.PrependUint8Slot(1, robotId, 0)
 
+
 def AddRobotId(builder, robotId):
     ObjectVariablesAddRobotId(builder, robotId)
+
 
 def ObjectVariablesAddState(builder, state):
     builder.PrependUint8Slot(2, state, 0)
 
+
 def AddState(builder, state):
     ObjectVariablesAddState(builder, state)
 
+
 def ObjectVariablesAddXyz(builder, xyz):
-    builder.PrependStructSlot(3, flatbuffers.number_types.UOffsetTFlags.py_type(xyz), 0)
+    builder.PrependStructSlot(
+        3, flatbuffers.number_types.UOffsetTFlags.py_type(xyz), 0
+    )
+
 
 def AddXyz(builder, xyz):
     ObjectVariablesAddXyz(builder, xyz)
 
+
 def ObjectVariablesAddRz(builder, rz):
     builder.PrependFloat32Slot(4, rz, 0.0)
+
 
 def AddRz(builder, rz):
     ObjectVariablesAddRz(builder, rz)
 
+
 def ObjectVariablesEnd(builder):
     return builder.EndObject()
+
 
 def End(builder):
     return ObjectVariablesEnd(builder)

@@ -434,7 +434,7 @@ void ramp_obstacle_task_state_machine(
                     g_robot_state[i] = RobotBusy;
                 }
             }
-            curriculum->state = TR_WAIT_RAT_FETCH;
+            curriculum->state = TR_SIMULATE_BALL;
             break;
         }
         case TR_BALL_DROP_VISION: {

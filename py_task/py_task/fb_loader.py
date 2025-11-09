@@ -47,15 +47,17 @@ def _map_state_fb_to_py(state_fb: int) -> PyObjectState:
 def _trial_at(root: FBCurr.Curr, i: int) -> FBTrial.Trial:
     """
     Return FBTrial at index i for either API style:
-      - root.Trials(trial_obj, i)   # older "fill" API
       - root.Trials(i)              # newer "return" API
+      - root.Trials(trial_obj, i)   # older "fill" API
     """
     try:
+        # New-style accessor (flatc newer Python emitter)
+        return root.Trials(i)  # type: ignore[return-value]
+    except TypeError:
+        # Old-style accessor (flatc older Python emitter)
         tr_fb = FBTrial.Trial()
         root.Trials(tr_fb, i)  # type: ignore[arg-type]
         return tr_fb
-    except TypeError:
-        return root.Trials(i)  # type: ignore[return-value]
 
 
 def _object_at(
@@ -117,16 +119,50 @@ def _insert_into_group(
     groups[key][robot_id] = item
 
 
+# def _finalize_group(
+#     name: str, vals: list[Optional[PyObjectVariables]]
+# ) -> list[PyObjectVariables]:
+#     missing = [i for i, v in enumerate(vals) if v is None]
+#     if missing:
+#         raise ValueError(
+#             f"Group '{name}' missing entries for robot_id(s): {missing}"
+#         )
+#     # mypy: guaranteed non-None here
+#     return [v for v in vals]  # type: ignore[return-value]
+
+
 def _finalize_group(
-    name: str, vals: list[Optional[PyObjectVariables]]
+    name: str,
+    vals: list[Optional[PyObjectVariables]],
+    *,
+    default_state: PyObjectState = PyObjectState.OFFARENA,
 ) -> list[PyObjectVariables]:
-    missing = [i for i, v in enumerate(vals) if v is None]
+    """
+    Ensure the group has 3 entries (robot_id 0..2).
+    If any are missing, fill with OFFARENA at (0,0,0), rz=0.0.
+    """
+    out: list[PyObjectVariables] = []
+    missing: list[int] = []
+    for idx, v in enumerate(vals):
+        if v is None:
+            missing.append(idx)
+            out.append(
+                PyObjectVariables(
+                    state=default_state,
+                    xyz=PyVec3(x=0.0, y=0.0, z=0.0),
+                    rz=0.0,
+                )
+            )
+        else:
+            out.append(v)
+
+    # optional: warn instead of raising
     if missing:
-        raise ValueError(
-            f"Group '{name}' missing entries for robot_id(s): {missing}"
+        # replace with your logger if you have one
+        print(
+            f"[fb_loader] Filled '{name}' missing robot_id(s): {missing} with OFFARENA"
         )
-    # mypy: guaranteed non-None here
-    return [v for v in vals]  # type: ignore[return-value]
+    return out
 
 
 # ------------------------

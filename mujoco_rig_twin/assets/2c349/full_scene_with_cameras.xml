@@ -1,0 +1,266 @@
+<mujoco model="ur10e scene">
+
+  <option impratio="10" noslip_iterations="3">
+      <flag multiccd="enable"/>
+  </option>
+
+  <include file="three_robots.xml"/>
+  <include file="wedge_grab_three.xml"/>
+  <include file="cube_grab_three.xml"/>
+  <include file="ball_grab_three.xml"/>
+  <include file="extra_ball_three.xml"/>
+  <include file="long_obstacles_three.xml"/>
+  <include file="long_container_three.xml"/>
+
+  <visual>
+    <headlight diffuse="1.0 1.0 1.0"  ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="120" elevation="-20"/>
+  </visual>
+
+<!-- ========================== -->
+<!--  GLOBAL DEFAULT FOR IMAGES -->
+<!-- ========================== -->
+<default>
+  <default class="camimage">
+    <geom type="box"
+          size="0.3208 0.22 0.002"   
+          pos="0 0 0.25"             
+          contype="0" conaffinity="0"
+          group="4"/>                
+  </default>
+</default>
+
+
+  <asset>
+    <material name="creamy" specular="0.5" shininess="0.25" rgba="0.7 0.7 0.7 1"/>
+    <material name="gray" specular="0.5" shininess="0.25" rgba="0.48 0.52 0.6 1"/>
+    <material name="ball" specular="0.5" shininess="0.25" rgba="0.8 0.4 0.5 1"/>
+    <!-- <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/> -->
+    <texture type="skybox" builtin="gradient" rgb1="1 1 1" rgb2="1 1 1" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4"
+        rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5"
+        reflectance="0.2"/>
+
+  <!-- === Camera image textures & materials (toggle via geom group) === -->
+  <texture name="cam2002479_tex" type="2d" file="imgs/Cam2002479.png"/>
+  <material name="cam2002479_mat" texture="cam2002479_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002480_tex" type="2d" file="imgs/Cam2002480.png"/>
+  <material name="cam2002480_mat" texture="cam2002480_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002481_tex" type="2d" file="imgs/Cam2002481.png"/>
+  <material name="cam2002481_mat" texture="cam2002481_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002482_tex" type="2d" file="imgs/Cam2002482.png"/>
+  <material name="cam2002482_mat" texture="cam2002482_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002483_tex" type="2d" file="imgs/Cam2002483.png"/>
+  <material name="cam2002483_mat" texture="cam2002483_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002484_tex" type="2d" file="imgs/Cam2002484.png"/>
+  <material name="cam2002484_mat" texture="cam2002484_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002485_tex" type="2d" file="imgs/Cam2002485.png"/>
+  <material name="cam2002485_mat" texture="cam2002485_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002488_tex" type="2d" file="imgs/Cam2002488.png"/>
+  <material name="cam2002488_mat" texture="cam2002488_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002489_tex" type="2d" file="imgs/Cam2002489.png"/>
+  <material name="cam2002489_mat" texture="cam2002489_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002490_tex" type="2d" file="imgs/Cam2002490.png"/>
+  <material name="cam2002490_mat" texture="cam2002490_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002491_tex" type="2d" file="imgs/Cam2002491.png"/>
+  <material name="cam2002491_mat" texture="cam2002491_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002492_tex" type="2d" file="imgs/Cam2002492.png"/>
+  <material name="cam2002492_mat" texture="cam2002492_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002493_tex" type="2d" file="imgs/Cam2002493.png"/>
+  <material name="cam2002493_mat" texture="cam2002493_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002494_tex" type="2d" file="imgs/Cam2002494.png"/>
+  <material name="cam2002494_mat" texture="cam2002494_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002495_tex" type="2d" file="imgs/Cam2002495.png"/>
+  <material name="cam2002495_mat" texture="cam2002495_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam2002496_tex" type="2d" file="imgs/Cam2002496.png"/>
+  <material name="cam2002496_mat" texture="cam2002496_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  <texture name="cam710038_tex" type="2d" file="imgs/Cam710038.png"/>
+  <material name="cam710038_mat" texture="cam710038_tex" texuniform="false" emission="1.0" rgba="1 1 1 1"/>
+
+  </asset>
+
+  <worldbody>
+    <light pos="0.0 0.0 2.0" dir="0 0 -1" directional="false"/>
+    <geom name="floor" size="1.81 1.81 0.05" type="plane" rgba="0.7 0.6 0.4 1.0"/>
+    <geom name="wall0" pos="0 -1.8 0.05" size="1.8 0.01 0.03" type="box"/>
+    <geom name="wall1" pos="1.8 0 0.05" size="0.01 1.8 0.03" type="box"/>
+    <geom name="wall2" pos="0 1.8 0.05" size="1.8 0.01 0.03" type="box"/>
+    <geom name="wall3" pos="-1.8 0 0.05" size="0.01 1.8 0.03" type="box"/>
+    <body name="arena" pos="0.0 0.0 0.20" quat="1.0 0.0 0.0 0.0">
+      <geom type="box" size="0.914 0.914 0.18" material="gray"/>
+    </body>
+    <geom name="b_platform" type="box" size="0.25 0.20 0.06" pos="-1.350 -0.45 0.06" quat= "0.707 0.0 0.0 -0.707" material="gray"/>
+    <geom name="o_platform" type="box" size="0.25 0.20 0.06" pos="-0.40 1.34749302 0.06" material="gray"/>
+    <geom name="g_platform" type="box" size="0.25 0.20 0.06" pos="1.350 -0.45 0.06" quat= "-0.707 0 0 -0.707" material="gray"/>
+    <body name="slanted_bridge" pos="0 0 0">
+      <geom name="bridge_box"
+            type="box"
+            size="0.073 0.2855 0.005"
+            pos="0 -1.18 0.47425"
+            quat="0.9881 -0.1537 0 0"
+            rgba="0.6 0.6 0.7 1"
+            friction="1 0.005 0.0001"/>
+    </body>
+  <camera name="Cam2002479" mode="fixed" focalpixel="2287.15452094 2284.88440944" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="-0.757409020613185 1.430153307212201 0.791241150279510" xyaxes="-0.87525863 -0.48108569 0.04978848 0.27800571 -0.41619037 0.86573576"/>
+  <camera name="Cam2002480" mode="fixed" focalpixel="3329.62860935 3311.91308128" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="-0.962433558115977 -0.839393508938820 1.857813859740521" xyaxes="-0.00633242 -0.99881793 0.04819371 0.87973160 0.01734911 0.47515399"/>
+  <camera name="Cam2002481" mode="fixed" focalpixel="2288.18056848 2283.84665047" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="0.761220569274876 -1.422088105051062 0.787759691414385" xyaxes="0.88927194 0.45692786 0.02030627 -0.23757091 0.42351042 0.87418475"/>
+  <camera name="Cam2002482" mode="fixed" focalpixel="3342.49554401 3341.24108510" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="-0.769315212839001 -1.423324173691379 0.795393951224478" xyaxes="0.86967154 -0.49363001 -0.00091180 0.22958931 0.40285118 0.88600207"/>
+  <camera name="Cam2002483" mode="fixed" focalpixel="2928.47184549 2922.57632919" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="-1.432340081183723 -0.839185869790589 0.662850839181107" xyaxes="-0.05399550 -0.99771073 0.04071588 0.27605423 0.02427114 0.96083556"/>
+  <camera name="Cam2002484" mode="fixed" focalpixel="2285.52939375 2299.32451401" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="0.778765399511358 1.423089915132570 0.787577680158302" xyaxes="-0.90943352 0.40991426 0.07000686 -0.12142512 -0.42276857 0.89806608"/>
+  <camera name="Cam2002485" mode="fixed" focalpixel="3169.58916176 3152.08199992" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="0.960650931952828 -0.838999566884484 1.845047618941677" xyaxes="-0.06242760 0.99626289 -0.05969124 -0.87335403 -0.02558236 0.48641369"/>
+  <camera name="Cam2002488" mode="fixed" focalpixel="2377.17267926 2369.48452312" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="-0.868353648755137 0.003845387829206 2.038282331180302" xyaxes="-0.00090838 -0.99999760 0.00199388 0.92874668 -0.00010449 0.37071498"/>
+  <camera name="Cam2002489" mode="fixed" focalpixel="2395.60098410 2401.25038915" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="0.003380070725232 -0.872704572516192 2.038344535207079" xyaxes="0.99988613 0.00985336 -0.01143002 -0.00486206 0.92736809 0.37411867"/>
+  <camera name="Cam2002490" mode="fixed" focalpixel="2365.61086744 2357.29221563" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="0.884905692205993 0.004126602474531 2.031084472426216" xyaxes="-0.00206870 0.99972963 -0.02315985 -0.92281017 0.00701384 0.38519111"/>
+  <camera name="Cam2002491" mode="fixed" focalpixel="2302.37474402 2295.20573981" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="1.436299680372070 -0.758628366508300 0.799578627288544" xyaxes="0.48066174 0.87589833 -0.04202873 -0.39280772 0.25791457 0.88271296"/>
+  <camera name="Cam2002492" mode="fixed" focalpixel="2893.55954767 2880.35344020" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="1.421336862146024 -0.847926448231341 0.647242432344592" xyaxes="-0.08409008 0.99451165 -0.06225295 -0.28182365 0.03618714 0.95878356"/>
+  <camera name="Cam2002493" mode="fixed" focalpixel="2321.89718524 2328.57878847" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="1.440313840520864 0.760248923076151 0.797386184711338" xyaxes="-0.48395060 0.87440022 0.03487225 -0.42430417 -0.26931697 0.86454285"/>
+  <camera name="Cam2002494" mode="fixed" focalpixel="2336.72234369 2326.73680340" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="-1.432989618315493 0.762949507199696 0.797265350050716" xyaxes="-0.50519965 -0.86300237 0.00047752 0.43838708 -0.25615411 0.86151137"/>
+  <camera name="Cam2002495" mode="fixed" focalpixel="2305.22651361 2302.31504424" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="-1.434844811155124 -0.760296673310193 0.797419411106019" xyaxes="0.48017606 -0.87717212 -0.00015985 0.40940379 0.22395208 0.88443994"/>
+  <camera name="Cam2002496" mode="fixed" focalpixel="2338.19379385 2343.59763384" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="0.013571849063930 0.878576418796876 2.033847418161578" xyaxes="-0.99996210 0.00546479 0.00677680 -0.00267630 -0.93370596 0.35803074"/>
+  <camera name="Cam710038" mode="fixed" focalpixel="1774.64452306 1769.62711285" resolution="3208 2200" sensorsize="14.436000 9.900000" pos="0.020784945040596 -0.107973463965590 2.219445963905564" xyaxes="0.00379665 -0.99934476 0.03599489 0.99940733 0.00256043 -0.03432834"/>
+
+
+    <camera name="free" mode="track"
+            pos="-0.111 -4.631 3.669"
+            xyaxes="1.000 -0.024 0.000 0.013 0.558 0.830"/>
+
+
+<!-- ========================== -->
+<!--  CAMERA IMAGE PANELS       -->
+<!-- ========================== -->
+
+<body name="img_at_Cam2002479"
+      pos="-0.757409020613185 1.430153307212201 0.791241150279510"
+      xyaxes="-0.87525863 -0.48108569 0.04978848 0.27800571 -0.41619037 0.86573576">
+  <geom class="camimage" name="panel_Cam2002479" material="cam2002479_mat"/>
+</body>
+
+<body name="img_at_Cam2002480"
+      pos="-0.962433558115977 -0.839393508938820 1.857813859740521"
+      xyaxes="-0.00633242 -0.99881793 0.04819371 0.87973160 0.01734911 0.47515399">
+  <geom class="camimage" name="panel_Cam2002480" material="cam2002480_mat"/>
+</body>
+
+<body name="img_at_Cam2002481"
+      pos="0.761220569274876 -1.422088105051062 0.787759691414385"
+      xyaxes="0.88927194 0.45692786 0.02030627 -0.23757091 0.42351042 0.87418475">
+  <geom class="camimage" name="panel_Cam2002481" material="cam2002481_mat"/>
+</body>
+
+<body name="img_at_Cam2002482"
+      pos="-0.769315212839001 -1.423324173691379 0.795393951224478"
+      xyaxes="0.86967154 -0.49363001 -0.00091180 0.22958931 0.40285118 0.88600207">
+  <geom class="camimage" name="panel_Cam2002482" material="cam2002482_mat"/>
+</body>
+
+<body name="img_at_Cam2002483"
+      pos="-1.432340081183723 -0.839185869790589 0.662850839181107"
+      xyaxes="-0.05399550 -0.99771073 0.04071588 0.27605423 0.02427114 0.96083556">
+  <geom class="camimage" name="panel_Cam2002483" material="cam2002483_mat"/>
+</body>
+
+<body name="img_at_Cam2002484"
+      pos="0.778765399511358 1.423089915132570 0.787577680158302"
+      xyaxes="-0.90943352 0.40991426 0.07000686 -0.12142512 -0.42276857 0.89806608">
+  <geom class="camimage" name="panel_Cam2002484" material="cam2002484_mat"/>
+</body>
+
+<body name="img_at_Cam2002485"
+      pos="0.960650931952828 -0.838999566884484 1.845047618941677"
+      xyaxes="-0.06242760 0.99626289 -0.05969124 -0.87335403 -0.02558236 0.48641369">
+  <geom class="camimage" name="panel_Cam2002485" material="cam2002485_mat"/>
+</body>
+
+<body name="img_at_Cam2002488"
+      pos="-0.868353648755137 0.003845387829206 2.038282331180302"
+      xyaxes="-0.00090838 -0.99999760 0.00199388 0.92874668 -0.00010449 0.37071498">
+  <geom class="camimage" name="panel_Cam2002488" material="cam2002488_mat"/>
+</body>
+
+<body name="img_at_Cam2002489"
+      pos="0.003380070725232 -0.872704572516192 2.038344535207079"
+      xyaxes="0.99988613 0.00985336 -0.01143002 -0.00486206 0.92736809 0.37411867">
+  <geom class="camimage" name="panel_Cam2002489" material="cam2002489_mat"/>
+</body>
+
+<body name="img_at_Cam2002490"
+      pos="0.884905692205993 0.004126602474531 2.031084472426216"
+      xyaxes="-0.00206870 0.99972963 -0.02315985 -0.92281017 0.00701384 0.38519111">
+  <geom class="camimage" name="panel_Cam2002490" material="cam2002490_mat"/>
+</body>
+
+<body name="img_at_Cam2002491"
+      pos="1.436299680372070 -0.758628366508300 0.799578627288544"
+      xyaxes="0.48066174 0.87589833 -0.04202873 -0.39280772 0.25791457 0.88271296">
+  <geom class="camimage" name="panel_Cam2002491" material="cam2002491_mat"/>
+</body>
+
+<body name="img_at_Cam2002492"
+      pos="1.421336862146024 -0.847926448231341 0.647242432344592"
+      xyaxes="-0.08409008 0.99451165 -0.06225295 -0.28182365 0.03618714 0.95878356">
+  <geom class="camimage" name="panel_Cam2002492" material="cam2002492_mat"/>
+</body>
+
+<body name="img_at_Cam2002493"
+      pos="1.440313840520864 0.760248923076151 0.797386184711338"
+      xyaxes="-0.48395060 0.87440022 0.03487225 -0.42430417 -0.26931697 0.86454285">
+  <geom class="camimage" name="panel_Cam2002493" material="cam2002493_mat"/>
+</body>
+
+<body name="img_at_Cam2002494"
+      pos="-1.432989618315493 0.762949507199696 0.797265350050716"
+      xyaxes="-0.50519965 -0.86300237 0.00047752 0.43838708 -0.25615411 0.86151137">
+  <geom class="camimage" name="panel_Cam2002494" material="cam2002494_mat"/>
+</body>
+
+<body name="img_at_Cam2002495"
+      pos="-1.434844811155124 -0.760296673310193 0.797419411106019"
+      xyaxes="0.48017606 -0.87717212 -0.00015985 0.40940379 0.22395208 0.88443994">
+  <geom class="camimage" name="panel_Cam2002495" material="cam2002495_mat"/>
+</body>
+
+<body name="img_at_Cam2002496"
+      pos="0.013571849063930 0.878576418796876 2.033847418161578"
+      xyaxes="-0.99996210 0.00546479 0.00677680 -0.00267630 -0.93370596 0.35803074">
+  <geom class="camimage" name="panel_Cam2002496" material="cam2002496_mat"/>
+</body>
+
+<body name="img_at_Cam710038"
+      pos="0.020784945040596 -0.107973463965590 2.219445963905564"
+      xyaxes="0.00379665 -0.99934476 0.03599489 0.99940733 0.00256043 -0.03432834">
+  <geom class="camimage" name="panel_Cam710038" material="cam710038_mat"/>
+</body>
+
+  </worldbody>
+
+<visual>
+  <scale frustum="1.2"/>
+</visual>
+  <keyframe>
+    <!-- <key name="scene" qpos="-2.877 -1.04257 -1.42925 -2.27536 1.59019 -1.37 0.00450697 -0.0048382 0.00463677 0.00450554 -0.00484812 0.00463433 -0.646132 -1.91107 -1.44895 -1.39396 1.56943 1.83979 0.00453823 -0.00497674 0.00460397 0.00455237 -0.00476077 0.00472263 3.0593 -2.02451 1.4186 -0.953431 -1.5727 1.4282 0.00450727 -0.00484708 0.00463682 0.00450771 -0.00484206 0.00463679 -1.36235 -0.364678 0.199904 0.708705 2.31115e-06 -2.6198e-06 -0.705505 0.601296 0.5005 0.424331 -0.459352 -0.000630636 -0.000327082 -0.888254 1.35223 -0.346009 0.199904 -0.707775 -2.40846e-06 -1.42878e-06 -0.706438 -1.338 -0.522 0.184978 0.707107 -2.08737e-12 -7.64305e-08 -0.707107 -0.507 1.324 0.184978 -2.03497e-14 -5.4046e-08 -5.40431e-08 -1 0.173758 -0.133105 0.409228 0.259715 -3.81556e-08 -6.62252e-08 -0.965685 -1.60736 -0.796099 0.0190064 1 9.55518e-15 0 0 -0.221414 -0.0310273 0.368256 -0.0482569 0.127623 0.0845901 0.98703 1.59927 -0.77942 0.0190064 1 9.55518e-15 0 0 -1.60736 -0.696099 0.0190064 1 9.55518e-15 0 0 -0.677153 1.58625 0.0190064 1 9.55518e-15 0 0 1.59927 -0.67942 0.0190064 1 2.76292e-17 0 0" ctrl="-2.877 -1.0456 -1.4193 -2.2742 1.5902 -1.37 0 -0.592044 -1.92375 -1.41853 -1.37162 1.56938 2.00009 0 3.0593 -2.0234 1.4082 -0.9546 -1.5727 1.4282 0"/> -->
+<key name="scene" qpos="
+-2.87700000 -1.04257217 -1.42925489 -2.27535574 1.59018927 -1.37000001 0.00450697 -0.00483829 0.00463677 0.00450554 -0.00484812 0.00463433 -0.60399557 -1.93596312 -1.43549403 -1.37939765 1.56941797 1.95000489 0.00461768 -0.00499714 0.00473781 0.00462361 -0.00491304 0.00475739 3.05930000 -2.02450942 1.41859873 -0.95343076 -1.57269909 1.42820000 0.51438096 -0.51442104 0.51446003 0.51438158 -0.51441681 0.51446093 -1.36200495 -0.36500800 0.19490708 0.70710291 0.00004253 0.00000234 -0.70711065 0.60019454 0.50021515 0.45501389 -0.49959520 -0.00005508 0.00031679 -0.86625893 1.35208105 -0.34672877 0.19490760 -0.70734565 -0.00000269 -0.00000289 -0.70686783 -1.33800006 -0.52200001 0.17998853 0.70710678 -0.00000000 -0.00000004 -0.70710678 -0.20700000 1.64999998 0.05999426 -0.00000000 -0.00000001 -0.00000001 -1.00000000 0.17353600 -0.13295501 0.43998853 0.25882033 -0.00000002 -0.00000003 -0.96592548 -1.60735798 -0.79609913 0.01902707 1.00000000 0.00000000 0.00000000 0.00000000 -0.03266952 0.19912933 0.39902707 -0.07381643 0.52068903 0.64208291 0.55782040 1.59926796 -0.77942002 0.01902707 1.00000000 0.00000000 0.00000000 0.00000000 -1.60735798 -0.69609910 0.01902707 1.00000000 0.00000000 0.00000000 0.00000000 -0.67715269 1.58624601 0.01902707 1.00000000 0.00000000 0.00000000 0.00000000 1.59926796 -0.67941999 0.01902707 1.00000000 0.00000000 0.00000000 0.00000000 -1.67358029 -0.79609913 0.07499426 1.00000000 0.00000000 -0.00000000 -0.00000000 -0.77715272 1.66999996 0.07499426 0.70710678 0.00000000 0.00000000 0.70710678 1.66999996 -0.77942002 0.07499426 1.00000000 0.00000000 -0.00000000 -0.00000000 -1.63800001 -0.00000000 -0.00000574 0.70710678 0.00000000 -0.00000000 -0.70710678 -0.00000000 1.62399995 -0.00000574 -0.00000000 -0.00000000 -0.00000000 -1.00000000 1.63300002 0.00000000 -0.00000574 -0.70710678 -0.00000000 -0.00000000 -0.70710678
+  "
+  ctrl="-2.877 -1.0456 -1.4193 -2.2742 1.5902 -1.37 0 -2.877 -1.0456 -1.4193 -2.2742 1.5902 -1.37 0 3.0593 -2.0234 1.4082 -0.9546 -1.5727 1.4282 0"/>
+    <key name="Home" ctrl="-2.877 -1.0456 -1.4193 -2.2742 1.5902 -1.37 0 -2.877 -1.0456 -1.4193 -2.2742 1.5902 -1.37 0 3.0593 -2.0234 1.4082 -0.9546 -1.5727 1.4282 0"/>
+  </keyframe>  
+</mujoco>
+

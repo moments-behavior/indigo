@@ -189,3 +189,4 @@ MJMODEL.TXT
 MUJOCO_LOG.TXT
 .bazelversion
 *.mp4
+imgs/

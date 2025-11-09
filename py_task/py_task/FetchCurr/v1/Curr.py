@@ -4,10 +4,12 @@
 
 import flatbuffers
 from flatbuffers.compat import import_numpy
+
 np = import_numpy()
 
+
 class Curr(object):
-    __slots__ = ['_tab']
+    __slots__ = ["_tab"]
 
     @classmethod
     def GetRootAs(cls, buf, offset=0):
@@ -20,6 +22,7 @@ class Curr(object):
     def GetRootAsCurr(cls, buf, offset=0):
         """This method is deprecated. Please switch to GetRootAs."""
         return cls.GetRootAs(buf, offset)
+
     # Curr
     def Init(self, buf, pos):
         self._tab = flatbuffers.table.Table(buf, pos)
@@ -31,7 +34,8 @@ class Curr(object):
             x = self._tab.Vector(o)
             x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
             x = self._tab.Indirect(x)
-            from FetchCurr.v1.Trial import Trial
+            from .Trial import Trial
+
             obj = Trial()
             obj.Init(self._tab.Bytes, x)
             return obj
@@ -49,26 +53,36 @@ class Curr(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(4))
         return o == 0
 
+
 def CurrStart(builder):
     builder.StartObject(1)
+
 
 def Start(builder):
     CurrStart(builder)
 
+
 def CurrAddTrials(builder, trials):
-    builder.PrependUOffsetTRelativeSlot(0, flatbuffers.number_types.UOffsetTFlags.py_type(trials), 0)
+    builder.PrependUOffsetTRelativeSlot(
+        0, flatbuffers.number_types.UOffsetTFlags.py_type(trials), 0
+    )
+
 
 def AddTrials(builder, trials):
     CurrAddTrials(builder, trials)
 
+
 def CurrStartTrialsVector(builder, numElems):
     return builder.StartVector(4, numElems, 4)
+
 
 def StartTrialsVector(builder, numElems):
     return CurrStartTrialsVector(builder, numElems)
 
+
 def CurrEnd(builder):
     return builder.EndObject()
+
 
 def End(builder):
     return CurrEnd(builder)

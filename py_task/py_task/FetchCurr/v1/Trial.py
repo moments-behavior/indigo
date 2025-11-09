@@ -4,10 +4,12 @@
 
 import flatbuffers
 from flatbuffers.compat import import_numpy
+
 np = import_numpy()
 
+
 class Trial(object):
-    __slots__ = ['_tab']
+    __slots__ = ["_tab"]
 
     @classmethod
     def GetRootAs(cls, buf, offset=0):
@@ -20,6 +22,7 @@ class Trial(object):
     def GetRootAsTrial(cls, buf, offset=0):
         """This method is deprecated. Please switch to GetRootAs."""
         return cls.GetRootAs(buf, offset)
+
     # Trial
     def Init(self, buf, pos):
         self._tab = flatbuffers.table.Table(buf, pos)
@@ -35,7 +38,11 @@ class Trial(object):
     def IsCloseLoop(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(6))
         if o != 0:
-            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+            return bool(
+                self._tab.Get(
+                    flatbuffers.number_types.BoolFlags, o + self._tab.Pos
+                )
+            )
         return False
 
     # Trial
@@ -45,7 +52,8 @@ class Trial(object):
             x = self._tab.Vector(o)
             x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
             x = self._tab.Indirect(x)
-            from FetchCurr.v1.ObjectVariables import ObjectVariables
+            from .ObjectVariables import ObjectVariables
+
             obj = ObjectVariables()
             obj.Init(self._tab.Bytes, x)
             return obj
@@ -63,38 +71,54 @@ class Trial(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
         return o == 0
 
+
 def TrialStart(builder):
     builder.StartObject(3)
+
 
 def Start(builder):
     TrialStart(builder)
 
+
 def TrialAddName(builder, name):
-    builder.PrependUOffsetTRelativeSlot(0, flatbuffers.number_types.UOffsetTFlags.py_type(name), 0)
+    builder.PrependUOffsetTRelativeSlot(
+        0, flatbuffers.number_types.UOffsetTFlags.py_type(name), 0
+    )
+
 
 def AddName(builder, name):
     TrialAddName(builder, name)
 
+
 def TrialAddIsCloseLoop(builder, isCloseLoop):
     builder.PrependBoolSlot(1, isCloseLoop, 0)
+
 
 def AddIsCloseLoop(builder, isCloseLoop):
     TrialAddIsCloseLoop(builder, isCloseLoop)
 
+
 def TrialAddObjects(builder, objects):
-    builder.PrependUOffsetTRelativeSlot(2, flatbuffers.number_types.UOffsetTFlags.py_type(objects), 0)
+    builder.PrependUOffsetTRelativeSlot(
+        2, flatbuffers.number_types.UOffsetTFlags.py_type(objects), 0
+    )
+
 
 def AddObjects(builder, objects):
     TrialAddObjects(builder, objects)
 
+
 def TrialStartObjectsVector(builder, numElems):
     return builder.StartVector(4, numElems, 4)
+
 
 def StartObjectsVector(builder, numElems):
     return TrialStartObjectsVector(builder, numElems)
 
+
 def TrialEnd(builder):
     return builder.EndObject()
+
 
 def End(builder):
     return TrialEnd(builder)
