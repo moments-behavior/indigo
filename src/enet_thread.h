@@ -1,7 +1,9 @@
+#include "ctrl_generated.h"
 #include "global.h"
 #include "imgui.h"
 #include "network.h"
 #include "robot_base.h"
+#include "robot_control.h"
 #include "utility.h"
 
 void create_enet_thread(EnetContext *client, ENetPeer *&orange_connection,
@@ -81,6 +83,27 @@ void create_enet_thread(EnetContext *client, ENetPeer *&orange_connection,
                         ThreadMessage action;
                         action = {CameraCalibration, NULL};
                         robot_rig->robots[2].queue->push(action);
+                        break;
+                    }
+
+                    case camnet::v1::ServerControl_BUMBLEBEEBALL: {
+                        ThreadMessage action;
+                        action = {GrabBallCalib, NULL};
+                        robot_rig->robots[0].queue->push(action);
+                        break;
+                    }
+
+                    case camnet::v1::ServerControl_GRIMLOCKBALL: {
+                        ThreadMessage action;
+                        action = {GrabBallCalib, NULL};
+                        robot_rig->robots[2].queue->push(action);
+                        break;
+                    }
+
+                    case camnet::v1::ServerControl_OPTIMUSBALL: {
+                        ThreadMessage action;
+                        action = {GrabBallCalib, NULL};
+                        robot_rig->robots[1].queue->push(action);
                         break;
                     }
 

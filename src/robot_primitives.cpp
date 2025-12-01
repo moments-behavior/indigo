@@ -107,7 +107,7 @@ void grab_jet_board(RTDEControlInterface *robot_control, RobotGripper *gripper,
     if (!control_state->stop) {
         move_path_async(robot_control, control_state, path1);
     }
-    calib_state = CalibWaitNext;
+    // calib_state = CalibWaitNext;
 }
 
 void ball_movement(RTDEControlInterface *robot_control, RobotGripper *gripper,
@@ -129,7 +129,14 @@ void ball_movement(RTDEControlInterface *robot_control, RobotGripper *gripper,
             move_path_async(robot_control, control_state, path0);
         }
         calib_state = CalibPoseReached;
-        while (calib_state != CalibNextPose) {
+        while (true) {
+            if (calib_state == CalibNextPose) {
+                break;
+            } else if (calib_state == CalibAbort) {
+                std::cout << "Calibration aborted. Exiting loop." << std::endl;
+                i = rows;
+                break;
+            }
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     }
