@@ -11,10 +11,10 @@
 
     <body name="wedge_grab_o" pos="-0.338 1.341 0.19" quat="0.0 0.0 0.0 -1.0">
         <freejoint name="wedge_jnt_o"/>
-        <geom group="1" type="mesh" name="w_o_0" mesh="w0" />
-        <geom group="1" type="mesh" name="w_o_1" mesh="w1" rgba="0.6 0.3 0.3 1"/>
-        <geom group="1" type="mesh" name="w_o_2" mesh="w2" />
-        <geom group="1" type="mesh" name="w_o_3" mesh="w3" />
+        <geom group="4" type="mesh" name="w_o_0" mesh="w0" />
+        <geom group="4" type="mesh" name="w_o_1" mesh="w1" rgba="0.6 0.3 0.3 1"/>
+        <geom group="4" type="mesh" name="w_o_2" mesh="w2" />
+        <geom group="4" type="mesh" name="w_o_3" mesh="w3" />
     </body>
   
     <body name="wedge_grab_g" pos="1.352 -0.347 0.19" quat= "-0.706 0 0 -0.708">

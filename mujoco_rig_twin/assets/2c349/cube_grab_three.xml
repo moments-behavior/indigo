@@ -16,7 +16,7 @@
     <body name="obstacle_grab_g" pos="1.65 -0.211 0.18" quat= "-0.707 0 0 -0.707">
         <freejoint name="obstacle_jnt_g"/>
         <geom group="1" type="mesh" mesh="hollow" contype="0" conaffinity="0" rgba="0.3 0.5 0.3 1"/>
-        <geom group="3" type="box" size="0.06 0.06 0.06" mass="0.1" friction="0.8" rgba="0.3 0.5 0.3 1"/>
+        <geom group="4" type="box" size="0.06 0.06 0.06" mass="0.1" friction="0.8" rgba="0.3 0.5 0.3 1"/>
     </body>
   </worldbody>
 <asset>
