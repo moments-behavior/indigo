@@ -1228,9 +1228,7 @@ int main(int argc, const char **argv) {
                         }
                     }
 
-                    if (orange_connected) {
-                        enet_peer_disconnect(orange_connection, 0);
-                    } else {
+                    if (!orange_connected) {
                         orange_connection =
                             connect_peer(&client, 127, 0, 0, 1, 3333);
                     }

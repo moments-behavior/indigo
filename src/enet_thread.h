@@ -67,9 +67,11 @@ void create_enet_thread(EnetContext *client, ENetPeer *&orange_connection,
                         break;
 
                     case camnet::v1::ServerControl_BUMBLEBEEBOARD: {
-                        ThreadMessage action;
-                        action = {CameraCalibration, NULL};
-                        robot_rig->robots[0].queue->push(action);
+                        if (robot_rig->robots[0].queue != nullptr) {
+                            ThreadMessage action;
+                            action = {CameraCalibration, NULL};
+                            robot_rig->robots[0].queue->push(action);
+                        }
                         break;
                     }
 
@@ -80,30 +82,38 @@ void create_enet_thread(EnetContext *client, ENetPeer *&orange_connection,
                     }
 
                     case camnet::v1::ServerControl_GRIMLOCKBOARD: {
-                        ThreadMessage action;
-                        action = {CameraCalibration, NULL};
-                        robot_rig->robots[2].queue->push(action);
+                        if (robot_rig->robots[2].queue != nullptr) {
+                            ThreadMessage action;
+                            action = {CameraCalibration, NULL};
+                            robot_rig->robots[2].queue->push(action);
+                        }
                         break;
                     }
 
                     case camnet::v1::ServerControl_BUMBLEBEEBALL: {
-                        ThreadMessage action;
-                        action = {GrabBallCalib, NULL};
-                        robot_rig->robots[0].queue->push(action);
+                        if (robot_rig->robots[0].queue != nullptr) {
+                            ThreadMessage action;
+                            action = {GrabBallCalib, NULL};
+                            robot_rig->robots[0].queue->push(action);
+                        }
                         break;
                     }
 
                     case camnet::v1::ServerControl_GRIMLOCKBALL: {
-                        ThreadMessage action;
-                        action = {GrabBallCalib, NULL};
-                        robot_rig->robots[2].queue->push(action);
+                        if (robot_rig->robots[2].queue != nullptr) {
+                            ThreadMessage action;
+                            action = {GrabBallCalib, NULL};
+                            robot_rig->robots[2].queue->push(action);
+                        }
                         break;
                     }
 
                     case camnet::v1::ServerControl_OPTIMUSBALL: {
-                        ThreadMessage action;
-                        action = {GrabBallCalib, NULL};
-                        robot_rig->robots[1].queue->push(action);
+                        if (robot_rig->robots[1].queue != nullptr) {
+                            ThreadMessage action;
+                            action = {GrabBallCalib, NULL};
+                            robot_rig->robots[1].queue->push(action);
+                        }
                         break;
                     }
 

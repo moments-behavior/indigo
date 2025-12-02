@@ -28,8 +28,8 @@ bool enet_initialize(EnetContext *enet_context, uint16_t external_port_number,
                    // the host.
         1,         // the maximum number of channels allowed; if 0, then this is
                    // equivalent to ENET_PROTOCOL_MAXIMUM_CHANNEL_COUNT
-        0,  // downstream bandwidth of the host in bytes/second; if 0, ENet will
-            // assume unlimited bandwidth.
+        0, // downstream bandwidth of the host in bytes/second; if 0, ENet will
+           // assume unlimited bandwidth.
         0); // upstream bandwidth of the host in bytes/second; if 0, ENet will
             // assume unlimited bandwidth.
 
@@ -181,6 +181,7 @@ void send_reply_for_last_cmd(flatbuffers::FlatBufferBuilder &builder,
     ENetPacket *enet_packet =
         enet_packet_create(builder.GetBufferPointer(), builder.GetSize(), 0);
     enet_peer_send(server_connection, 0, enet_packet);
+    std::cout << "send_reply: " << g_last_cmd->ctrl << std::endl;
 }
 
 bool parse_server(const std::vector<uint8_t> &bytes,
