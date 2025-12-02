@@ -485,11 +485,7 @@ int main(int argc, const char **argv) {
                 ImGui::TableNextColumn();
                 ImGui::Text("Calibration");
                 ImGui::TableNextColumn();
-                if (orange_connected) {
-                    ImGui::Text("%s", enum_names_calib_state()[calib_state]);
-                } else {
-                    ImGui::Text("%s", "Not connected");
-                }
+                ImGui::Text("%s", enum_names_calib_state()[calib_state]);
 
                 ImGui::EndTable();
             }

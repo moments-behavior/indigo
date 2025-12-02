@@ -107,7 +107,6 @@ void grab_jet_board(RTDEControlInterface *robot_control, RobotGripper *gripper,
     if (!control_state->stop) {
         move_path_async(robot_control, control_state, path1);
     }
-    // calib_state = CalibWaitNext;
 }
 
 void ball_movement(RTDEControlInterface *robot_control, RobotGripper *gripper,

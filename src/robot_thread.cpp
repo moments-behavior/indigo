@@ -689,7 +689,6 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                           out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp,
                           ball_tcp_close[robot_idx], above_arena_j[robot_idx],
                           1.0, 1.0);
-                // calib_state = CalibWaitNext;
                 ball_movement(&robot_control, &gripper, &robot->control_state,
                               ball_calibration, 9, 0.5, 0.5);
                 go_home(&robot_control, &robot_receive, &robot->control_state,
