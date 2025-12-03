@@ -204,6 +204,9 @@ void set_next_obstacle_tcp(RigidObject *obstacle,
                            RobotData *robot_data);
 void set_next_ball_tcp(RigidObject *ball, ObjectVariables *next_object_state_v,
                        RobotData *robot_data);
+void set_next_longcontainer_tcp(RigidObject *container,
+                                ObjectVariables *next_ramp_state_v,
+                                RobotData *robot_data, int robot_id);
 void mj_objects_to_initial_pose(RigidObject *object, mj_context *mj_c,
                                 bool zero_qvel);
 void mj_object_type_update(RigidObject *object,

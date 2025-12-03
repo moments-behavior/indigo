@@ -39,7 +39,8 @@ void put_jet_board_back(RTDEControlInterface *robot_control,
 void grab_ball(RTDEControlInterface *robot_control, RobotGripper *gripper,
                ControlState *control_state, double *out_of_camera_j_low,
                double *ball_to_dispenser_tcp, double *ball_tcp,
-               double *above_arena_j, f32 robot_speed, f32 robot_acc);
+               double *above_arena_j, f32 robot_speed, f32 robot_acc,
+               int gripper_width);
 
 void go_above_arena(RTDEControlInterface *robot_control,
                     RTDEReceiveInterface *robot_receive,

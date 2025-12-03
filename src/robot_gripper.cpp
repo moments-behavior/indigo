@@ -58,7 +58,7 @@ void RobotGripper::initialize() {
         // following move functions
         gripper->setForce(0.02);
         gripper->setSpeed(1);
-        gripper->move(70);
+        // gripper->move(70);
     }
 }
 

@@ -298,13 +298,10 @@ vec3 get_container_grab_pos_from_center(vec3 object_xyz, f32 container_angle,
                                         int robot_id) {
     mat3 ramp_rotation_matrix = get_object_rotation_matrix(container_angle);
     vec3 marker_to_grap;
-    if (robot_id == 0) {
+    if (robot_id == 0 || robot_id == 1) {
         marker_to_grap = {0.0f, -56.0f, 12.0f};
     } else if (robot_id == 2) {
         marker_to_grap = {0.0f, 56.0f, 12.0f};
-    } else if (robot_id == 1) {
-        // temp: to do, make this more general
-        marker_to_grap = {0.0f, -50.0f, 22.0f};
     }
     vec3 ramp_grab_xyz = object_xyz + ramp_rotation_matrix * marker_to_grap;
     return ramp_grab_xyz;
@@ -324,6 +321,39 @@ void set_robot_container_tcp(vec3 container_pos, f32 container_rz,
 void set_next_container_tcp(RigidObject *container,
                             ObjectVariables *next_ramp_state_v,
                             RobotData *robot_data, int robot_id) {
+    set_robot_container_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz,
+                            robot_data, &container->robot_tcp, robot_id);
+    container->t_state.xyz = next_ramp_state_v->xyz;
+    container->t_state.rz = next_ramp_state_v->rz;
+}
+
+vec3 get_longcontainer_grab_pos_from_center(vec3 object_xyz,
+                                            f32 container_angle, int robot_id) {
+    mat3 ramp_rotation_matrix = get_object_rotation_matrix(container_angle);
+    vec3 marker_to_grap;
+    if (robot_id == 0 || robot_id == 1) {
+        marker_to_grap = {0.0f, -50.0f, 22.0f};
+    } else if (robot_id == 2) {
+        marker_to_grap = {0.0f, 50.0f, 22.0f};
+    }
+    vec3 ramp_grab_xyz = object_xyz + ramp_rotation_matrix * marker_to_grap;
+    return ramp_grab_xyz;
+}
+
+void set_robot_longcontainer_tcp(vec3 container_pos, f32 container_rz,
+                                 RobotData *robot_data, RobotTCP *robot_tcp,
+                                 int robot_id) {
+    vec3 container_grab_pos = get_longcontainer_grab_pos_from_center(
+        container_pos, container_rz, robot_id);
+    robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix,
+                                         robot_data->tvec, container_grab_pos) /
+                     1000.0f;
+    robot_tcp->rz = world2robot_rz_transfer_2c349(container_rz, robot_data);
+}
+
+void set_next_longcontainer_tcp(RigidObject *container,
+                                ObjectVariables *next_ramp_state_v,
+                                RobotData *robot_data, int robot_id) {
     set_robot_container_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz,
                             robot_data, &container->robot_tcp, robot_id);
     container->t_state.xyz = next_ramp_state_v->xyz;
@@ -664,6 +694,10 @@ void initialize_default_scene_objects(RobotRig *robot_rig, mj_context *mj_c) {
     initialize_mujoco_ball_qv(&robot_rig->balls[1], mj_c, 1, ball_qv_offset);
     initialize_mujoco_ball_qv(&robot_rig->balls[2], mj_c, 2, ball_qv_offset);
 
+    for (int i = 0; i < 3; i++) {
+        robot_rig->balls[i].gripper_grab_width = 70;
+    }
+
     int give_ball_offset = ramp_offset + 9 * 7;
     initialize_mujoco_object(&robot_rig->give_balls[0], mj_c, 0,
                              give_ball_offset);
@@ -678,6 +712,9 @@ void initialize_default_scene_objects(RobotRig *robot_rig, mj_context *mj_c) {
                               give_ball_qv_offset);
     initialize_mujoco_ball_qv(&robot_rig->give_balls[2], mj_c, 2,
                               give_ball_qv_offset);
+    for (int i = 0; i < 3; i++) {
+        robot_rig->give_balls[i].gripper_grab_width = 50;
+    }
 
     int long_obstacle = ramp_offset + 12 * 7;
     initialize_mujoco_object(&robot_rig->long_obstacles[0], mj_c, 0,

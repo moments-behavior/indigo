@@ -667,12 +667,14 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                     grab_ball(&robot_control, &gripper, &robot->control_state,
                               out_of_camera_low_j[robot_idx],
                               ball_to_dispenser_tcp, ball_tcp_close[robot_idx],
-                              above_arena_j[robot_idx], 1.0, 1.0);
+                              above_arena_j[robot_idx], 1.0, 1.0,
+                              message.object->gripper_grab_width);
                 } else {
                     grab_ball(&robot_control, &gripper, &robot->control_state,
                               out_of_camera_low_j[robot_idx],
                               ball_to_dispenser_tcp, ball_tcp_far[robot_idx],
-                              above_arena_j[robot_idx], 1.0, 1.0);
+                              above_arena_j[robot_idx], 1.0, 1.0,
+                              message.object->gripper_grab_width);
                 }
                 if (robot_rig->decrese_ball_counter[robot_idx] == 1) {
                     robot_rig->dispenser_close[robot_idx] =
@@ -688,7 +690,7 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 grab_ball(&robot_control, &gripper, &robot->control_state,
                           out_of_camera_low_j[robot_idx], ball_to_dispenser_tcp,
                           ball_tcp_close[robot_idx], above_arena_j[robot_idx],
-                          1.0, 1.0);
+                          1.0, 1.0, message.object->gripper_grab_width);
                 ball_movement(&robot_control, &gripper, &robot->control_state,
                               ball_calibration, 9, 0.5, 0.5);
                 go_home(&robot_control, &robot_receive, &robot->control_state,

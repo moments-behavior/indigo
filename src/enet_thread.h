@@ -93,7 +93,7 @@ void create_enet_thread(EnetContext *client, ENetPeer *&orange_connection,
                     case camnet::v1::ServerControl_BUMBLEBEEBALL: {
                         if (robot_rig->robots[0].queue != nullptr) {
                             ThreadMessage action;
-                            action = {GrabBallCalib, NULL};
+                            action = {GrabBallCalib, &robot_rig->balls[0]};
                             robot_rig->robots[0].queue->push(action);
                         }
                         break;
@@ -102,7 +102,7 @@ void create_enet_thread(EnetContext *client, ENetPeer *&orange_connection,
                     case camnet::v1::ServerControl_GRIMLOCKBALL: {
                         if (robot_rig->robots[2].queue != nullptr) {
                             ThreadMessage action;
-                            action = {GrabBallCalib, NULL};
+                            action = {GrabBallCalib, &robot_rig->balls[2]};
                             robot_rig->robots[2].queue->push(action);
                         }
                         break;
@@ -111,7 +111,7 @@ void create_enet_thread(EnetContext *client, ENetPeer *&orange_connection,
                     case camnet::v1::ServerControl_OPTIMUSBALL: {
                         if (robot_rig->robots[1].queue != nullptr) {
                             ThreadMessage action;
-                            action = {GrabBallCalib, NULL};
+                            action = {GrabBallCalib, &robot_rig->balls[1]};
                             robot_rig->robots[1].queue->push(action);
                         }
                         break;
