@@ -140,7 +140,8 @@ void initialize_fields_in_curriculum(Curriculum *curr) {
         for (size_t robot_idx = 0; robot_idx < 3; robot_idx++) {
             if (trial->balls[robot_idx].state == ONARENA ||
                 trial->balls[robot_idx].state == ONRAMP ||
-                trial->balls[robot_idx].state == ONCONTAINER) {
+                trial->balls[robot_idx].state == ONCONTAINER ||
+                trial->balls[robot_idx].state == ONLONGCONTAINER) {
                 balls_per_robot[robot_idx]++;
             }
         }
