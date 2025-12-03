@@ -354,8 +354,8 @@ void set_robot_longcontainer_tcp(vec3 container_pos, f32 container_rz,
 void set_next_longcontainer_tcp(RigidObject *container,
                                 ObjectVariables *next_ramp_state_v,
                                 RobotData *robot_data, int robot_id) {
-    set_robot_container_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz,
-                            robot_data, &container->robot_tcp, robot_id);
+    set_robot_longcontainer_tcp(next_ramp_state_v->xyz, next_ramp_state_v->rz,
+                                robot_data, &container->robot_tcp, robot_id);
     container->t_state.xyz = next_ramp_state_v->xyz;
     container->t_state.rz = next_ramp_state_v->rz;
 }

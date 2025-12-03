@@ -159,7 +159,7 @@ int main(int argc, const char **argv) {
 
     RobotRig *robot_rig = new RobotRig;
     initialize_robot_rig_2c349(robot_rig);
-    load_robot_configs(robot_rig, "config/2c349_robots2");
+    load_robot_configs(robot_rig, "config/2c349_robots_2025_12_03");
 
     bool show_debug_window = false;
     bool robot_activate = false;
@@ -184,7 +184,7 @@ int main(int argc, const char **argv) {
     initialize_default_scene_objects(robot_rig, &mj_c);
 
     Curriculum *curriculum = new Curriculum;
-    generate_container_task(curriculum);
+    generate_test_zoffset(curriculum);
     intialize_mujoco_objects(robot_rig, mj_c, curriculum->active_obstcle);
 
     bool orange_connected = false;

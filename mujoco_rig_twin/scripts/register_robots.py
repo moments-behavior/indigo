@@ -42,11 +42,11 @@ ball_calibration = 1000*np.asarray([
 
 labels = labels.reshape((3, 9, 3))
 
-# todo: fit rotation matrix
+# todo: fit rotation matrix, order is bumblebee, grimlock, optimus
 r_matrix_all = np.zeros([3, 3, 3])
-r_matrix_all[0] = np.asarray([[-1, 0, 0], [0, -1, 0], [0, 0, 1]])
-r_matrix_all[1] = np.asarray([[0, 1, 0], [-1, 0, 0], [0, 0, 1]])
-r_matrix_all[2] = np.eye(3, 3)
+r_matrix_all[0] = np.asarray([[-1, 0, 0], [0, -1, 0], [0, 0, 1]]) # bumblebee
+r_matrix_all[1] = np.eye(3, 3) # grimlock
+r_matrix_all[2] = np.asarray([[0, 1, 0], [-1, 0, 0], [0, 0, 1]]) # optimus
 
 t_vector_all = np.zeros([3, 3])
 for robot_idx in range(3):
@@ -78,7 +78,7 @@ for robot_idx in range(3):
 
 # save config
 save_folder = args.save_folder
-robot_names = ["bumblebee", "optimus", "grimlock"]
+robot_names = ["bumblebee", "grimlock", "optimus"]
 for robot_idx in range(3):
     data = {
         "rotation_matrix": r_matrix_all[robot_idx].T.tolist(),
