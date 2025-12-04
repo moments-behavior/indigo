@@ -106,3 +106,24 @@ void generate_test_zoffset(Curriculum *curr) {
     curr->exp_curr.push_back(one_trial);
     initialize_fields_in_curriculum(curr);
 }
+
+void generate_train_fetch(Curriculum *curr) {
+    curr->name = "train_fetch";
+    Trial one_trial;
+    one_trial.name = "0";
+    one_trial.is_close_loop = true;
+    one_trial.ramps[0] = {OFFARENA};
+    one_trial.ramps[1] = {OFFARENA};
+    one_trial.ramps[2] = {OFFARENA};
+    one_trial.containers[0] = {OFFARENA};
+    one_trial.containers[1] = {OFFARENA};
+    one_trial.containers[2] = {OFFARENA};
+    one_trial.balls[0] = {ONARENA, {450, 0, 50}};
+    one_trial.balls[1] = {OFFARENA};
+    one_trial.balls[2] = {OFFARENA};
+    one_trial.give_balls[0] = {OFFARENA};
+    one_trial.give_balls[1] = {OFFARENA};
+    one_trial.give_balls[2] = {OFFARENA};
+    curr->exp_curr.push_back(one_trial);
+    initialize_fields_in_curriculum(curr);
+}

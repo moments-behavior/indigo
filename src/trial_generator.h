@@ -3,4 +3,5 @@
 #include "robot_base.h"
 void generate_container_task(Curriculum *curr);
 void generate_test_zoffset(Curriculum *curr);
+void generate_train_fetch(Curriculum *curr);
 #endif
