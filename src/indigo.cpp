@@ -186,6 +186,7 @@ int main(int argc, const char **argv) {
 
     Curriculum *curriculum = new Curriculum;
     generate_train_fetch(curriculum);
+    // generate_container_task(curriculum);
     intialize_mujoco_objects(robot_rig, mj_c, curriculum->active_obstcle);
 
     bool orange_connected = false;

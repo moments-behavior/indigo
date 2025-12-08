@@ -467,23 +467,22 @@ void grab_object_floor(RTDEControlInterface *robot_control,
         move_path_async(robot_control, control_state, path0);
     }
 
-    // if (!control_state->stop) {
-    //     gripper->close_async(control_state);
-    // }
+    if (!control_state->stop) {
+        gripper->close_async(control_state);
+    }
 
-    // PathPoint p5 = {
-    //     above_ramp_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose,
-    //     robot_speed,    robot_acc,        0};
-    // PathPoint p7 = {above_arena_j, PathEntry::MoveJ,
-    // PathEntry::PositionJoints,
-    //                 robot_speed,   robot_acc,        0};
+    PathPoint p5 = {
+        above_ramp_tcp, PathEntry::MoveL, PathEntry::PositionTcpPose,
+        robot_speed,    robot_acc,        0};
+    PathPoint p7 = {above_arena_j, PathEntry::MoveJ, PathEntry::PositionJoints,
+                    robot_speed,   robot_acc,        0};
 
-    // std::vector<PathPoint> path1_pts = {p5, p7};
-    // Path path1 = create_a_path(path1_pts);
+    std::vector<PathPoint> path1_pts = {p5, p7};
+    Path path1 = create_a_path(path1_pts);
 
-    // if (!control_state->stop) {
-    //     move_path_async(robot_control, control_state, path1);
-    // }
+    if (!control_state->stop) {
+        move_path_async(robot_control, control_state, path1);
+    }
 }
 
 void put_object_floor(RTDEControlInterface *robot_control,
