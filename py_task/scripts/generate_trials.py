@@ -1,0 +1,16 @@
+from datetime import datetime
+from trial_sampler import one_ball_task
+from py_task import trials_to_flatbuffer
+import os
+
+trials = one_ball_task(is_close_loop=False, randomize=False)
+buf = trials_to_flatbuffer(trials)
+
+now = datetime.now()
+filename = now.strftime("%Y_%m_%d")
+file_path = os.path.expanduser(
+    "~/indigo_data/curriculum/{}.bin".format(filename)
+)
+print(file_path)
+with open(file_path, "wb") as file:
+    file.write(buf)

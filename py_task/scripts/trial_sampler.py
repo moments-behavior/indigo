@@ -34,3 +34,35 @@ def two_container_task(randomize: bool = False, seed: int | None = None):
         random.shuffle(trials)
 
     return trials
+
+
+def one_ball_task(
+    is_close_loop=False, randomize: bool = False, seed: int | None = None
+):
+    ball_grids = [
+        [400, -400, 100],
+        [400, 0, 100],
+        [400, 400, 100],
+        [0, -400, 100],
+        [0, 0, 100],
+        [0, 400, 100],
+        [-400, -400, 100],
+        [-400, 0, 100],
+        [-400, 400, 100],
+    ]
+    ball_robot = [0, 0, 2, 0, 2, 2, 1, 1, 1]
+    trials = []
+    for idx, ball_xyz in enumerate(ball_grids):
+        t = Trial(name=str(idx), is_close_loop=is_close_loop)
+        which_ball = ball_robot[idx]
+        t.balls[which_ball].state = ObjectState.ONARENA
+        t.balls[which_ball].xyz = Vec3(
+            ball_grids[idx][0], ball_grids[idx][1], ball_grids[idx][2]
+        )
+        trials.append(t)
+
+    if randomize:
+        if seed is not None:
+            random.seed(seed)
+        random.shuffle(trials)
+    return trials
