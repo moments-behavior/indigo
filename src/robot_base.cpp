@@ -9,14 +9,14 @@ constexpr double ramp_floor_tcp[3][6] = {
 // container obstacle, used for current container obstacle
 constexpr double container_floor_tcp[3][6] = {
     {-0.572, 0.154103, -0.148, 0.0, -3.14139, 0.0},
-    {-0.572, 0.154103, -0.146, 0.0, -3.14139, 0.0},
-    {0.572, 0.154103, -0.146, 0.0, -3.14139, 0.0}};
+    {-0.572, 0.154103, -0.148, 0.0, -3.14139, 0.0},
+    {0.572, 0.154103, -0.148, 0.0, -3.14139, 0.0}};
 
 // container that's shoter, but longer
 double long_container_floor_tcp[3][6] = {
     {-0.563, 0.154103, -0.148, 0.0, -3.14139, 0.0},
-    {-0.563, 0.154103, -0.146, 0.0, -3.14139, 0.0},
-    {0.563, 0.154103, -0.146, 0.0, -3.14139, 0.0}};
+    {-0.563, 0.154103, -0.148, 0.0, -3.14139, 0.0},
+    {0.563, 0.154103, -0.148, 0.0, -3.14139, 0.0}};
 
 // for long obstacle
 constexpr double long_obstacle_floor_tcp[3][6] = {

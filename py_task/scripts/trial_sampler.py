@@ -37,7 +37,11 @@ def two_container_task(randomize: bool = False, seed: int | None = None):
 
 
 def one_ball_task(
-    is_close_loop=False, randomize: bool = False, seed: int | None = None
+    number_of_trials,
+    is_easy=False,
+    is_close_loop=False,
+    randomize: bool = False,
+    seed: int | None = None
 ):
     ball_grids = [
         [400, -400, 100],
@@ -51,18 +55,38 @@ def one_ball_task(
         [-400, 400, 100],
     ]
     ball_robot = [0, 0, 2, 0, 2, 2, 1, 1, 1]
-    trials = []
+
+    if is_easy:
+        ball_grids = ball_grids[:6]
+        ball_robot = ball_robot[:6]
+
+    # Build unique base trials
+    base_trials = []
     for idx, ball_xyz in enumerate(ball_grids):
         t = Trial(name=str(idx), is_close_loop=is_close_loop)
         which_ball = ball_robot[idx]
         t.balls[which_ball].state = ObjectState.ONARENA
-        t.balls[which_ball].xyz = Vec3(
-            ball_grids[idx][0], ball_grids[idx][1], ball_grids[idx][2]
-        )
-        trials.append(t)
+        t.balls[which_ball].xyz = Vec3(*ball_xyz)
+        base_trials.append(t)
 
     if randomize:
         if seed is not None:
             random.seed(seed)
-        random.shuffle(trials)
+
+        trials = []
+        # Keep adding randomly shuffled blocks until long enough
+        while len(trials) < number_of_trials:
+            block = base_trials[:]     # copy
+            random.shuffle(block)
+            trials.extend(block)
+
+        # Cut to exact number
+        trials = trials[:number_of_trials]
+
+    else:
+        # No randomization → repeat in fixed order
+        reps = (number_of_trials + len(base_trials) - 1) // len(base_trials)
+        trials = (base_trials * reps)[:number_of_trials]
+
     return trials
+

@@ -10,18 +10,18 @@ void generate_container_task(Curriculum *curr) {
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {OFFARENA};
     one_trial.ramps[2] = {OFFARENA};
-    one_trial.containers[0] = {ONARENA, {0, -300, 60}, radians(90)};
+    one_trial.containers[0] = {ONARENA, {0, -300, 50}, radians(90)};
     one_trial.containers[1] = {OFFARENA};
     one_trial.containers[2] = {OFFARENA};
     one_trial.long_containers[0] = {OFFARENA};
     one_trial.long_containers[1] = {OFFARENA};
     one_trial.long_containers[2] = {OFFARENA};
-    one_trial.balls[0] = {ONCONTAINER, {0, 0, 200}};
+    one_trial.balls[0] = {ONCONTAINER, {0, 0, 170}};
     one_trial.balls[1] = {OFFARENA};
     one_trial.balls[2] = {OFFARENA};
     one_trial.give_balls[0] = {OFFARENA};
     one_trial.give_balls[1] = {OFFARENA};
-    one_trial.give_balls[2] = {ONARENA, {0, 309, 180}};
+    one_trial.give_balls[2] = {ONARENA, {0, 309, 150}};
     curr->exp_curr.push_back(one_trial);
 
     one_trial.name = "1";
@@ -29,18 +29,18 @@ void generate_container_task(Curriculum *curr) {
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {OFFARENA};
     one_trial.ramps[2] = {OFFARENA};
-    one_trial.containers[0] = {ONARENA, {200, -350, 60}, radians(90)};
+    one_trial.containers[0] = {ONARENA, {200, -350, 50}, radians(90)};
     one_trial.containers[1] = {OFFARENA};
     one_trial.containers[2] = {OFFARENA};
     one_trial.long_containers[0] = {OFFARENA};
     one_trial.long_containers[1] = {OFFARENA};
     one_trial.long_containers[2] = {OFFARENA};
-    one_trial.balls[0] = {ONCONTAINER, {0, 0, 200}};
+    one_trial.balls[0] = {ONCONTAINER, {0, 0, 170}};
     one_trial.balls[1] = {OFFARENA};
     one_trial.balls[2] = {OFFARENA};
     one_trial.give_balls[0] = {OFFARENA};
     one_trial.give_balls[1] = {OFFARENA};
-    one_trial.give_balls[2] = {ONARENA, {0, 309, 180}};
+    one_trial.give_balls[2] = {ONARENA, {0, 309, 150}};
     curr->exp_curr.push_back(one_trial);
 
     one_trial.name = "2";
@@ -56,11 +56,11 @@ void generate_container_task(Curriculum *curr) {
         ONARENA, {-442.63, -33.202, 50}, radians(-29.545)};
     one_trial.long_containers[2] = {OFFARENA};
     one_trial.balls[0] = {OFFARENA};
-    one_trial.balls[1] = {ONLONGCONTAINER, {0, 0, 200}};
+    one_trial.balls[1] = {ONLONGCONTAINER, {0, 0, 170}};
     one_trial.balls[2] = {OFFARENA};
     one_trial.give_balls[0] = {OFFARENA};
     one_trial.give_balls[1] = {OFFARENA};
-    one_trial.give_balls[2] = {ONARENA, {0, 309, 180}};
+    one_trial.give_balls[2] = {ONARENA, {0, 309, 150}};
     curr->exp_curr.push_back(one_trial);
 
     one_trial.name = "3";
@@ -76,11 +76,11 @@ void generate_container_task(Curriculum *curr) {
         ONARENA, {-442.63, 150.202, 50}, radians(0)};
     one_trial.long_containers[2] = {OFFARENA};
     one_trial.balls[0] = {OFFARENA};
-    one_trial.balls[1] = {ONLONGCONTAINER, {0, 0, 200}};
+    one_trial.balls[1] = {ONLONGCONTAINER, {0, 0, 170}};
     one_trial.balls[2] = {OFFARENA};
     one_trial.give_balls[0] = {OFFARENA};
     one_trial.give_balls[1] = {OFFARENA};
-    one_trial.give_balls[2] = {ONARENA, {0, 309, 180}};
+    one_trial.give_balls[2] = {ONARENA, {0, 309, 150}};
     curr->exp_curr.push_back(one_trial);
     initialize_fields_in_curriculum(curr);
 }
@@ -111,7 +111,7 @@ void generate_train_fetch(Curriculum *curr) {
     curr->name = "train_fetch";
     Trial one_trial;
     one_trial.name = "0";
-    one_trial.is_close_loop = true;
+    one_trial.is_close_loop = false;
     one_trial.ramps[0] = {OFFARENA};
     one_trial.ramps[1] = {OFFARENA};
     one_trial.ramps[2] = {OFFARENA};
@@ -119,6 +119,27 @@ void generate_train_fetch(Curriculum *curr) {
     one_trial.containers[1] = {OFFARENA};
     one_trial.containers[2] = {OFFARENA};
     one_trial.balls[0] = {ONARENA, {450, 0, 50}};
+    one_trial.balls[1] = {OFFARENA};
+    one_trial.balls[2] = {OFFARENA};
+    one_trial.give_balls[0] = {OFFARENA};
+    one_trial.give_balls[1] = {OFFARENA};
+    one_trial.give_balls[2] = {OFFARENA};
+    curr->exp_curr.push_back(one_trial);
+    initialize_fields_in_curriculum(curr);
+}
+
+void generate_old_config(Curriculum *curr) {
+    curr->name = "old_config";
+    Trial one_trial;
+    one_trial.name = "0";
+    one_trial.is_close_loop = true;
+    one_trial.ramps[0] = {OFFARENA};
+    one_trial.ramps[1] = {OFFARENA};
+    one_trial.ramps[2] = {OFFARENA};
+    one_trial.containers[0] = {OFFARENA};
+    one_trial.containers[1] = {OFFARENA};
+    one_trial.containers[2] = {OFFARENA};
+    one_trial.balls[0] = {ONARENA, {0, 0, 30}};
     one_trial.balls[1] = {OFFARENA};
     one_trial.balls[2] = {OFFARENA};
     one_trial.give_balls[0] = {OFFARENA};

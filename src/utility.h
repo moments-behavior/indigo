@@ -103,7 +103,7 @@ class MyLogger {
     }
 
     void write(std::string message) {
-        clock_gettime(CLOCK_REALTIME, &ts_rt1);
+        clock_gettime(CLOCK_MONOTONIC_RAW, &ts_rt1);
         real_time = (ts_rt1.tv_sec * 1000000000LL) + ts_rt1.tv_nsec;
         *metadata << real_time << "," << message << std::endl;
     }
@@ -118,7 +118,7 @@ class my_formatter_flag : public spdlog::custom_flag_formatter {
 
     void format(const spdlog::details::log_msg &, const std::tm &,
                 spdlog::memory_buf_t &dest) override {
-        clock_gettime(CLOCK_REALTIME, &ts_rt1);
+        clock_gettime(CLOCK_MONOTONIC_RAW, &ts_rt1);
         real_time = (ts_rt1.tv_sec * 1000000000LL) + ts_rt1.tv_nsec;
         auto real_time_string = std::to_string(real_time);
         dest.append(real_time_string.data(),

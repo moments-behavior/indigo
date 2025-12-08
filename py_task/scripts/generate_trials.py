@@ -3,7 +3,7 @@ from trial_sampler import one_ball_task
 from py_task import trials_to_flatbuffer
 import os
 
-trials = one_ball_task(is_close_loop=False, randomize=False)
+trials = one_ball_task(90, is_easy=True, is_close_loop=False, randomize=False)
 buf = trials_to_flatbuffer(trials)
 
 now = datetime.now()

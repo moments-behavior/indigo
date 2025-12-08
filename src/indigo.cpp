@@ -160,6 +160,7 @@ int main(int argc, const char **argv) {
     RobotRig *robot_rig = new RobotRig;
     initialize_robot_rig_2c349(robot_rig);
     load_robot_configs(robot_rig, "config/2c349_robots_2025_12_03");
+    // load_robot_configs(robot_rig, "config/2c349_robots2");
 
     bool show_debug_window = false;
     bool robot_activate = false;
@@ -1291,7 +1292,8 @@ int main(int argc, const char **argv) {
 
             {
                 ImGui::Begin("Simpleshelter");
-
+                static bool with_sound_100 = false;
+                static bool with_sound_50 = false;
                 bool invalid_Y_press =
                     (curriculum->curr_mode != SingleBallTrain &&
                      joystick_state->evt_queued &&
@@ -1327,7 +1329,17 @@ int main(int argc, const char **argv) {
 
                     joystick_state->evt_queued = false;
                     joystick_state->btn_id = JS_BTN_NULL;
+
+                    if (with_sound_100) {
+                        my_logger->info("sound cue");
+                        ENetPacket *packet =
+                            enet_packet_create("sound", strlen("sound") + 1,
+                                               ENET_PACKET_FLAG_RELIABLE);
+                        enet_peer_send(shelter_context.peer, 0, packet);
+                    }
                 }
+                ImGui::SameLine();
+                ImGui::Checkbox("with sound##100ul", &with_sound_100);
 
                 if (ImGui::Button("Reward 50ul")) {
                     curriculum->acc_reward += 0.05;
@@ -1336,7 +1348,16 @@ int main(int argc, const char **argv) {
                         "dispense;r1;50\n", strlen("dispense;r1;50\n") + 1,
                         ENET_PACKET_FLAG_RELIABLE);
                     enet_peer_send(shelter_context.peer, 0, packet);
+                    if (with_sound_50) {
+                        my_logger->info("sound cue");
+                        ENetPacket *packet =
+                            enet_packet_create("sound", strlen("sound") + 1,
+                                               ENET_PACKET_FLAG_RELIABLE);
+                        enet_peer_send(shelter_context.peer, 0, packet);
+                    }
                 }
+                ImGui::SameLine();
+                ImGui::Checkbox("with sound##50ul", &with_sound_50);
 
                 if (ImGui::Button("Sound") ||
                     (joystick_state->evt_queued &&
