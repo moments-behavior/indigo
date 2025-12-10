@@ -127,6 +127,7 @@ void create_enet_thread(EnetContext *client, ENetPeer *&orange_connection,
                         // std::cout << "trial_trigger: " << real_time
                         //           << std::endl;
                         if (curriculum->session_state == SessionRunning &&
+                            curriculum->auto_ball_drop &&
                             curriculum->state == TR_WAIT_BALL_TRIGGER) {
                             curriculum->state = TR_BALL_DROP;
                         }

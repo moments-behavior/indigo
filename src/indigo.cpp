@@ -185,7 +185,8 @@ int main(int argc, const char **argv) {
     initialize_default_scene_objects(robot_rig, &mj_c);
 
     Curriculum *curriculum = new Curriculum;
-    generate_train_fetch(curriculum);
+    // generate_train_fetch(curriculum);
+    generate_test_zoffset(curriculum);
     // generate_container_task(curriculum);
     intialize_mujoco_objects(robot_rig, mj_c, curriculum->active_obstcle);
 

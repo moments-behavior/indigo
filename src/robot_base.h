@@ -140,6 +140,7 @@ const char *active_obstcle_to_string(ActiveObstacle o);
 struct Curriculum {
     bool play_sound = true;
     bool auto_door_open = true;
+    bool auto_ball_drop = true;
     SessionState session_state = SessionIdle;
     CurrMode curr_mode = Automatic;
     TrialState state = TR_IDLE;

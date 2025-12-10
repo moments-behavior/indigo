@@ -4,4 +4,5 @@
 void generate_container_task(Curriculum *curr);
 void generate_test_zoffset(Curriculum *curr);
 void generate_train_fetch(Curriculum *curr);
+void generate_old_config(Curriculum *curr);
 #endif
