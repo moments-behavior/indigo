@@ -110,7 +110,7 @@ enum TrialState {
     TR_CLEAN,
     TR_EXIT,
     TR_OPEN_GRIPPER,
-    TR_WAIT_Robot_Move_Away
+    TR_WAIT_ROBOT_MOVE_AWAY
 };
 
 static const char *const TrialStateNames[] = {
@@ -127,7 +127,9 @@ static const char *const TrialStateNames[] = {
     [TR_WAIT_RAT_FETCH] = "TR_WAIT_RAT_FETCH",
     [TR_GIVE_BALL] = "TR_GIVE_BALL",
     [TR_CLEAN] = "TR_CLEN",
-    [TR_EXIT] = "TR_EXIT"};
+    [TR_EXIT] = "TR_EXIT",
+    [TR_OPEN_GRIPPER] = "TR_OPEN_GRIPPER",
+    [TR_WAIT_ROBOT_MOVE_AWAY] = "TR_WAIT_ROBOT_MOVE_AWAY"};
 
 enum SessionState { SessionIdle, CurriculumLoaded, SessionRunning };
 
@@ -140,7 +142,6 @@ const char *active_obstcle_to_string(ActiveObstacle o);
 struct Curriculum {
     bool play_sound = true;
     bool auto_door_open = true;
-    bool auto_ball_drop = true;
     SessionState session_state = SessionIdle;
     CurrMode curr_mode = Automatic;
     TrialState state = TR_IDLE;

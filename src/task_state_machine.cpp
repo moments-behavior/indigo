@@ -467,7 +467,7 @@ void ramp_obstacle_task_state_machine(
                     g_robot_state[i] = RobotBusy;
                 }
             }
-            curriculum->state = TR_WAIT_Robot_Move_Away;
+            curriculum->state = TR_WAIT_ROBOT_MOVE_AWAY;
             break;
         }
         case TR_GIVE_BALL: {

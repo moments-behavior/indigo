@@ -534,8 +534,6 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
     ImGui::Checkbox("Play Sound", &curriculum->play_sound);
     ImGui::SameLine();
     ImGui::Checkbox("Auto Door Open", &curriculum->auto_door_open);
-    ImGui::SameLine();
-    ImGui::Checkbox("Auto Ball Drop", &curriculum->auto_ball_drop);
 
     std::string msg_succ = "Success: " + std::to_string(curriculum->success);
     ImGui::TextColored(ImVec4(0.0f, 1.0f, 0.0f, 1.0f), "%s", msg_succ.c_str());
@@ -619,7 +617,7 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                 }
             }
 
-            if (curriculum->state == TR_WAIT_Robot_Move_Away) {
+            if (curriculum->state == TR_WAIT_ROBOT_MOVE_AWAY) {
                 if (ImGui::Button("Move Away Robot") ||
                     is_valid_y_press(joystick_state, curriculum,
                                      last_y_press_time)) {

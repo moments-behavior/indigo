@@ -41,18 +41,18 @@ def one_ball_task(
     is_easy=False,
     is_close_loop=False,
     randomize: bool = False,
-    seed: int | None = None
+    seed: int | None = None,
 ):
     ball_grids = [
-        [400, -400, 80],
-        [400, 0, 80],
-        [400, 400, 80],
-        [0, -400, 80],
-        [0, 0, 80],
-        [0, 400, 80],
-        [-400, -400, 80],
-        [-400, 0, 80],
-        [-400, 400, 80],
+        [400, -400, 100],
+        [400, 0, 100],
+        [400, 400, 100],
+        [0, -400, 100],
+        [0, 0, 100],
+        [0, 400, 100],
+        [-400, -400, 100],
+        [-400, 0, 100],
+        [-400, 400, 100],
     ]
     ball_robot = [0, 0, 2, 0, 2, 2, 1, 1, 1]
 
@@ -60,7 +60,7 @@ def one_ball_task(
         ball_grids = ball_grids[:6]
         ball_robot = ball_robot[:6]
 
-    # Build unique base trials
+    # Build base trials
     base_trials = []
     for idx, ball_xyz in enumerate(ball_grids):
         t = Trial(name=str(idx), is_close_loop=is_close_loop)
@@ -69,24 +69,36 @@ def one_ball_task(
         t.balls[which_ball].xyz = Vec3(*ball_xyz)
         base_trials.append(t)
 
-    if randomize:
-        if seed is not None:
-            random.seed(seed)
+    n_base = len(base_trials)
 
-        trials = []
-        # Keep adding randomly shuffled blocks until long enough
-        while len(trials) < number_of_trials:
-            block = base_trials[:]     # copy
-            random.shuffle(block)
-            trials.extend(block)
+    # ---------- NON-RANDOMIZED ----------
+    if not randomize:
+        reps = (number_of_trials + n_base - 1) // n_base
+        return (base_trials * reps)[:number_of_trials]
 
-        # Cut to exact number
-        trials = trials[:number_of_trials]
+    # ---------- RANDOMIZED ----------
+    if seed is not None:
+        random.seed(seed)
 
-    else:
-        # No randomization → repeat in fixed order
-        reps = (number_of_trials + len(base_trials) - 1) // len(base_trials)
-        trials = (base_trials * reps)[:number_of_trials]
+    trials = []
+    first_block_done = False
 
-    return trials
+    while len(trials) < number_of_trials:
+        indices = list(range(n_base))
 
+        if not first_block_done and n_base >= 5:
+            # Force first block to always start with [1, 4, ...]
+            first_two = [1, 4]
+            remaining = [i for i in indices if i not in first_two]
+            random.shuffle(remaining)
+            ordered_indices = first_two + remaining
+            first_block_done = True
+        else:
+            # Normal randomized block
+            random.shuffle(indices)
+            ordered_indices = indices
+
+        block = [base_trials[i] for i in ordered_indices]
+        trials.extend(block)
+
+    return trials[:number_of_trials]
