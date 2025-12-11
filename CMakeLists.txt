@@ -100,9 +100,6 @@ target_link_libraries(indigo
 target_compile_options(indigo PRIVATE
     -Wall
     -Wformat
-    -g
-    -Ofast
-    -ffast-math
 )
 
 # Set flags for GLFW3 (via pkg-config)

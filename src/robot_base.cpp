@@ -2,9 +2,9 @@
 #include "global.h"
 
 constexpr double ramp_floor_tcp[3][6] = {
-    {-0.3451, 0.2484, -0.1466, 0.0, -3.1414, 0.0},
-    {-0.3451, 0.2484, -0.1446, 0.0, -3.1414, 0.0},
-    {0.3451, 0.2484, -0.1466, 0.0, -3.1414, 0.0}};
+    {-0.3451, 0.2484, -0.146, 0.0, -3.1414, 0.0},
+    {-0.3451, 0.2484, -0.146, 0.0, -3.1414, 0.0},
+    {0.3451, 0.2484, -0.146, 0.0, -3.1414, 0.0}};
 
 // container obstacle, used for current container obstacle
 constexpr double container_floor_tcp[3][6] = {
@@ -267,6 +267,7 @@ vec3 get_ball_drop_pos(f32 fz, f32 fx, vec3 ramp_xyz, f32 ramp_orien) {
     // vec3 temp = ramp_rotation_matrix * marker_to_drop;
     // print_vec(temp);
     // printf("\n");
+    ramp_xyz.z = 75.05f;
     vec3 ramp_drop_xyz = ramp_xyz + ramp_rotation_matrix * marker_to_drop;
 
     // print_vec(ramp_drop_xyz);
@@ -401,16 +402,19 @@ f32 get_fx_to_marker(f32 fz, f32 marker_height) {
 }
 
 vec3 get_ball_drop_ramp_world(f32 fz, vec3 ramp_pos, f32 ramp_rz) {
-    f32 ramp_marker_height = ramp_pos.z;
+    f32 ramp_marker_height = 75.05;
     f32 fx_to_marker = get_fx_to_marker(fz, ramp_marker_height);
+    printf("fx_to_marker: %f\n", fx_to_marker);
     f32 fz_to_marker = fz - ramp_marker_height;
+    printf("fz_to_marker: %f\n", fz);
 
     vec3 ball_drop_pos =
         get_ball_drop_pos(fz_to_marker, fx_to_marker, ramp_pos, ramp_rz);
+    printf("Ball drop position: ");
     print_vec(ball_drop_pos);
     printf("\n");
 
-    f32 height_offset = 19.5 + 12 + 28; // 3mm higher
+    f32 height_offset = 19.5 + 15; // +12 + 28; // 3mm higher
     ball_drop_pos.z += height_offset;
     return ball_drop_pos;
 }

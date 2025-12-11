@@ -121,6 +121,21 @@ void generate_test_zoffset(Curriculum *curr) {
     one_trial.give_balls[2] = {OFFARENA};
     curr->exp_curr.push_back(one_trial);
 
+    one_trial.name = "2";
+    one_trial.is_close_loop = true;
+    one_trial.ramps[0] = {ONARENA, {0, -500, 50}, radians(0)};
+    one_trial.ramps[1] = {ONARENA, {0, 0, 50}, radians(0)};
+    one_trial.ramps[2] = {ONARENA, {0, 500, 50}, radians(0)};
+    one_trial.containers[0] = {OFFARENA};
+    one_trial.containers[1] = {OFFARENA};
+    one_trial.containers[2] = {OFFARENA};
+    one_trial.balls[0] = {ONRAMP, {0, 0, 75.05}};
+    one_trial.balls[1] = {ONRAMP, {0, 0, 75.05}};
+    one_trial.balls[2] = {ONRAMP, {0, 0, 75.05}};
+    one_trial.give_balls[0] = {OFFARENA};
+    one_trial.give_balls[1] = {OFFARENA};
+    one_trial.give_balls[2] = {OFFARENA};
+    curr->exp_curr.push_back(one_trial);
     initialize_fields_in_curriculum(curr);
 }
 
