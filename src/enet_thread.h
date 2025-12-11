@@ -128,7 +128,11 @@ void create_enet_thread(EnetContext *client, ENetPeer *&orange_connection,
                         //           << std::endl;
                         if (curriculum->session_state == SessionRunning &&
                             curriculum->state == TR_WAIT_BALL_TRIGGER) {
-                            curriculum->state = TR_BALL_DROP;
+                            if (curriculum->curr_mode == SingleBallTrain) {
+                                curriculum->state = TR_OPEN_GRIPPER;
+                            } else {
+                                curriculum->state = TR_BALL_DROP;
+                            }
                         }
                         break;
                     }
