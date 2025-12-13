@@ -6,7 +6,7 @@
 #include <mutex>
 #include <vector>
 
-extern double joint_position[21]; // last dimension for the gripper
+extern double joint_position_all[21]; // last dimension for the gripper
 extern mat3 rig2mujoco_r;
 extern vec3 rig2mujoco_tv;
 

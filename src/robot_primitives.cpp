@@ -308,7 +308,7 @@ void go_home(RTDEControlInterface *robot_control,
     std::vector<double> actual_joint_q = robot_receive->getActualQ();
     bool at_position = true;
     for (u32 i = 0; i < 6; i++) {
-        if (std::abs(actual_joint_q[i] - out_of_camera_j_low[i]) > 10e-3) {
+        if (std::abs(actual_joint_q[i] - out_of_camera_j_low[i]) > 10e-2) {
             at_position = false;
             break;
         }

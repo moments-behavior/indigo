@@ -570,7 +570,7 @@ int main(int argc, const char **argv) {
 
                         r.thread = new std::thread(
                             &robot_jog, robot_rig, i,
-                            &joint_position[joint_start_pos],
+                            &joint_position_all[joint_start_pos],
                             &mj_c.d->actuator_velocity[actuator_velocity_pos]);
                     }
                 }
@@ -1197,7 +1197,7 @@ int main(int argc, const char **argv) {
                         u32 actuator_velocity_pos = 6 + i * 7;
                         robot_rig->robots[i].thread = new std::thread(
                             &robot_work, robot_rig, i,
-                            &joint_position[joint_start_pos],
+                            &joint_position_all[joint_start_pos],
                             &mj_c.d->actuator_velocity[actuator_velocity_pos]);
                     }
 
@@ -1462,7 +1462,7 @@ int main(int argc, const char **argv) {
                         u32 actuator_velocity_pos = 6 + i * 7;
                         robot_rig->robots[i].thread = new std::thread(
                             &robot_work, robot_rig, i,
-                            &joint_position[joint_start_pos],
+                            &joint_position_all[joint_start_pos],
                             &mj_c.d->actuator_velocity[actuator_velocity_pos]);
                     } else {
                         robot_rig->robots[i].thread->join();
@@ -1472,7 +1472,8 @@ int main(int argc, const char **argv) {
                 if (ImGui::Button("Robot Jnts")) {
                     u32 joint_start_pos = i * 7;
                     for (int j = 0; j < 6; j++) {
-                        std::cout << joint_position[joint_start_pos + j] << " ";
+                        std::cout << joint_position_all[joint_start_pos + j]
+                                  << " ";
                     }
                     std::cout << std::endl;
                 }

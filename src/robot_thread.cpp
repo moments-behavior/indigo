@@ -596,12 +596,10 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
     RobotGripper gripper(work_ip, 63352, true, &joint_position[6],
                          gripper_velocity, robot->control_state.offline_mode,
                          true);
+
     std::thread virtual_robot_thread =
         std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper,
                     joint_position, robot);
-
-    std::vector<double> speed_vector = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    // steady_clock::time_point t_start;
 
     while (robot->control_state.activate) {
         // std::this_thread::sleep_for(std::chrono::milliseconds(200));

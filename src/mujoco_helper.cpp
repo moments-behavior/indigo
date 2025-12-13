@@ -4,7 +4,7 @@
 
 void my_controller(const mjModel *m, mjData *d) {
     for (int i = 0; i < m->nu; i++) {
-        d->ctrl[i] = joint_position[i];
+        d->ctrl[i] = joint_position_all[i];
     }
 }
 
