@@ -3,8 +3,10 @@ from trial_sampler import one_ball_task
 from py_task import trials_to_flatbuffer
 import os
 
+
+# have been using 42, now changed to 21, 63
 trials = one_ball_task(
-    90, is_easy=False, is_close_loop=True, randomize=True, seed=42
+    90, is_easy=False, is_close_loop=True, randomize=True, seed=63
 )
 buf = trials_to_flatbuffer(trials)
 
