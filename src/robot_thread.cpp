@@ -602,8 +602,10 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                     joint_position, robot);
 
     while (robot->control_state.activate) {
+        bool did_work = false;
         // std::this_thread::sleep_for(std::chrono::milliseconds(200));
         while (!robot->queue->empty()) {
+            did_work = true;
             {
                 const std::lock_guard<std::mutex> lock(
                     g_robot_mutex[robot_idx]);
@@ -822,6 +824,10 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
         {
             const std::lock_guard<std::mutex> lock(g_robot_mutex[robot_idx]);
             g_robot_state[robot_idx] = RobotIdle;
+        }
+
+        if (!did_work) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
         }
     }
     robot_control.stopScript();
