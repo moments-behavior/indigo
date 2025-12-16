@@ -368,8 +368,9 @@ void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
                          gripper_velocity, robot->control_state.offline_mode,
                          false);
 
-    std::thread virtual_robot_thread(&sync_virtual_robot_thread, &robot_receive,
-                                     &gripper, joint_position, robot);
+    // std::thread virtual_robot_thread(&sync_virtual_robot_thread,
+    // &robot_receive,
+    //                                  &gripper, joint_position, robot);
 
     // --- Jog state (your existing) ---
     std::vector<double> speed_vector(6, 0.0);
@@ -577,8 +578,8 @@ void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
     robot_control.speedStop();
     robot_control.stopScript();
 
-    if (virtual_robot_thread.joinable())
-        virtual_robot_thread.join();
+    // if (virtual_robot_thread.joinable())
+    //     virtual_robot_thread.join();
 }
 
 void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
