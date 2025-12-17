@@ -597,9 +597,12 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                          gripper_velocity, robot->control_state.offline_mode,
                          true);
 
-    // std::thread virtual_robot_thread =
-    //     std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper,
-    //                 joint_position, robot);
+    std::thread virtual_robot_thread =
+        std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper,
+                    joint_position, robot);
+
+    fprintf(stderr, "[robot_work] idx=%d ip=%s tid=%ld starting\n", robot_idx,
+            work_ip.c_str(), (long)syscall(SYS_gettid));
 
     while (robot->control_state.activate) {
         bool did_work = false;
@@ -831,6 +834,6 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
         }
     }
     robot_control.stopScript();
-    // virtual_robot_thread.join();
+    virtual_robot_thread.join();
     printf("Robot thread exit\n");
 }
