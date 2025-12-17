@@ -6,9 +6,11 @@
 #include "robot_control.h"
 #include <atomic>
 #include <enet/enet.h>
+#include <filesystem>
 #include <fstream>
 #include <pthread.h>
 #include <string>
+
 using json = nlohmann::json;
 
 // robot basis
@@ -158,6 +160,8 @@ struct Curriculum {
     ActiveObstacle active_obstcle[3] = {ActiveObstacle::None};
 };
 
+std::vector<std::filesystem::path>
+scan_bin_files(const std::filesystem::path &input_dir);
 void prepare_application_folders(std::string indigo_root_dir_str);
 void initialize_fields_in_curriculum(Curriculum *curr);
 vec3 coordinate_transfer(mat3 rotation_matrix, vec3 tv, vec3 coord);

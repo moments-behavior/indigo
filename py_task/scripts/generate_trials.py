@@ -1,18 +1,19 @@
 from datetime import datetime
-from trial_sampler import one_ball_task, one_ball_task_interleave_open_close
+from trial_sampler import *
 from py_task import trials_to_flatbuffer
 import os
 
 
 # # have been using 42, now changed to 21, 63
+trials = one_ball_task_16(80, is_close_loop=True, randomize=True, seed=63)
+
 # trials = one_ball_task(
 #     90, is_easy=False, is_close_loop=True, randomize=True, seed=63
 # )
 
-
-trials = one_ball_task_interleave_open_close(
-    90, is_easy=False, randomize=True, seed=42
-)
+# trials = one_ball_task_interleave_open_close(
+#     90, is_easy=False, randomize=True, seed=42
+# )
 buf = trials_to_flatbuffer(trials)
 
 now = datetime.now()

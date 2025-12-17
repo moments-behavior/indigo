@@ -129,6 +129,8 @@ int main(int argc, const char **argv) {
     if (enet_initialize() != 0) {
         printf("Network innitialize failed.");
     }
+    std::string batch_convert_input_dir = indigo_root_dir_str + "/curriculum";
+    std::string batch_convert_output_dir = indigo_root_dir_str;
 
     ENetPeer *orange_connection = nullptr;
     EnetContext client;
@@ -192,7 +194,7 @@ int main(int argc, const char **argv) {
     intialize_mujoco_objects(robot_rig, mj_c, curriculum->active_obstcle);
 
     bool orange_connected = false;
-
+    bool show_batch_converter = false;
     ImGuiIO &io = ImGui::GetIO();
     (void)io;
     my_logger->info("init");
@@ -394,7 +396,19 @@ int main(int argc, const char **argv) {
         }
 
         {
-            if (ImGui::Begin("Robot Control")) {
+            if (ImGui::Begin("Robot Control", NULL, ImGuiWindowFlags_MenuBar)) {
+
+                if (ImGui::BeginMenuBar()) {
+                    if (ImGui::BeginMenu("Tools")) {
+                        if (ImGui::MenuItem("Curr Batch Converter")) {
+                            show_batch_converter = true;
+                        }
+
+                        ImGui::EndMenu();
+                    }
+                    ImGui::EndMenuBar();
+                }
+
                 ImGui::Text("Application average %.3f ms/frame (%.1f FPS)",
                             1000.0f / ImGui::GetIO().Framerate,
                             ImGui::GetIO().Framerate);
@@ -1040,7 +1054,94 @@ int main(int argc, const char **argv) {
                 ImGui::Checkbox("Obstacle is Container",
                                 &obstacle_is_container);
             }
+
             ImGui::End();
+        }
+
+        // Input directory
+        if (show_batch_converter) {
+            if (ImGui::Begin("Curr Batch Converter", &show_batch_converter,
+                             ImGuiWindowFlags_None)) {
+
+                ImGui::Text("Curriculum Input Folder:");
+                ImGui::SameLine();
+                ImGui::TextDisabled("%s", batch_convert_input_dir.c_str());
+
+                ImGui::SameLine();
+                if (ImGui::Button("Browse##InputDir")) {
+                    IGFD::FileDialogConfig config;
+                    config.countSelectionMax = 1;
+                    config.path = batch_convert_input_dir;
+                    ImGuiFileDialog::Instance()->OpenDialog(
+                        "ChooseBatchInputDir", "Choose Input Directory",
+                        nullptr, config);
+                }
+
+                // Output directory
+                ImGui::Text("Curriculum Output Folder:");
+                ImGui::SameLine();
+                ImGui::TextDisabled("%s", batch_convert_output_dir.c_str());
+
+                ImGui::SameLine();
+                if (ImGui::Button("Browse##OutputDir")) {
+                    IGFD::FileDialogConfig config;
+                    config.countSelectionMax = 1;
+                    config.path = batch_convert_output_dir;
+                    ImGuiFileDialog::Instance()->OpenDialog(
+                        "ChooseBatchOutputDir", "Choose Output Directory",
+                        nullptr, config);
+                }
+
+                ImGui::Checkbox("No Long Obstacle", &curr_disable_lo);
+                ImGui::SameLine();
+                ImGui::Checkbox("Old Format", &curr_old_format);
+                if (curr_old_format) {
+                    ImGui::SameLine();
+                    ImGui::Checkbox("Obstacle is Container",
+                                    &obstacle_is_container);
+                }
+
+                if (ImGui::Button("Convert")) {
+                    std::vector<std::filesystem::path> curr_files =
+                        scan_bin_files(batch_convert_input_dir);
+                    for (const std::filesystem::path &input_path : curr_files) {
+                        std::string curr_name = input_path.filename().string();
+                        std::filesystem::path full_input_path =
+                            std::filesystem::path(batch_convert_input_dir) /
+                            curr_name;
+                        if (curr_old_format) {
+                            load_curriculum_v0(curriculum,
+                                               full_input_path.string(), false,
+                                               obstacle_is_container);
+                        } else {
+                            load_curriculum(curriculum,
+                                            full_input_path.string(), false,
+                                            curr_disable_lo);
+                        }
+                        std::filesystem::path output_path =
+                            std::filesystem::path(batch_convert_output_dir) /
+                            curr_name;
+                        save_curriculum(curriculum, output_path.string());
+                    }
+                }
+                ImGui::End();
+            }
+        }
+
+        if (ImGuiFileDialog::Instance()->Display("ChooseBatchInputDir")) {
+            if (ImGuiFileDialog::Instance()->IsOk()) {
+                batch_convert_input_dir =
+                    ImGuiFileDialog::Instance()->GetCurrentPath();
+            }
+            ImGuiFileDialog::Instance()->Close();
+        }
+
+        if (ImGuiFileDialog::Instance()->Display("ChooseBatchOutputDir")) {
+            if (ImGuiFileDialog::Instance()->IsOk()) {
+                batch_convert_output_dir =
+                    ImGuiFileDialog::Instance()->GetCurrentPath();
+            }
+            ImGuiFileDialog::Instance()->Close();
         }
 
         if (ImGuiFileDialog::Instance()->Display("LoadCurr")) {
@@ -1083,7 +1184,6 @@ int main(int argc, const char **argv) {
                     outPath += ".bin";
                 }
 
-                // Save using your existing function
                 save_curriculum(curriculum, outPath);
 
                 std::string file_name;

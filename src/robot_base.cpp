@@ -61,6 +61,26 @@ double container_active_mujoco_init[3][7] = {
     {-0.507, 1.324, 0.18, 0.0, 0, 0, -1.0},
     {1.333, -0.511, 0.18, -0.707, 0, 0, -0.707}};
 
+std::vector<std::filesystem::path>
+scan_bin_files(const std::filesystem::path &input_dir) {
+    std::vector<std::filesystem::path> bin_files;
+
+    if (!std::filesystem::exists(input_dir) ||
+        !std::filesystem::is_directory(input_dir))
+        return bin_files;
+
+    for (const auto &entry : std::filesystem::directory_iterator(input_dir)) {
+        if (!entry.is_regular_file())
+            continue;
+
+        if (entry.path().extension() == ".bin") {
+            bin_files.push_back(entry.path());
+        }
+    }
+
+    return bin_files;
+}
+
 void prepare_application_folders(std::string indigo_root_dir_str) {
     std::filesystem::path indigo_root_dir(indigo_root_dir_str);
 
