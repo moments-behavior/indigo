@@ -191,11 +191,11 @@ void initialize_robot(RobotData *robot, std::string name, std::string ip,
 
 void initialize_robot_rig_2c349(RobotRig *robot_rig) {
     robot_rig->num_robots = 3;
-    initialize_robot(&robot_rig->robots[0], "bumblebee", "192.168.20.30",
+    initialize_robot(&robot_rig->robots[0], "bumblebee", "192.168.23.33",
                      "192.168.56.101");
-    initialize_robot(&robot_rig->robots[1], "optimus", "192.168.20.31",
+    initialize_robot(&robot_rig->robots[1], "optimus", "192.168.21.31",
                      "192.168.56.102");
-    initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.20.32",
+    initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.22.32",
                      "192.168.56.103");
     for (int i = 0; i < robot_rig->num_robots; i++) {
         robot_rig->decrese_ball_counter[i] =
