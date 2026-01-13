@@ -404,10 +404,10 @@ def single_ramp_with_repeats(
     seed: int | None = None,
 ):
     unique_trials = []
-    unique_trials.append([2, -88, 600, -60.0, 65])
-    unique_trials.append([0, -88, -600, 60.0, 65])
-    unique_trials.append([2, -88, 600, -60.0, 85])
-    unique_trials.append([0, -88, -600, 60.0, 85])
+    unique_trials.append([2, -100, 600, -60, 55])
+    unique_trials.append([0, -100, -600, 60, 55])
+    unique_trials.append([2, -100, 600, -60, 85])
+    unique_trials.append([0, -100, -600, 60, 85])
     unique_trials.append([2, -400, 600, -60, 65])
     unique_trials.append([2, -400, 600, -60, 110])
     unique_trials.append([0, -400, -600, 60, 65])
@@ -456,7 +456,7 @@ def single_ramp_with_repeats(
         rng = np.random.default_rng(seed)
 
         # Force the FIRST TWO BLOCKS to be one of these pairs
-        allowed_starters = [(0, 1), (1, 0), (2, 3), (3, 2)]
+        allowed_starters = [(0, 1), (1, 0)]
         a, b = allowed_starters[rng.integers(0, len(allowed_starters))]
 
         first_two = [blocks[a], blocks[b]]
