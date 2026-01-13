@@ -370,33 +370,43 @@ def single_ramp_with_repeats(
     unique_trials = []
     unique_trials.append([2, -100, 700, -60, 55])
     unique_trials.append([0, -100, -700, 60, 55])
-    unique_trials.append([2, -100, 700, -60, 85])
-    unique_trials.append([0, -100, -700, 60, 85])
+    unique_trials.append([2, -100, 700, -60, 90])
+    unique_trials.append([0, -100, -700, 60, 90])
+
     unique_trials.append([2, -400, 700, -60, 65])
     unique_trials.append([2, -400, 700, -60, 110])
     unique_trials.append([0, -400, -700, 60, 65])
     unique_trials.append([0, -400, -700, 60, 110])
+
     unique_trials.append([2, -400, 700, -89, 50])
     unique_trials.append([2, -400, 700, -89, 85])
     unique_trials.append([0, -400, -700, 89, 50])
     unique_trials.append([0, -400, -700, 89, 85])
+
     unique_trials.append([1, -700, 0, 25, 55])
     unique_trials.append([1, -700, 0, 25, 90])
     unique_trials.append([1, -700, 0, -25, 55])
     unique_trials.append([1, -700, 0, -25, 90])
+
     unique_trials.append([2, 400, 700, -120, 60])
     unique_trials.append([2, 400, 700, -120, 95])
     unique_trials.append([0, 400, -700, 120, 60])
     unique_trials.append([0, 400, -700, 120, 95])
-    unique_trials.append([1, -700, -400, 0, 55])
-    unique_trials.append([1, -700, -400, 0, 90])
-    unique_trials.append([1, -700, 400, 0, 55])
-    unique_trials.append([1, -700, 400, 0, 90])
 
-    unique_trials.append([0, 400, -400, 180, 55])
-    unique_trials.append([0, 400, -400, 180, 90])
-    unique_trials.append([2, 400, 400, -180, 55])
-    unique_trials.append([2, 400, 400, -180, 90])
+    unique_trials.append([1, -700, -500, 0, 55])
+    unique_trials.append([1, -700, -500, 0, 90])
+    unique_trials.append([1, -700, 500, 0, 55])
+    unique_trials.append([1, -700, 500, 0, 90])
+
+    unique_trials.append([0, 700, -500, 180, 55])
+    unique_trials.append([0, 700, -500, 180, 90])
+    unique_trials.append([2, 700, 500, -180, 55])
+    unique_trials.append([2, 700, 500, -180, 90])
+
+    unique_trials.append([2, -100, 700, -89, 50])
+    unique_trials.append([2, -100, 700, -89, 85])
+    unique_trials.append([0, -100, -700, 89, 50])
+    unique_trials.append([0, -100, -700, 89, 85])
 
     unique_trials = np.asarray(unique_trials, dtype=float)
     unique_trials[:, 3] = np.deg2rad(unique_trials[:, 3])
