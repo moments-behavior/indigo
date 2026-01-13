@@ -107,8 +107,8 @@
     <geom name="wall1" pos="1.8 0 0.05" size="0.01 1.8 0.03" type="box"/>
     <geom name="wall2" pos="0 1.8 0.05" size="1.8 0.01 0.03" type="box"/>
     <geom name="wall3" pos="-1.8 0 0.05" size="0.01 1.8 0.03" type="box"/>
-    <body name="arena" pos="0.0 0.0 0.20" quat="1.0 0.0 0.0 0.0">
-      <geom group="4" type="box" size="0.914 0.914 0.18" material="gray"/>
+    <body name="arena" pos="0.0 0.0 0.176" quat="1.0 0.0 0.0 0.0">
+      <geom group="4" type="box" size="0.914 0.914 0.176" material="gray"/>
     </body>
     <geom name="b_platform" type="box" size="0.25 0.20 0.06" pos="-1.350 -0.45 0.06" quat= "0.707 0.0 0.0 -0.707" material="gray"/>
     <geom name="o_platform" type="box" size="0.25 0.20 0.06" pos="-0.40 1.34749302 0.06" material="gray"/>

@@ -889,10 +889,9 @@ int main(int argc, const char **argv) {
             const float TEXT_BASE_HEIGHT =
                 ImGui::GetTextLineHeightWithSpacing();
             ImVec2 outer_size = ImVec2(0.0f, TEXT_BASE_HEIGHT * 8);
-
-            // Track last centered active trial so we don't fight user
-            // scroll
-            static int last_centered_trial = -1;
+            // Track last centered indices so we don't fight user scroll
+            static int last_centered_active = -1;
+            static int last_centered_selected = -1;
 
             if (ImGui::BeginTable("TrialSelectionTable", 1, scroll_table_flags,
                                   outer_size)) {
@@ -902,23 +901,33 @@ int main(int argc, const char **argv) {
                 const int total = static_cast<int>(curriculum->exp_curr.size());
                 const bool session_running =
                     (curriculum->session_state == SessionRunning);
+
                 const int active_i =
                     (session_running && total > 0)
                         ? std::clamp(curriculum->which_trial, 0, total - 1)
                         : -1;
 
-                // Only recentre when active trial changes
-                const bool need_center =
-                    (active_i != -1 && active_i != last_centered_trial);
+                // valid selected index (or -1 if none)
+                int selected_i =
+                    (total > 0) ? std::clamp(selected_trial, 0, total - 1) : -1;
+
+                // Choose what to center: active wins, otherwise selected
+                const bool want_center_active =
+                    (active_i != -1 && active_i != last_centered_active);
+                const bool want_center_selected =
+                    (active_i == -1 && selected_i != -1 &&
+                     selected_i != last_centered_selected);
+
+                const int target_i = want_center_active     ? active_i
+                                     : want_center_selected ? selected_i
+                                                            : -1;
 
                 ImGuiListClipper clipper;
                 clipper.Begin(total, TEXT_BASE_HEIGHT);
 
-                // Make sure the active row is processed this frame even if
-                // it would be clipped
-                if (need_center) {
-                    clipper.IncludeItemByIndex(
-                        active_i); // ImGui 1.92 available
+                // Ensure our target row is processed this frame even if clipped
+                if (target_i != -1) {
+                    clipper.IncludeItemByIndex(target_i);
                 }
 
                 while (clipper.Step()) {
@@ -929,27 +938,23 @@ int main(int argc, const char **argv) {
 
                         const bool is_active = (i == active_i);
 
-                        // Visually highlight the active row
                         if (is_active) {
-                            // Subtle background highlight (works well with
-                            // RowBg flag)
                             ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg0,
                                                    IM_COL32(60, 0, 90, 64));
-                            // Optional: text tint for extra emphasis
                             ImGui::PushStyleColor(
                                 ImGuiCol_Text,
                                 ImVec4(0.85f, 0.35f, 1.0f, 1.0f));
                         }
 
-                        // Center the active row (do it when we draw that
-                        // row)
-                        if (is_active && need_center) {
-                            ImGui::SetScrollHereY(
-                                0.5f); // center in visible area
-                            last_centered_trial = active_i;
+                        // Center whichever row we targeted (active or selected)
+                        if (i == target_i) {
+                            ImGui::SetScrollHereY(0.5f);
+                            if (want_center_active)
+                                last_centered_active = active_i;
+                            if (want_center_selected)
+                                last_centered_selected = selected_i;
                         }
 
-                        // Label: "0: name"
                         std::string label = std::to_string(i) + ": " +
                                             curriculum->exp_curr[i].name;
 
@@ -957,21 +962,25 @@ int main(int argc, const char **argv) {
                                 label.c_str(), selected_trial == i,
                                 ImGuiSelectableFlags_SpanAllColumns)) {
                             selected_trial = i;
+                            selected_i = i; // keep local in sync
 
-                            // Keep string + working copy in sync first
                             trial_name =
                                 curriculum->exp_curr[selected_trial].name;
                             interactive_trial =
                                 curriculum->exp_curr[selected_trial];
 
-                            // Then refresh sim objects with the updated
-                            // interactive_trial
                             trial_update_mj_objects(robot_rig,
                                                     &interactive_trial, &mj_c);
+
+                            // Optional: if session isn't running, you can
+                            // center immediately on click. This will still only
+                            // happen once because of last_centered_selected. if
+                            // (active_i == -1) { last_centered_selected = -1; }
+                            // // uncomment if you want force recenter on click
                         }
 
                         if (is_active) {
-                            ImGui::PopStyleColor(); // text color
+                            ImGui::PopStyleColor();
                         }
                     }
                 }

@@ -1,5 +1,6 @@
 #include "robot_base.h"
 #include "global.h"
+#include "math.h"
 
 constexpr double ramp_floor_tcp[3][6] = {
     {-0.3451, 0.2484, -0.144, 0.0, -3.1414, 0.0},
@@ -542,20 +543,19 @@ void intialize_mujoco_objects(RobotRig *robot_rig, mj_context &mj_c,
 }
 
 void mj_object_type_update(RigidObject *object,
-                           ObjectVariables *object_variables,
-                           mj_context *mj_c) {
-    if (object_variables->state == OFFARENA) {
+                           ObjectVariables object_variables, mj_context *mj_c) {
+    if (object_variables.state == OFFARENA) {
         mj_objects_to_initial_pose(object, mj_c, false);
     } else {
         vec3 mujoco_object_loc = coordinate_transfer(
-            rig2mujoco_r, rig2mujoco_tv, object_variables->xyz);
+            rig2mujoco_r, rig2mujoco_tv, object_variables.xyz);
         mjtNum z_axis[3] = {0, 0, 1};
         mjtNum new_wedge_pos[3] = {mujoco_object_loc.x / 1000,
                                    mujoco_object_loc.y / 1000,
                                    mujoco_object_loc.z / 1000};
         mjtNum new_wedge_quat[4];
         mju_axisAngle2Quat(new_wedge_quat, z_axis,
-                           object_variables->rz - 3.14159);
+                           object_variables.rz - 3.14159);
         mjtNum pose_new_wedge[7] = {new_wedge_pos[0],  new_wedge_pos[1],
                                     new_wedge_pos[2],  new_wedge_quat[0],
                                     new_wedge_quat[1], new_wedge_quat[2],
@@ -648,23 +648,32 @@ void mj_ball_update(RigidObject *ball, ObjectVariables *ramp_variables,
 
 void trial_update_mj_objects(RobotRig *robot_rig, Trial *trial,
                              mj_context *mj_c) {
+
+    f32 offset = 10.0;
     for (int i = 0; i < 3; i++) {
-        mj_object_type_update(&robot_rig->ramps[i], &trial->ramps[i], mj_c);
+        ObjectVariables obj_variables = trial->ramps[i];
+        obj_variables.xyz.z = 125.0f / 2 + offset;
+        mj_object_type_update(&robot_rig->ramps[i], obj_variables, mj_c);
     }
 
     for (int i = 0; i < 3; i++) {
-        mj_object_type_update(&robot_rig->containers[i], &trial->containers[i],
+        ObjectVariables obj_variables = trial->containers[i];
+        obj_variables.xyz.z = 120.0f / 2 + offset;
+        mj_object_type_update(&robot_rig->containers[i], obj_variables, mj_c);
+    }
+
+    for (int i = 0; i < 3; i++) {
+        ObjectVariables obj_variables = trial->long_obstacles[i];
+        obj_variables.xyz.z = 100.0f / 2 + offset;
+        mj_object_type_update(&robot_rig->long_obstacles[i], obj_variables,
                               mj_c);
     }
 
     for (int i = 0; i < 3; i++) {
-        mj_object_type_update(&robot_rig->long_obstacles[i],
-                              &trial->long_obstacles[i], mj_c);
-    }
-
-    for (int i = 0; i < 3; i++) {
-        mj_object_type_update(&robot_rig->long_containers[i],
-                              &trial->long_containers[i], mj_c);
+        ObjectVariables obj_variables = trial->long_containers[i];
+        obj_variables.xyz.z = 150.0f / 2 + offset;
+        mj_object_type_update(&robot_rig->long_containers[i], obj_variables,
+                              mj_c);
     }
 
     for (int i = 0; i < 3; i++) {

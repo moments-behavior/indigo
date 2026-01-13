@@ -226,13 +226,13 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                 trial->ramps[idx].state = static_cast<ObjectState>(state);
                 if (state == ONARENA)
                     trial->ramps[idx].xyz = {0.0f, 0.0f, 73.0f};
-                mj_object_type_update(&robot_rig->ramps[idx],
-                                      &trial->ramps[idx], &mj_c);
+                mj_object_type_update(&robot_rig->ramps[idx], trial->ramps[idx],
+                                      &mj_c);
 
                 if (state == OFFARENA) {
                     trial->balls[idx].state = OFFARENA;
                     mj_object_type_update(&robot_rig->balls[idx],
-                                          &trial->balls[idx], &mj_c);
+                                          trial->balls[idx], &mj_c);
                 } else {
                     mj_ball_update(&robot_rig->balls[idx], &trial->ramps[idx],
                                    &trial->containers[idx],
@@ -254,7 +254,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                 if (state == ONARENA)
                     trial->containers[idx].xyz = {0.0f, 0.0f, 60.0f};
                 mj_object_type_update(&robot_rig->containers[idx],
-                                      &trial->containers[idx], &mj_c);
+                                      trial->containers[idx], &mj_c);
             }
         }
 
@@ -271,7 +271,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                 if (state == ONARENA)
                     trial->long_obstacles[idx].xyz = {0.0f, 0.0f, 105.0f};
                 mj_object_type_update(&robot_rig->long_obstacles[idx],
-                                      &trial->long_obstacles[idx], &mj_c);
+                                      trial->long_obstacles[idx], &mj_c);
             }
         }
 
@@ -288,7 +288,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                 if (state == ONARENA)
                     trial->long_containers[idx].xyz = {0.0f, 0.0f, 105.0f};
                 mj_object_type_update(&robot_rig->long_containers[idx],
-                                      &trial->long_containers[idx], &mj_c);
+                                      trial->long_containers[idx], &mj_c);
             }
         }
 
@@ -316,7 +316,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                 }
                 if (state == OFFARENA)
                     mj_object_type_update(&robot_rig->balls[idx],
-                                          &trial->balls[idx], &mj_c);
+                                          trial->balls[idx], &mj_c);
                 else
                     mj_ball_update(&robot_rig->balls[idx], &trial->ramps[idx],
                                    &trial->containers[idx],
@@ -342,7 +342,7 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                                    &trial->give_balls[idx], &mj_c);
                 } else {
                     mj_object_type_update(&robot_rig->give_balls[idx],
-                                          &trial->give_balls[idx], &mj_c);
+                                          trial->give_balls[idx], &mj_c);
                 }
             }
         }

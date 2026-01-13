@@ -216,7 +216,7 @@ void set_next_longcontainer_tcp(RigidObject *container,
 void mj_objects_to_initial_pose(RigidObject *object, mj_context *mj_c,
                                 bool zero_qvel);
 void mj_object_type_update(RigidObject *object,
-                           ObjectVariables *object_variables, mj_context *mj_c);
+                           ObjectVariables object_variables, mj_context *mj_c);
 void mj_ball_update(RigidObject *ball, ObjectVariables *ramp_variables,
                     ObjectVariables *container_variables,
                     ObjectVariables *longcontainer_variables,
