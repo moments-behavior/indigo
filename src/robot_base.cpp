@@ -425,13 +425,13 @@ f32 get_fx_to_marker(f32 fz, f32 marker_height) {
 vec3 get_ball_drop_ramp_world(f32 fz, vec3 ramp_pos, f32 ramp_rz) {
     f32 ramp_marker_height = 75.05;
     f32 fx_to_marker = get_fx_to_marker(fz, ramp_marker_height);
-    printf("fx_to_marker: %f\n", fx_to_marker);
+    // printf("fx_to_marker: %f\n", fx_to_marker);
     f32 fz_to_marker = fz - ramp_marker_height;
-    printf("fz_to_marker: %f\n", fz);
+    // printf("fz_to_marker: %f\n", fz);
 
     vec3 ball_drop_pos =
         get_ball_drop_pos(fz_to_marker, fx_to_marker, ramp_pos, ramp_rz);
-    printf("Ball drop position: ");
+    // printf("Ball drop position: ");
     print_vec(ball_drop_pos);
     printf("\n");
 

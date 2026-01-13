@@ -322,10 +322,7 @@ def one_ball_task_interleave_open_close(
 
 
 def single_ramp_first_day(
-    number_of_trials,
     is_close_loop=True,
-    randomize: bool = False,
-    seed: int | None = None,
 ):
     robot_idx = [0] * 15 + [2] * 15 + [0] * 15 + [2] * 15
     ball_height0 = [10, 10, 10, 35, 35, 35, 10, 10, 10, 65, 65, 65, 10, 35, 65]
@@ -361,40 +358,7 @@ def single_ramp_first_day(
         t.balls[which_robot].state = ObjectState.ONRAMP
         t.balls[which_robot].xyz = Vec3(*ball_xyz)
         base_trials.append(t)
-
-    n_base = len(base_trials)
-
-    # ---------- NON-RANDOMIZED ----------
-    if not randomize:
-        reps = (number_of_trials + n_base - 1) // n_base
-        return (base_trials * reps)[:number_of_trials]
-
-    # ---------- RANDOMIZED ----------
-    if seed is not None:
-        random.seed(seed)
-
-    trials = []
-    first_block_done = False
-
-    while len(trials) < number_of_trials:
-        indices = list(range(n_base))
-
-        if not first_block_done and n_base >= 5:
-            # Force first block to always start with [1, 4, ...]
-            first_two = [1, 2]
-            remaining = [i for i in indices if i not in first_two]
-            random.shuffle(remaining)
-            ordered_indices = first_two + remaining
-            first_block_done = True
-        else:
-            # Normal randomized block
-            random.shuffle(indices)
-            ordered_indices = indices
-
-        block = [base_trials[i] for i in ordered_indices]
-        trials.extend(block)
-
-    return trials[:number_of_trials]
+    return base_trials
 
 
 def single_ramp_with_repeats(
@@ -404,30 +368,35 @@ def single_ramp_with_repeats(
     seed: int | None = None,
 ):
     unique_trials = []
-    unique_trials.append([2, -100, 600, -60, 55])
-    unique_trials.append([0, -100, -600, 60, 55])
-    unique_trials.append([2, -100, 600, -60, 85])
-    unique_trials.append([0, -100, -600, 60, 85])
-    unique_trials.append([2, -400, 600, -60, 65])
-    unique_trials.append([2, -400, 600, -60, 110])
-    unique_trials.append([0, -400, -600, 60, 65])
-    unique_trials.append([0, -400, -600, 60, 110])
-    unique_trials.append([2, -400, 600, -89, 50])
-    unique_trials.append([2, -400, 600, -89, 85])
-    unique_trials.append([0, -400, -600, 89, 50])
-    unique_trials.append([0, -400, -600, 89, 85])
-    unique_trials.append([1, -600, 0, 25, 55])
-    unique_trials.append([1, -600, 0, 25, 90])
-    unique_trials.append([1, -600, 0, -25, 55])
-    unique_trials.append([1, -600, 0, -25, 90])
-    unique_trials.append([2, 400, 600, -120, 60])
-    unique_trials.append([2, 400, 600, -120, 95])
-    unique_trials.append([0, 400, -600, 120, 60])
-    unique_trials.append([0, 400, -600, 120, 95])
-    unique_trials.append([1, -600, -400, 0, 55])
-    unique_trials.append([1, -600, -400, 0, 90])
-    unique_trials.append([1, -600, 400, 0, 55])
-    unique_trials.append([1, -600, 400, 0, 90])
+    unique_trials.append([2, -100, 700, -60, 55])
+    unique_trials.append([0, -100, -700, 60, 55])
+    unique_trials.append([2, -100, 700, -60, 85])
+    unique_trials.append([0, -100, -700, 60, 85])
+    unique_trials.append([2, -400, 700, -60, 65])
+    unique_trials.append([2, -400, 700, -60, 110])
+    unique_trials.append([0, -400, -700, 60, 65])
+    unique_trials.append([0, -400, -700, 60, 110])
+    unique_trials.append([2, -400, 700, -89, 50])
+    unique_trials.append([2, -400, 700, -89, 85])
+    unique_trials.append([0, -400, -700, 89, 50])
+    unique_trials.append([0, -400, -700, 89, 85])
+    unique_trials.append([1, -700, 0, 25, 55])
+    unique_trials.append([1, -700, 0, 25, 90])
+    unique_trials.append([1, -700, 0, -25, 55])
+    unique_trials.append([1, -700, 0, -25, 90])
+    unique_trials.append([2, 400, 700, -120, 60])
+    unique_trials.append([2, 400, 700, -120, 95])
+    unique_trials.append([0, 400, -700, 120, 60])
+    unique_trials.append([0, 400, -700, 120, 95])
+    unique_trials.append([1, -700, -400, 0, 55])
+    unique_trials.append([1, -700, -400, 0, 90])
+    unique_trials.append([1, -700, 400, 0, 55])
+    unique_trials.append([1, -700, 400, 0, 90])
+
+    unique_trials.append([0, 400, -400, 180, 55])
+    unique_trials.append([0, 400, -400, 180, 90])
+    unique_trials.append([2, 400, 400, -180, 55])
+    unique_trials.append([2, 400, 400, -180, 90])
 
     unique_trials = np.asarray(unique_trials, dtype=float)
     unique_trials[:, 3] = np.deg2rad(unique_trials[:, 3])
