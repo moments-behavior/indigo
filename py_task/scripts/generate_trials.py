@@ -19,7 +19,8 @@ import os
 # )
 #
 
-trials = single_ramp_first_day(60, is_close_loop=True, randomize=False)
+# trials = single_ramp_first_day(60, is_close_loop=True, randomize=False) # update this function todo
+trials = single_ramp_with_repeats(3, randomize=True, seed=42)
 buf = trials_to_flatbuffer(trials)
 
 now = datetime.now()

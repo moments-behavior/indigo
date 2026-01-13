@@ -1,6 +1,7 @@
 from py_task import Trial, ObjectState, ObjectVariables, Vec3
 import numpy as np
 import random
+from copy import deepcopy
 
 
 def two_container_task(randomize: bool = False, seed: int | None = None):
@@ -396,24 +397,25 @@ def single_ramp_first_day(
     return trials[:number_of_trials]
 
 
-def single_ramp_3_repeats(
+def single_ramp_with_repeats(
+    repeats,
     is_close_loop=True,
     randomize: bool = False,
     seed: int | None = None,
 ):
     unique_trials = []
-    unique_trials.append([2, -500, 600, -60, 65])
-    unique_trials.append([2, -500, 600, -60, 110])
-    unique_trials.append([0, -500, -600, 60, 65])
-    unique_trials.append([0, -500, -600, 60, 110])
+    unique_trials.append([2, -88, 600, -60.0, 65])
+    unique_trials.append([0, -88, -600, 60.0, 65])
+    unique_trials.append([2, -88, 600, -60.0, 85])
+    unique_trials.append([0, -88, -600, 60.0, 85])
+    unique_trials.append([2, -400, 600, -60, 65])
+    unique_trials.append([2, -400, 600, -60, 110])
+    unique_trials.append([0, -400, -600, 60, 65])
+    unique_trials.append([0, -400, -600, 60, 110])
     unique_trials.append([2, -400, 600, -89, 50])
     unique_trials.append([2, -400, 600, -89, 85])
     unique_trials.append([0, -400, -600, 89, 50])
     unique_trials.append([0, -400, -600, 89, 85])
-    unique_trials.append([2, -88, 531, -65.3, 65])
-    unique_trials.append([2, -88, 531, -65.3, 85])
-    unique_trials.append([0, -88, -531, 65.3, 65])
-    unique_trials.append([0, -88, -531, 65.3, 85])
     unique_trials.append([1, -600, 0, 25, 55])
     unique_trials.append([1, -600, 0, 25, 90])
     unique_trials.append([1, -600, 0, -25, 55])
@@ -422,29 +424,50 @@ def single_ramp_3_repeats(
     unique_trials.append([2, 400, 600, -120, 95])
     unique_trials.append([0, 400, -600, 120, 60])
     unique_trials.append([0, 400, -600, 120, 95])
-    np.random.shuffle(unique_trials)
+    unique_trials.append([1, -600, -400, 0, 55])
+    unique_trials.append([1, -600, -400, 0, 90])
+    unique_trials.append([1, -600, 400, 0, 55])
+    unique_trials.append([1, -600, 400, 0, 90])
 
-    unique_trials = np.asarray(unique_trials)
-    unique_trials[:, 4] = np.deg2rad(unique_trials[:, 4])
+    unique_trials = np.asarray(unique_trials, dtype=float)
+    unique_trials[:, 3] = np.deg2rad(unique_trials[:, 3])
 
-    names = list(range[len(unique_trials)])
-
-    # Build base trials
+    # Build base trials (stable indices 0..n-1)
     base_trials = []
-    for idx, task_varialbes in enumerate(unique_trials):
-        t = Trial(name=str(names[idx]), is_close_loop=is_close_loop)
-        which_robot = task_varialbes[0]
+    for idx, task_vars in enumerate(unique_trials):
+        t = Trial(name=str(idx), is_close_loop=is_close_loop)
+        which_robot = int(task_vars[0])
 
-        ramp_xyz = [task_varialbes[1], task_varialbes[2], 50.0]
+        ramp_xyz = [task_vars[1], task_vars[2], 50.0]
         t.ramps[which_robot].state = ObjectState.ONARENA
         t.ramps[which_robot].xyz = Vec3(*ramp_xyz)
-        t.ramps[which_robot].rz = task_varialbes[idx, 3]
+        t.ramps[which_robot].rz = task_vars[3]
 
-        ball_xyz = [0, 0, task_varialbes[4]]
+        ball_xyz = [0, 0, task_vars[4]]
         t.balls[which_robot].state = ObjectState.ONRAMP
         t.balls[which_robot].xyz = Vec3(*ball_xyz)
+
         base_trials.append(t)
 
-    n_base = len(base_trials)
+    # Build blocks: each base trial repeated contiguously
+    blocks = [[deepcopy(tr) for _ in range(repeats)] for tr in base_trials]
 
-    return
+    if randomize:
+        rng = np.random.default_rng(seed)
+
+        # Force the FIRST TWO BLOCKS to be one of these pairs
+        allowed_starters = [(0, 1), (1, 0), (2, 3), (3, 2)]
+        a, b = allowed_starters[rng.integers(0, len(allowed_starters))]
+
+        first_two = [blocks[a], blocks[b]]
+
+        # Shuffle the rest of the blocks
+        remaining_idx = [i for i in range(len(blocks)) if i not in (a, b)]
+        rng.shuffle(remaining_idx)
+        remaining = [blocks[i] for i in remaining_idx]
+
+        blocks = first_two + remaining
+
+    # Flatten
+    all_trials = [trial for block in blocks for trial in block]
+    return all_trials
