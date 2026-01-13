@@ -115,7 +115,6 @@ static inline int PickGeom_01(const mjModel *m, const mjData *d,
 }
 
 int main(int argc, const char **argv) {
-
     std::filesystem::path cwd = std::filesystem::current_path();
     std::string delimiter = "/";
     std::vector<std::string> tokenized_path = string_split(cwd, delimiter);
