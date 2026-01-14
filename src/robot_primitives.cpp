@@ -739,7 +739,7 @@ void replace_object(RTDEControlInterface *robot_control, RobotGripper *gripper,
     double pick_tcp_path_zero_orien[6];
     pick_tcp_path_zero_orien[0] = pick_tcp2[0];
     pick_tcp_path_zero_orien[1] = pick_tcp2[1];
-    pick_tcp_path_zero_orien[2] = pick_tcp2[2] + 0.08;
+    pick_tcp_path_zero_orien[2] = pick_tcp2[2] + 0.10;
     pick_tcp_path_zero_orien[3] = 0;
     pick_tcp_path_zero_orien[4] = -3.1415415898433214;
     pick_tcp_path_zero_orien[5] = 0;
@@ -748,6 +748,8 @@ void replace_object(RTDEControlInterface *robot_control, RobotGripper *gripper,
     double place_tcp2[6];
     tcp_from(robot_control, place_tcp2, pick_tcp_path_zero_orien,
              &robot_tcp->pos, &robot_tcp->rz);
+    place_tcp2[2] += 0.003; // for uneven table
+
     memcpy(current_ramp_tcp, place_tcp2, 6 * sizeof(double));
 
     double place_tcp[6];

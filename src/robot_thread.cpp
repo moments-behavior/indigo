@@ -794,8 +794,8 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                                message.object->current_robot_tcp,
                                out_of_camera_low_j[robot_idx],
                                above_arena_j[robot_idx],
-                               above_arena_tcp[robot_idx], robot_speed,
-                               robot_acc, message.object->gripper_grab_width);
+                               above_arena_tcp[robot_idx], 1.0, 1.0,
+                               message.object->gripper_grab_width);
                 message.object->t_state.state = ONARENA;
                 break;
             }
@@ -805,7 +805,7 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                     &message.object->robot_tcp,
                     message.object->current_robot_tcp,
                     out_of_camera_low_j[robot_idx], above_arena_j[robot_idx],
-                    above_arena_tcp[robot_idx], robot_speed, robot_acc,
+                    above_arena_tcp[robot_idx], 1.0, 1.0,
                     message.object->gripper_grab_width);
                 message.object->t_state.state = ONARENA;
                 break;
