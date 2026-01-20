@@ -69,7 +69,7 @@ def get_ball_drop_ramp_world(ball_height, ramp_xyz, ramp_rz):
     return ball_drop_xyz
 
 
-def plot_ramp_tasks(trials, show=False, save_path=None):
+def plot_tasks(trials, show=False, save_path=None):
     fig, ax = plt.subplots(figsize=(12, 12))
     # draw rig
     corners = get_arena_corners()
@@ -145,6 +145,18 @@ def plot_ramp_tasks(trials, show=False, save_path=None):
                         s=10,
                         marker="o",
                     )
+
+            if trial.balls[which_robot].state == pt.ObjectState.ONARENA:
+                ball_x = trial.balls[which_robot].xyz.x
+                ball_y = trial.balls[which_robot].xyz.y
+
+                plt.scatter(
+                    ball_x,
+                    ball_y,
+                    color=robot_colors[which_robot][0],
+                    s=10,
+                    marker="o",
+                )
 
     ax.legend(loc="best", frameon=False)
     ax.set_axis_off()

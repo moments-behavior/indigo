@@ -114,6 +114,9 @@ def trials_to_flatbuffer(trials: List[Trial]) -> bytes:
             b, tr.long_obstacles, FBObjectType.LongObstacle
         )
         obj_offsets += _objects_to_offsets_for_group(
+            b, tr.long_containers, FBObjectType.LongContainer
+        )
+        obj_offsets += _objects_to_offsets_for_group(
             b, tr.balls, FBObjectType.Ball
         )
         obj_offsets += _objects_to_offsets_for_group(

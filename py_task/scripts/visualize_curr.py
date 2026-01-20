@@ -1,4 +1,4 @@
-from plot_utils import plot_ramp_tasks
+from plot_utils import plot_tasks
 from py_task import load_trials_from_file
 import argparse
 
@@ -11,4 +11,4 @@ args = parser.parse_args()
 curr = args.curr
 
 trials = load_trials_from_file(curr)
-plot_ramp_tasks(trials, show=True)
+plot_tasks(trials, show=True)

@@ -6,9 +6,9 @@ import os
 
 # # have been using 42, now changed to 21, 63
 # trials = one_ball_task_16(80, is_close_loop=True, randomize=True, seed=63)
-# trials = one_ball_task_optimus_only(
-#     60, is_close_loop=True, randomize=True, seed=42
-# )
+trials = one_ball_task_optimus_only(
+    60, is_close_loop=True, randomize=True, seed=42
+)
 #
 # trials = one_ball_task(
 #     90, is_easy=False, is_close_loop=True, randomize=True, seed=63
@@ -20,7 +20,7 @@ import os
 #
 
 # trials = single_ramp_first_day(60, is_close_loop=True, randomize=False) # update this function todo
-trials = single_ramp_with_repeats(3, randomize=True, seed=42)
+# trials = single_ramp_with_repeats(3, randomize=True, seed=42)
 buf = trials_to_flatbuffer(trials)
 
 now = datetime.now()
