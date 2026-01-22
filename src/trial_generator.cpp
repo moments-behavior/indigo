@@ -97,9 +97,9 @@ void generate_test_zoffset(Curriculum *curr) {
     one_trial.containers[0] = {OFFARENA};
     one_trial.containers[1] = {OFFARENA};
     one_trial.containers[2] = {OFFARENA};
-    one_trial.balls[0] = {ONARENA, {0, -200, 50}};
-    one_trial.balls[1] = {ONARENA, {0, 0, 50}};
-    one_trial.balls[2] = {ONARENA, {0, 200, 50}};
+    one_trial.balls[0] = {ONARENA, {0, -200, 0}};
+    one_trial.balls[1] = {ONARENA, {0, 0, 0}};
+    one_trial.balls[2] = {ONARENA, {0, 200, 0}};
     one_trial.give_balls[0] = {OFFARENA};
     one_trial.give_balls[1] = {OFFARENA};
     one_trial.give_balls[2] = {OFFARENA};
