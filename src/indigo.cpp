@@ -448,7 +448,7 @@ int main(int argc, const char **argv) {
                     enet_peer_disconnect(shelter_context.peer, 0);
                 } else {
                     shelter_context.peer =
-                        connect_peer(&client, 192, 168, 20, 40, 7777);
+                        connect_peer(&client, 192, 168, 25, 40, 7777);
                 }
             }
 
@@ -1321,7 +1321,7 @@ int main(int argc, const char **argv) {
                     if (!shelter_context.offline) {
                         if (!shelter_context.network_on) {
                             shelter_context.peer =
-                                connect_peer(&client, 192, 168, 20, 40, 7777);
+                                connect_peer(&client, 192, 168, 25, 40, 7777);
                             std::cout << shelter_context.peer << std::endl;
                             if (shelter_context.peer) {
                                 shelter_context.network_on = true;
