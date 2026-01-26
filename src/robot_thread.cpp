@@ -433,6 +433,31 @@ static inline vec3 rot_error_for_speedL(vec3 r_cur, vec3 r_tgt) {
     return r_err_base; // rad, expressed in base frame
 }
 
+static inline vec3 rot_error_rotvec(vec3 r_cur, vec3 r_tgt) {
+    quat q_cur = quat_from_rotvec(r_cur);
+    quat q_tgt = quat_from_rotvec(r_tgt);
+
+    quat q_err = inv(q_cur) * q_tgt; // relative rotation
+    return rotvec_from_quat(q_err);  // error rotation vector (rad)
+}
+
+static inline vec3 rot_error_base(vec3 r_cur, vec3 r_tgt) {
+    quat q_cur = quat_from_rotvec(r_cur);
+    quat q_tgt = quat_from_rotvec(r_tgt);
+
+    // Make sure we take the shortest quaternion representation
+    // (q and -q are the same rotation, but the "shortest error" matters)
+    if (dot(q_cur, q_tgt) < 0.0f) {
+        q_tgt.x = -q_tgt.x;
+        q_tgt.y = -q_tgt.y;
+        q_tgt.z = -q_tgt.z;
+        q_tgt.w = -q_tgt.w;
+    }
+
+    quat q_err = q_tgt * inv(q_cur); // <-- NOTE THE ORDER
+    return rotvec_from_quat(q_err); // rotation-vector error in BASE frame (rad)
+}
+
 void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
                double *gripper_velocity) {
     RobotData *robot = &robot_rig->robots[robot_idx];
@@ -620,8 +645,10 @@ void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
                     vec3 r_cur{(f32)curr[3], (f32)curr[4], (f32)curr[5]};
                     vec3 r_tgt{(f32)tgt[3], (f32)tgt[4], (f32)tgt[5]};
 
-                    vec3 r_err_base = rot_error_for_speedL(r_cur, r_tgt);
-                    double ang_err = l2_norm(r_err_base);
+                    // vec3 r_err = rot_error_for_speedL(r_cur, r_tgt);
+                    // vec3 r_err = rot_error_rotvec(r_cur, r_tgt);
+                    vec3 r_err = rot_error_base(r_cur, r_tgt);
+                    double ang_err = l2_norm(r_err);
 
                     // Stop if close enough
                     if (dist <= POS_TOL && ang_err <= ROT_TOL) {
@@ -635,14 +662,14 @@ void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
                         v[2] = vmag * dz / dist;
 
                         // Angular velocity command
-                        vec3 w_base = (f32)K_ROT * r_err_base; // rad/s
-                        double wnorm = l2_norm(w_base);
+                        vec3 w = (f32)K_ROT * r_err; // rad/s
+                        double wnorm = l2_norm(w);
                         if (wnorm > W_MAX)
-                            w_base = (f32)(W_MAX / wnorm) * w_base;
+                            w = (f32)(W_MAX / wnorm) * w;
 
-                        v[3] = w_base.x;
-                        v[4] = w_base.y;
-                        v[5] = w_base.z;
+                        v[3] = w.x;
+                        v[4] = w.y;
+                        v[5] = w.z;
 
                         robot_control.speedL(
                             std::vector<double>{v.begin(), v.end()}, A_LINEAR,
