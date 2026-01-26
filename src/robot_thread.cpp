@@ -415,12 +415,22 @@ static std::vector<double> make_motion_vector(Cmd c, double s) {
     }
 }
 
-static inline vec3 rot_error_rotvec(vec3 r_cur, vec3 r_tgt) {
+// Compute orientation error suitable for speedL:
+// UR rotvec semantics are “tool/body” oriented, so compute body error then map
+// to base.
+static inline vec3 rot_error_for_speedL(vec3 r_cur, vec3 r_tgt) {
     quat q_cur = quat_from_rotvec(r_cur);
     quat q_tgt = quat_from_rotvec(r_tgt);
 
-    quat q_err = q_tgt * inv(q_cur);
-    return rotvec_from_quat(q_err); // rotation-vector error in BASE frame (rad)
+    // BODY-frame error (tool frame): q_err_body * q_cur = q_tgt
+    quat q_err_body = inv(q_cur) * q_tgt;
+    vec3 r_err_body = rotvec_from_quat(q_err_body); // rad
+
+    // Map body -> base for speedL angular velocity
+    mat3 R_cur = mat3_from_quat(q_cur);
+    vec3 r_err_base = R_cur * r_err_body;
+
+    return r_err_base; // rad, expressed in base frame
 }
 
 void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
@@ -480,6 +490,12 @@ void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
 
     while (robot->control_state.activate) {
         auto t_start = robot_control.initPeriod();
+
+        auto curr = robot_receive.getActualTCPPose(); // size 6
+        for (int i = 0; i < 6; ++i) {
+            g_actual_tcp[robot_idx][i].store(curr[i],
+                                             std::memory_order_release);
+        }
 
         // --------- One-shot IK request handler (runs in robot_jog thread)
         // ----------
@@ -594,7 +610,6 @@ void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 if (kind_idx == 0) {
                     // -------- SpeedL: Cartesian velocity toward target pose
                     // --------
-                    auto curr = robot_receive.getActualTCPPose(); // size 6
                     const auto &tgt = g_servo_target[robot_idx];
 
                     double dx = tgt[0] - curr[0];
@@ -605,8 +620,8 @@ void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
                     vec3 r_cur{(f32)curr[3], (f32)curr[4], (f32)curr[5]};
                     vec3 r_tgt{(f32)tgt[3], (f32)tgt[4], (f32)tgt[5]};
 
-                    vec3 r_err = rot_error_rotvec(r_cur, r_tgt);
-                    double ang_err = l2_norm(r_err);
+                    vec3 r_err_base = rot_error_for_speedL(r_cur, r_tgt);
+                    double ang_err = l2_norm(r_err_base);
 
                     // Stop if close enough
                     if (dist <= POS_TOL && ang_err <= ROT_TOL) {
@@ -620,14 +635,14 @@ void robot_jog(RobotRig *robot_rig, int robot_idx, double *joint_position,
                         v[2] = vmag * dz / dist;
 
                         // Angular velocity command
-                        vec3 w = (f32)K_ROT * r_err; // rad/s
-                        double wnorm = l2_norm(w);
+                        vec3 w_base = (f32)K_ROT * r_err_base; // rad/s
+                        double wnorm = l2_norm(w_base);
                         if (wnorm > W_MAX)
-                            w = (f32)(W_MAX / wnorm) * w;
+                            w_base = (f32)(W_MAX / wnorm) * w_base;
 
-                        v[3] = w.x;
-                        v[4] = w.y;
-                        v[5] = w.z;
+                        v[3] = w_base.x;
+                        v[4] = w_base.y;
+                        v[5] = w_base.z;
 
                         robot_control.speedL(
                             std::vector<double>{v.begin(), v.end()}, A_LINEAR,

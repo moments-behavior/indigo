@@ -71,5 +71,6 @@ enum class IKStatus : int { Idle = 0, Ok = 1, Fail = 2 };
 
 extern std::array<std::atomic<bool>, 3> g_ik_request;    // UI→thread
 extern std::array<std::atomic<IKStatus>, 3> g_ik_status; // thread→UI
+extern std::array<std::array<std::atomic<double>, 6>, 3> g_actual_tcp;
 
 #endif // GLOBAL_H

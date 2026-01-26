@@ -23,7 +23,7 @@ def print_cpp_array(name, arr, precision=15):
 
 
 x_vals = np.array([-0.6, -0.3, 0.0, 0.3, 0.6], dtype=float)
-y_vals = np.array([-0.3, -0.6, -0.9, -1.2], dtype=float)
+y_vals = np.array([-0.3, -0.6, -0.9], dtype=float)
 z_vals = np.array([0.08, 0.18], dtype=float)
 
 X, Y, Z = np.meshgrid(x_vals, y_vals, z_vals, indexing="xy")

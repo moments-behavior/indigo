@@ -496,10 +496,34 @@ static inline quat quat_from_rotvec(vec3 r) {
     return quat_affine_rotate(axis, theta);
 }
 
+// static inline vec3 rotvec_from_quat(quat q_in) {
+//     quat q = normalize(q_in);
+
+//     // Ensure shortest rotation
+//     if (q.w < 0.0f) {
+//         q.x = -q.x;
+//         q.y = -q.y;
+//         q.z = -q.z;
+//         q.w = -q.w;
+//     }
+
+//     f32 w = clamp(q.w, -1.0f, 1.0f);
+//     f32 theta = 2.0f * acosf(w);             // angle in [0, pi]
+//     f32 s = sqrtf(fmax(0.0f, 1.0f - w * w)); // = sin(theta/2)
+
+//     if (s < 1e-8f || theta < 1e-8f) {
+//         return (vec3){0, 0, 0};
+//     }
+
+//     vec3 axis = (vec3){q.x / s, q.y / s, q.z / s};
+//     return axis * theta; // rotation vector (rad)
+// }
+
 static inline vec3 rotvec_from_quat(quat q_in) {
+    // normalize first
     quat q = normalize(q_in);
 
-    // Ensure shortest rotation (optional but recommended)
+    // Force canonical sign so we pick shortest rotation (q and -q are same).
     if (q.w < 0.0f) {
         q.x = -q.x;
         q.y = -q.y;
@@ -507,16 +531,19 @@ static inline vec3 rotvec_from_quat(quat q_in) {
         q.w = -q.w;
     }
 
-    f32 w = clamp(q.w, -1.0f, 1.0f);
-    f32 theta = 2.0f * acosf(w);             // angle in [0, pi]
-    f32 s = sqrtf(fmax(0.0f, 1.0f - w * w)); // = sin(theta/2)
-
-    if (s < 1e-8f || theta < 1e-8f) {
-        return (vec3){0, 0, 0};
+    // vector part norm
+    f32 vnorm = sqrtf(q.x * q.x + q.y * q.y + q.z * q.z);
+    if (vnorm < 1e-8f) {
+        return (vec3){0.0f, 0.0f, 0.0f}; // identity / zero rotation
     }
 
-    vec3 axis = (vec3){q.x / s, q.y / s, q.z / s};
-    return axis * theta; // rotation vector (rad)
+    // angle in [0, pi], stable even near w ~ 1 or vnorm ~ 0
+    f32 theta = 2.0f * atan2f(vnorm, q.w);
+
+    // axis
+    vec3 axis = {q.x / vnorm, q.y / vnorm, q.z / vnorm};
+
+    return (vec3){axis.x * theta, axis.y * theta, axis.z * theta};
 }
 
 // matrices

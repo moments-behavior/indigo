@@ -20,3 +20,4 @@ std::vector<std::array<double, 6>>
 std::vector<std::array<double, 6>> g_servo_target_q; // Joint [q0..q5]
 std::array<std::atomic<bool>, 3> g_ik_request;       // UI→thread
 std::array<std::atomic<IKStatus>, 3> g_ik_status;    // thread→UI
+std::array<std::array<std::atomic<double>, 6>, 3> g_actual_tcp{};

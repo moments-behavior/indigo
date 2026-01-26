@@ -672,6 +672,25 @@ int main(int argc, const char **argv) {
 
             ImGui::EndDisabled();
 
+            double x = g_actual_tcp[g_selected_robot][0].load(
+                std::memory_order_acquire);
+            double y = g_actual_tcp[g_selected_robot][1].load(
+                std::memory_order_acquire);
+            double z = g_actual_tcp[g_selected_robot][2].load(
+                std::memory_order_acquire);
+            double rx = g_actual_tcp[g_selected_robot][3].load(
+                std::memory_order_acquire);
+            double ry = g_actual_tcp[g_selected_robot][4].load(
+                std::memory_order_acquire);
+            double rz = g_actual_tcp[g_selected_robot][5].load(
+                std::memory_order_acquire);
+
+            ImGui::Text("Actual TCP:");
+            ImGui::Text("xyz  = %.4f  %.4f  %.4f (m)", x, y, z);
+            ImGui::Text("rvec = %.4f  %.4f  %.4f (rad)", rx, ry, rz);
+            ImGui::Text("angle= %.2f deg",
+                        degrees((float)sqrt(rx * rx + ry * ry + rz * rz)));
+
             // -------------------- NEW: Servo controls
             // ------------------------
             //
