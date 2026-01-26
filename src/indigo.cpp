@@ -160,7 +160,7 @@ int main(int argc, const char **argv) {
 
     RobotRig *robot_rig = new RobotRig;
     initialize_robot_rig_2c349(robot_rig);
-    load_robot_configs(robot_rig, "config/2c349_robots_2026_01_22");
+    load_robot_configs(robot_rig, "config/2c349_robots_2026_01_24");
     // load_robot_configs(robot_rig, "config/2c349_robots2");
 
     bool show_debug_window = false;

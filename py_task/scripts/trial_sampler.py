@@ -368,20 +368,20 @@ def single_ramp_with_repeats(
     seed: int | None = None,
 ):
     unique_trials = []
-    unique_trials.append([2, 0, 700, -60, 60])
-    unique_trials.append([0, 0, -700, 60, 60])
-    unique_trials.append([2, 0, 700, -60, 90])
-    unique_trials.append([0, 0, -700, 60, 90])
+    unique_trials.append([2, 0, 700, -60, 55])
+    unique_trials.append([0, 0, -700, 60, 55])
+    unique_trials.append([2, 0, 700, -60, 95])
+    unique_trials.append([0, 0, -700, 60, 95])
 
-    unique_trials.append([2, -400, 700, -60, 65])
+    unique_trials.append([2, -400, 700, -60, 60])
     unique_trials.append([2, -400, 700, -60, 110])
-    unique_trials.append([0, -400, -700, 60, 65])
+    unique_trials.append([0, -400, -700, 60, 60])
     unique_trials.append([0, -400, -700, 60, 110])
 
     unique_trials.append([2, -400, 700, -89, 50])
-    unique_trials.append([2, -400, 700, -89, 85])
+    unique_trials.append([2, -400, 700, -89, 90])
     unique_trials.append([0, -400, -700, 89, 50])
-    unique_trials.append([0, -400, -700, 89, 85])
+    unique_trials.append([0, -400, -700, 89, 90])
 
     unique_trials.append([1, -700, 0, 25, 55])
     unique_trials.append([1, -700, 0, 25, 90])
