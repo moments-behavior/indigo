@@ -152,6 +152,8 @@ struct Curriculum {
     int trial_counter = 0;
     int success = 0;
     int fail = 0;
+    int reward_omit = 0;
+    int miss_in_a_row = 0;
     float acc_reward = 0;
     int balls_per_robot[3];
     std::thread *thread;

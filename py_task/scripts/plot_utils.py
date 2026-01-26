@@ -79,7 +79,6 @@ def plot_tasks(trials, show=False, save_path=None):
         arena_closed_corners[:, 1],
         color="black",
         linewidth=2,
-        label="Arena",
     )
 
     # draw ramp configuration use the first trial
@@ -158,7 +157,7 @@ def plot_tasks(trials, show=False, save_path=None):
                     marker="o",
                 )
 
-    ax.legend(loc="best", frameon=False)
+    # ax.legend(loc="best", frameon=False)
     ax.set_axis_off()
     ax.axis("equal")
 

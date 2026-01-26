@@ -56,6 +56,7 @@ static void fetch_reaction_gui(Curriculum *curriculum,
     if (ImGui::Button("Reward 100ul & all##success") ||
         is_valid_y_press(joystick_state, curriculum, last_y_press_time)) {
         curriculum->acc_reward += 0.1;
+        curriculum->miss_in_a_row = 0;
         my_logger->info("Reward 100ul & all##success");
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
@@ -102,8 +103,9 @@ static void fetch_reaction_gui(Curriculum *curriculum,
     ImGui::SameLine();
     if (ImGui::Button("Reward 200ul & all##success") ||
         is_valid_y_press(joystick_state, curriculum, last_y_press_time)) {
-        curriculum->acc_reward += 0.2;
         my_logger->info("Reward 200ul & all##success");
+        curriculum->acc_reward += 0.2;
+        curriculum->miss_in_a_row = 0;
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
         if (!shelter_context.offline) {
@@ -149,8 +151,9 @@ static void fetch_reaction_gui(Curriculum *curriculum,
 
     if (ImGui::Button("Reward 300ul & all##success") ||
         is_valid_y_press(joystick_state, curriculum, last_y_press_time)) {
-        curriculum->acc_reward += 0.3;
         my_logger->info("Reward 300ul & all##success");
+        curriculum->acc_reward += 0.2;
+        curriculum->miss_in_a_row = 0;
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
 
@@ -206,6 +209,7 @@ static void fetch_reaction_gui(Curriculum *curriculum,
 
     if (ImGui::Button("Reward 100ul & all##fail")) {
         curriculum->acc_reward += 0.1;
+        curriculum->miss_in_a_row = 0;
         my_logger->info("Reward 100ul & all##fail");
         if (!shelter_context.offline) {
             if (curriculum->play_sound) {
@@ -255,6 +259,7 @@ static void fetch_reaction_gui(Curriculum *curriculum,
                           ImVec4(0.4f, 0.0f, 0.0f, 1.0f)); // active
     if (ImGui::Button("Reward 50ul & all##fail")) {
         curriculum->acc_reward += 0.05;
+        curriculum->miss_in_a_row += 1;
         my_logger->info("Reward 50ul & all##fail");
         if (!shelter_context.offline) {
             if (curriculum->play_sound) {
@@ -306,6 +311,8 @@ static void fetch_reaction_gui(Curriculum *curriculum,
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
         my_logger->info("CloseDoor/BallDoor##fail");
+        curriculum->reward_omit += 1;
+        curriculum->miss_in_a_row = 0;
         if (!shelter_context.offline) {
             if (shelter_context.entry_open) {
                 ENetPacket *packet =
@@ -341,6 +348,8 @@ static void fetch_reaction_gui(Curriculum *curriculum,
         // condition for start new trial is to close the door
         // TODO: make sure get the state from the door using enet
         my_logger->info("CloseDoor##fail");
+        curriculum->reward_omit += 1;
+        curriculum->miss_in_a_row = 0;
         if (!shelter_context.offline) {
             if (shelter_context.entry_open) {
                 ENetPacket *packet =
@@ -544,12 +553,22 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
     std::string msg_total =
         " Total: " + std::to_string(curriculum->trial_counter);
     ImGui::Text("%s", msg_total.c_str());
+
+    std::string reward_omitted_string =
+        "Reward Omitted: " + std::to_string(curriculum->reward_omit);
+    ImGui::TextColored(ImVec4(0.6f, 0.2f, 0.8f, 1.0f), "%s",
+                       reward_omitted_string.c_str());
+    ImGui::SameLine();
+    std::string miss_in_a_row_string =
+        "Miss in a Row: " + std::to_string(curriculum->miss_in_a_row);
+    ImGui::TextColored(ImVec4(1.0f, 1.0f, 0.0f, 1.0f), "%s",
+                       miss_in_a_row_string.c_str());
     ImGui::SameLine();
 
     std::ostringstream oss_reward;
-    oss_reward << "Reward: " << std::fixed << std::setprecision(2)
+    oss_reward << "Total Reward: " << std::fixed << std::setprecision(2)
                << curriculum->acc_reward << " ml";
-    ImGui::TextColored(ImVec4(1.0f, 0.84f, 0.0f, 1.0f), "%s",
+    ImGui::TextColored(ImVec4(1.0f, 1.0f, 1.0f, 1.0f), "%s",
                        oss_reward.str().c_str());
 
     switch (curriculum->session_state) {
@@ -579,6 +598,8 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
             curriculum->start_from = 0;
             curriculum->acc_reward = 0;
             curriculum->session_state = SessionRunning;
+            curriculum->miss_in_a_row = 0;
+            curriculum->reward_omit = 0;
             curriculum->thread =
                 new std::thread(&ramp_obstacle_task_state_machine, curriculum,
                                 robot_rig, &shelter_context, my_logger);
