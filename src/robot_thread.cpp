@@ -415,32 +415,6 @@ static std::vector<double> make_motion_vector(Cmd c, double s) {
     }
 }
 
-// Compute orientation error suitable for speedL:
-// UR rotvec semantics are “tool/body” oriented, so compute body error then map
-// to base.
-static inline vec3 rot_error_for_speedL(vec3 r_cur, vec3 r_tgt) {
-    quat q_cur = quat_from_rotvec(r_cur);
-    quat q_tgt = quat_from_rotvec(r_tgt);
-
-    // BODY-frame error (tool frame): q_err_body * q_cur = q_tgt
-    quat q_err_body = inv(q_cur) * q_tgt;
-    vec3 r_err_body = rotvec_from_quat(q_err_body); // rad
-
-    // Map body -> base for speedL angular velocity
-    mat3 R_cur = mat3_from_quat(q_cur);
-    vec3 r_err_base = R_cur * r_err_body;
-
-    return r_err_base; // rad, expressed in base frame
-}
-
-static inline vec3 rot_error_rotvec(vec3 r_cur, vec3 r_tgt) {
-    quat q_cur = quat_from_rotvec(r_cur);
-    quat q_tgt = quat_from_rotvec(r_tgt);
-
-    quat q_err = inv(q_cur) * q_tgt; // relative rotation
-    return rotvec_from_quat(q_err);  // error rotation vector (rad)
-}
-
 static inline vec3 rot_error_base(vec3 r_cur, vec3 r_tgt) {
     quat q_cur = quat_from_rotvec(r_cur);
     quat q_tgt = quat_from_rotvec(r_tgt);
