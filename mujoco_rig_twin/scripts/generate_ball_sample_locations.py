@@ -22,8 +22,8 @@ def print_cpp_array(name, arr, precision=15):
     print("};")
 
 
-x_vals = np.array([-0.6, -0.3, 0.0, 0.3, 0.6], dtype=float)
-y_vals = np.array([-0.3, -0.6, -0.9], dtype=float)
+x_vals = np.array([-0.7, -0.5, -0.2, 0.2, 0.5, 0.7], dtype=float)
+y_vals = np.array([-0.55, -0.7, -0.9, -1.2], dtype=float)
 z_vals = np.array([0.08, 0.18], dtype=float)
 
 X, Y, Z = np.meshgrid(x_vals, y_vals, z_vals, indexing="xy")
@@ -34,7 +34,7 @@ rng = np.random.default_rng(42)  # fixed seed for reproducibility
 n_random = 8  # 5–10 is plenty
 
 x_min, x_max = -0.55, 0.55
-y_min, y_max = -1.15, -0.35
+y_min, y_max = -1.15, -0.55
 z_min, z_max = 0.09, 0.17
 
 rand_pts = np.column_stack(
