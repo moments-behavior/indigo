@@ -66,6 +66,7 @@ def main():
     #
     height_diff_mm = [0, 12.0, -6]
     baseline_mm = 1828.0
+
     for i, robot_name in enumerate(robot_names):
         theta_rad = np.arctan(height_diff_mm[i] / baseline_mm)
         rotation = r_matrix_all[i]

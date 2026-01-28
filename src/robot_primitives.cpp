@@ -713,7 +713,7 @@ void replace_object(RTDEControlInterface *robot_control, RobotGripper *gripper,
         gripper->open_sync(control_state, gripper_width);
     }
 
-    double pick_tcp2[6];
+    double pick_tcp2[6]; // the location where the ramp was picked up
     memcpy(pick_tcp2, current_ramp_tcp, 6 * sizeof(double));
 
     double pick_tcp[6];
@@ -749,7 +749,7 @@ void replace_object(RTDEControlInterface *robot_control, RobotGripper *gripper,
     pick_tcp_path_zero_orien[5] = 0;
 
     // new location
-    double place_tcp2[6];
+    double place_tcp2[6]; // where it is put
     tcp_from(robot_control, place_tcp2, pick_tcp_path_zero_orien,
              &robot_tcp->pos, &robot_tcp->rz);
     place_tcp2[2] += 0.003; // for uneven table

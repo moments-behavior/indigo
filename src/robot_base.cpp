@@ -6,7 +6,7 @@
 constexpr double ramp_floor_tcp[3][6] = {
     {-0.3451, 0.2484, -0.146, 0.0, -3.1414, 0.0},
     {-0.3451, 0.2484, -0.143, 0.0, -3.1414, 0.0},
-    {0.3451, 0.2484, -0.146, 0.0, -3.1414, 0.0}};
+    {0.3451, 0.2484, -0.145, 0.0, -3.1414, 0.0}};
 
 // container obstacle, used for current container obstacle
 constexpr double container_floor_tcp[3][6] = {
