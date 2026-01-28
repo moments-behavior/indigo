@@ -2,6 +2,7 @@ from py_task import Trial, ObjectState, ObjectVariables, Vec3
 import numpy as np
 import random
 from copy import deepcopy
+from collections import defaultdict
 
 
 def two_container_task(randomize: bool = False, seed: int | None = None):
@@ -361,12 +362,7 @@ def single_ramp_first_day(
     return base_trials
 
 
-def single_ramp_with_repeats(
-    repeats,
-    is_close_loop=True,
-    randomize: bool = False,
-    seed: int | None = None,
-):
+def get_ramp_unique_trials():
     unique_trials = []
     unique_trials.append([2, 0, 700, -60, 55])
     unique_trials.append([0, 0, -700, 60, 55])
@@ -407,10 +403,18 @@ def single_ramp_with_repeats(
     unique_trials.append([1, -700, 0, -25, 55])
     unique_trials.append([1, -700, 0, 25, 90])
     unique_trials.append([1, -700, 0, -25, 90])
-
-
     unique_trials = np.asarray(unique_trials, dtype=float)
     unique_trials[:, 3] = np.deg2rad(unique_trials[:, 3])
+    return unique_trials    
+
+def single_ramp_with_repeats(
+    repeats,
+    is_close_loop=True,
+    randomize: bool = False,
+    seed: int | None = None,
+):
+    unique_trials = get_ramp_unique_trials()
+
 
     # Build base trials (stable indices 0..n-1)
     base_trials = []
@@ -451,3 +455,91 @@ def single_ramp_with_repeats(
     # Flatten
     all_trials = [trial for block in blocks for trial in block]
     return all_trials
+
+
+
+
+def single_ramp_with_repeats_low_height_first(
+    repeats,
+    is_close_loop=True,
+    randomize: bool = False,
+    seed: int | None = None,
+):
+    unique_trials = get_ramp_unique_trials()
+
+    # Build base trials (stable indices 0..n-1)
+    base_trials = []
+    for idx, task_vars in enumerate(unique_trials):
+        t = Trial(name=str(idx), is_close_loop=is_close_loop)
+        which_robot = int(task_vars[0])
+
+        ramp_xyz = [task_vars[1], task_vars[2], 50.0]
+        t.ramps[which_robot].state = ObjectState.ONARENA
+        t.ramps[which_robot].xyz = Vec3(*ramp_xyz)
+        t.ramps[which_robot].rz = task_vars[3]
+
+        ball_xyz = [0, 0, task_vars[4]]
+        t.balls[which_robot].state = ObjectState.ONRAMP
+        t.balls[which_robot].xyz = Vec3(*ball_xyz)
+
+        base_trials.append(t)
+
+    # If not randomizing, preserve original order
+    if not randomize:
+        ordered_indices = list(range(len(base_trials)))
+    else:
+        rng = np.random.default_rng(seed)
+
+        # Force the FIRST TWO unique indices to be one of these pairs (0 and 1), order randomized
+        allowed_starters = [(0, 1), (1, 0)]
+        a, b = allowed_starters[int(rng.integers(0, len(allowed_starters)))]
+        first_two_indices = [a, b]
+
+        # Remaining indices (exclude the starters)
+        remaining_idx = [i for i in range(len(base_trials)) if i not in first_two_indices]
+
+        # Group remaining indices by (robot_idx, x, y, angle)
+        groups = {}
+        for idx in remaining_idx:
+            key = tuple(unique_trials[idx, :4].tolist())
+            groups.setdefault(key, []).append(idx)
+
+        # --- sample groups WITHOUT replacement using a loop ---
+        remaining_order = []
+        groups_remaining = {k: v.copy() for k, v in groups.items()}
+
+        # Pre-sort each group's indices so low height is always first
+        for k, idxs in groups_remaining.items():
+            idxs.sort(key=lambda i: unique_trials[i, 4])
+
+        # Keep sampling until all groups exhausted:
+        while groups_remaining:
+            keys_list = list(groups_remaining.keys())
+            # pick a random index into keys_list (guaranteed hashable tuple)
+            k_idx = int(rng.integers(0, len(keys_list)))
+            key = keys_list[k_idx]
+            idxs = groups_remaining[key]
+
+            # Pop one element from the group (first element is the low-height due to pre-sort)
+            remaining_order.append(idxs.pop(0))
+
+            # Only remove the group key when it's exhausted
+            if not idxs:
+                groups_remaining.pop(key)
+
+        # Final ordered indices: starters first, then the sampled groups (each group's internal order respected)
+        ordered_indices = first_two_indices + remaining_order
+
+    # Build blocks (repeat each trial contiguously) - done last
+    blocks = [[deepcopy(base_trials[i]) for _ in range(repeats)] for i in ordered_indices]
+
+    # Flatten and return
+    all_trials = [trial for block in blocks for trial in block]
+    return all_trials
+
+
+
+
+
+
+

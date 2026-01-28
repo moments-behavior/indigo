@@ -64,7 +64,7 @@ def main():
 
     # add manual rotation
     #
-    height_diff_mm = [0, 12.0, -6]
+    height_diff_mm = [0, 10.0, -6]
     baseline_mm = 1828.0
 
     for i, robot_name in enumerate(robot_names):
