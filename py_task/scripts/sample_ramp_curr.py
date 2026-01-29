@@ -26,7 +26,7 @@ def trial_from_ramp_vars(trial_name_idx, task_vars):
 unique_trials = get_ramp_unique_trials()  # shape (N, 5)
 
 # set parameters
-num_days = 8  # e.g. for 36 trials balanced over 9 days
+num_days = 8  # e.g. for 36 trials balanced over 9 days, 32 trials over 8 days
 per_day = 20
 seed = 123  # reproducible tie-breaking
 repeats = 3
