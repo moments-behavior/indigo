@@ -9,8 +9,9 @@ def trial_from_ramp_vars(trial_name_idx, task_vars):
 
     which_robot = int(task_vars[0])
 
+    ramp_height = 50
     # ramp
-    ramp_xyz = [task_vars[1], task_vars[2], 50.0]
+    ramp_xyz = [task_vars[1], task_vars[2], ramp_height]
     t.ramps[which_robot].state = ObjectState.ONARENA
     t.ramps[which_robot].xyz = Vec3(*ramp_xyz)
     t.ramps[which_robot].rz = task_vars[3]
