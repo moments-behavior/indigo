@@ -363,6 +363,9 @@ def single_ramp_first_day(
 
 
 def get_ramp_unique_trials():
+    """
+    [robot_idx, x, y, angle, ball_drop_height]
+    """
     unique_trials = []
     unique_trials.append([2, 0, 700, -60, 55])
     unique_trials.append([0, 0, -700, 60, 55])
@@ -405,7 +408,90 @@ def get_ramp_unique_trials():
     unique_trials.append([1, -700, 0, -25, 90])
     unique_trials = np.asarray(unique_trials, dtype=float)
     unique_trials[:, 3] = np.deg2rad(unique_trials[:, 3])
-    return unique_trials    
+    return unique_trials
+
+
+def balanced_sampler_equal_low_high(
+    unique_trials,
+    num_days,
+    per_day=20,
+    low_height=55,
+    high_height=90,
+    seed=None,
+):
+    """
+    Samples `per_day` trials each day with (as close as possible to) equal low vs high,
+    and balances usage counts across trials over days.
+
+    Guarantees (when possible):
+      - per day: n_low = per_day//2, n_high = per_day - n_low
+      - no repeats within a day if per_day <= n_trials
+    """
+    rng = np.random.default_rng(seed)
+    n = len(unique_trials)
+    assert n > 0
+    assert per_day >= 1
+
+    heights = unique_trials[:, 4]
+    low_pool = np.where(heights == low_height)[0]
+    high_pool = np.where(heights == high_height)[0]
+    assert (
+        len(low_pool) > 0 and len(high_pool) > 0
+    ), "Need both low and high trials present."
+
+    # daily quotas
+    n_low_target = per_day // 2
+    n_high_target = per_day - n_low_target
+
+    counts = np.zeros(n, dtype=int)
+    schedule_idx = []
+
+    allow_within_day_repeats = per_day > n
+
+    def pick_from_pool(pool, day_set):
+        """Pick an index from pool with lowest global count, random tie-break."""
+        if allow_within_day_repeats:
+            candidates = pool
+        else:
+            candidates = np.array(
+                [i for i in pool if i not in day_set], dtype=int
+            )
+            if candidates.size == 0:
+                # if forced, allow repeats within day
+                candidates = pool
+
+        cand_counts = counts[candidates]
+        tie = rng.random(len(candidates))
+        order = np.lexsort((tie, cand_counts))
+        return int(candidates[order[0]])
+
+    for d in range(num_days):
+        day = []
+        day_set = set()
+
+        # pick lows
+        for _ in range(n_low_target):
+            pick = pick_from_pool(low_pool, day_set)
+            day.append(pick)
+            day_set.add(pick)
+            counts[pick] += 1
+
+        # pick highs
+        for _ in range(n_high_target):
+            pick = pick_from_pool(high_pool, day_set)
+            day.append(pick)
+            day_set.add(pick)
+            counts[pick] += 1
+
+        # optional: shuffle order within day so it's not "all lows then all highs"
+        rng.shuffle(day)
+
+        schedule_idx.append(day)
+
+    schedule_idx = np.array(schedule_idx, dtype=int)
+    schedule = unique_trials[schedule_idx]
+    return schedule_idx, schedule, counts
+
 
 def single_ramp_with_repeats(
     repeats,
@@ -414,7 +500,6 @@ def single_ramp_with_repeats(
     seed: int | None = None,
 ):
     unique_trials = get_ramp_unique_trials()
-
 
     # Build base trials (stable indices 0..n-1)
     base_trials = []
@@ -457,8 +542,6 @@ def single_ramp_with_repeats(
     return all_trials
 
 
-
-
 def single_ramp_with_repeats_low_height_first(
     repeats,
     is_close_loop=True,
@@ -496,7 +579,9 @@ def single_ramp_with_repeats_low_height_first(
         first_two_indices = [a, b]
 
         # Remaining indices (exclude the starters)
-        remaining_idx = [i for i in range(len(base_trials)) if i not in first_two_indices]
+        remaining_idx = [
+            i for i in range(len(base_trials)) if i not in first_two_indices
+        ]
 
         # Group remaining indices by (robot_idx, x, y, angle)
         groups = {}
@@ -531,15 +616,11 @@ def single_ramp_with_repeats_low_height_first(
         ordered_indices = first_two_indices + remaining_order
 
     # Build blocks (repeat each trial contiguously) - done last
-    blocks = [[deepcopy(base_trials[i]) for _ in range(repeats)] for i in ordered_indices]
+    blocks = [
+        [deepcopy(base_trials[i]) for _ in range(repeats)]
+        for i in ordered_indices
+    ]
 
     # Flatten and return
     all_trials = [trial for block in blocks for trial in block]
     return all_trials
-
-
-
-
-
-
-
