@@ -26,6 +26,30 @@ def trial_from_ramp_vars(trial_name_idx, task_vars):
 # load your trials (replace with your actual function / array)
 unique_trials = get_ramp_unique_trials()  # shape (N, 5)
 
+warmup_trials = []
+warmup_trials.append([0, -88, -531, np.deg2rad(65.3), 55])
+warmup_trials.append([2, -88, 531, np.deg2rad(-65.3), 55])
+
+
+curr_folder = "/home/user/indigo_data/curriculum/ramp_curr"
+os.makedirs(curr_folder, exist_ok=True)
+
+warmup_trials_np = np.asarray(warmup_trials, dtype=float)
+all_trials = np.concatenate([unique_trials, warmup_trials_np])
+all_trials_structured = []
+for name_idx, task_vars in enumerate(all_trials):
+    # task_vars is already: [robot_idx, x, y, angle, ball_height]
+    t = trial_from_ramp_vars(name_idx, task_vars)
+    all_trials_structured.append(t)
+# save for see all trials
+buf = trials_to_flatbuffer(all_trials_structured)
+filename = "viz_ramp_curr.bin"
+file_path = os.path.join(curr_folder, filename)
+with open(file_path, "wb") as file:
+    file.write(buf)
+
+
+
 # set parameters
 num_days = 8  # e.g. for 36 trials balanced over 9 days, 32 trials over 8 days
 per_day = 20
@@ -66,9 +90,6 @@ for d in range(num_days):
     print(f"Day {d+1}: low={n_low}, high={n_high}")
 
 
-curr_folder = "/home/user/indigo_data/curriculum/ramp_curr"
-os.makedirs(curr_folder, exist_ok=True)
-
 for which_day, (idx_per_day, trials_per_day) in enumerate(
     zip(schedule_idx, schedule)
 ):
@@ -82,16 +103,12 @@ for which_day, (idx_per_day, trials_per_day) in enumerate(
     blocks = []
 
     # add warmup trials: 4 of them, repeat 2 configuration
-    warmup_trials = []
-    warmup_trials.append([0, -88, -531, np.deg2rad(65.3), 55])
-    warmup_trials.append([2, -88, 531, np.deg2rad(-65.3), 55])
+    if which_day % 2 == 0:
+        warmup_order = [0, 1]
+    else:
+        warmup_order = [1, 0]
 
-    rng = np.random.default_rng(seed + which_day)
-
-    warmup_indices = np.arange(len(warmup_trials))
-    rng.shuffle(warmup_indices)
-
-    for warmup_idx in warmup_indices:
+    for warmup_idx in warmup_order:
         task_vars = warmup_trials[warmup_idx]
         warmup_trial_name = "warmup_{}".format(warmup_idx)
         t_warmup = trial_from_ramp_vars(warmup_trial_name, task_vars)
