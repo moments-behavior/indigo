@@ -1,5 +1,3 @@
-#include "robot_base.h"
-#define ENET_IMPLEMENTATION
 #include "FrameBuffer.h"
 #include "IconsForkAwesome.h"
 #include "ctrl_generated.h"
@@ -14,7 +12,9 @@
 #include "mujoco_helper.h"
 #include "network.h"
 #include "parameters.h"
+#include "robot_base.h"
 #include "robot_control.h"
+#include "robot_thread.h"
 #include "spdlog/async.h"
 #include "spdlog/sinks/daily_file_sink.h"
 #include "spdlog/spdlog.h"
@@ -131,16 +131,6 @@ int main(int argc, const char **argv) {
     std::string batch_convert_input_dir = indigo_root_dir_str + "/curriculum";
     std::string batch_convert_output_dir = indigo_root_dir_str;
 
-    ENetPeer *orange_connection = nullptr;
-    EnetContext client;
-    if (enet_initialize(&client, 0, 2)) {
-        printf("Network Initialized!\n");
-    }
-    ShelterContext shelter_context = {.offline = false,
-                                      .network_on = false,
-                                      .entry_open = true,
-                                      .peer = nullptr};
-
     JoystickState *joystick_state = new JoystickState;
     joystick_state->is_connected = false;
     joystick_state->is_enabled = false;
@@ -190,7 +180,6 @@ int main(int argc, const char **argv) {
     // generate_train_fetch(curriculum);
     // generate_test_zoffset(curriculum);
     generate_test_zoffset(curriculum);
-
     intialize_mujoco_objects(robot_rig, mj_c, curriculum->active_obstcle);
 
     bool orange_connected = false;
@@ -201,16 +190,39 @@ int main(int argc, const char **argv) {
 
     bool curr_old_format = false;
     bool curr_disable_lo = false;
-    CamCmd g_last_command;
-    bool quit_enet = false;
 
-    std::thread enet_thread = std::thread(
-        &create_enet_thread, &client, std::ref(orange_connection),
-        &shelter_context, &g_last_command, robot_rig, curriculum, &quit_enet);
+    if (enet_initialize() != 0) {
+        printf("enet_initialize failed\n");
+        return 1;
+    }
+    ENetHost *host = enet_host_create(
+        /* address */ nullptr, // nullptr => client host (no incoming
+                               // connections)
+        /* max peers */ 2,
+        /* channels */ 2,
+        /* in bw */ 0,
+        /* out bw */ 0);
+
+    if (!host) {
+        printf("enet_host_create failed\n");
+        return 1;
+    }
+
+    TSQueue<NetCmd> netq;
+    NetStatus net_status;
+    std::thread enet_thread(create_enet_thread, host, &netq, &net_status,
+                            robot_rig, curriculum);
+
+    ShelterContext shelter_context;
 
     while (!glfwWindowShouldClose(window->render_target)) {
         step_mujoco(&mj_c);
         create_new_frame();
+        orange_connected =
+            net_status.orange_connected.load(std::memory_order_acquire);
+        shelter_context.connected =
+            net_status.shelter_connected.load(std::memory_order_acquire);
+
         {
             ImGui::Begin("Scene");
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
@@ -414,45 +426,22 @@ int main(int argc, const char **argv) {
                             ImGui::GetIO().Framerate);
             }
 
-            if (orange_connection != nullptr) {
-                if (orange_connection->state == ENET_PEER_STATE_CONNECTED) {
-                    orange_connected = true;
-                } else {
-                    orange_connected = false;
-                }
+            if (ImGui::Button(shelter_context.connected
+                                  ? "Disconnect Shelter"
+                                  : "Connect to Shelter")) {
+                netq.push(NetCmd{shelter_context.connected
+                                     ? NetCmdType::DisconnectShelter
+                                     : NetCmdType::ConnectShelter,
+                                 {}});
             }
-
-            if (shelter_context.peer != nullptr) {
-                if (shelter_context.peer->state == ENET_PEER_STATE_CONNECTED) {
-                    shelter_context.network_on = true;
-                } else {
-                    shelter_context.network_on = false;
-                }
-            }
+            ImGui::SameLine();
 
             if (ImGui::Button(orange_connected ? "Disconnect Orange"
                                                : "Connect to Orange")) {
-                if (orange_connected) {
-                    enet_peer_disconnect(orange_connection, 0);
-                } else {
-                    orange_connection =
-                        connect_peer(&client, 127, 0, 0, 1, 3333);
-                }
+                netq.push(NetCmd{orange_connected ? NetCmdType::DisconnectOrange
+                                                  : NetCmdType::ConnectOrange,
+                                 {}});
             }
-
-            ImGui::SameLine();
-
-            if (ImGui::Button(shelter_context.network_on
-                                  ? "Disconnect Shelter"
-                                  : "Connect to Shelter")) {
-                if (shelter_context.network_on) {
-                    enet_peer_disconnect(shelter_context.peer, 0);
-                } else {
-                    shelter_context.peer =
-                        connect_peer(&client, 192, 168, 25, 40, 7777);
-                }
-            }
-
             ImGui::SameLine();
 
             if (ImGui::Button(joystick_state->is_enabled
@@ -490,7 +479,7 @@ int main(int argc, const char **argv) {
                 ImGui::Text("Shelter");
                 ImGui::TableNextColumn();
                 ImGui::TextUnformatted(
-                    shelter_context.network_on ? "Connected" : "Not connected");
+                    shelter_context.connected ? "Connected" : "Not connected");
 
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
@@ -1235,33 +1224,6 @@ int main(int argc, const char **argv) {
         // parameters
         draw_parameters_gui(interactive_trial, robot_rig, mj_c, curriculum,
                             selected_trial, trial_name);
-
-        if (orange_connection != nullptr) {
-            if (calib_state == CalibPoseReached) {
-                send_reply_for_last_cmd(builder, orange_connection,
-                                        &g_last_command, true, 0, "ok");
-                calib_state = CalibWaitNext;
-            } else if (calib_state == CalibDone) {
-                send_reply_for_last_cmd(builder, orange_connection,
-                                        &g_last_command, true, 0, "done");
-                calib_state = CalibIdle;
-            }
-        }
-
-        // if (orange_connection != nullptr) {
-        //     if (calib_state == CalibPoseReached) {
-        //         indigo_send_message(
-        //             &client, &builder, orange_connection,
-        //             FetchGame::SignalType_CalibrationPoseReached);
-        //         calib_state = CalibWaitNext;
-        //     } else if (calib_state == CalibDone) {
-        //         indigo_send_message(&client, &builder,
-        //         orange_connection,
-        //                             FetchGame::SignalType_CalibrationDone);
-        //         calib_state = CalibIdle;
-        //     }
-        // }
-
         {
             ImGui::Begin("Experiment");
 
@@ -1339,26 +1301,13 @@ int main(int argc, const char **argv) {
                     }
 
                     if (!shelter_context.offline) {
-                        if (!shelter_context.network_on) {
-                            shelter_context.peer =
-                                connect_peer(&client, 192, 168, 25, 40, 7777);
-                            std::cout << shelter_context.peer << std::endl;
-                            if (shelter_context.peer) {
-                                shelter_context.network_on = true;
-                            }
-                        }
-                    }
-
-                    if (orange_connection != nullptr) {
-                        if (orange_connection->state ==
-                            ENET_PEER_STATE_CONNECTED) {
-                            orange_connected = true;
+                        if (!shelter_context.connected) {
+                            netq.push(NetCmd{NetCmdType::ConnectShelter});
                         }
                     }
 
                     if (!orange_connected) {
-                        orange_connection =
-                            connect_peer(&client, 127, 0, 0, 1, 3333);
+                        netq.push(NetCmd{NetCmdType::ConnectOrange});
                     }
                 } else {
                     // signal threads to exit
@@ -1413,14 +1362,13 @@ int main(int argc, const char **argv) {
                 if (all_remote) {
                     ramp_obstacle_task_gui(curriculum, robot_rig,
                                            shelter_context, my_logger, &mj_c,
-                                           joystick_state);
+                                           joystick_state, &netq);
                 }
             }
             ImGui::End();
         }
 
-        if (shelter_context.network_on) {
-
+        if (shelter_context.connected) {
             {
                 ImGui::Begin("Simpleshelter");
                 static bool with_sound_100 = false;
@@ -1439,11 +1387,7 @@ int main(int argc, const char **argv) {
                     (joystick_state->evt_queued &&
                      joystick_state->btn_id == JS_BTN_A)) {
                     my_logger->info("Test Reward 100ul");
-                    ENetPacket *packet = enet_packet_create(
-                        "dispense;r1;100\n", strlen("dispense;r1;100\n") + 1,
-                        ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
-
+                    shelter_dispense_ul(netq, 100);
                     joystick_state->evt_queued = false;
                     joystick_state->btn_id = JS_BTN_NULL;
                 }
@@ -1453,20 +1397,13 @@ int main(int argc, const char **argv) {
                      joystick_state->btn_id == JS_BTN_A)) {
                     curriculum->acc_reward += 0.1;
                     my_logger->info("Reward 100ul");
-                    ENetPacket *packet = enet_packet_create(
-                        "dispense;r1;100\n", strlen("dispense;r1;100\n") + 1,
-                        ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
-
+                    shelter_dispense_ul(netq, 100);
                     joystick_state->evt_queued = false;
                     joystick_state->btn_id = JS_BTN_NULL;
 
                     if (with_sound_100) {
                         my_logger->info("sound cue");
-                        ENetPacket *packet =
-                            enet_packet_create("sound", strlen("sound") + 1,
-                                               ENET_PACKET_FLAG_RELIABLE);
-                        enet_peer_send(shelter_context.peer, 0, packet);
+                        shelter_sound(netq);
                     }
                 }
                 ImGui::SameLine();
@@ -1475,16 +1412,10 @@ int main(int argc, const char **argv) {
                 if (ImGui::Button("Reward 50ul")) {
                     curriculum->acc_reward += 0.05;
                     my_logger->info("Reward 50ul");
-                    ENetPacket *packet = enet_packet_create(
-                        "dispense;r1;50\n", strlen("dispense;r1;50\n") + 1,
-                        ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
+                    shelter_dispense_ul(netq, 50);
                     if (with_sound_50) {
                         my_logger->info("sound cue");
-                        ENetPacket *packet =
-                            enet_packet_create("sound", strlen("sound") + 1,
-                                               ENET_PACKET_FLAG_RELIABLE);
-                        enet_peer_send(shelter_context.peer, 0, packet);
+                        netq.push(NetCmd{NetCmdType::SendShelterText, "sound"});
                     }
                 }
                 ImGui::SameLine();
@@ -1494,11 +1425,7 @@ int main(int argc, const char **argv) {
                     (joystick_state->evt_queued &&
                      joystick_state->btn_id == JS_BTN_RB)) {
                     my_logger->info("sound cue");
-                    ENetPacket *packet =
-                        enet_packet_create("sound", strlen("sound") + 1,
-                                           ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
-
+                    shelter_sound(netq);
                     joystick_state->evt_queued = false;
                     joystick_state->btn_id = JS_BTN_NULL;
                 }
@@ -1508,18 +1435,11 @@ int main(int argc, const char **argv) {
                     (joystick_state->evt_queued &&
                      joystick_state->btn_id == JS_BTN_X)) {
                     if (shelter_context.entry_open) {
-                        ENetPacket *packet = enet_packet_create(
-                            "Close Door", strlen("Close Door") + 1,
-                            ENET_PACKET_FLAG_RELIABLE);
-                        enet_peer_send(shelter_context.peer, 0, packet);
+                        shelter_entry_door_close(netq);
                     } else {
-                        ENetPacket *packet = enet_packet_create(
-                            "Open Door", strlen("Open Door") + 1,
-                            ENET_PACKET_FLAG_RELIABLE);
-                        enet_peer_send(shelter_context.peer, 0, packet);
+                        shelter_entry_door_open(netq);
                     }
                     shelter_context.entry_open = !shelter_context.entry_open;
-
                     joystick_state->evt_queued = false;
                     joystick_state->btn_id = JS_BTN_NULL;
                 }
@@ -1527,20 +1447,13 @@ int main(int argc, const char **argv) {
                 if (ImGui::Button("Ball Door Toggle") ||
                     (joystick_state->evt_queued &&
                      joystick_state->btn_id == JS_BTN_B)) {
-                    ENetPacket *packet = enet_packet_create(
-                        "Ball Door Toggle", strlen("Ball Door Toggle") + 1,
-                        ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
-
+                    shelter_ball_door_toggle(netq);
                     joystick_state->evt_queued = false;
                     joystick_state->btn_id = JS_BTN_NULL;
                 }
 
                 if (ImGui::Button("Restart Motors")) {
-                    ENetPacket *packet = enet_packet_create(
-                        "Restart Motors", strlen("Restart Motors") + 1,
-                        ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
+                    shelter_restart_motors(netq);
                 }
 
                 ImGui::End();
@@ -1797,10 +1710,12 @@ int main(int argc, const char **argv) {
         }
     }
 
-    quit_enet = true;
+    netq.push(NetCmd{NetCmdType::Quit, {}});
     enet_thread.join();
+    enet_host_destroy(host);
+    host = nullptr;
+    enet_deinitialize();
 
-    enet_release(&client);
     deinitialize_mujoco(&mj_c);
     gx_cleanup(window);
     return 0;

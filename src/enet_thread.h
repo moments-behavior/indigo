@@ -1,189 +1,304 @@
 #include "ctrl_generated.h"
 #include "global.h"
-#include "imgui.h"
 #include "network.h"
 #include "robot_base.h"
 #include "robot_control.h"
 #include "utility.h"
+#include <string>
+#include <unistd.h>
+#include <vector>
 
-void create_enet_thread(EnetContext *client, ENetPeer *&orange_connection,
-                        ShelterContext *shelter_context, CamCmd *g_last_command,
-                        RobotRig *robot_rig, Curriculum *curriculum,
-                        bool *quit_enet) {
+struct CamCmdLocal {
+    camnet::v1::ServerControl ctrl = camnet::v1::ServerControl_NONE;
+    std::string job_id;
+    uint32_t epoch = 0;
+    uint32_t seq = 0;
+};
+
+// Full ENet thread (single owner of host + peers)
+void create_enet_thread(ENetHost *host, TSQueue<NetCmd> *net_q, NetStatus *st,
+                        RobotRig *robot_rig, Curriculum *curriculum) {
     flatbuffers::FlatBufferBuilder builder(256);
-    f32 last_time = tick();
-    f32 current_time = tick();
 
-    while (!(*quit_enet)) {
-        // networking
-        current_time = tick();
-        // Handle All Incoming Packets and Send any enqued packets, does this
-        // need to be on another thread?
-        service_network(
-            client, current_time - last_time, [&](const ENetEvent &evnt) {
-                switch (evnt.type) {
-                // New connection request or an existing peer accepted our
-                // connection request
-                case ENET_EVENT_TYPE_CONNECT: {
-                    if (evnt.peer == orange_connection) {
-                        printf("Network: Successfully connected to Orange! \n");
-                        send_bringup_message(builder, orange_connection);
-                    }
-                    if (evnt.peer == shelter_context->peer) {
-                        printf("Network: Successfully connected to "
-                               "SimpleShelter! \n");
-                    }
-                } break;
+    ENetPeer *orange_peer = nullptr;
+    ENetPeer *shelter_peer = nullptr;
 
-                // Server has sent us a new packet
-                case ENET_EVENT_TYPE_RECEIVE: {
-                    // std::cout << " A packet was received" << std::endl;
+    CamCmdLocal last_orange_cmd;
+    bool have_last_orange_cmd = false;
 
-                    std::vector<uint8_t> data_bytes;
-                    data_bytes.assign(evnt.packet->data,
-                                      evnt.packet->data +
-                                          evnt.packet->dataLength);
+    auto connect_ip = [&](ENetPeer *&peer, const char *ip, uint16_t port) {
+        if (!host)
+            return;
+        if (peer)
+            return; // already have one (connected or in-progress)
 
-                    const camnet::v1::Server *cmd = nullptr;
-                    if (!parse_server(data_bytes, cmd))
-                        break;
-                    if (!cmd || cmd->kind() != camnet::v1::Kind_KindCommand)
-                        break;
-                    auto ctrl = cmd->control();
+        ENetAddress address{};
+        address.port = port;
+        // safer than manual packing
+        if (enet_address_set_host_ip(&address, ip) != 0) {
+            // invalid IP string
+            return;
+        }
 
-                    g_last_command->ctrl = ctrl;
-                    g_last_command->job_id = cmd->job_id()->str();
-                    g_last_command->epoch = cmd->epoch();
-                    g_last_command->seq = cmd->seq();
+        peer = enet_host_connect(host, &address, 2, 0);
+        // peer can be nullptr on failure; that's ok
+    };
 
-                    switch (ctrl) {
+    auto disconnect_peer = [&](ENetPeer *&peer) {
+        if (!peer)
+            return;
+        // async; peer becomes null when DISCONNECT event arrives
+        enet_peer_disconnect(peer, 0);
+    };
+
+    auto send_text_reliable = [&](ENetPeer *peer, const std::string &s) {
+        if (!peer)
+            return;
+        if (peer->state != ENET_PEER_STATE_CONNECTED)
+            return;
+
+        ENetPacket *p =
+            enet_packet_create(s.data(), s.size(), ENET_PACKET_FLAG_RELIABLE);
+        enet_peer_send(peer, 0, p);
+    };
+
+    auto send_orange_reply_once = [&](const char *detail) {
+        if (!have_last_orange_cmd)
+            return;
+        if (!orange_peer || orange_peer->state != ENET_PEER_STATE_CONNECTED)
+            return;
+
+        // Adapt CamCmdLocal to send_reply_for_last_cmd signature by
+        // building a temporary CamCmd (same fields)
+        CamCmd tmp;
+        tmp.ctrl = last_orange_cmd.ctrl;
+        tmp.job_id = last_orange_cmd.job_id;
+        tmp.epoch = last_orange_cmd.epoch;
+        tmp.seq = last_orange_cmd.seq;
+        builder.Clear();
+        send_reply_for_last_cmd(builder, orange_peer, &tmp, true, 0, detail);
+    };
+
+    bool quitting = false;
+    while (!quitting) {
+        // ---------------------------------------------------------------------
+        // 1) Consume calibration milestones (atomic state machine transition)
+        //    This makes replies happen once even though we loop fast.
+        // ---------------------------------------------------------------------
+        {
+            CalibState expected = CalibPoseReached;
+            if (calib_state.compare_exchange_strong(
+                    expected, CalibWaitNext, std::memory_order_acq_rel)) {
+                send_orange_reply_once("ok");
+            }
+        }
+        {
+            CalibState expected = CalibDone;
+            if (calib_state.compare_exchange_strong(
+                    expected, CalibIdle, std::memory_order_acq_rel)) {
+                send_orange_reply_once("done");
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 2) Drain UI -> ENet commands
+        // ---------------------------------------------------------------------
+        NetCmd cmd;
+        while (net_q->try_pop(cmd)) {
+            switch (cmd.type) {
+            case NetCmdType::ConnectOrange:
+                st->orange_connecting.store(true, std::memory_order_release);
+                connect_ip(orange_peer, "127.0.0.1", 3333);
+                break;
+
+            case NetCmdType::DisconnectOrange:
+                st->orange_connecting.store(false, std::memory_order_release);
+                disconnect_peer(orange_peer);
+                break;
+
+            case NetCmdType::ConnectShelter:
+                st->shelter_connecting.store(true, std::memory_order_release);
+                connect_ip(shelter_peer, "192.168.25.40", 7777);
+                break;
+
+            case NetCmdType::DisconnectShelter:
+                st->shelter_connecting.store(false, std::memory_order_release);
+                disconnect_peer(shelter_peer);
+                break;
+
+            case NetCmdType::SendOrangeText:
+                send_text_reliable(orange_peer, cmd.text);
+                break;
+
+            case NetCmdType::SendShelterText:
+                send_text_reliable(shelter_peer, cmd.text);
+                break;
+
+            case NetCmdType::Quit:
+                quitting = true;
+                break;
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 3) Service ENet events (incoming + connect/disconnect)
+        // ---------------------------------------------------------------------
+        ENetEvent ev{};
+        while (host && enet_host_service(host, &ev, 0) > 0) {
+            switch (ev.type) {
+            case ENET_EVENT_TYPE_CONNECT: {
+                if (ev.peer == orange_peer) {
+                    st->orange_connected.store(true, std::memory_order_release);
+                    st->orange_connecting.store(false,
+                                                std::memory_order_release);
+
+                    builder.Clear();
+                    send_bringup_message(builder, orange_peer);
+                }
+                if (ev.peer == shelter_peer) {
+                    st->shelter_connected.store(true,
+                                                std::memory_order_release);
+                    st->shelter_connecting.store(false,
+                                                 std::memory_order_release);
+                }
+            } break;
+
+            case ENET_EVENT_TYPE_RECEIVE: {
+                // Copy packet bytes out
+                std::vector<uint8_t> bytes(
+                    ev.packet->data, ev.packet->data + ev.packet->dataLength);
+
+                // Destroy packet ASAP
+                enet_packet_destroy(ev.packet);
+
+                // Parse flatbuffer
+                const camnet::v1::Server *msg = nullptr;
+                if (!parse_server(bytes, msg))
+                    break;
+                if (!msg)
+                    break;
+
+                // Orange protocol (commands)
+                if (msg->kind() == camnet::v1::Kind_KindCommand) {
+                    // Store last orange cmd locally for later "ok/done" replies
+                    have_last_orange_cmd = true;
+                    last_orange_cmd.ctrl = msg->control();
+                    last_orange_cmd.job_id =
+                        msg->job_id() ? msg->job_id()->str() : "";
+                    last_orange_cmd.epoch = msg->epoch();
+                    last_orange_cmd.seq = msg->seq();
+
+                    // Handle the command
+                    switch (msg->control()) {
                     case camnet::v1::ServerControl_OPENCAMERA:
                     case camnet::v1::ServerControl_STARTRECORDING:
                     case camnet::v1::ServerControl_STARTSTREAMING:
                     case camnet::v1::ServerControl_STOPRECORDING:
                     case camnet::v1::ServerControl_STARTTHREAD:
-                    case camnet::v1::ServerControl_TAKEPICTURE:
-                        send_phase_reply(builder, orange_connection, cmd);
-                        break;
+                    case camnet::v1::ServerControl_TAKEPICTURE: {
+                        // Immediate phase reply
+                        if (orange_peer &&
+                            orange_peer->state == ENET_PEER_STATE_CONNECTED) {
+                            builder.Clear();
+                            send_phase_reply(builder, orange_peer, msg);
+                        }
+                    } break;
 
                     case camnet::v1::ServerControl_BUMBLEBEEBOARD: {
-                        if (robot_rig->robots[0].queue != nullptr) {
-                            ThreadMessage action;
-                            action = {CameraCalibration, NULL};
-                            robot_rig->robots[0].queue->push(action);
+                        if (robot_rig && robot_rig->robots[0].queue) {
+                            robot_rig->robots[0].queue->push(
+                                ThreadMessage{CameraCalibration, nullptr});
                         }
-                        break;
-                    }
-
-                    case camnet::v1::ServerControl_NEXTPOSE: {
-                        std::cout << "next pose" << std::endl;
-                        calib_state = CalibNextPose;
-                        break;
-                    }
+                    } break;
 
                     case camnet::v1::ServerControl_GRIMLOCKBOARD: {
-                        if (robot_rig->robots[2].queue != nullptr) {
-                            ThreadMessage action;
-                            action = {CameraCalibration, NULL};
-                            robot_rig->robots[2].queue->push(action);
+                        if (robot_rig && robot_rig->robots[2].queue) {
+                            robot_rig->robots[2].queue->push(
+                                ThreadMessage{CameraCalibration, nullptr});
                         }
-                        break;
-                    }
+                    } break;
 
                     case camnet::v1::ServerControl_BUMBLEBEEBALL: {
-                        if (robot_rig->robots[0].queue != nullptr) {
-                            ThreadMessage action;
-                            action = {GrabBallCalib, &robot_rig->balls[0]};
-                            robot_rig->robots[0].queue->push(action);
+                        if (robot_rig && robot_rig->robots[0].queue) {
+                            robot_rig->robots[0].queue->push(ThreadMessage{
+                                GrabBallCalib, &robot_rig->balls[0]});
                         }
-                        break;
-                    }
-
-                    case camnet::v1::ServerControl_GRIMLOCKBALL: {
-                        if (robot_rig->robots[2].queue != nullptr) {
-                            ThreadMessage action;
-                            action = {GrabBallCalib, &robot_rig->balls[2]};
-                            robot_rig->robots[2].queue->push(action);
-                        }
-                        break;
-                    }
+                    } break;
 
                     case camnet::v1::ServerControl_OPTIMUSBALL: {
-                        if (robot_rig->robots[1].queue != nullptr) {
-                            ThreadMessage action;
-                            action = {GrabBallCalib, &robot_rig->balls[1]};
-                            robot_rig->robots[1].queue->push(action);
+                        if (robot_rig && robot_rig->robots[1].queue) {
+                            robot_rig->robots[1].queue->push(ThreadMessage{
+                                GrabBallCalib, &robot_rig->balls[1]});
                         }
-                        break;
-                    }
+                    } break;
+
+                    case camnet::v1::ServerControl_GRIMLOCKBALL: {
+                        if (robot_rig && robot_rig->robots[2].queue) {
+                            robot_rig->robots[2].queue->push(ThreadMessage{
+                                GrabBallCalib, &robot_rig->balls[2]});
+                        }
+                    } break;
+
+                    case camnet::v1::ServerControl_NEXTPOSE: {
+                        // Since calib_state is atomic, this is safe.
+                        calib_state.store(CalibNextPose,
+                                          std::memory_order_release);
+                    } break;
 
                     case camnet::v1::ServerControl_TRIALTRIGGER: {
-                        // std::cout << "trigger ball drop" << std::endl;
-                        // get the system clock
-                        // struct timespec ts_rt1;
-                        // clock_gettime(CLOCK_REALTIME, &ts_rt1);
-                        // uint64_t real_time =
-                        //     (ts_rt1.tv_sec * 1000000000LL) + ts_rt1.tv_nsec;
-                        // std::cout << "trial_trigger: " << real_time
-                        //           << std::endl;
-                        if (curriculum->session_state == SessionRunning &&
+                        // WARNING: curriculum is likely shared with UI thread.
+                        // If curriculum is not protected, prefer signaling via
+                        // an atomic flag / queue instead of writing it here.
+                        if (curriculum &&
+                            curriculum->session_state == SessionRunning &&
                             curriculum->state == TR_WAIT_BALL_TRIGGER) {
-                            if (curriculum->curr_mode == SingleBallTrain) {
+                            if (curriculum->curr_mode == SingleBallTrain)
                                 curriculum->state = TR_OPEN_GRIPPER;
-                            } else {
+                            else
                                 curriculum->state = TR_BALL_DROP;
-                            }
                         }
-                        break;
-                    }
+                    } break;
 
                     default:
                         break;
                     }
-
-                    // uint8_t *buffer_pointer = evnt.packet->data;
-                    // auto server_control =
-                    // FetchGame::GetServer(buffer_pointer); if
-                    // (server_control->signal_type() ==
-                    //     FetchGame::SignalType_INDIGO_TRIAL_TRIGGER) {
-                    //     std::cout << "trigger ball drop" << std::endl;
-                    //     if (curriculum->session_state == SessionRunning) {
-                    //         if (curriculum->state == TR_WAIT_BALL_TRIGGER) {
-                    //             curriculum->state = TR_BALL_DROP;
-                    //         }
-                    //     }
-                    // } else if (server_control->signal_type() ==
-                    //            FetchGame::SignalType_CalibrationNextPose) {
-                    //     std::cout << "calib next pose" << std::endl;
-                    //     calib_state = CalibNextPose;
-                    // }
-                    //
-                    //
-                    //
-                    // auto enet_scene = FetchGame::GetScene(buffer_pointer);
-                    // auto enet_ramp = enet_scene->ramp();
-                    // ramp_object.pos.x  = enet_ramp->position()->x();
-                    // ramp_object.pos.y  = enet_ramp->position()->y();
-                    // ramp_object.pos.z  = enet_ramp->position()->z();
-                    // ramp_object.orien = enet_ramp->orientation();
-                    // f32 ramp_angle_degree = degrees(ramp_object.orien);
-                    // std::cout << "Ramp: " << ramp_object.pos.x << ", "  <<
-                    // ramp_object.pos.y << ", " << ramp_object.pos.z << "," <<
-                    // "at angle (degrees):" << ramp_angle_degree << std::endl;
-                    enet_packet_destroy(evnt.packet);
-                } break;
-
-                // Server has disconnected
-                case ENET_EVENT_TYPE_DISCONNECT: {
-                    if (evnt.peer == orange_connection) {
-                        printf("Network: Orange has disconnected!\n");
-                    } else if (evnt.peer == shelter_context->peer) {
-                        printf("Network: SimpleShelter has "
-                               "disconnected!\n");
-                    }
-                } break;
                 }
-            });
-        usleep(10);
+
+            } break;
+
+            case ENET_EVENT_TYPE_DISCONNECT: {
+                if (ev.peer == orange_peer) {
+                    st->orange_connected.store(false,
+                                               std::memory_order_release);
+                    st->orange_connecting.store(false,
+                                                std::memory_order_release);
+                    orange_peer = nullptr;
+                } else if (ev.peer == shelter_peer) {
+                    st->shelter_connected.store(false,
+                                                std::memory_order_release);
+                    st->shelter_connecting.store(false,
+                                                 std::memory_order_release);
+                    shelter_peer = nullptr;
+                }
+            } break;
+
+            default:
+                break;
+            }
+        }
+
+        if (host)
+            enet_host_flush(host);
+        usleep(1000); // ~1ms
     }
+
+    // Optional: request disconnect before exiting (still safe, same thread)
+    if (orange_peer)
+        enet_peer_disconnect(orange_peer, 0);
+    if (shelter_peer)
+        enet_peer_disconnect(shelter_peer, 0);
+
+    // Mark as disconnected for UI
+    st->orange_connected.store(false, std::memory_order_release);
+    st->shelter_connected.store(false, std::memory_order_release);
 }

@@ -53,6 +53,7 @@ set(SOURCES
     src/trial_generator.cpp
     src/task_state_machine.cpp
     src/parameters.cpp
+    src/network.cpp
     include/glad/gl.cpp
 )
 

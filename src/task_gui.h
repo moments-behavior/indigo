@@ -1,9 +1,9 @@
 #ifndef TASKGUI
 #define TASKGUI
-
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "js_helper.h"
+#include "network.h"
 #include "robot_base.h"
 #include "task_state_machine.h"
 #include <ios>
@@ -36,7 +36,8 @@ static bool is_valid_y_press(JoystickState *joystick_state,
 static void fetch_reaction_gui(Curriculum *curriculum,
                                ShelterContext &shelter_context, bool give_ball,
                                std::shared_ptr<spdlog::logger> my_logger,
-                               JoystickState *joystick_state) {
+                               JoystickState *joystick_state,
+                               TSQueue<NetCmd> *netq) {
     ImGui::Separator();
     ImGui::PushStyleColor(ImGuiCol_Button,
                           ImVec4(0.0f, 0.5f, 0.0f, 1.0f)); // normal
@@ -63,35 +64,14 @@ static void fetch_reaction_gui(Curriculum *curriculum,
 
         if (!shelter_context.offline) {
             if (curriculum->play_sound) {
-                {
-                    ENetPacket *packet =
-                        enet_packet_create("sound", strlen("sound") + 1,
-                                           ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
-                }
+                shelter_sound(*netq);
             }
-
-            {
-                ENetPacket *packet = enet_packet_create(
-                    "dispense;r1;100\n", strlen("dispense;r1;100\n") + 1,
-                    ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
-
+            shelter_dispense_ul(*netq, 100);
             if (shelter_context.entry_open) {
-                ENetPacket *packet =
-                    enet_packet_create("Close Door", strlen("Close Door") + 1,
-                                       ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
+                shelter_entry_door_close(*netq);
                 shelter_context.entry_open = false;
             }
-
-            {
-                ENetPacket *packet = enet_packet_create(
-                    "Ball Door Toggle", strlen("Ball Door Toggle") + 1,
-                    ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
+            shelter_entry_door_close(*netq);
         }
         if (curriculum->which_trial != -1) {
             curriculum->success++;
@@ -110,35 +90,14 @@ static void fetch_reaction_gui(Curriculum *curriculum,
         // TODO: make sure get the state from the door using enet
         if (!shelter_context.offline) {
             if (curriculum->play_sound) {
-                {
-                    ENetPacket *packet =
-                        enet_packet_create("sound", strlen("sound") + 1,
-                                           ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
-                }
+                shelter_sound(*netq);
             }
-
-            {
-                ENetPacket *packet = enet_packet_create(
-                    "dispense;r1;200\n", strlen("dispense;r1;200\n") + 1,
-                    ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
-
+            shelter_dispense_ul(*netq, 200);
             if (shelter_context.entry_open) {
-                ENetPacket *packet =
-                    enet_packet_create("Close Door", strlen("Close Door") + 1,
-                                       ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
+                shelter_entry_door_close(*netq);
                 shelter_context.entry_open = false;
             }
-
-            {
-                ENetPacket *packet = enet_packet_create(
-                    "Ball Door Toggle", strlen("Ball Door Toggle") + 1,
-                    ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
+            shelter_ball_door_toggle(*netq);
         }
         if (curriculum->which_trial != -1) {
             curriculum->success++;
@@ -159,35 +118,14 @@ static void fetch_reaction_gui(Curriculum *curriculum,
 
         if (!shelter_context.offline) {
             if (curriculum->play_sound) {
-                {
-                    ENetPacket *packet =
-                        enet_packet_create("sound", strlen("sound") + 1,
-                                           ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
-                }
+                shelter_sound(*netq);
             }
-
-            {
-                ENetPacket *packet = enet_packet_create(
-                    "dispense;r1;300\n", strlen("dispense;r1;300\n") + 1,
-                    ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
-
+            shelter_dispense_ul(*netq, 300);
             if (shelter_context.entry_open) {
-                ENetPacket *packet =
-                    enet_packet_create("Close Door", strlen("Close Door") + 1,
-                                       ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
+                shelter_entry_door_close(*netq);
                 shelter_context.entry_open = false;
             }
-
-            {
-                ENetPacket *packet = enet_packet_create(
-                    "Ball Door Toggle", strlen("Ball Door Toggle") + 1,
-                    ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
+            shelter_ball_door_toggle(*netq);
         }
         if (curriculum->which_trial != -1) {
             curriculum->success++;
@@ -198,7 +136,6 @@ static void fetch_reaction_gui(Curriculum *curriculum,
     }
 
     ImGui::PopStyleColor(3);
-
     ImGui::TextColored(ImVec4(1.0f, 0.0f, 0.0f, 1.0f), "Fail");
     ImGui::PushStyleColor(ImGuiCol_Button,
                           ImVec4(0.6f, 0.0f, 0.0f, 1.0f)); // normal
@@ -213,35 +150,15 @@ static void fetch_reaction_gui(Curriculum *curriculum,
         my_logger->info("Reward 100ul & all##fail");
         if (!shelter_context.offline) {
             if (curriculum->play_sound) {
-                {
-                    ENetPacket *packet =
-                        enet_packet_create("sound", strlen("sound") + 1,
-                                           ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
-                }
+                shelter_sound(*netq);
             }
-
-            {
-                ENetPacket *packet = enet_packet_create(
-                    "dispense;r1;100\n", strlen("dispense;r1;100\n") + 1,
-                    ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
+            shelter_dispense_ul(*netq, 100);
 
             if (shelter_context.entry_open) {
-                ENetPacket *packet =
-                    enet_packet_create("Close Door", strlen("Close Door") + 1,
-                                       ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
+                shelter_entry_door_close(*netq);
                 shelter_context.entry_open = false;
             }
-
-            {
-                ENetPacket *packet = enet_packet_create(
-                    "Ball Door Toggle", strlen("Ball Door Toggle") + 1,
-                    ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
+            shelter_ball_door_toggle(*netq);
         }
         if (curriculum->which_trial != -1) {
             curriculum->fail++;
@@ -263,35 +180,15 @@ static void fetch_reaction_gui(Curriculum *curriculum,
         my_logger->info("Reward 50ul & all##fail");
         if (!shelter_context.offline) {
             if (curriculum->play_sound) {
-                {
-                    ENetPacket *packet =
-                        enet_packet_create("sound", strlen("sound") + 1,
-                                           ENET_PACKET_FLAG_RELIABLE);
-                    enet_peer_send(shelter_context.peer, 0, packet);
-                }
+                shelter_sound(*netq);
             }
-
-            {
-                ENetPacket *packet = enet_packet_create(
-                    "dispense;r1;50\n", strlen("dispense;r1;50\n") + 1,
-                    ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
+            shelter_dispense_ul(*netq, 50);
 
             if (shelter_context.entry_open) {
-                ENetPacket *packet =
-                    enet_packet_create("Close Door", strlen("Close Door") + 1,
-                                       ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
+                shelter_entry_door_close(*netq);
                 shelter_context.entry_open = false;
             }
-
-            {
-                ENetPacket *packet = enet_packet_create(
-                    "Ball Door Toggle", strlen("Ball Door Toggle") + 1,
-                    ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
+            shelter_ball_door_toggle(*netq);
         }
 
         if (curriculum->which_trial != -1) {
@@ -315,19 +212,10 @@ static void fetch_reaction_gui(Curriculum *curriculum,
         curriculum->miss_in_a_row = 0;
         if (!shelter_context.offline) {
             if (shelter_context.entry_open) {
-                ENetPacket *packet =
-                    enet_packet_create("Close Door", strlen("Close Door") + 1,
-                                       ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
+                shelter_entry_door_close(*netq);
                 shelter_context.entry_open = false;
             }
-
-            {
-                ENetPacket *packet = enet_packet_create(
-                    "Ball Door Toggle", strlen("Ball Door Toggle") + 1,
-                    ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
-            }
+            shelter_ball_door_toggle(*netq);
         }
 
         if (curriculum->which_trial != -1) {
@@ -352,10 +240,7 @@ static void fetch_reaction_gui(Curriculum *curriculum,
         curriculum->miss_in_a_row = 0;
         if (!shelter_context.offline) {
             if (shelter_context.entry_open) {
-                ENetPacket *packet =
-                    enet_packet_create("Close Door", strlen("Close Door") + 1,
-                                       ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context.peer, 0, packet);
+                shelter_entry_door_close(*netq);
                 shelter_context.entry_open = false;
             }
         }
@@ -452,11 +337,12 @@ static void selectable_progress_bar(const char *id, const char *label,
     ImGui::PopID();
 }
 
-static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
-                                   ShelterContext &shelter_context,
-                                   std::shared_ptr<spdlog::logger> my_logger,
-                                   mj_context *mj_c,
-                                   JoystickState *joystick_state) {
+void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
+                            ShelterContext &shelter_context,
+                            std::shared_ptr<spdlog::logger> my_logger,
+                            mj_context *mj_c, JoystickState *joystick_state,
+                            TSQueue<NetCmd> *netq) {
+
     // for (int i = 0; i < 3; i++) {
     //     ImGui::Text("%d", robot_rig->ball_counter[i]);
     //     ImGui::SameLine();
@@ -602,7 +488,7 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
             curriculum->reward_omit = 0;
             curriculum->thread =
                 new std::thread(&ramp_obstacle_task_state_machine, curriculum,
-                                robot_rig, &shelter_context, my_logger);
+                                robot_rig, &shelter_context, my_logger, netq);
         }
         break;
     }
@@ -677,7 +563,7 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
 
         if (curriculum->state == TR_WAIT_RAT_FETCH) {
             fetch_reaction_gui(curriculum, shelter_context, true, my_logger,
-                               joystick_state);
+                               joystick_state, netq);
 
             // if (ImGui::Button("Skip")) {
             //     curriculum->state = TR_SELECT_TRIAL;
@@ -803,4 +689,5 @@ static void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
     }
     }
 }
+
 #endif

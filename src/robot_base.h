@@ -54,9 +54,8 @@ struct ThreadMessage {
 
 struct ShelterContext {
     bool offline = false;
-    bool network_on = false;
-    std::atomic_bool entry_open = true;
-    ENetPeer *peer;
+    bool connected = false;
+    bool entry_open = true;
 };
 
 struct RobotData {

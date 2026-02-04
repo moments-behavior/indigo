@@ -1,4 +1,5 @@
 #include "task_state_machine.h"
+#include "network.h"
 #include "robot_base.h"
 
 void shuffle(std::vector<int> &arr, int n) {
@@ -23,10 +24,11 @@ void generate_random_permutation(std::vector<int> &arr, int num_uniq_trials) {
     }
 }
 
-void ramp_obstacle_task_state_machine(
-    Curriculum *curriculum, RobotRig *robot_rig,
-    ShelterContext *shelter_context,
-    std::shared_ptr<spdlog::logger> my_logger) {
+void ramp_obstacle_task_state_machine(Curriculum *curriculum,
+                                      RobotRig *robot_rig,
+                                      ShelterContext *shelter_context,
+                                      std::shared_ptr<spdlog::logger> my_logger,
+                                      TSQueue<NetCmd> *netq) {
     my_logger->info("curriculum name: " + curriculum->name);
     curriculum->state = TR_IDLE;
 
@@ -409,10 +411,7 @@ void ramp_obstacle_task_state_machine(
         case TR_OPEN_DOOR: {
             my_logger->info(TrialStateNames[curriculum->state]);
             if (!shelter_context->offline) {
-                ENetPacket *packet =
-                    enet_packet_create("Open Door", strlen("Open Door") + 1,
-                                       ENET_PACKET_FLAG_RELIABLE);
-                enet_peer_send(shelter_context->peer, 0, packet);
+                shelter_entry_door_open(*netq);
             }
             shelter_context->entry_open = true;
             Trial *trial = &curriculum->exp_curr[curriculum->which_trial];
