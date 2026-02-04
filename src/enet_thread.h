@@ -57,8 +57,8 @@ void create_enet_thread(ENetHost *host, TSQueue<NetCmd> *net_q, NetStatus *st,
         if (peer->state != ENET_PEER_STATE_CONNECTED)
             return;
 
-        ENetPacket *p =
-            enet_packet_create(s.data(), s.size(), ENET_PACKET_FLAG_RELIABLE);
+        ENetPacket *p = enet_packet_create(s.data(), s.size() + 1,
+                                           ENET_PACKET_FLAG_RELIABLE);
         enet_peer_send(peer, 0, p);
     };
 
