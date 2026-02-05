@@ -71,7 +71,7 @@ static void fetch_reaction_gui(Curriculum *curriculum,
                 shelter_entry_door_close(*netq);
                 shelter_context.entry_open = false;
             }
-            shelter_entry_door_close(*netq);
+            shelter_ball_door_toggle(*netq);
         }
         if (curriculum->which_trial != -1) {
             curriculum->success++;
