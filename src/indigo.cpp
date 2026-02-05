@@ -214,7 +214,7 @@ int main(int argc, const char **argv) {
                             robot_rig, curriculum);
 
     ShelterContext shelter_context;
-
+    std::string curriculum_path = indigo_root_dir_str + "/curriculum";
     while (!glfwWindowShouldClose(window->render_target)) {
         step_mujoco(&mj_c);
         create_new_frame();
@@ -1035,9 +1035,8 @@ int main(int argc, const char **argv) {
 
                 // Configure the dialog
                 IGFD::FileDialogConfig config;
-                config.path =
-                    indigo_root_dir_str + "/curriculum"; // starting folder
-                config.fileName = suggestedName;         // prefill name
+                config.path = curriculum_path;
+                config.fileName = suggestedName; // prefill name
                 config.countSelectionMax = 1;
                 config.flags =
                     ImGuiFileDialogFlags_ConfirmOverwrite; // warn on
@@ -1056,7 +1055,7 @@ int main(int argc, const char **argv) {
             if (ImGui::Button("Load")) {
                 IGFD::FileDialogConfig config;
                 config.countSelectionMax = 1;
-                config.path = indigo_root_dir_str + "/curriculum";
+                config.path = curriculum_path;
                 config.flags = ImGuiFileDialogFlags_Modal;
                 ImGuiFileDialog::Instance()->OpenDialog(
                     "LoadCurr", "Load Curriculum", ".bin", config);
@@ -1166,6 +1165,7 @@ int main(int argc, const char **argv) {
                 auto selected_file =
                     ImGuiFileDialog::Instance()->GetSelection();
                 std::string curr_name = selected_file.begin()->second;
+                curriculum_path = ImGuiFileDialog::Instance()->GetCurrentPath();
                 if (curr_old_format) {
                     load_curriculum_v0(curriculum, curr_name, merge_load,
                                        obstacle_is_container);
