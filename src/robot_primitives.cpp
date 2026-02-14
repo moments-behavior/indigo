@@ -607,9 +607,9 @@ void place_object_at(RTDEControlInterface *robot_control, RobotGripper *gripper,
         gripper->open_sync(control_state, gripper_width);
     }
 
-    for (int i = 0; i < 6; i++) {
-        printf("object is place at[%d] = %f\n", i, pick_tcp[i]);
-    }
+    // for (int i = 0; i < 6; i++) {
+    //     printf("object is place at[%d] = %f\n", i, pick_tcp[i]);
+    // }
 
     PathPoint p4 = {pick_tcp,    PathEntry::MoveL, PathEntry::PositionTcpPose,
                     robot_speed, robot_acc,        0};

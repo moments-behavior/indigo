@@ -147,23 +147,52 @@ void create_enet_thread(ENetHost *host, TSQueue<NetCmd> *net_q, NetStatus *st,
         while (host && enet_host_service(host, &ev, 0) > 0) {
             switch (ev.type) {
             case ENET_EVENT_TYPE_CONNECT: {
+                fprintf(stderr,
+                        "[CONNECT] peer=%p state=%d orange_peer=%p "
+                        "shelter_peer=%p\n",
+                        (void *)ev.peer, ev.peer->state, (void *)orange_peer,
+                        (void *)shelter_peer);
+
                 if (ev.peer == orange_peer) {
                     st->orange_connected.store(true, std::memory_order_release);
                     st->orange_connecting.store(false,
                                                 std::memory_order_release);
+                    fprintf(stderr, "[ORANGE] connected peer=%p\n",
+                            (void *)orange_peer);
 
                     builder.Clear();
                     send_bringup_message(builder, orange_peer);
-                }
-                if (ev.peer == shelter_peer) {
+                } else if (ev.peer == shelter_peer) {
                     st->shelter_connected.store(true,
                                                 std::memory_order_release);
                     st->shelter_connecting.store(false,
                                                  std::memory_order_release);
+                    fprintf(stderr, "[SHELTER] connected peer=%p\n",
+                            (void *)shelter_peer);
+                } else {
+                    fprintf(
+                        stderr,
+                        "[WARN] CONNECT from unknown peer=%p — disconnecting\n",
+                        (void *)ev.peer);
+                    enet_peer_disconnect(ev.peer, 0);
                 }
             } break;
 
             case ENET_EVENT_TYPE_RECEIVE: {
+                // fprintf(stderr,
+                //         "[RECV] peer=%p orange_peer=%p orange_connected=%d "
+                //         "peer_state=%d\n",
+                //         (void *)ev.peer, (void *)orange_peer,
+                //         (int)st->orange_connected.load(),
+                //         ev.peer ? ev.peer->state : -1);
+
+                // // now your gating
+                // if (ev.peer != orange_peer)
+                //     break;
+                // if (!orange_peer ||
+                //     orange_peer->state != ENET_PEER_STATE_CONNECTED)
+                //     break;
+
                 // Copy packet bytes out
                 std::vector<uint8_t> bytes(
                     ev.packet->data, ev.packet->data + ev.packet->dataLength);
@@ -249,6 +278,13 @@ void create_enet_thread(ENetHost *host, TSQueue<NetCmd> *net_q, NetStatus *st,
                         // WARNING: curriculum is likely shared with UI thread.
                         // If curriculum is not protected, prefer signaling via
                         // an atomic flag / queue instead of writing it here.
+                        // fprintf(stderr,
+                        //         "[TRIALTRIGGER] t=%lu peer=%p epoch=%u seq=%u
+                        //         " "job=%s curr_state=%d\n", (unsigned
+                        //         long)time(nullptr), (void *)ev.peer,
+                        //         msg->epoch(), msg->seq(),
+                        //         msg->job_id() ? msg->job_id()->c_str() : "",
+                        //         curriculum ? curriculum->state : -1);
                         if (curriculum &&
                             curriculum->session_state == SessionRunning &&
                             curriculum->state == TR_WAIT_BALL_TRIGGER) {
