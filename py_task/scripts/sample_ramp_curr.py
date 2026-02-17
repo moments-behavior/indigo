@@ -33,14 +33,17 @@ warmup_trials = []
 warmup_trials.append([0, -88, -531, np.deg2rad(65.3), 55])
 warmup_trials.append([2, -88, 531, np.deg2rad(-65.3), 55])
 
-
-curr_folder = "/home/user/indigo_data/curriculum/ramp_curr"
+home_dir = os.path.expanduser("~")
+curr_folder = home_dir + "/ramp_curr"
 os.makedirs(curr_folder, exist_ok=True)
 
 warmup_trials_np = np.asarray(warmup_trials, dtype=float)
-all_trials = np.concatenate([unique_trials, warmup_trials_np])
 all_trials_structured = []
-for name_idx, task_vars in enumerate(all_trials):
+for name_idx, task_vars in enumerate(warmup_trials_np):
+    trial_name = "warmup_{}".format(name_idx)
+    t = trial_from_ramp_vars(trial_name, task_vars)
+    all_trials_structured.append(t)
+for name_idx, task_vars in enumerate(unique_trials):
     # task_vars is already: [robot_idx, x, y, angle, ball_height]
     t = trial_from_ramp_vars(name_idx, task_vars)
     all_trials_structured.append(t)
