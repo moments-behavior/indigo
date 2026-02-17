@@ -92,7 +92,7 @@ for i in range(5):
 
 
 home_dir = os.path.expanduser("~")
-curr_folder = home_dir + "/obs_curr"
+curr_folder = home_dir + "/curr/obs_curr"
 os.makedirs(curr_folder, exist_ok=True)
 
 

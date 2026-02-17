@@ -34,7 +34,7 @@ warmup_trials.append([0, -88, -531, np.deg2rad(65.3), 55])
 warmup_trials.append([2, -88, 531, np.deg2rad(-65.3), 55])
 
 home_dir = os.path.expanduser("~")
-curr_folder = home_dir + "/ramp_curr"
+curr_folder = home_dir + "/curr/ramp_curr"
 os.makedirs(curr_folder, exist_ok=True)
 
 warmup_trials_np = np.asarray(warmup_trials, dtype=float)
