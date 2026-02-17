@@ -631,35 +631,35 @@ def get_obstacle_unique_trials():
     [robot_idx, x, y, angle, ball_drop_height, obs_x, obs_y, angle, collide_flag]
     """
     ramp_obs = []
-    ramp_obs.append([2, 0, 700, -60, 90, 0, 0, 90, 0])
-    ramp_obs.append([0, 0, -700, 60, 90, 0, 0, 90, 0])
+    ramp_obs.append([2, 0, 700, -60, 90, 0, 0, 0, 0])
+    ramp_obs.append([0, 0, -700, 60, 90, 0, 0, 0, 0])
 
-    ramp_obs.append([2, -400, 700, -60, 90, 0, 0, 90, 1])
-    ramp_obs.append([0, -400, -700, 60, 90, 0, 0, 90, 1])
+    ramp_obs.append([2, -400, 700, -60, 90, 0, 0, 0, 1])
+    ramp_obs.append([0, -400, -700, 60, 90, 0, 0, 0, 1])
 
-    ramp_obs.append([2, -400, 700, -89, 90, 0, 0, 90, 0])
-    ramp_obs.append([0, -400, -700, 89, 90, 0, 0, 90, 0])
+    ramp_obs.append([2, -400, 700, -89, 90, 0, 0, 0, 0])
+    ramp_obs.append([0, -400, -700, 89, 90, 0, 0, 0, 0])
 
-    ramp_obs.append([2, 0, 700, -89, 90, 0, 0, 90, 1])
-    ramp_obs.append([0, 0, -700, 89, 90, 0, 0, 90, 1])
+    ramp_obs.append([2, 0, 700, -89, 90, 0, 0, 0, 1])
+    ramp_obs.append([0, 0, -700, 89, 90, 0, 0, 0, 1])
 
-    ramp_obs.append([2, 400, 700, -120, 90, 0, 0, 90, 1])
-    ramp_obs.append([0, 400, -700, 120, 90, 0, 0, 90, 1])
+    ramp_obs.append([2, 400, 700, -120, 90, 0, 0, 0, 1])
+    ramp_obs.append([0, 400, -700, 120, 90, 0, 0, 0, 1])
 
-    ramp_obs.append([2, 0, 700, -60, 90, 400, 0, 90, 1])
-    ramp_obs.append([0, 0, -700, 60, 90, 400, 0, 90, 1])
+    ramp_obs.append([2, 0, 700, -60, 90, 400, 0, 0, 1])
+    ramp_obs.append([0, 0, -700, 60, 90, 400, 0, 0, 1])
 
-    ramp_obs.append([2, -400, 700, -60, 90, 400, 0, 90, 0])
-    ramp_obs.append([0, -400, -700, 60, 90, 400, 0, 90, 0])
+    ramp_obs.append([2, -400, 700, -60, 90, 400, 0, 0, 0])
+    ramp_obs.append([0, -400, -700, 60, 90, 400, 0, 0, 0])
 
-    ramp_obs.append([2, -400, 700, -89, 90, 400, 0, 90, 0])
-    ramp_obs.append([0, -400, -700, 89, 90, 400, 0, 90, 0])
+    ramp_obs.append([2, -400, 700, -89, 90, 400, 0, 0, 0])
+    ramp_obs.append([0, -400, -700, 89, 90, 400, 0, 0, 0])
 
-    ramp_obs.append([2, 0, 700, -89, 90, 400, 0, 90, 0])
-    ramp_obs.append([0, 0, -700, 89, 90, 400, 0, 90, 0])
+    ramp_obs.append([2, 0, 700, -89, 90, 400, 0, 0, 0])
+    ramp_obs.append([0, 0, -700, 89, 90, 400, 0, 0, 0])
 
-    ramp_obs.append([2, 400, 700, -120, 90, 400, 0, 90, 0])
-    ramp_obs.append([0, 400, -700, 120, 90, 400, 0, 90, 0])
+    ramp_obs.append([2, 400, 700, -120, 90, 400, 0, 0, 0])
+    ramp_obs.append([0, 400, -700, 120, 90, 400, 0, 0, 0])
 
     ramp_obs = np.asarray(ramp_obs, dtype=float)
     ramp_obs[:, 3] = np.deg2rad(ramp_obs[:, 3])
@@ -667,10 +667,10 @@ def get_obstacle_unique_trials():
 
     # there are actually 4 kinds of warmup trials
     warmup_trials = []
-    warmup_trials.append([0, -88, -531, np.deg2rad(65.3), 55, 0, 0, np.deg2rad(90), 0])
-    warmup_trials.append([2, -88, 531, np.deg2rad(-65.3), 55, 0, 0, np.deg2rad(90), 0])
-    warmup_trials.append([0, -88, -531, np.deg2rad(65.3), 55, 400, 0, np.deg2rad(90), 0])
-    warmup_trials.append([2, -88, 531, np.deg2rad(-65.3), 55, 400, 0, np.deg2rad(90), 0])
+    warmup_trials.append([0, -88, -531, np.deg2rad(65.3), 55, 0, 0, np.deg2rad(0), 0])
+    warmup_trials.append([2, -88, 531, np.deg2rad(-65.3), 55, 0, 0, np.deg2rad(0), 0])
+    warmup_trials.append([0, -88, -531, np.deg2rad(65.3), 55, 400, 0, np.deg2rad(0), 0])
+    warmup_trials.append([2, -88, 531, np.deg2rad(-65.3), 55, 400, 0, np.deg2rad(0), 0])
     warmup_trials = np.asarray(warmup_trials)
     return ramp_obs, warmup_trials
 
