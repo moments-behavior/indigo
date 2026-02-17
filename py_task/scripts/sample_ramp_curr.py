@@ -5,6 +5,9 @@ import os
 
 
 def trial_from_ramp_vars(trial_name_idx, task_vars):
+    """
+    [robot_idx, x, y, angle, ball_drop_height, obs_x, obs_y, angle, collide_flag]
+    """
     t = Trial(name=str(trial_name_idx), is_close_loop=True)
 
     which_robot = int(task_vars[0])
@@ -47,7 +50,6 @@ filename = "viz_ramp_curr.bin"
 file_path = os.path.join(curr_folder, filename)
 with open(file_path, "wb") as file:
     file.write(buf)
-
 
 
 # set parameters

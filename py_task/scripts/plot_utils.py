@@ -4,6 +4,48 @@ import numpy as np
 import py_task as pt
 
 
+def get_box_corners(center, half_size, angle_deg=0):
+    """
+    center: (x, y, z) array-like
+    half_size: scalar (square) or (half_width, half_height) for rectangle
+    angle_deg: rotation about Z (positive = counter-clockwise)
+    Returns corners ordered CLOCKWISE starting at top-left.
+    """
+    center = np.asarray(center, dtype=float)
+
+    # square vs rectangle
+    if np.isscalar(half_size):
+        hx = hy = float(half_size)
+    else:
+        hx, hy = map(float, half_size)
+
+    # Local (unrotated) corners around origin, **clockwise from top-left**
+    local_corners = np.array(
+        [
+            [-hx, hy],  # top-left
+            [hx, hy],  # top-right
+            [hx, -hy],  # bottom-right
+            [-hx, -hy],  # bottom-left
+        ],
+        dtype=float,
+    )
+
+    # Rotation (about Z)
+    theta = np.deg2rad(angle_deg)
+    R = np.array(
+        [[np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]],
+        dtype=float,
+    )
+
+    # Rotate in XY, then translate; preserve Z from center (or 0 if missing)
+    rotated_xy = local_corners @ R.T
+    corners_xy = rotated_xy + center[:2]
+    z = center[2] if center.size >= 3 else 0.0
+    corners = np.column_stack([corners_xy, np.full(4, z)])
+
+    return corners
+
+
 def ramp_corners_from_marker(x, y, theta):
     """
     theta is in rad
@@ -90,6 +132,27 @@ def plot_tasks(trials, show=False, save_path=None):
 
     for trial in trials:
         for which_robot in range(3):
+            if trial.containers[which_robot].state == pt.ObjectState.ONARENA:
+                container_xyz = [
+                    trial.containers[which_robot].xyz.x,
+                    trial.containers[which_robot].xyz.y,
+                    trial.containers[which_robot].xyz.z,
+                ]
+                container_orien = trial.containers[which_robot].rz
+                container_corners = get_box_corners(
+                    container_xyz, 60, np.rad2deg(container_orien)
+                )
+
+                box0_closed_corners = np.vstack(
+                    [container_corners[:, :2], container_corners[0, :2]]
+                )
+                plt.plot(
+                    box0_closed_corners[:, 0],
+                    box0_closed_corners[:, 1],
+                    color=robot_colors[which_robot][0],
+                    linewidth=3,
+                )
+
             if trial.ramps[which_robot].state == pt.ObjectState.ONARENA:
                 ramp_corners = ramp_corners_from_marker(
                     trial.ramps[which_robot].xyz.x,

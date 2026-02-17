@@ -624,3 +624,123 @@ def single_ramp_with_repeats_low_height_first(
     # Flatten and return
     all_trials = [trial for block in blocks for trial in block]
     return all_trials
+
+
+def get_obstacle_unique_trials():
+    """
+    [robot_idx, x, y, angle, ball_drop_height, obs_x, obs_y, angle, collide_flag]
+    """
+    ramp_obs = []
+    ramp_obs.append([2, 0, 700, -60, 90, 0, 0, 0, 0])
+    ramp_obs.append([0, 0, -700, 60, 90, 0, 0, 0, 0])
+
+    ramp_obs.append([2, -400, 700, -60, 90, 0, 0, 0, 1])
+    ramp_obs.append([0, -400, -700, 60, 90, 0, 0, 0, 1])
+
+    ramp_obs.append([2, -400, 700, -89, 90, 0, 0, 0, 0])
+    ramp_obs.append([0, -400, -700, 89, 90, 0, 0, 0, 0])
+
+    ramp_obs.append([2, 0, 700, -89, 90, 0, 0, 0, 1])
+    ramp_obs.append([0, 0, -700, 89, 90, 0, 0, 0, 1])
+
+    ramp_obs.append([2, 400, 700, -120, 90, 0, 0, 0, 1])
+    ramp_obs.append([0, 400, -700, 120, 90, 0, 0, 0, 1])
+
+    ramp_obs.append([2, 0, 700, -60, 90, 400, 0, 0, 1])
+    ramp_obs.append([0, 0, -700, 60, 90, 400, 0, 0, 1])
+
+    ramp_obs.append([2, -400, 700, -60, 90, 400, 0, 0, 0])
+    ramp_obs.append([0, -400, -700, 60, 90, 400, 0, 0, 0])
+
+    ramp_obs.append([2, -400, 700, -89, 90, 400, 0, 0, 0])
+    ramp_obs.append([0, -400, -700, 89, 90, 400, 0, 0, 0])
+
+    ramp_obs.append([2, 0, 700, -89, 90, 400, 0, 0, 0])
+    ramp_obs.append([0, 0, -700, 89, 90, 400, 0, 0, 0])
+
+    ramp_obs.append([2, 400, 700, -120, 90, 400, 0, 0, 0])
+    ramp_obs.append([0, 400, -700, 120, 90, 400, 0, 0, 0])
+
+    ramp_obs = np.asarray(ramp_obs, dtype=float)
+    ramp_obs[:, 3] = np.deg2rad(ramp_obs[:, 3])
+
+    # there are actually 4 kinds of warmup trials
+    warmup_trials = []
+    warmup_trials.append([0, -88, -531, np.deg2rad(65.3), 55, 0, 0, 0, 0])
+    warmup_trials.append([2, -88, 531, np.deg2rad(-65.3), 55, 0, 0, 0, 0])
+    warmup_trials.append([0, -88, -531, np.deg2rad(65.3), 55, 400, 0, 0, 0])
+    warmup_trials.append([2, -88, 531, np.deg2rad(-65.3), 55, 400, 0, 0, 0])
+    warmup_trials = np.asarray(warmup_trials)
+    return ramp_obs, warmup_trials
+
+
+def random_order_obstacle_trials(ramp_obs, tol=1.0, max_tries=1000, seed=None):
+    """
+    Reorder trials randomly subject to:
+      1) Colliding trials (flag 1) spread as evenly as possible
+         (prefix collision count stays within 'tol' of the expected count).
+      2) obs_x is allowed to change (0 <-> 400) between trial i-1 and i
+         ONLY if robot_idx[i-1] == robot_idx[i] == 2.
+
+    Returns:
+        order: list of indices (permutation of range(N))
+        shuffled: ramp_obs[order]
+    """
+    if seed is not None:
+        random.seed(seed)
+
+    N = ramp_obs.shape[0]
+    collide = ramp_obs[:, 8].astype(int)
+    robot = ramp_obs[:, 0].astype(int)
+    obsx = ramp_obs[:, 5].astype(int)
+
+    total_collide = int(collide.sum())
+    expected_ratio = total_collide / N
+
+    indices = list(range(N))
+
+    def search(prefix, remaining, c_so_far):
+        k = len(prefix)
+        if k == N:
+            return prefix
+
+        cand_list = list(remaining)
+        random.shuffle(cand_list)
+
+        for idx in cand_list:
+            # Constraint 2: obs_x change rule
+            if k > 0 and obsx[idx] != obsx[prefix[-1]]:
+                # obs_x can change only if both are robot_idx == 2
+                if not (robot[idx] == 2 and robot[prefix[-1]] == 2):
+                    continue
+
+            # Constraint 1: keep collisions evenly distributed
+            c_new = c_so_far + collide[idx]
+            pos = k + 1
+            expected = pos * expected_ratio
+            if abs(c_new - expected) > tol:
+                continue
+
+            # Try this choice
+            prefix.append(idx)
+            remaining.remove(idx)
+
+            res = search(prefix, remaining, c_new)
+            if res is not None:
+                return res
+
+            # Backtrack
+            prefix.pop()
+            remaining.add(idx)
+
+        return None
+
+    for _ in range(max_tries):
+        order = search([], set(indices), 0)
+        if order is not None:
+            shuffled = ramp_obs[np.array(order)]
+            return order, shuffled
+
+    raise RuntimeError(
+        "Could not find a valid ordering with given constraints"
+    )
