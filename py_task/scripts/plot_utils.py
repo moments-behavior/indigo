@@ -4,7 +4,7 @@ import numpy as np
 import py_task as pt
 
 
-def get_box_corners(center, half_size, angle_deg=0):
+def get_box_corners(center, half_size, theta):
     """
     center: (x, y, z) array-like
     half_size: scalar (square) or (half_width, half_height) for rectangle
@@ -31,7 +31,6 @@ def get_box_corners(center, half_size, angle_deg=0):
     )
 
     # Rotation (about Z)
-    theta = np.deg2rad(angle_deg)
     R = np.array(
         [[np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]],
         dtype=float,
@@ -140,7 +139,7 @@ def plot_tasks(trials, show=False, save_path=None):
                 ]
                 container_orien = trial.containers[which_robot].rz
                 container_corners = get_box_corners(
-                    container_xyz, 60, np.rad2deg(container_orien)
+                    container_xyz, 60, container_orien
                 )
 
                 box0_closed_corners = np.vstack(
