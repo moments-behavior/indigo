@@ -11,6 +11,7 @@ class ObjectState(Enum):
     ONRAMP = 2
     ONRAMPFAKE = 3
     ONCONTAINER = 4
+    ONLONGCONTAIER = 5
 
 
 # --- Small value type for vec3 ---

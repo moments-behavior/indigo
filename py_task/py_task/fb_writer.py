@@ -24,6 +24,7 @@ PY2FB_STATE = {
     PyObjectState.ONRAMP: FBObjectState.ONRAMP,
     PyObjectState.ONRAMPFAKE: FBObjectState.ONRAMPFAKE,
     PyObjectState.ONCONTAINER: FBObjectState.ONCONTAINER,
+    PyObjectState.ONLONGCONTAIER: FBObjectState.ONLONGCONTAINER,
 }
 
 

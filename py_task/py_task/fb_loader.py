@@ -31,6 +31,7 @@ FB2PY_STATE = {
     FBObjectState.ONRAMP: PyObjectState.ONRAMP,
     FBObjectState.ONRAMPFAKE: PyObjectState.ONRAMPFAKE,
     FBObjectState.ONCONTAINER: PyObjectState.ONCONTAINER,
+    FBObjectState.ONLONGCONTAINER: PyObjectState.ONLONGCONTAIER,
 }
 
 

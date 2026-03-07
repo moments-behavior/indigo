@@ -1,6 +1,7 @@
 #include "parameters.h"
 #include "IconsForkAwesome.h"
 #include "imgui.h"
+#include "robot_base.h"
 
 void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                          mj_context &mj_c, Curriculum *curriculum,
@@ -311,6 +312,9 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                 case ONARENA:
                     trial->balls[idx].xyz = {0.0f, 0.0f, 180.0f};
                     break;
+                case ONLONGCONTAINER:
+                    trial->balls[idx].xyz = {0.0f, 0.0f, 180.0f};
+                    break;
                 default:
                     break;
                 }
@@ -503,6 +507,13 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
                                                 &mj_c);
                     }
                 } else if (ball_state == ONCONTAINER) {
+                    if (ImGui::SliderFloat("Ball Drop Height",
+                                           &interactive_trial.balls[n].xyz.z, 0,
+                                           200)) {
+                        trial_update_mj_objects(robot_rig, &interactive_trial,
+                                                &mj_c);
+                    }
+                } else if (ball_state == ONLONGCONTAINER) {
                     if (ImGui::SliderFloat("Ball Drop Height",
                                            &interactive_trial.balls[n].xyz.z, 0,
                                            200)) {
