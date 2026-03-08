@@ -1,124 +1,86 @@
 #ifndef INDIGO_NETWORK
 #define INDIGO_NETWORK
+#include "ctrl_generated.h"
+#include "flatbuffers/flatbuffer_builder.h"
+#include "utility.h"
+#include <atomic>
 #include <enet/enet.h>
-#include <iostream>
-#include <functional>
+#include <string_view>
 
-
-struct EnetContext {
-    ENetHost* m_pNetwork = NULL;
-    float m_IncomingKb = 0.0f;	///Usually refered to as Rx	(Recieve rate)
-	float m_OutgoingKb = 0.0f;	///Usually refered to as Tx (Transmit rate)
-	float m_SecondTimer = 0.0f;
+enum class NetCmdType {
+    ConnectOrange,
+    DisconnectOrange,
+    ConnectShelter,
+    DisconnectShelter,
+    SendOrangeText,
+    SendShelterText,
+    Quit,
 };
 
+struct NetCmd {
+    NetCmdType type;
+    std::string text; // for Send*Text; empty otherwise
+};
 
-bool enet_initialize(EnetContext* enet_context, uint16_t external_port_number, size_t max_peers)
-{
-    ENetAddress address;
-    address.host = ENET_HOST_ANY;
-    address.port = external_port_number;
+struct NetStatus {
+    std::atomic<bool> orange_connected{false};
+    std::atomic<bool> shelter_connected{false};
+    std::atomic<bool> orange_connecting{false};
+    std::atomic<bool> shelter_connecting{false};
+};
 
-    enet_context->m_pNetwork = enet_host_create(
-        (external_port_number == 0) ? NULL : &address,	//the address at which other peers may connect to this host. If NULL, then no peers may connect to the host.
-        max_peers,												//the maximum number of peers that should be allocated for the host.
-        1,												//the maximum number of channels allowed; if 0, then this is equivalent to ENET_PROTOCOL_MAXIMUM_CHANNEL_COUNT
-        0,												//downstream bandwidth of the host in bytes/second; if 0, ENet will assume unlimited bandwidth.
-        0);												//upstream bandwidth of the host in bytes/second; if 0, ENet will assume unlimited bandwidth.
+struct CamCmd {
+    camnet::v1::ServerControl ctrl;
+    std::string job_id;
+    uint32_t epoch;
+    uint32_t seq;
+};
 
-    if (enet_context->m_pNetwork == NULL)
-    {
-        printf("Unable to initialize Network Host!");
-        return false;
-    }
-
-    return true;
+// Adjust if your NetCmd uses std::string as shown earlier
+inline void send_shelter_text(TSQueue<NetCmd> &netq, std::string_view msg) {
+    netq.push(NetCmd{NetCmdType::SendShelterText, std::string(msg)});
 }
 
-void enet_release(EnetContext* enet_context)
-{
-    if (enet_context->m_pNetwork != NULL)
-    {
-        enet_host_destroy(enet_context->m_pNetwork);
-        enet_context->m_pNetwork = NULL;
-
-        enet_context->m_IncomingKb = 0.0f;
-        enet_context->m_OutgoingKb = 0.0f;
-        enet_context->m_SecondTimer = 0.0f;
-    }
+inline void shelter_dispense_ul(TSQueue<NetCmd> &netq, int ul) {
+    char buf[64];
+    snprintf(buf, sizeof(buf), "dispense;r1;%d\n", ul);
+    send_shelter_text(netq, buf);
 }
 
-
-ENetPeer* connect_peer(EnetContext* enet_context, uint8_t ip_part1, uint8_t ip_part2, uint8_t ip_part3, uint8_t ip_part4, uint16_t port_number)
-{
-    if (enet_context->m_pNetwork != NULL)
-    {
-        ENetAddress address;
-        address.port = port_number;
-
-        //Host IP4 address must be condensed into a 32 bit integer
-        address.host = (ip_part4 << 24) | (ip_part3 << 16) | (ip_part2 << 8) | (ip_part1);
-
-        ENetPeer* peer = enet_host_connect(enet_context->m_pNetwork, &address, 2, 0);
-        if (peer == NULL)
-        {
-            printf("Unable to connect to peer: %d.%d.%d.%d:%d", ip_part1, ip_part2, ip_part3, ip_part4, port_number);
-        }
-
-        return peer;
-    }
-    else
-    {
-        printf("Unable to connect to peer: Network not initialized!");
-        return NULL;
-    }
+inline void shelter_sound(TSQueue<NetCmd> &netq) {
+    send_shelter_text(netq, "sound");
 }
 
-
-void service_network(EnetContext* enet_context, float dt, std::function<void(const ENetEvent&)> callback)
-{
-    if (enet_context->m_pNetwork != NULL)
-    {
-        //Handle all incoming packets & send any packets awaiting dispatch
-        ENetEvent event;
-        while (enet_host_service(enet_context->m_pNetwork, &event, 0) > 0)
-        {
-            callback(event);
-        }
-
-
-        //Update Transmit / Recieve bytes per second
-        enet_context->m_SecondTimer += dt;
-        if (enet_context->m_SecondTimer >= 1.0f)
-        {
-            enet_context->m_SecondTimer = 0.0f;
-
-            enet_context->m_IncomingKb = float(enet_context->m_pNetwork->totalReceivedData / 128.0); // - 8 bits in a byte and 1024 bits in a KiloBit
-            enet_context->m_OutgoingKb = float(enet_context->m_pNetwork->totalSentData / 128.0);
-            enet_context->m_pNetwork->totalReceivedData = 0;
-            enet_context->m_pNetwork->totalSentData = 0;
-        }
-    }
-    else
-    {
-        printf("Unable to service network: Network not initialized!");
-    }
+inline void shelter_entry_door_open(TSQueue<NetCmd> &netq) {
+    send_shelter_text(netq, "Open Door");
 }
 
-void indigo_send_message(EnetContext* enet_context, flatbuffers::FlatBufferBuilder* builder,
-                         ENetPeer* server_connection, FetchGame::SignalType signal_type)
-{
-    builder->Clear();
-    FetchGame::ServerBuilder server_builder(*builder);
-    server_builder.add_signal_type(signal_type);
-    auto server_fb = server_builder.Finish();
-    builder->Finish(server_fb);
-
-    uint8_t* server_buffer = builder->GetBufferPointer();
-    int server_buf_size = builder->GetSize();
-    ENetPacket* enet_packet = enet_packet_create(server_buffer, server_buf_size, 0);
-
-    enet_peer_send(server_connection, 0, enet_packet);
+inline void shelter_entry_door_close(TSQueue<NetCmd> &netq) {
+    send_shelter_text(netq, "Close Door");
 }
+
+inline void shelter_ball_door_toggle(TSQueue<NetCmd> &netq) {
+    send_shelter_text(netq, "Ball Door Toggle");
+}
+
+inline void shelter_restart_motors(TSQueue<NetCmd> &netq) {
+    send_shelter_text(netq, "Restart Motors");
+}
+
+void send_bringup_message(flatbuffers::FlatBufferBuilder &builder,
+                          ENetPeer *server_connection);
+
+void send_phase_reply(flatbuffers::FlatBufferBuilder &builder,
+                      ENetPeer *server_connection,
+                      const camnet::v1::Server *cmd, bool ok = true,
+                      int code = 0, const char *detail = "ok");
+
+void send_reply_for_last_cmd(flatbuffers::FlatBufferBuilder &builder,
+                             ENetPeer *server_connection, CamCmd *g_last_cmd,
+                             bool ok = true, int code = 0,
+                             const char *detail = "ok");
+
+bool parse_server(const std::vector<uint8_t> &bytes,
+                  const camnet::v1::Server *&out);
 
 #endif

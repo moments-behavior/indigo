@@ -1,1 +1,1 @@
-g++ -std=c++14 -o targets/transpose prototype/transpose.cpp -lrtde -lncurses
+g++ -std=c++14 -o targets/jog_controller prototype/jog_controller.cpp -lrtde -lncurses

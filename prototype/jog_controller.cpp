@@ -9,8 +9,8 @@ using namespace std::chrono;
 
 int main(int argc, char* argv[])
 {
-  // RTDEControlInterface rtde_control("192.168.20.32");
-  RTDEControlInterface rtde_control("172.17.0.2");
+  RTDEControlInterface rtde_control("192.168.20.30");
+  // RTDEControlInterface rtde_control("172.17.0.2");
 
   // Curses Initialisations
   initscr();

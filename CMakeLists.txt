@@ -3,9 +3,11 @@ cmake_minimum_required(VERSION 3.10)
 # Set the project name and version
 project(Indigo VERSION 1.0)
 
+#set(CMAKE_CXX_COMPILER /usr/bin/g++)
 # Specify the C++ standard
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Specify include directories
 include_directories(
@@ -14,7 +16,7 @@ include_directories(
     ./third_party/imgui/backends
     ./third_party/IconFontCppHeaders
     ./third_party/flatbuffers/include
-    ./third_party/imgui-filebrowser
+    ./third_party/ImGuiFileDialog
     $ENV{HOME}/build/mujoco-3.1.6/include
     $ENV{HOME}/build/mujoco-3.1.6/include/mujoco
     /usr/local/include
@@ -23,12 +25,16 @@ include_directories(
 # Specify source files for compiling ImGui
 set(IMGUI_SOURCES
     ./third_party/imgui/imgui.cpp
-    ./third_party/imgui/imgui_demo.cpp
     ./third_party/imgui/imgui_draw.cpp
     ./third_party/imgui/imgui_tables.cpp
     ./third_party/imgui/imgui_widgets.cpp
     ./third_party/imgui/backends/imgui_impl_glfw.cpp
     ./third_party/imgui/backends/imgui_impl_opengl3.cpp
+    ./third_party/imgui/misc/cpp/imgui_stdlib.cpp
+)
+
+set(IMBROWSER_SOURCES
+    ./third_party/ImGuiFileDialog/ImGuiFileDialog.cpp
 )
 
 # Specify source files for the rest of the project
@@ -39,11 +45,20 @@ set(SOURCES
     src/robot_control.cpp
     src/utility.cpp
     src/global.cpp
+    src/robot_base.cpp
+    src/curr_utils.cpp
+    src/mujoco_helper.cpp
+    src/robot_thread.cpp
+    src/robot_primitives.cpp
+    src/trial_generator.cpp
+    src/task_state_machine.cpp
+    src/parameters.cpp
+    src/network.cpp
     include/glad/gl.cpp
 )
 
 # Add executable target
-add_executable(indigo ${SOURCES} ${IMGUI_SOURCES})
+add_executable(indigo ${SOURCES} ${IMGUI_SOURCES} ${IMBROWSER_SOURCES})
 
 # Specify MuJoCo library path directly
 set(MUJOCO_LIB_DIR "$ENV{HOME}/build/mujoco-3.1.6/lib")
@@ -86,9 +101,7 @@ target_link_libraries(indigo
 target_compile_options(indigo PRIVATE
     -Wall
     -Wformat
-    -g
-    -Ofast
-    -ffast-math
+    $<$<NOT:$<CONFIG:Debug>>:-g -Ofast -ffast-math>
 )
 
 # Set flags for GLFW3 (via pkg-config)
@@ -96,5 +109,5 @@ target_compile_options(indigo PRIVATE ${GLFW_CFLAGS})
 
 # Define the output directory for the executable
 set_target_properties(indigo PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/targets
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
 )

@@ -1,8 +1,32 @@
 #ifndef GLOBAL_H
 #define GLOBAL_H
-
+#include "math.h"
+#include <array>
 #include <atomic>
 #include <mutex>
+#include <vector>
+
+extern double joint_position_all[21]; // last dimension for the gripper
+extern mat3 rig2mujoco_r;
+extern vec3 rig2mujoco_tv;
+
+// jogging
+enum class Cmd {
+    IDLE,
+    UP,
+    DOWN,
+    LEFT,
+    RIGHT,
+    FORWARD,
+    BACKWARD,
+    GRIPPER_ACTIVATE,
+    GRIPPER_OPEN,
+    GRIPPER_CLOSE
+};
+
+extern std::atomic<Cmd> g_cmd;
+extern std::atomic<double> g_speed_mag;
+extern std::atomic<int> g_selected_robot;
 
 // Calibration state enumeration
 enum CalibState {
@@ -10,18 +34,13 @@ enum CalibState {
     CalibWaitNext,
     CalibNextPose,
     CalibPoseReached,
-    CalibDone
+    CalibDone,
+    CalibAbort
 };
 
-inline const char * const *enum_names_calib_state() {
-    static const char * const names[6] = {
-        "Idle",
-        "WaitNext",
-        "NextPose",
-        "PoseReached",
-        "Done",
-        nullptr
-      };
+inline const char *const *enum_names_calib_state() {
+    static const char *const names[6] = {"Idle",        "WaitNext", "NextPose",
+                                         "PoseReached", "Done",     nullptr};
     return names;
 }
 
@@ -29,10 +48,7 @@ inline const char * const *enum_names_calib_state() {
 extern std::atomic<CalibState> calib_state;
 
 // Arm Robot States
-enum ArmRobotState {
-    RobotIdle,
-    RobotBusy
-};
+enum ArmRobotState { RobotIdle, RobotBusy };
 
 // Atomic array for robot states
 extern std::atomic<ArmRobotState> g_robot_state[3];
@@ -40,26 +56,21 @@ extern std::atomic<ArmRobotState> g_robot_state[3];
 // Mutex array for robot synchronization
 extern std::mutex g_robot_mutex[3];
 
-// Robot speed and acceleration
-extern float robot_speed;
-extern float robot_acc;
+// Simple UI mode just for this panel
+enum class UIMode { Jog, Servo };
+enum class ServoKind : int { SpeedL = 0, SpeedJ = 1 };
 
-// Robot Position Data (Defined in global.cpp)
-extern double above_arena_j[3][6];
-extern double above_arena_tcp[3][6];
-extern double out_of_camera_low_j[3][6];
-extern double out_of_camera_low_tcp[3][6];
-extern double above_ramp_high_j[3][6];
-extern double ramp_floor_tcp[3][6];
-extern double obstacle_floor_tcp[3][6];
-extern double ball_tcp_close[3][6];
-extern double ball_tcp_far[3][6];
-extern double ball_to_dispenser_tcp[6];
-extern double grab_board_j[3][6];
-extern double grab_jet_board_j[3][6];
-extern double remove_jet_board_j[3][6];
-extern double jet_board_clean_j[3][6];
-extern double jet_board_init_j[3][6];
-extern double grimlock_calibration[26][6];
-extern double bumblebee_calibration_tcp[38][6];
+extern std::array<std::atomic<int>, 3> g_servo_kind_idx; // cast to ServoKind
+extern std::array<std::atomic<UIMode>, 3> g_ui_mode;
+extern std::array<std::atomic<bool>, 3> g_servo_hold;
+extern std::vector<std::array<double, 6>>
+    g_servo_target; // [x,y,z,rx,ry,rz] base frame
+extern std::vector<std::array<double, 6>> g_servo_target_q; // Joint [q0..q5]
+
+enum class IKStatus : int { Idle = 0, Ok = 1, Fail = 2 };
+
+extern std::array<std::atomic<bool>, 3> g_ik_request;    // UI→thread
+extern std::array<std::atomic<IKStatus>, 3> g_ik_status; // thread→UI
+extern std::array<std::array<std::atomic<double>, 6>, 3> g_actual_tcp;
+
 #endif // GLOBAL_H

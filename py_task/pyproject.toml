@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["py_task*", "FetchCurr*"]
+
+[project]
+name = "py_task"
+version = "0.1.0"
+description = "Python Interface for Curriculum"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "MIT"                      
+authors = [{ name = "Jinyao Yan", email = "yanj11@janelia.hhmi.org" }]
+dependencies = ["flatbuffers==25.9.23", "requests"]
