@@ -1,6 +1,7 @@
 #include "task_state_machine.h"
 #include "network.h"
 #include "robot_base.h"
+#include "robot_control.h"
 
 void shuffle(std::vector<int> &arr, int n) {
     for (int i = n - 1; i >= 1; i--) {
@@ -327,6 +328,9 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
                             robot_rig->robots[i].queue->push(action);
                             g_robot_state[i] = RobotBusy;
                         } else if (trial->balls[i].state == ONRAMPFAKE) {
+                            action = {GoAboveArena, NULL};
+                            robot_rig->robots[i].queue->push(action);
+
                             action = {CloseGripper, NULL};
                             robot_rig->robots[i].queue->push(action);
 
