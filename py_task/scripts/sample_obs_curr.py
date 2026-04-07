@@ -3,6 +3,7 @@ import os
 from trial_sampler import *
 from py_task import trials_to_flatbuffer
 
+
 def trial_from_ramp_obs_vars(trial_name_idx, task_vars):
     t = Trial(name=str(trial_name_idx), is_close_loop=True)
     which_robot = int(task_vars[0])
@@ -76,6 +77,7 @@ def pick_warmups_for_day(
     indices = [ordered[0][0], ordered[1][0]]
 
     return warmups, indices
+
 
 ramp_obs, warmup_trials = get_obstacle_unique_trials()
 schedule_idx = []

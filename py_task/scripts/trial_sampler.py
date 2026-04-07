@@ -667,10 +667,18 @@ def get_obstacle_unique_trials():
 
     # there are actually 4 kinds of warmup trials
     warmup_trials = []
-    warmup_trials.append([0, -88, -531, np.deg2rad(65.3), 55, 0, 0, np.deg2rad(0), 0])
-    warmup_trials.append([2, -88, 531, np.deg2rad(-65.3), 55, 0, 0, np.deg2rad(0), 0])
-    warmup_trials.append([0, -88, -531, np.deg2rad(65.3), 55, 400, 0, np.deg2rad(0), 0])
-    warmup_trials.append([2, -88, 531, np.deg2rad(-65.3), 55, 400, 0, np.deg2rad(0), 0])
+    warmup_trials.append(
+        [0, -88, -531, np.deg2rad(65.3), 55, 0, 0, np.deg2rad(0), 0]
+    )
+    warmup_trials.append(
+        [2, -88, 531, np.deg2rad(-65.3), 55, 0, 0, np.deg2rad(0), 0]
+    )
+    warmup_trials.append(
+        [0, -88, -531, np.deg2rad(65.3), 55, 400, 0, np.deg2rad(0), 0]
+    )
+    warmup_trials.append(
+        [2, -88, 531, np.deg2rad(-65.3), 55, 400, 0, np.deg2rad(0), 0]
+    )
     warmup_trials = np.asarray(warmup_trials)
     return ramp_obs, warmup_trials
 
@@ -744,4 +752,160 @@ def random_order_obstacle_trials(ramp_obs, tol=1.0, max_tries=1000, seed=None):
 
     raise RuntimeError(
         "Could not find a valid ordering with given constraints"
+    )
+
+
+def get_ramp_catchtrials():
+    """
+    [robot_idx, x, y, angle, ball_drop_height]
+    """
+    unique_trials = []
+    unique_trials.append([2, -400, 700, -60, 90])
+    unique_trials.append([0, -400, -700, 60, 90])
+
+    unique_trials.append([2, -400, 700, -89, 90])
+    unique_trials.append([0, -400, -700, 89, 90])
+
+    unique_trials.append([2, 400, 700, -120, 90])
+    unique_trials.append([0, 400, -700, 120, 90])
+
+    unique_trials = np.asarray(unique_trials, dtype=float)
+    unique_trials[:, 3] = np.deg2rad(unique_trials[:, 3])
+    return unique_trials
+
+
+def build_blocks_for_trial(trial):
+    """
+    Returns 3 blocks for a trial:
+    - 3 reps with appended [1, 1, 1]
+    - 4 reps with appended [0, 0, 1, 1]
+    - 3 reps with appended [1, 1, 1]
+    """
+    blocks = []
+
+    # 3-block
+    blocks.append(
+        np.column_stack(
+            [
+                np.repeat(trial[None, :], 3, axis=0),
+                np.array([1, 1, 1], dtype=float),
+            ]
+        )
+    )
+
+    # 4-block
+    blocks.append(
+        np.column_stack(
+            [
+                np.repeat(trial[None, :], 4, axis=0),
+                np.array([0, 0, 1, 1], dtype=float),
+            ]
+        )
+    )
+
+    # 3-block
+    blocks.append(
+        np.column_stack(
+            [
+                np.repeat(trial[None, :], 3, axis=0),
+                np.array([1, 1, 1], dtype=float),
+            ]
+        )
+    )
+
+    return blocks
+
+
+def random_shuffle_catch_trials(
+    unique_trials, rng=None, min_zero_gap=6, max_tries=1000
+):
+    """
+    Shuffle catch-trial blocks with constraints.
+
+    Parameters
+    ----------
+    unique_trials : np.ndarray
+        Shape (n_trials, 5), each row is one unique trial.
+    rng : None, int, or np.random.Generator
+        Random seed or generator.
+    min_zero_gap : int
+        Minimum number of rows between the last catch row (0) of one 4-block
+        and the first catch row (0) of the next 4-block.
+    max_tries : int
+        Number of restart attempts before giving up.
+
+    Returns
+    -------
+    order : list[int]
+        Length 60. For each expanded row, the original index in unique_trials.
+    shuffled_trials : np.ndarray
+        Shape (60, 6). Expanded shuffled trial matrix.
+    """
+    if rng is None:
+        rng = np.random.default_rng()
+    elif isinstance(rng, int):
+        rng = np.random.default_rng(rng)
+
+    n_trials = len(unique_trials)
+
+    for _ in range(max_tries):
+        trial_blocks = [
+            build_blocks_for_trial(trial) for trial in unique_trials
+        ]
+        all_blocks = []
+        order = []
+
+        current_row = 0
+        last_zero_row = None
+        success = True
+
+        for round_idx in range(3):
+            trial_order = rng.permutation(n_trials)
+
+            for pos_in_round, t_idx in enumerate(trial_order):
+                remaining_blocks = trial_blocks[t_idx]
+
+                valid_choices = []
+                for i, blk in enumerate(remaining_blocks):
+                    block_len = len(blk)
+                    is_four_block = block_len == 4
+
+                    # Constraint 1: never start entire sequence with a 4-block
+                    if round_idx == 0 and pos_in_round == 0 and is_four_block:
+                        continue
+
+                    # Constraint 2: keep 4-blocks separated in expanded row space
+                    if is_four_block and last_zero_row is not None:
+                        first_new_zero_row = current_row
+                        if first_new_zero_row - last_zero_row < min_zero_gap:
+                            continue
+
+                    valid_choices.append(i)
+
+                if not valid_choices:
+                    success = False
+                    break
+
+                choice = rng.choice(valid_choices)
+                block = remaining_blocks.pop(choice)
+
+                all_blocks.append(block)
+                order.extend([int(t_idx)] * len(block))
+
+                # update zero-row tracker
+                if len(block) == 4:
+                    # 4-block is [0,0,1,1], so its zero rows are current_row and current_row+1
+                    last_zero_row = current_row + 1
+
+                current_row += len(block)
+
+            if not success:
+                break
+
+        if success:
+            return order, np.vstack(all_blocks)
+
+    raise RuntimeError(
+        f"Could not generate a valid shuffle after {max_tries} attempts. "
+        f"Try reducing min_zero_gap."
     )

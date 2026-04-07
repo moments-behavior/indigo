@@ -174,21 +174,25 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
     };
 
     auto DrawStateComboBall = [](const char *label, int &state) -> bool {
-        const char *opts[] = {"OFFARENA", "ONRAMP", "ONCONTAINER", "ONARENA",
-                              "ONLONGCONTAINER"};
+        const char *opts[] = {"OFFARENA",    "ONRAMP",  "ONRAMPFAKE",
+                              "ONCONTAINER", "ONARENA", "ONLONGCONTAINER"};
+
         int cur = 0;
         switch (state) {
         case ONRAMP:
             cur = 1;
             break;
-        case ONCONTAINER:
+        case ONRAMPFAKE:
             cur = 2;
             break;
-        case ONARENA:
+        case ONCONTAINER:
             cur = 3;
             break;
-        case ONLONGCONTAINER:
+        case ONARENA:
             cur = 4;
+            break;
+        case ONLONGCONTAINER:
+            cur = 5;
             break;
         default:
             cur = 0;
@@ -197,9 +201,10 @@ void draw_parameters_gui(Trial &interactive_trial, RobotRig *robot_rig,
 
         if (ImGui::Combo(label, &cur, opts, IM_ARRAYSIZE(opts))) {
             state = (cur == 1)   ? ONRAMP
-                    : (cur == 2) ? ONCONTAINER
-                    : (cur == 3) ? ONARENA
-                    : (cur == 4) ? ONLONGCONTAINER
+                    : (cur == 2) ? ONRAMPFAKE
+                    : (cur == 3) ? ONCONTAINER
+                    : (cur == 4) ? ONARENA
+                    : (cur == 5) ? ONLONGCONTAINER
                                  : OFFARENA;
             return true;
         }

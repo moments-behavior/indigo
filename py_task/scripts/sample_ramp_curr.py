@@ -6,7 +6,7 @@ import os
 
 def trial_from_ramp_vars(trial_name_idx, task_vars):
     """
-    [robot_idx, x, y, angle, ball_drop_height, obs_x, obs_y, angle, collide_flag]
+    [robot_idx, x, y, angle, ball_drop_height]
     """
     t = Trial(name=str(trial_name_idx), is_close_loop=True)
 

@@ -131,6 +131,33 @@ def plot_tasks(trials, show=False, save_path=None):
 
     for trial in trials:
         for which_robot in range(3):
+            if (
+                trial.long_containers[which_robot].state
+                == pt.ObjectState.ONARENA
+            ):
+                long_container_xyz = [
+                    trial.long_containers[which_robot].xyz.x,
+                    trial.long_containers[which_robot].xyz.y,
+                    trial.long_containers[which_robot].xyz.z,
+                ]
+                long_container_orien = trial.long_containers[which_robot].rz
+                long_container_corners = get_box_corners(
+                    long_container_xyz, [100, 50], long_container_orien
+                )
+
+                box0_closed_corners = np.vstack(
+                    [
+                        long_container_corners[:, :2],
+                        long_container_corners[0, :2],
+                    ]
+                )
+                plt.plot(
+                    box0_closed_corners[:, 0],
+                    box0_closed_corners[:, 1],
+                    color=robot_colors[which_robot][0],
+                    linewidth=3,
+                )
+
             if trial.containers[which_robot].state == pt.ObjectState.ONARENA:
                 container_xyz = [
                     trial.containers[which_robot].xyz.x,
