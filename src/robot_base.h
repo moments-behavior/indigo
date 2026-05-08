@@ -56,6 +56,7 @@ struct ShelterContext {
     bool offline = false;
     bool connected = false;
     bool entry_open = true;
+    bool leave_ball_door_open = false;
 };
 
 struct RobotData {

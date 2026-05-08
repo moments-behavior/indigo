@@ -1444,12 +1444,31 @@ int main(int argc, const char **argv) {
                     joystick_state->btn_id = JS_BTN_NULL;
                 }
 
-                if (ImGui::Button("Ball Door Toggle") ||
-                    (joystick_state->evt_queued &&
-                     joystick_state->btn_id == JS_BTN_B)) {
-                    shelter_ball_door_toggle(netq);
-                    joystick_state->evt_queued = false;
-                    joystick_state->btn_id = JS_BTN_NULL;
+                if (ImGui::Checkbox("leave ball door open",
+                                    &shelter_context.leave_ball_door_open)) {
+                    if (!shelter_context.leave_ball_door_open) {
+                        shelter_ball_door_close(netq);
+                    } else {
+                        shelter_ball_door_open(netq);
+                    }
+                };
+
+                if (!shelter_context.leave_ball_door_open) {
+                    if (ImGui::Button("Ball Door Toggle") ||
+                        (joystick_state->evt_queued &&
+                         joystick_state->btn_id == JS_BTN_B)) {
+                        shelter_ball_door_toggle(netq);
+                        joystick_state->evt_queued = false;
+                        joystick_state->btn_id = JS_BTN_NULL;
+                    }
+                } else {
+                    if (ImGui::Button("Ball Door Open")) {
+                        shelter_ball_door_open(netq);
+                    }
+
+                    if (ImGui::Button("Ball Door Close")) {
+                        shelter_ball_door_close(netq);
+                    }
                 }
 
                 if (ImGui::Button("Restart Motors")) {

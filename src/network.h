@@ -63,6 +63,14 @@ inline void shelter_ball_door_toggle(TSQueue<NetCmd> &netq) {
     send_shelter_text(netq, "Ball Door Toggle");
 }
 
+inline void shelter_ball_door_open(TSQueue<NetCmd> &netq) {
+    send_shelter_text(netq, "Ball Door Open");
+}
+
+inline void shelter_ball_door_close(TSQueue<NetCmd> &netq) {
+    send_shelter_text(netq, "Ball Door Close");
+}
+
 inline void shelter_restart_motors(TSQueue<NetCmd> &netq) {
     send_shelter_text(netq, "Restart Motors");
 }
