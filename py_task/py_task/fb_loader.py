@@ -32,6 +32,7 @@ FB2PY_STATE = {
     FBObjectState.ONRAMPFAKE: PyObjectState.ONRAMPFAKE,
     FBObjectState.ONCONTAINER: PyObjectState.ONCONTAINER,
     FBObjectState.ONLONGCONTAINER: PyObjectState.ONLONGCONTAIER,
+    FBObjectState.ONCONTAINERFAKE: PyObjectState.ONCONTAINERFAKE,
 }
 
 
@@ -112,6 +113,8 @@ def _insert_into_group(
         key = "balls"
     elif fb_type == FBObjectType.GiveBall:
         key = "give_balls"
+    elif fb_type == FBObjectType.ContainerAfter:
+        key = "containers_after"
     else:
         raise ValueError(f"Unknown FB ObjectType value: {fb_type}")
 
@@ -190,6 +193,7 @@ def flatbuffer_to_trials(buf: bytes) -> List[PyTrial]:
             "long_containers": _empty_group(),
             "balls": _empty_group(),
             "give_balls": _empty_group(),
+            "containers_after": _empty_group(),
         }
 
         for j in range(tr_fb.ObjectsLength()):
@@ -223,6 +227,9 @@ def flatbuffer_to_trials(buf: bytes) -> List[PyTrial]:
         )
         balls = _finalize_group("balls", groups["balls"])
         give_balls = _finalize_group("give_balls", groups["give_balls"])
+        containers_after = _finalize_group(
+            "containers_after", groups["containers_after"]
+        )
 
         trials.append(
             PyTrial(
@@ -234,6 +241,7 @@ def flatbuffer_to_trials(buf: bytes) -> List[PyTrial]:
                 long_containers=long_containers,
                 balls=balls,
                 give_balls=give_balls,
+                containers_after=containers_after,
             )
         )
 

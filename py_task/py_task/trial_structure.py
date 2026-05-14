@@ -12,6 +12,7 @@ class ObjectState(Enum):
     ONRAMPFAKE = 3
     ONCONTAINER = 4
     ONLONGCONTAIER = 5
+    ONCONTAINERFAKE = 6
 
 
 # --- Small value type for vec3 ---
@@ -45,3 +46,4 @@ class Trial:
     give_balls: List[ObjectVariables] = field(default_factory=_objvars3)
     long_obstacles: List[ObjectVariables] = field(default_factory=_objvars3)
     long_containers: List[ObjectVariables] = field(default_factory=_objvars3)
+    containers_after: List[ObjectVariables] = field(default_factory=_objvars3)

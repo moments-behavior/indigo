@@ -25,7 +25,8 @@ enum ObjectState {
     ONRAMP = 2,
     ONRAMPFAKE = 3, // for distractor ramp ball
     ONCONTAINER = 4,
-    ONLONGCONTAINER = 5
+    ONLONGCONTAINER = 5,
+    ONCONTAINERFAKE = 6 // for distractor container ball
 };
 
 struct ObjectVariables {
@@ -93,6 +94,7 @@ struct Trial {
     ObjectVariables give_balls[3];
     ObjectVariables long_obstacles[3];
     ObjectVariables long_containers[3];
+    ObjectVariables containers_after[3]; // post-ball-drop container target
     bool is_close_loop = true;
 };
 
@@ -112,7 +114,8 @@ enum TrialState {
     TR_CLEAN,
     TR_EXIT,
     TR_OPEN_GRIPPER,
-    TR_WAIT_ROBOT_MOVE_AWAY
+    TR_WAIT_ROBOT_MOVE_AWAY,
+    TR_REPOSITION_CONTAINERS
 };
 
 static const char *const TrialStateNames[] = {
@@ -131,11 +134,18 @@ static const char *const TrialStateNames[] = {
     [TR_CLEAN] = "TR_CLEN",
     [TR_EXIT] = "TR_EXIT",
     [TR_OPEN_GRIPPER] = "TR_OPEN_GRIPPER",
-    [TR_WAIT_ROBOT_MOVE_AWAY] = "TR_WAIT_ROBOT_MOVE_AWAY"};
+    [TR_WAIT_ROBOT_MOVE_AWAY] = "TR_WAIT_ROBOT_MOVE_AWAY",
+    [TR_REPOSITION_CONTAINERS] = "TR_REPOSITION_CONTAINERS"};
 
 enum SessionState { SessionIdle, CurriculumLoaded, SessionRunning };
 
-enum CurrMode { SingleBallTrain, RampBallTrain, Automatic, ContainerTask };
+enum CurrMode {
+    SingleBallTrain,
+    RampBallTrain,
+    Automatic,
+    ContainerTask,
+    ContainerSwap
+};
 
 enum class ActiveObstacle { None, Container, LongObstacle, LongContainer };
 

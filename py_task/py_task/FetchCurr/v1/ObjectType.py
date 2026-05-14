@@ -9,3 +9,4 @@ class ObjectType(object):
     Ball = 3
     GiveBall = 4
     LongContainer = 5
+    ContainerAfter = 6

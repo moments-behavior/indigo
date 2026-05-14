@@ -371,6 +371,26 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
 
                         g_robot_state[i] = RobotBusy;
                     }
+                } else if (trial->balls[i].state == ONCONTAINERFAKE) {
+                    // distractor container: mime grab/place without dispensing
+                    set_next_container_ball_tcp(&containers[i], &balls[i],
+                                                &trial->balls[i],
+                                                &robot_rig->robots[i]);
+                    {
+                        const std::lock_guard<std::mutex> lock(
+                            g_robot_mutex[i]);
+
+                        action = {GoAboveArena, NULL};
+                        robot_rig->robots[i].queue->push(action);
+
+                        action = {CloseGripper, NULL};
+                        robot_rig->robots[i].queue->push(action);
+
+                        action = {PlaceBallOn, &balls[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        g_robot_state[i] = RobotBusy;
+                    }
                 } else if (trial->balls[i].state == ONLONGCONTAINER) {
                     set_next_container_ball_tcp(&long_containers[i], &balls[i],
                                                 &trial->balls[i],
@@ -548,6 +568,35 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
                 }
             }
             curriculum->state = TR_START_NEW;
+            break;
+        }
+        case TR_REPOSITION_CONTAINERS: {
+            my_logger->info(TrialStateNames[curriculum->state]);
+            Trial *trial = &curriculum->exp_curr[curriculum->which_trial];
+
+            for (int i = 0; i < 3; i++) {
+                ObjectVariables *after_v = &trial->containers_after[i];
+                if (containers[i].t_state.state == ONARENA &&
+                    after_v->state == ONARENA) {
+                    set_next_container_tcp(&containers[i], after_v,
+                                           &robot_rig->robots[i], i);
+                    {
+                        const std::lock_guard<std::mutex> lock(
+                            g_robot_mutex[i]);
+                        action = {ReplaceObjectThenHome, &containers[i]};
+                        robot_rig->robots[i].queue->push(action);
+                        g_robot_state[i] = RobotBusy;
+                    }
+                }
+            }
+
+            for (int i = 0; i < 3; i++) {
+                while (g_robot_state[i] != RobotIdle) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                }
+            }
+
+            curriculum->state = TR_WAIT_RAT_FETCH;
             break;
         }
         case TR_EXIT: {

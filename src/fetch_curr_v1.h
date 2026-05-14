@@ -34,37 +34,40 @@ enum ObjectState : uint8_t {
   ObjectState_ONRAMPFAKE = 3,
   ObjectState_ONCONTAINER = 4,
   ObjectState_ONLONGCONTAINER = 5,
+  ObjectState_ONCONTAINERFAKE = 6,
   ObjectState_MIN = ObjectState_OFFARENA,
-  ObjectState_MAX = ObjectState_ONLONGCONTAINER
+  ObjectState_MAX = ObjectState_ONCONTAINERFAKE
 };
 
-inline const ObjectState (&EnumValuesObjectState())[6] {
+inline const ObjectState (&EnumValuesObjectState())[7] {
   static const ObjectState values[] = {
     ObjectState_OFFARENA,
     ObjectState_ONARENA,
     ObjectState_ONRAMP,
     ObjectState_ONRAMPFAKE,
     ObjectState_ONCONTAINER,
-    ObjectState_ONLONGCONTAINER
+    ObjectState_ONLONGCONTAINER,
+    ObjectState_ONCONTAINERFAKE
   };
   return values;
 }
 
 inline const char * const *EnumNamesObjectState() {
-  static const char * const names[7] = {
+  static const char * const names[8] = {
     "OFFARENA",
     "ONARENA",
     "ONRAMP",
     "ONRAMPFAKE",
     "ONCONTAINER",
     "ONLONGCONTAINER",
+    "ONCONTAINERFAKE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameObjectState(ObjectState e) {
-  if (::flatbuffers::IsOutRange(e, ObjectState_OFFARENA, ObjectState_ONLONGCONTAINER)) return "";
+  if (::flatbuffers::IsOutRange(e, ObjectState_OFFARENA, ObjectState_ONCONTAINERFAKE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesObjectState()[index];
 }
@@ -76,37 +79,40 @@ enum ObjectType : uint8_t {
   ObjectType_Ball = 3,
   ObjectType_GiveBall = 4,
   ObjectType_LongContainer = 5,
+  ObjectType_ContainerAfter = 6,
   ObjectType_MIN = ObjectType_Ramp,
-  ObjectType_MAX = ObjectType_LongContainer
+  ObjectType_MAX = ObjectType_ContainerAfter
 };
 
-inline const ObjectType (&EnumValuesObjectType())[6] {
+inline const ObjectType (&EnumValuesObjectType())[7] {
   static const ObjectType values[] = {
     ObjectType_Ramp,
     ObjectType_Container,
     ObjectType_LongObstacle,
     ObjectType_Ball,
     ObjectType_GiveBall,
-    ObjectType_LongContainer
+    ObjectType_LongContainer,
+    ObjectType_ContainerAfter
   };
   return values;
 }
 
 inline const char * const *EnumNamesObjectType() {
-  static const char * const names[7] = {
+  static const char * const names[8] = {
     "Ramp",
     "Container",
     "LongObstacle",
     "Ball",
     "GiveBall",
     "LongContainer",
+    "ContainerAfter",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameObjectType(ObjectType e) {
-  if (::flatbuffers::IsOutRange(e, ObjectType_Ramp, ObjectType_LongContainer)) return "";
+  if (::flatbuffers::IsOutRange(e, ObjectType_Ramp, ObjectType_ContainerAfter)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesObjectType()[index];
 }

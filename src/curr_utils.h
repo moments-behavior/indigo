@@ -19,6 +19,8 @@ inline ObjectState map_state_fc_to_local(FC::ObjectState s) {
         return ONCONTAINER;
     case FC::ObjectState_ONLONGCONTAINER:
         return ONLONGCONTAINER;
+    case FC::ObjectState_ONCONTAINERFAKE:
+        return ONCONTAINERFAKE;
     default:
         return OFFARENA;
     }
@@ -37,6 +39,8 @@ inline FC::ObjectState map_state_local_to_fc(ObjectState s) {
         return FC::ObjectState_ONCONTAINER;
     case ONLONGCONTAINER:
         return FC::ObjectState_ONLONGCONTAINER;
+    case ONCONTAINERFAKE:
+        return FC::ObjectState_ONCONTAINERFAKE;
     default:
         return FC::ObjectState_OFFARENA;
     }

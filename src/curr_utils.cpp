@@ -231,6 +231,11 @@ void load_curriculum(Curriculum *curr, const std::string &curr_file_name,
                     map_state_fc_to_local(st);
                 set_xyz_rz_from_fc(one_trial.long_containers[rid], p, rz);
                 break;
+            case FC::ObjectType_ContainerAfter:
+                one_trial.containers_after[rid].state =
+                    map_state_fc_to_local(st);
+                set_xyz_rz_from_fc(one_trial.containers_after[rid], p, rz);
+                break;
             case FC::ObjectType_Ball:
                 one_trial.balls[rid].state = map_state_fc_to_local(st);
                 set_xyz_rz_from_fc(one_trial.balls[rid], p, rz);
@@ -270,6 +275,7 @@ bool save_curriculum(const Curriculum *curr, const std::string &out_file_name) {
             const auto &g = t.give_balls[rid];
             const auto &lo = t.long_obstacles[rid];
             const auto &lc = t.long_containers[rid];
+            const auto &ca = t.containers_after[rid];
 
             {
 
@@ -313,6 +319,13 @@ bool save_curriculum(const Curriculum *curr, const std::string &out_file_name) {
                 objs.push_back(FC::CreateObjectVariables(
                     fbb, FC::ObjectType_LongContainer, rid,
                     map_state_local_to_fc(lc.state), &xyz, lc.rz));
+            }
+
+            {
+                FC::Vec3 xyz(ca.xyz.x, ca.xyz.y, ca.xyz.z);
+                objs.push_back(FC::CreateObjectVariables(
+                    fbb, FC::ObjectType_ContainerAfter, rid,
+                    map_state_local_to_fc(ca.state), &xyz, ca.rz));
             }
         }
 

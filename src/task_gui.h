@@ -419,7 +419,8 @@ void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
     ImGui::Spacing();
 
     const char *curr_mode_names[] = {"SingleBallTrain", "RampBallTrain",
-                                     "Automatic", "ContainerTask"};
+                                     "Automatic", "ContainerTask",
+                                     "ContainerSwap"};
     int currentItem = static_cast<int>(curriculum->curr_mode);
     bool disable_listbox;
     if (curriculum->state == TR_WAIT_RAT_FETCH ||
@@ -570,7 +571,17 @@ void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                         mj_c);
                 }
             }
-            curriculum->state = TR_WAIT_RAT_FETCH;
+            bool has_reposition = false;
+            for (int i = 0; i < 3; i++) {
+                if (curriculum->exp_curr[curriculum->which_trial]
+                        .containers_after[i]
+                        .state == ONARENA) {
+                    has_reposition = true;
+                    break;
+                }
+            }
+            curriculum->state =
+                has_reposition ? TR_REPOSITION_CONTAINERS : TR_WAIT_RAT_FETCH;
         }
 
         if (curriculum->state == TR_WAIT_RAT_FETCH) {
@@ -667,7 +678,8 @@ void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                         train_last_selected_trial = train_which_trial;
                     }
                 }
-            } else if (curriculum->curr_mode == ContainerTask) {
+            } else if (curriculum->curr_mode == ContainerTask ||
+                       curriculum->curr_mode == ContainerSwap) {
                 if (curriculum->trial_counter != 0) {
                     if (ImGui::Button("Clean and Repeat")) {
                         curriculum->state = TR_CLEAN;

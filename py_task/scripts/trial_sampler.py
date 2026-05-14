@@ -5,6 +5,79 @@ from copy import deepcopy
 from collections import defaultdict
 
 
+def container_swap_task(randomize: bool = False, seed: int | None = None):
+    """6 unique trials for the container-swap experiment.
+
+    Containers always start at:
+      - container[0]: (0, -380, 60), rz = +90°
+      - container[2]: (0,  380, 60), rz = -90°
+
+    4 swap trials: one robot grabs the real ball, the other mimes
+    (ONCONTAINERFAKE). After the ball trigger, both containers move to new x
+    positions (±380), preserving y. Both ball-position × swap-direction
+    combinations are covered:
+      - ball@0, c0 -> x=+380, c2 -> x=-380
+      - ball@0, c0 -> x=-380, c2 -> x=+380
+      - ball@2, c0 -> x=+380, c2 -> x=-380
+      - ball@2, c0 -> x=-380, c2 -> x=+380
+
+    2 no-swap trials: ball on robot 0 or robot 2, containers stay in place
+    (containers_after left OFFARENA -> state machine skips the reposition).
+    """
+    start_xyz = {0: (0, -380, 60), 2: (0, 380, 60)}
+    container_rz = {0: np.deg2rad(90), 2: np.deg2rad(-90)}
+
+    def _set_containers(t: Trial) -> None:
+        for r in (0, 2):
+            t.containers[r].state = ObjectState.ONARENA
+            t.containers[r].xyz = Vec3(*start_xyz[r])
+            t.containers[r].rz = container_rz[r]
+
+    def _set_balls(t: Trial, ball_robot: int) -> None:
+        fake_robot = 2 if ball_robot == 0 else 0
+        t.balls[ball_robot].state = ObjectState.ONCONTAINER
+        t.balls[ball_robot].xyz = Vec3(0.0, 0.0, 200.0)
+        t.balls[fake_robot].state = ObjectState.ONCONTAINERFAKE
+        t.balls[fake_robot].xyz = Vec3(0.0, 0.0, 200.0)
+
+    trials: list[Trial] = []
+    trial_id = 0
+
+    # 4 swap trials
+    for ball_robot in (0, 2):
+        for c0_new_x, c2_new_x in ((380, -380), (-380, 380)):
+            t = Trial(name=f"swap_{trial_id}", is_close_loop=True)
+            _set_containers(t)
+            _set_balls(t, ball_robot)
+
+            t.containers_after[0].state = ObjectState.ONARENA
+            t.containers_after[0].xyz = Vec3(c0_new_x, -380, 60)
+            t.containers_after[0].rz = container_rz[0]
+
+            t.containers_after[2].state = ObjectState.ONARENA
+            t.containers_after[2].xyz = Vec3(c2_new_x, 380, 60)
+            t.containers_after[2].rz = container_rz[2]
+
+            trials.append(t)
+            trial_id += 1
+
+    # 2 no-swap trials
+    for ball_robot in (0, 2):
+        t = Trial(name=f"noswap_{trial_id}", is_close_loop=True)
+        _set_containers(t)
+        _set_balls(t, ball_robot)
+        # containers_after left at OFFARENA defaults -> no reposition
+        trials.append(t)
+        trial_id += 1
+
+    if randomize:
+        if seed is not None:
+            random.seed(seed)
+        random.shuffle(trials)
+
+    return trials
+
+
 def two_container_task(randomize: bool = False, seed: int | None = None):
     bumblebee_x = [-350, 0, 350]
     grimlock_x = [-350, 0, 350]

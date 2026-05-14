@@ -25,6 +25,7 @@ PY2FB_STATE = {
     PyObjectState.ONRAMPFAKE: FBObjectState.ONRAMPFAKE,
     PyObjectState.ONCONTAINER: FBObjectState.ONCONTAINER,
     PyObjectState.ONLONGCONTAIER: FBObjectState.ONLONGCONTAINER,
+    PyObjectState.ONCONTAINERFAKE: FBObjectState.ONCONTAINERFAKE,
 }
 
 
@@ -99,6 +100,7 @@ def trials_to_flatbuffer(trials: List[Trial]) -> bytes:
         _ensure_len3("long_containers", tr.long_containers)
         _ensure_len3("balls", tr.balls)
         _ensure_len3("give_balls", tr.give_balls)
+        _ensure_len3("containers_after", tr.containers_after)
 
         # Name
         name_off = b.CreateString(tr.name)
@@ -122,6 +124,9 @@ def trials_to_flatbuffer(trials: List[Trial]) -> bytes:
         )
         obj_offsets += _objects_to_offsets_for_group(
             b, tr.give_balls, FBObjectType.GiveBall
+        )
+        obj_offsets += _objects_to_offsets_for_group(
+            b, tr.containers_after, FBObjectType.ContainerAfter
         )
 
         # Build vector<ObjectVariables> (write in reverse)
