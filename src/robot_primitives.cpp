@@ -418,22 +418,14 @@ void drop_ball_no_retreat(RTDEControlInterface *robot_control,
                           RobotGripper *gripper, ControlState *control_state,
                           double *current_tcp, f32 robot_speed,
                           f32 robot_acc) {
-    double drop_ball_tcp_up[6];
-    memcpy(drop_ball_tcp_up, current_tcp, sizeof(drop_ball_tcp_up));
-    drop_ball_tcp_up[2] = drop_ball_tcp_up[2] + 0.1;
-
-    PathPoint p1 = {
-        drop_ball_tcp_up, PathEntry::MoveL, PathEntry::PositionTcpPose,
-        robot_speed,      robot_acc,        0};
-
-    std::vector<PathPoint> path_pts = {p1};
-    Path path = create_a_path(path_pts);
-
+    (void)robot_control;
+    (void)current_tcp;
+    (void)robot_speed;
+    (void)robot_acc;
+    // Just release the ball in place; the next action's MoveJ handles the
+    // descent to the container.
     if (!control_state->stop) {
         gripper->open_async(control_state);
-    }
-    if (!control_state->stop) {
-        move_path_async(robot_control, control_state, path);
     }
 }
 
