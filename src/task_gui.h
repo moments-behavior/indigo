@@ -678,8 +678,7 @@ void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                         train_last_selected_trial = train_which_trial;
                     }
                 }
-            } else if (curriculum->curr_mode == ContainerTask ||
-                       curriculum->curr_mode == ContainerSwap) {
+            } else if (curriculum->curr_mode == ContainerTask) {
                 if (curriculum->trial_counter != 0) {
                     if (ImGui::Button("Clean and Repeat")) {
                         curriculum->state = TR_CLEAN;
