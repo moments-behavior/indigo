@@ -452,9 +452,25 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
             Trial *trial = &curriculum->exp_curr[curriculum->which_trial];
             for (uint i = 0; i < 3; i++) {
                 if (trial->balls[i].state != OFFARENA) {
+                    bool will_reposition =
+                        (trial->containers_after[i].state == ONARENA) &&
+                        (containers[i].t_state.state == ONARENA);
+
                     const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
-                    action = {DropBall, &balls[i]};
-                    robot_rig->robots[i].queue->push(action);
+                    if (will_reposition) {
+                        // Pre-compute the new container TCP so the
+                        // ReplaceObjectFromDrop action uses it.
+                        set_next_container_tcp(&containers[i],
+                                               &trial->containers_after[i],
+                                               &robot_rig->robots[i], i);
+                        action = {DropBallNoRetreat, &balls[i]};
+                        robot_rig->robots[i].queue->push(action);
+                        action = {ReplaceObjectFromDrop, &containers[i]};
+                        robot_rig->robots[i].queue->push(action);
+                    } else {
+                        action = {DropBall, &balls[i]};
+                        robot_rig->robots[i].queue->push(action);
+                    }
                     g_robot_state[i] = RobotBusy;
                 }
             }
@@ -574,9 +590,13 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
             my_logger->info(TrialStateNames[curriculum->state]);
             Trial *trial = &curriculum->exp_curr[curriculum->which_trial];
 
+            // Edge case: a robot needs to reposition its container but had no
+            // ball this trial, so TR_BALL_DROP never queued the combined
+            // action. Queue a standalone replace for those robots.
             for (int i = 0; i < 3; i++) {
                 ObjectVariables *after_v = &trial->containers_after[i];
-                if (containers[i].t_state.state == ONARENA &&
+                if (trial->balls[i].state == OFFARENA &&
+                    containers[i].t_state.state == ONARENA &&
                     after_v->state == ONARENA) {
                     set_next_container_tcp(&containers[i], after_v,
                                            &robot_rig->robots[i], i);
@@ -590,6 +610,7 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
                 }
             }
 
+            // Wait for drop+replace (queued in TR_BALL_DROP) to finish.
             for (int i = 0; i < 3; i++) {
                 while (g_robot_state[i] != RobotIdle) {
                     std::this_thread::sleep_for(std::chrono::milliseconds(1));

@@ -851,6 +851,13 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                     out_of_camera_low_j[robot_idx], robot_speed, robot_acc);
                 break;
             }
+            case DropBallNoRetreat: {
+                drop_ball_no_retreat(&robot_control, &gripper,
+                                     &robot->control_state,
+                                     message.object->current_robot_tcp,
+                                     robot_speed, robot_acc);
+                break;
+            }
             case GrabObjectFloor: {
                 grab_object_floor(
                     &robot_control, &gripper, &robot->control_state,
@@ -921,6 +928,16 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                     out_of_camera_low_j[robot_idx], above_arena_j[robot_idx],
                     above_arena_tcp[robot_idx], 1.0, 1.0,
                     message.object->gripper_grab_width);
+                message.object->t_state.state = ONARENA;
+                break;
+            }
+            case ReplaceObjectFromDrop: {
+                replace_object_from_drop(
+                    &robot_control, &gripper, &robot->control_state,
+                    &message.object->robot_tcp,
+                    message.object->current_robot_tcp,
+                    out_of_camera_low_j[robot_idx], above_arena_j[robot_idx],
+                    1.0, 1.0, message.object->gripper_grab_width);
                 message.object->t_state.state = ONARENA;
                 break;
             }

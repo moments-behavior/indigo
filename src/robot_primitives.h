@@ -61,6 +61,10 @@ void drop_ball(RTDEControlInterface *robot_control, RobotGripper *gripper,
                double *above_arena_j, double *out_of_camera_j_low,
                f32 robot_speed, f32 robot_acc);
 
+void drop_ball_no_retreat(RTDEControlInterface *robot_control,
+                          RobotGripper *gripper, ControlState *control_state,
+                          double *current_tcp, f32 robot_speed, f32 robot_acc);
+
 void grab_object_floor(RTDEControlInterface *robot_control,
                        RobotGripper *gripper, ControlState *control_state,
                        double *out_of_camera_j_low, double *object_floor_tcp,
@@ -105,6 +109,12 @@ void replace_object_then_home(
     RTDEControlInterface *robot_control, RobotGripper *gripper,
     ControlState *control_state, RobotTCP *robot_tcp, double *current_ramp_tcp,
     double *out_of_camera_j_low, double *above_arena_j, double *above_arena_tcp,
+    f32 robot_speed, f32 robot_acc, int gripper_width);
+
+void replace_object_from_drop(
+    RTDEControlInterface *robot_control, RobotGripper *gripper,
+    ControlState *control_state, RobotTCP *robot_tcp, double *current_ramp_tcp,
+    double *out_of_camera_j_low, double *above_arena_j,
     f32 robot_speed, f32 robot_acc, int gripper_width);
 
 void get_pose(RTDEReceiveInterface *robot_receive, mat3 rotation_matrix,
