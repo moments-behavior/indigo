@@ -25,7 +25,11 @@ def container_swap_task(randomize: bool = False, seed: int | None = None):
     (containers_after left OFFARENA -> state machine skips the reposition).
     """
     start_xyz = {0: (0, -380, 60), 2: (0, 380, 60)}
-    container_rz = {0: np.deg2rad(90), 2: np.deg2rad(-90)}
+    # Container yaw rotated +90° from the "normal" container task so the
+    # default gripper approach lands on the perpendicular (non-rat-blocking)
+    # side. If the gripper ends up on the wrong perpendicular side, swap to
+    # {0: deg2rad(0), 2: deg2rad(-180)}.
+    container_rz = {0: np.deg2rad(180), 2: np.deg2rad(0)}
 
     def _set_containers(t: Trial) -> None:
         for r in (0, 2):

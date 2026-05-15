@@ -458,17 +458,14 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
 
                     const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
                     if (will_reposition) {
-                        // Pre-compute the new container TCP (swap-style:
-                        // perpendicular side, gripper yaw rotated 90°) so
-                        // the placement during ReplaceObjectFromDropSwap
-                        // uses it. The pickup TCP is recomputed inside the
-                        // action handler from the container's t_state.
-                        set_next_container_tcp_swap(
-                            &containers[i], &trial->containers_after[i],
-                            &robot_rig->robots[i], i);
+                        // Pre-compute the new container TCP so the
+                        // ReplaceObjectFromDrop action uses it.
+                        set_next_container_tcp(&containers[i],
+                                               &trial->containers_after[i],
+                                               &robot_rig->robots[i], i);
                         action = {DropBallNoRetreat, &balls[i]};
                         robot_rig->robots[i].queue->push(action);
-                        action = {ReplaceObjectFromDropSwap, &containers[i]};
+                        action = {ReplaceObjectFromDrop, &containers[i]};
                         robot_rig->robots[i].queue->push(action);
                     } else {
                         action = {DropBall, &balls[i]};
@@ -614,22 +611,11 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
             }
 
             // Wait for drop+replace (queued in TR_BALL_DROP) to finish.
+            // t_state was already committed to the AFTER position by
+            // set_next_container_tcp in TR_BALL_DROP.
             for (int i = 0; i < 3; i++) {
                 while (g_robot_state[i] != RobotIdle) {
                     std::this_thread::sleep_for(std::chrono::milliseconds(1));
-                }
-            }
-
-            // Commit t_state to the AFTER position now that the move is
-            // done. (set_next_container_tcp_swap deliberately leaves
-            // t_state on the BEFORE position so the swap pickup TCP could
-            // be derived from it.)
-            for (int i = 0; i < 3; i++) {
-                ObjectVariables *after_v = &trial->containers_after[i];
-                if (after_v->state == ONARENA &&
-                    containers[i].t_state.state == ONARENA) {
-                    containers[i].t_state.xyz = after_v->xyz;
-                    containers[i].t_state.rz = after_v->rz;
                 }
             }
 
