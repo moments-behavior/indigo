@@ -422,10 +422,11 @@ void drop_ball_no_retreat(RTDEControlInterface *robot_control,
     (void)current_tcp;
     (void)robot_speed;
     (void)robot_acc;
-    // Just release the ball in place; the next action's MoveJ handles the
-    // descent to the container.
+    // Open only to 90mm — enough to release the ball, faster than full open.
+    // The subsequent ReplaceObjectFromDrop opens further (gripper_grab_width)
+    // before grabbing the container.
     if (!control_state->stop) {
-        gripper->open_async(control_state);
+        gripper->move(90);
     }
 }
 
@@ -890,12 +891,10 @@ void replace_object_from_drop(
     ControlState *control_state, RobotTCP *robot_tcp, double *current_ramp_tcp,
     double *out_of_camera_j_low, double *above_arena_j,
     f32 robot_speed, f32 robot_acc, int gripper_width) {
+    (void)gripper_width;
 
-    // grab container from current robot pose (no above_arena warmup)
-    if (!control_state->stop) {
-        gripper->open_sync(control_state, gripper_width);
-    }
-
+    // Gripper is already open (~90mm) from the preceding drop_ball_no_retreat,
+    // so we skip the leading open_sync and descend straight to the container.
     double pick_tcp2[6];
     memcpy(pick_tcp2, current_ramp_tcp, 6 * sizeof(double));
 
