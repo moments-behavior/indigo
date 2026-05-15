@@ -422,13 +422,15 @@ void drop_ball_no_retreat(RTDEControlInterface *robot_control,
     (void)current_tcp;
     (void)robot_speed;
     (void)robot_acc;
-    // Open only to 100mm — enough to release the ball, faster than full open.
-    // Use open_sync so the robot waits for the gripper to actually reach the
-    // target before the next action's MoveJ starts. Otherwise the robot would
-    // move sideways while the gripper is still opening and carry the ball
-    // off-target.
     if (!control_state->stop) {
         gripper->open_sync(control_state, 100);
+    }
+    // Then wait for the ball to actually finish falling and settle in the
+    // container before the next action's MoveJ starts moving down toward the
+    // container handle — otherwise the descending gripper could clip the
+    // ball mid-fall. ~250mm free-fall ≈ 226ms; 500ms covers settling too.
+    if (!control_state->stop) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }
 }
 
