@@ -24,7 +24,7 @@ def container_swap_task(randomize: bool = False, seed: int | None = None):
     2 no-swap trials: ball on robot 0 or robot 2, containers stay in place
     (containers_after left OFFARENA -> state machine skips the reposition).
     """
-    start_xyz = {0: (0, -380, 60), 2: (0, 380, 60)}
+    start_xyz = {0: (0, -380, 50), 2: (0, 380, 50)}
     # Container yaw rotated so the gripper approach lands on the
     # non-rat-blocking perpendicular side for each robot. Robot 0 rotates
     # the opposite direction from robot 2 because they sit on opposite
@@ -57,11 +57,11 @@ def container_swap_task(randomize: bool = False, seed: int | None = None):
             _set_balls(t, ball_robot)
 
             t.containers_after[0].state = ObjectState.ONARENA
-            t.containers_after[0].xyz = Vec3(c0_new_x, -380, 60)
+            t.containers_after[0].xyz = Vec3(c0_new_x, -380, 50)
             t.containers_after[0].rz = container_rz[0]
 
             t.containers_after[2].state = ObjectState.ONARENA
-            t.containers_after[2].xyz = Vec3(c2_new_x, 380, 60)
+            t.containers_after[2].xyz = Vec3(c2_new_x, 380, 50)
             t.containers_after[2].rz = container_rz[2]
 
             trials.append(t)
@@ -96,11 +96,11 @@ def two_container_task(randomize: bool = False, seed: int | None = None):
             for g_x_value in grimlock_x:
                 t = Trial(name=str(trial_id), is_close_loop=True)
                 t.containers[0].state = ObjectState.ONARENA
-                t.containers[0].xyz = Vec3(b_x_value, container_y[0], 60)
+                t.containers[0].xyz = Vec3(b_x_value, container_y[0], 50)
                 t.containers[0].rz = np.deg2rad(90)
 
                 t.containers[2].state = ObjectState.ONARENA
-                t.containers[2].xyz = Vec3(g_x_value, container_y[2], 60)
+                t.containers[2].xyz = Vec3(g_x_value, container_y[2], 50)
                 t.containers[2].rz = np.deg2rad(-90)
 
                 t.balls[robot_idx].state = ObjectState.ONCONTAINER

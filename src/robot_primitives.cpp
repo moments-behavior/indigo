@@ -416,8 +416,7 @@ void drop_ball(RTDEControlInterface *robot_control, RobotGripper *gripper,
 
 void drop_ball_no_retreat(RTDEControlInterface *robot_control,
                           RobotGripper *gripper, ControlState *control_state,
-                          double *current_tcp, f32 robot_speed,
-                          f32 robot_acc) {
+                          double *current_tcp, f32 robot_speed, f32 robot_acc) {
     (void)robot_control;
     (void)current_tcp;
     (void)robot_speed;
@@ -429,9 +428,9 @@ void drop_ball_no_retreat(RTDEControlInterface *robot_control,
     // container before the next action's MoveJ starts moving down toward the
     // container handle — otherwise the descending gripper could clip the
     // ball mid-fall. ~250mm free-fall ≈ 226ms; 500ms covers settling too.
-    if (!control_state->stop) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    }
+    // if (!control_state->stop) {
+    //     std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    // }
 }
 
 void grab_object_floor(RTDEControlInterface *robot_control,
@@ -890,11 +889,13 @@ void replace_object_then_home(
     }
 }
 
-void replace_object_from_drop(
-    RTDEControlInterface *robot_control, RobotGripper *gripper,
-    ControlState *control_state, RobotTCP *robot_tcp, double *current_ramp_tcp,
-    double *out_of_camera_j_low, double *above_arena_j,
-    f32 robot_speed, f32 robot_acc, int gripper_width) {
+void replace_object_from_drop(RTDEControlInterface *robot_control,
+                              RobotGripper *gripper,
+                              ControlState *control_state, RobotTCP *robot_tcp,
+                              double *current_ramp_tcp,
+                              double *out_of_camera_j_low,
+                              double *above_arena_j, f32 robot_speed,
+                              f32 robot_acc, int gripper_width) {
     (void)gripper_width;
 
     // Gripper is already open (~90mm) from the preceding drop_ball_no_retreat,
@@ -935,15 +936,16 @@ void replace_object_from_drop(
     memcpy(place_tcp2, pick_tcp_lifted, 6 * sizeof(double));
     place_tcp2[0] = robot_tcp->pos.x;
     place_tcp2[1] = robot_tcp->pos.y;
-    place_tcp2[2] = robot_tcp->pos.z;
+    place_tcp2[2] = robot_tcp->pos.z + 0.003;
     memcpy(current_ramp_tcp, place_tcp2, 6 * sizeof(double));
 
     double place_tcp[6];
     memcpy(place_tcp, place_tcp2, 6 * sizeof(double));
     place_tcp[2] = pick_tcp_lifted[2];
 
-    PathPoint p3 = {pick_tcp_lifted, PathEntry::MoveL,
-                    PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
+    PathPoint p3 = {
+        pick_tcp_lifted, PathEntry::MoveL, PathEntry::PositionTcpPose,
+        robot_speed,     robot_acc,        0};
     PathPoint p4 = {place_tcp,   PathEntry::MoveL, PathEntry::PositionTcpPose,
                     robot_speed, robot_acc,        0};
     PathPoint p5 = {place_tcp2,  PathEntry::MoveL, PathEntry::PositionTcpPose,
