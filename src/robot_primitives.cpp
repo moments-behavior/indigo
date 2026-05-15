@@ -422,11 +422,11 @@ void drop_ball_no_retreat(RTDEControlInterface *robot_control,
     (void)current_tcp;
     (void)robot_speed;
     (void)robot_acc;
-    // Open only to 90mm — enough to release the ball, faster than full open.
-    // The subsequent ReplaceObjectFromDrop opens further (gripper_grab_width)
-    // before grabbing the container.
+    // Open only to 100mm — enough to release the ball, faster than full open.
+    // The subsequent ReplaceObjectFromDrop descends with the gripper already
+    // at this width; no further open is needed before grabbing the container.
     if (!control_state->stop) {
-        gripper->move(90);
+        gripper->move(100);
     }
 }
 
