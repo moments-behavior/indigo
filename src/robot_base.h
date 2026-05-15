@@ -139,13 +139,7 @@ static const char *const TrialStateNames[] = {
 
 enum SessionState { SessionIdle, CurriculumLoaded, SessionRunning };
 
-enum CurrMode {
-    SingleBallTrain,
-    RampBallTrain,
-    Automatic,
-    ContainerTask,
-    ContainerSwap
-};
+enum CurrMode { SingleBallTrain, RampBallTrain, Automatic, ContainerTask };
 
 enum class ActiveObstacle { None, Container, LongObstacle, LongContainer };
 
