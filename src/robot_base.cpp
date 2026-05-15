@@ -407,6 +407,14 @@ void set_robot_ball_tcp(vec3 pos, RobotData *robot_data, RobotTCP *robot_tcp) {
                      1000.0f;
 }
 
+void set_robot_ball_tcp_rotated(vec3 pos, f32 rz, RobotData *robot_data,
+                                RobotTCP *robot_tcp) {
+    robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix,
+                                         robot_data->tvec, pos) /
+                     1000.0f;
+    robot_tcp->rz = world2robot_rz_transfer_2c349(rz, robot_data);
+}
+
 void set_next_container_ball_tcp(RigidObject *container, RigidObject *ball,
                                  ObjectVariables *ball_state_v,
                                  RobotData *robot_data) {
@@ -414,8 +422,10 @@ void set_next_container_ball_tcp(RigidObject *container, RigidObject *ball,
     ball_drop_pos.z =
         ball_state_v->xyz
             .z; // assume ball in the center, might change this later
-    set_robot_ball_tcp(ball_drop_pos, robot_data, &ball->robot_tcp);
+    set_robot_ball_tcp_rotated(ball_drop_pos, ball_state_v->rz, robot_data,
+                               &ball->robot_tcp);
     ball->t_state.xyz = ball_drop_pos;
+    ball->t_state.rz = ball_state_v->rz;
 }
 
 f32 get_fx_to_marker(f32 fz, f32 marker_height) {

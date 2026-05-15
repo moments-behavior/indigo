@@ -204,6 +204,8 @@ void set_robot_ramp_tcp(vec3 ramp_pos, f32 ramp_rz, RobotData *robot_data,
 void set_robot_obstacle_tcp(vec3 pos, f32 rz, RobotData *robot_data,
                             RobotTCP *robot_tcp);
 void set_robot_ball_tcp(vec3 pos, RobotData *robot_data, RobotTCP *robot_tcp);
+void set_robot_ball_tcp_rotated(vec3 pos, f32 rz, RobotData *robot_data,
+                                RobotTCP *robot_tcp);
 void set_next_container_ball_tcp(RigidObject *container, RigidObject *ball,
                                  ObjectVariables *ball_state_v,
                                  RobotData *robot_data);
