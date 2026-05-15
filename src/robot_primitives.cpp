@@ -920,30 +920,26 @@ void replace_object_from_drop(
         gripper->close_async(control_state);
     }
 
-    // lift with zero orientation, then move to new location
-    double pick_tcp_path_zero_orien[6];
-    pick_tcp_path_zero_orien[0] = pick_tcp2[0];
-    pick_tcp_path_zero_orien[1] = pick_tcp2[1];
-    pick_tcp_path_zero_orien[2] = pick_tcp2[2] + 0.08;
-    pick_tcp_path_zero_orien[3] = 0;
-    pick_tcp_path_zero_orien[4] = -3.1415415898433214;
-    pick_tcp_path_zero_orien[5] = 0;
+    // ContainerSwap case: pickup yaw == placement yaw, so keep the pickup
+    // orientation throughout the move. No tcp_from / zero-yaw hub — the
+    // gripper just translates with no rotation.
+    double pick_tcp_lifted[6];
+    memcpy(pick_tcp_lifted, pick_tcp2, 6 * sizeof(double));
+    pick_tcp_lifted[2] += 0.08;
 
     double place_tcp2[6];
-    tcp_from(robot_control, place_tcp2, pick_tcp_path_zero_orien,
-             &robot_tcp->pos, &robot_tcp->rz);
+    memcpy(place_tcp2, pick_tcp_lifted, 6 * sizeof(double));
+    place_tcp2[0] = robot_tcp->pos.x;
+    place_tcp2[1] = robot_tcp->pos.y;
+    place_tcp2[2] = robot_tcp->pos.z;
     memcpy(current_ramp_tcp, place_tcp2, 6 * sizeof(double));
 
     double place_tcp[6];
     memcpy(place_tcp, place_tcp2, 6 * sizeof(double));
-    place_tcp[2] = pick_tcp_path_zero_orien[2];
+    place_tcp[2] = pick_tcp_lifted[2];
 
-    PathPoint p3 = {pick_tcp_path_zero_orien,
-                    PathEntry::MoveL,
-                    PathEntry::PositionTcpPose,
-                    robot_speed,
-                    robot_acc,
-                    0};
+    PathPoint p3 = {pick_tcp_lifted, PathEntry::MoveL,
+                    PathEntry::PositionTcpPose, robot_speed, robot_acc, 0};
     PathPoint p4 = {place_tcp,   PathEntry::MoveL, PathEntry::PositionTcpPose,
                     robot_speed, robot_acc,        0};
     PathPoint p5 = {place_tcp2,  PathEntry::MoveL, PathEntry::PositionTcpPose,
