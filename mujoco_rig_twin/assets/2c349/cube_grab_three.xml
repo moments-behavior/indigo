@@ -1,37 +1,30 @@
 <mujoco>
-  <compiler meshdir="assets"/>
   <worldbody>
     <body name="obstacle_grab_b" pos="-1.65 -0.222 0.18" quat="0.707 0.0 0.0 -0.707">
       <freejoint name="obstacle_jnt_b"/>
-      <geom group="1" type="mesh" mesh="hollow" contype="0" conaffinity="0" rgba="0.62 0.52 0.3 1"/>
-      <geom group="3" name="ob_b_bottom"       type="box" pos="0 0 0.0025"      size="0.06 0.06 0.0025" mass="0.05" friction="0.8" rgba="0.62 0.52 0.3 1"/>
-      <geom group="3" name="ob_b_wall_y_plus"  type="box" pos="0  0.0575 0.065" size="0.06 0.0025 0.06" mass="0.05" friction="0.8" rgba="0.62 0.52 0.3 1"/>
-      <geom group="3" name="ob_b_wall_y_minus" type="box" pos="0 -0.0575 0.065" size="0.06 0.0025 0.06" mass="0.05" friction="0.8" rgba="0.62 0.52 0.3 1"/>
-      <geom group="3" name="ob_b_wall_x_plus"  type="box" pos=" 0.0575 0 0.065" size="0.0025 0.06 0.06" mass="0.05" friction="0.8" rgba="0.62 0.52 0.3 1"/>
-      <geom group="3" name="ob_b_wall_x_minus" type="box" pos="-0.0575 0 0.065" size="0.0025 0.06 0.06" mass="0.05" friction="0.8" rgba="0.62 0.52 0.3 1"/>
+      <geom group="3" name="ob_b_bottom"       type="box" pos="0 0 -0.0575"      size="0.06 0.06 0.0025" mass="0.05" friction="0.8" rgba="0.62 0.52 0.3 1"/>
+      <geom group="3" name="ob_b_wall_y_plus"  type="box" pos="0  0.0575 0.0025" size="0.06 0.0025 0.06" mass="0.05" friction="0.8" rgba="0.62 0.52 0.3 1"/>
+      <geom group="3" name="ob_b_wall_y_minus" type="box" pos="0 -0.0575 0.0025" size="0.06 0.0025 0.06" mass="0.05" friction="0.8" rgba="0.62 0.52 0.3 1"/>
+      <geom group="3" name="ob_b_wall_x_plus"  type="box" pos=" 0.0575 0 0.0025" size="0.0025 0.06 0.06" mass="0.05" friction="0.8" rgba="0.62 0.52 0.3 1"/>
+      <geom group="3" name="ob_b_wall_x_minus" type="box" pos="-0.0575 0 0.0025" size="0.0025 0.06 0.06" mass="0.05" friction="0.8" rgba="0.62 0.52 0.3 1"/>
     </body>
 
     <body name="obstacle_grab_o" pos="-0.207 1.65 0.18" quat="0.0 0 0 -1.0">
       <freejoint name="obstacle_jnt_o"/>
-      <geom group="1" type="mesh" mesh="hollow" contype="0" conaffinity="0" rgba="0.6 0.3 0.3 1"/>
-      <geom group="3" name="ob_o_bottom"       type="box" pos="0 0 0.0025"      size="0.06 0.06 0.0025" mass="0.05" friction="0.8" rgba="0.6 0.3 0.3 1"/>
-      <geom group="3" name="ob_o_wall_y_plus"  type="box" pos="0  0.0575 0.065" size="0.06 0.0025 0.06" mass="0.05" friction="0.8" rgba="0.6 0.3 0.3 1"/>
-      <geom group="3" name="ob_o_wall_y_minus" type="box" pos="0 -0.0575 0.065" size="0.06 0.0025 0.06" mass="0.05" friction="0.8" rgba="0.6 0.3 0.3 1"/>
-      <geom group="3" name="ob_o_wall_x_plus"  type="box" pos=" 0.0575 0 0.065" size="0.0025 0.06 0.06" mass="0.05" friction="0.8" rgba="0.6 0.3 0.3 1"/>
-      <geom group="3" name="ob_o_wall_x_minus" type="box" pos="-0.0575 0 0.065" size="0.0025 0.06 0.06" mass="0.05" friction="0.8" rgba="0.6 0.3 0.3 1"/>
+      <geom group="3" name="ob_o_bottom"       type="box" pos="0 0 -0.0575"      size="0.06 0.06 0.0025" mass="0.05" friction="0.8" rgba="0.6 0.3 0.3 1"/>
+      <geom group="3" name="ob_o_wall_y_plus"  type="box" pos="0  0.0575 0.0025" size="0.06 0.0025 0.06" mass="0.05" friction="0.8" rgba="0.6 0.3 0.3 1"/>
+      <geom group="3" name="ob_o_wall_y_minus" type="box" pos="0 -0.0575 0.0025" size="0.06 0.0025 0.06" mass="0.05" friction="0.8" rgba="0.6 0.3 0.3 1"/>
+      <geom group="3" name="ob_o_wall_x_plus"  type="box" pos=" 0.0575 0 0.0025" size="0.0025 0.06 0.06" mass="0.05" friction="0.8" rgba="0.6 0.3 0.3 1"/>
+      <geom group="3" name="ob_o_wall_x_minus" type="box" pos="-0.0575 0 0.0025" size="0.0025 0.06 0.06" mass="0.05" friction="0.8" rgba="0.6 0.3 0.3 1"/>
     </body>
 
     <body name="obstacle_grab_g" pos="1.65 -0.211 0.18" quat="-0.707 0 0 -0.707">
       <freejoint name="obstacle_jnt_g"/>
-      <geom group="1" type="mesh" mesh="hollow" contype="0" conaffinity="0" rgba="0.3 0.5 0.3 1"/>
-      <geom group="4" name="ob_g_bottom"       type="box" pos="0 0 0.0025"      size="0.06 0.06 0.0025" mass="0.05" friction="0.8" rgba="0.3 0.5 0.3 1"/>
-      <geom group="4" name="ob_g_wall_y_plus"  type="box" pos="0  0.0575 0.065" size="0.06 0.0025 0.06" mass="0.05" friction="0.8" rgba="0.3 0.5 0.3 1"/>
-      <geom group="4" name="ob_g_wall_y_minus" type="box" pos="0 -0.0575 0.065" size="0.06 0.0025 0.06" mass="0.05" friction="0.8" rgba="0.3 0.5 0.3 1"/>
-      <geom group="4" name="ob_g_wall_x_plus"  type="box" pos=" 0.0575 0 0.065" size="0.0025 0.06 0.06" mass="0.05" friction="0.8" rgba="0.3 0.5 0.3 1"/>
-      <geom group="4" name="ob_g_wall_x_minus" type="box" pos="-0.0575 0 0.065" size="0.0025 0.06 0.06" mass="0.05" friction="0.8" rgba="0.3 0.5 0.3 1"/>
+      <geom group="4" name="ob_g_bottom"       type="box" pos="0 0 -0.0575"      size="0.06 0.06 0.0025" mass="0.05" friction="0.8" rgba="0.3 0.5 0.3 1"/>
+      <geom group="4" name="ob_g_wall_y_plus"  type="box" pos="0  0.0575 0.0025" size="0.06 0.0025 0.06" mass="0.05" friction="0.8" rgba="0.3 0.5 0.3 1"/>
+      <geom group="4" name="ob_g_wall_y_minus" type="box" pos="0 -0.0575 0.0025" size="0.06 0.0025 0.06" mass="0.05" friction="0.8" rgba="0.3 0.5 0.3 1"/>
+      <geom group="4" name="ob_g_wall_x_plus"  type="box" pos=" 0.0575 0 0.0025" size="0.0025 0.06 0.06" mass="0.05" friction="0.8" rgba="0.3 0.5 0.3 1"/>
+      <geom group="4" name="ob_g_wall_x_minus" type="box" pos="-0.0575 0 0.0025" size="0.0025 0.06 0.06" mass="0.05" friction="0.8" rgba="0.3 0.5 0.3 1"/>
     </body>
   </worldbody>
-  <asset>
-    <mesh name="hollow" file="hollow_cube.stl"/>
-  </asset>
 </mujoco>
