@@ -375,10 +375,13 @@ void set_robot_container_tcp_swap(vec3 container_pos, f32 container_rz,
 void set_next_container_tcp_swap(RigidObject *container,
                                  ObjectVariables *next_state_v,
                                  RobotData *robot_data, int robot_id) {
+    // Note: unlike set_next_container_tcp, this does NOT update t_state.
+    // The swap action handler reads t_state.xyz/rz to compute the pickup
+    // TCP, so t_state must still reflect the BEFORE (current) position
+    // when the handler runs. The state machine commits t_state to the
+    // AFTER position in TR_REPOSITION_CONTAINERS once the action finishes.
     set_robot_container_tcp_swap(next_state_v->xyz, next_state_v->rz,
                                  robot_data, &container->robot_tcp, robot_id);
-    container->t_state.xyz = next_state_v->xyz;
-    container->t_state.rz = next_state_v->rz;
 }
 
 vec3 get_longcontainer_grab_pos_from_center(vec3 object_xyz,

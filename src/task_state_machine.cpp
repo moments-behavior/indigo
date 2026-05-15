@@ -620,6 +620,19 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
                 }
             }
 
+            // Commit t_state to the AFTER position now that the move is
+            // done. (set_next_container_tcp_swap deliberately leaves
+            // t_state on the BEFORE position so the swap pickup TCP could
+            // be derived from it.)
+            for (int i = 0; i < 3; i++) {
+                ObjectVariables *after_v = &trial->containers_after[i];
+                if (after_v->state == ONARENA &&
+                    containers[i].t_state.state == ONARENA) {
+                    containers[i].t_state.xyz = after_v->xyz;
+                    containers[i].t_state.rz = after_v->rz;
+                }
+            }
+
             curriculum->state = TR_WAIT_RAT_FETCH;
             break;
         }
