@@ -36,9 +36,9 @@ def container_swap_task(randomize: bool = False, seed: int | None = None):
     def _set_balls(t: Trial, ball_robot: int) -> None:
         fake_robot = 2 if ball_robot == 0 else 0
         t.balls[ball_robot].state = ObjectState.ONCONTAINER
-        t.balls[ball_robot].xyz = Vec3(0.0, 0.0, 200.0)
+        t.balls[ball_robot].xyz = Vec3(0.0, 0.0, 250.0)
         t.balls[fake_robot].state = ObjectState.ONCONTAINERFAKE
-        t.balls[fake_robot].xyz = Vec3(0.0, 0.0, 200.0)
+        t.balls[fake_robot].xyz = Vec3(0.0, 0.0, 250.0)
 
     trials: list[Trial] = []
     trial_id = 0
