@@ -423,10 +423,12 @@ void drop_ball_no_retreat(RTDEControlInterface *robot_control,
     (void)robot_speed;
     (void)robot_acc;
     // Open only to 100mm — enough to release the ball, faster than full open.
-    // The subsequent ReplaceObjectFromDrop descends with the gripper already
-    // at this width; no further open is needed before grabbing the container.
+    // Use open_sync so the robot waits for the gripper to actually reach the
+    // target before the next action's MoveJ starts. Otherwise the robot would
+    // move sideways while the gripper is still opening and carry the ball
+    // off-target.
     if (!control_state->stop) {
-        gripper->move(100);
+        gripper->open_sync(control_state, 100);
     }
 }
 
