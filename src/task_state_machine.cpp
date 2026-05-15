@@ -458,14 +458,17 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
 
                     const std::lock_guard<std::mutex> lock(g_robot_mutex[i]);
                     if (will_reposition) {
-                        // Pre-compute the new container TCP so the
-                        // ReplaceObjectFromDrop action uses it.
-                        set_next_container_tcp(&containers[i],
-                                               &trial->containers_after[i],
-                                               &robot_rig->robots[i], i);
+                        // Pre-compute the new container TCP (swap-style:
+                        // perpendicular side, gripper yaw rotated 90°) so
+                        // the placement during ReplaceObjectFromDropSwap
+                        // uses it. The pickup TCP is recomputed inside the
+                        // action handler from the container's t_state.
+                        set_next_container_tcp_swap(
+                            &containers[i], &trial->containers_after[i],
+                            &robot_rig->robots[i], i);
                         action = {DropBallNoRetreat, &balls[i]};
                         robot_rig->robots[i].queue->push(action);
-                        action = {ReplaceObjectFromDrop, &containers[i]};
+                        action = {ReplaceObjectFromDropSwap, &containers[i]};
                         robot_rig->robots[i].queue->push(action);
                     } else {
                         action = {DropBall, &balls[i]};

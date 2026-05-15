@@ -43,6 +43,7 @@ enum ActionPrimitives {
     ReplaceObject,
     ReplaceObjectThenHome,
     ReplaceObjectFromDrop,
+    ReplaceObjectFromDropSwap,
     UpdateObjectTcp,
     GetPose,
     GoHome,

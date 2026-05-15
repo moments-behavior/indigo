@@ -942,6 +942,33 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
                 message.object->t_state.state = ONARENA;
                 break;
             }
+            case ReplaceObjectFromDropSwap: {
+                // Rebuild current_robot_tcp so the pickup approaches the
+                // container from the perpendicular side with the gripper
+                // yaw rotated 90°. The placement target (robot_tcp) was
+                // already set in the state machine via
+                // set_next_container_tcp_swap.
+                RobotTCP swap_pickup;
+                set_robot_container_tcp_swap(
+                    message.object->t_state.xyz,
+                    message.object->t_state.rz, robot, &swap_pickup,
+                    robot_idx);
+                double zero_orien[6] = {0, 0, 0,
+                                        0, -3.1415415898433214, 0};
+                tcp_from(&robot_control,
+                         message.object->current_robot_tcp, zero_orien,
+                         &swap_pickup.pos, &swap_pickup.rz);
+
+                replace_object_from_drop(
+                    &robot_control, &gripper, &robot->control_state,
+                    &message.object->robot_tcp,
+                    message.object->current_robot_tcp,
+                    out_of_camera_low_j[robot_idx], above_arena_j[robot_idx],
+                    robot_speed, robot_acc,
+                    message.object->gripper_grab_width);
+                message.object->t_state.state = ONARENA;
+                break;
+            }
             case UpdateObjectTcp: {
                 tcp_from(&robot_control, message.object->current_robot_tcp,
                          above_arena_tcp[robot_idx],

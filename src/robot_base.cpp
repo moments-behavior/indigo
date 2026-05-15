@@ -350,6 +350,37 @@ void set_next_container_tcp(RigidObject *container,
     container->t_state.rz = next_ramp_state_v->rz;
 }
 
+// Same as set_robot_container_tcp but grabs from the perpendicular side
+// (container's local +/-x axis) with the gripper yaw rotated 90°. Used for
+// the ContainerSwap move so the gripper approaches from a side that doesn't
+// block the rat's line of sight.
+void set_robot_container_tcp_swap(vec3 container_pos, f32 container_rz,
+                                  RobotData *robot_data, RobotTCP *robot_tcp,
+                                  int robot_id) {
+    mat3 rot = get_object_rotation_matrix(container_rz);
+    vec3 marker_to_grap;
+    if (robot_id == 0 || robot_id == 1) {
+        marker_to_grap = {-56.0f, 0.0f, 0.0f};
+    } else if (robot_id == 2) {
+        marker_to_grap = {-56.0f, 0.0f, 0.0f};
+    }
+    vec3 grab_xyz = container_pos + rot * marker_to_grap;
+    robot_tcp->pos = coordinate_transfer(robot_data->rotation_matrix,
+                                         robot_data->tvec, grab_xyz) /
+                     1000.0f;
+    robot_tcp->rz =
+        world2robot_rz_transfer_2c349(container_rz + M_PI_2, robot_data);
+}
+
+void set_next_container_tcp_swap(RigidObject *container,
+                                 ObjectVariables *next_state_v,
+                                 RobotData *robot_data, int robot_id) {
+    set_robot_container_tcp_swap(next_state_v->xyz, next_state_v->rz,
+                                 robot_data, &container->robot_tcp, robot_id);
+    container->t_state.xyz = next_state_v->xyz;
+    container->t_state.rz = next_state_v->rz;
+}
+
 vec3 get_longcontainer_grab_pos_from_center(vec3 object_xyz,
                                             f32 container_angle, int robot_id) {
     mat3 ramp_rotation_matrix = get_object_rotation_matrix(container_angle);

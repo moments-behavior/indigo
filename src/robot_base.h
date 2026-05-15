@@ -199,6 +199,12 @@ void set_robot_container_tcp(vec3 container_pos, f32 container_rz,
 void set_next_container_tcp(RigidObject *container,
                             ObjectVariables *next_ramp_state_v,
                             RobotData *robot_data, int robot_id);
+void set_robot_container_tcp_swap(vec3 container_pos, f32 container_rz,
+                                  RobotData *robot_data, RobotTCP *robot_tcp,
+                                  int robot_id);
+void set_next_container_tcp_swap(RigidObject *container,
+                                 ObjectVariables *next_state_v,
+                                 RobotData *robot_data, int robot_id);
 void set_robot_ramp_tcp(vec3 ramp_pos, f32 ramp_rz, RobotData *robot_data,
                         RobotTCP *robot_tcp);
 void set_robot_obstacle_tcp(vec3 pos, f32 rz, RobotData *robot_data,
