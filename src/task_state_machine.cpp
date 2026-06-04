@@ -256,6 +256,16 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
 
                             g_robot_state[i] = RobotBusy;
                         }
+                    } else {
+                        const std::lock_guard<std::mutex> lock(
+                            g_robot_mutex[i]);
+                        action = {GrabObjectFloor, &ramps[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        action = {PlaceObjectAtThenHome, &ramps[i]};
+                        robot_rig->robots[i].queue->push(action);
+
+                        g_robot_state[i] = RobotBusy;
                     }
                 } else if (current_state_v->state == ONARENA &&
                            next_state_v->state == OFFARENA) {
