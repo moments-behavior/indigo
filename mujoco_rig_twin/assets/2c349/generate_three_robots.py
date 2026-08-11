@@ -127,5 +127,15 @@ for line in rm_keyframes:
     final_strings.append(line)
 final_strings = "\n".join(final_strings)
 
+# Disable each robot's wrist-tracking spotlight: they create bright hotspots
+# in renders. Keep the element (active="false") so it's easy to re-enable.
+final_strings = re.sub(
+    r'<light\b[^>]*\bspotlight\b[^>]*?/>',
+    lambda m: m.group(0)
+    if "active=" in m.group(0)
+    else m.group(0)[:-2] + ' active="false"/>',
+    final_strings,
+)
+
 with open("three_robots.xml", "w") as f:
     f.write(final_strings)
