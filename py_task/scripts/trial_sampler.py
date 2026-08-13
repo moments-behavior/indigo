@@ -383,9 +383,9 @@ def one_ball_task4_interleave(
         [0, 600, 100],
         [0, -600, 100],
         [-600, 600, 100],
-        [600, 600, 100],
+        [-600, -600, 100],
     ]
-    ball_robot = [0, 0, 2, 2]
+    ball_robot = [0, 2, 0, 2]
 
     rng = random.Random(seed)
 
