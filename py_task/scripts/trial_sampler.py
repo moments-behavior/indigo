@@ -317,6 +317,135 @@ def one_ball_task_optimus_only(
     return trials[:number_of_trials]
 
 
+def one_ball_task_4(
+    number_of_trials,
+    is_close_loop=False,
+    randomize: bool = False,
+    seed: int | None = None,
+):
+    ball_grids = [
+        [0, 600, 100],
+        [0, -600, 100],
+        [-600, 600, 100],
+        [600, 600, 100],
+    ]
+    ball_robot = [0, 0, 2, 2]
+
+    # Build base trials
+    base_trials = []
+    for idx, ball_xyz in enumerate(ball_grids):
+        t = Trial(name=str(idx), is_close_loop=is_close_loop)
+        which_ball = ball_robot[idx]
+        t.balls[which_ball].state = ObjectState.ONARENA
+        t.balls[which_ball].xyz = Vec3(*ball_xyz)
+        base_trials.append(t)
+
+    n_base = len(base_trials)
+    # ---------- NON-RANDOMIZED ----------
+    if not randomize:
+        reps = (number_of_trials + n_base - 1) // n_base
+        return (base_trials * reps)[:number_of_trials]
+
+    # ---------- RANDOMIZED ----------
+    if seed is not None:
+        random.seed(seed)
+
+    trials = []
+    first_block_done = False
+
+    while len(trials) < number_of_trials:
+        indices = list(range(n_base))
+
+        if not first_block_done:
+            # Force first block to always start with [0, 1, ...]
+            first_two = [0, 1]
+            remaining = [i for i in indices if i not in first_two]
+            random.shuffle(remaining)
+            ordered_indices = first_two + remaining
+            first_block_done = True
+        else:
+            # Normal randomized block
+            random.shuffle(indices)
+            ordered_indices = indices
+
+        block = [base_trials[i] for i in ordered_indices]
+        trials.extend(block)
+
+    return trials[:number_of_trials]
+
+
+def one_ball_task4_interleave(
+    number_of_trials,
+    randomize: bool = False,
+    seed: int | None = None,
+):
+    ball_grids = [
+        [0, 600, 100],
+        [0, -600, 100],
+        [-600, 600, 100],
+        [600, 600, 100],
+    ]
+    ball_robot = [0, 0, 2, 2]
+
+    rng = random.Random(seed)
+
+    # Build per-grid trial pairs: {idx: {"OL": trial, "CL": trial}}
+    per_grid = {}
+    for idx, ball_xyz in enumerate(ball_grids):
+        which_ball = ball_robot[idx]
+
+        t_ol = Trial(name=f"{idx}_OL", is_close_loop=False)
+        t_ol.balls[which_ball].state = ObjectState.ONARENA
+        t_ol.balls[which_ball].xyz = Vec3(*ball_xyz)
+
+        t_cl = Trial(name=f"{idx}_CL", is_close_loop=True)
+        t_cl.balls[which_ball].state = ObjectState.ONARENA
+        t_cl.balls[which_ball].xyz = Vec3(*ball_xyz)
+
+        per_grid[idx] = {"OL": t_ol, "CL": t_cl}
+
+    n_grids = len(per_grid)  # 4
+    n_base = 2 * n_grids  # 8
+
+    # ---------- NON-RANDOMIZED ----------
+    if not randomize:
+        base_trials = []
+        for i in range(n_grids):
+            base_trials.extend([per_grid[i]["OL"], per_grid[i]["CL"]])
+        reps = (number_of_trials + n_base - 1) // n_base
+        return (base_trials * reps)[:number_of_trials]
+
+    # ---------- RANDOMIZED (8-trial blocks) ----------
+    trials = []
+    first_block_done = False
+
+    while len(trials) < number_of_trials:
+        # start with full set of 8 trials
+        remaining = []
+        for i in range(n_grids):
+            remaining.extend([per_grid[i]["OL"], per_grid[i]["CL"]])
+
+        if not first_block_done:
+            # Force first two trials to be grid 0 then grid 1,
+            # but mode for each is randomly OL or CL.
+            mode1 = rng.choice(["OL", "CL"])
+            mode4 = rng.choice(["OL", "CL"])
+            first_two = [per_grid[0][mode1], per_grid[1][mode4]]
+
+            # Remove those two exact trial objects from remaining
+            remaining.remove(first_two[0])
+            remaining.remove(first_two[1])
+
+            rng.shuffle(remaining)
+            block = first_two + remaining
+            first_block_done = True
+        else:
+            rng.shuffle(remaining)
+            block = remaining
+        trials.extend(block)
+    return trials[:number_of_trials]
+
+
 def one_ball_task_interleave_open_close(
     number_of_trials,
     is_easy=False,
