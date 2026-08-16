@@ -369,11 +369,12 @@ def one_ball_task4_interleave(
             remaining.extend([per_grid[i]["OL"], per_grid[i]["CL"]])
 
         if not first_block_done:
-            # Force first two trials to be grid 0 then grid 1,
-            # but mode for each is randomly OL or CL.
+            # Force the first two trials to be grid 0 and grid 1 (one per
+            # robot), with their order and their OL/CL modes randomized.
+            mode0 = rng.choice(["OL", "CL"])
             mode1 = rng.choice(["OL", "CL"])
-            mode4 = rng.choice(["OL", "CL"])
-            first_two = [per_grid[0][mode1], per_grid[1][mode4]]
+            first_two = [per_grid[0][mode0], per_grid[1][mode1]]
+            rng.shuffle(first_two)
 
             # Remove those two exact trial objects from remaining
             remaining.remove(first_two[0])
