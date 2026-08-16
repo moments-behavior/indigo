@@ -23,7 +23,7 @@ import os
 # trials = single_ramp_with_repeats_low_height_first(3, randomize=True, seed=22)
 # trials = single_ramp_with_repeats(1, randomize=False)
 
-trials = one_ball_task4_interleave(60, randomize=True, seed=63)
+trials = one_ball_task4_interleave(56, randomize=True, seed=63)
 buf = trials_to_flatbuffer(trials)
 
 now = datetime.now()
