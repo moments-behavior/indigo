@@ -367,12 +367,10 @@ static void climb_target_gui(Curriculum *curriculum, RobotRig *robot_rig) {
 
     ImGui::Separator();
     ImGui::Text("Climb Task: ball position (mm)");
-    // X and Y follow the map, right and up: the rig's y and -x
-    float across = t->y, up = -t->x;
-    if (ImGui::SliderFloat("X##climb", &across, -half, half, "%.0f"))
-        t->y = across;
-    if (ImGui::SliderFloat("Y##climb", &up, -half, half, "%.0f"))
-        t->x = -up;
+    // world x and y, as in the curriculum files; on the map (drawn like the
+    // Scene view) +x points down and +y right, as its arrows show
+    ImGui::SliderFloat("X##climb", &t->x, -half, half, "%.0f");
+    ImGui::SliderFloat("Y##climb", &t->y, -half, half, "%.0f");
     ImGui::SliderFloat("Height##climb", &t->z, 50.0f, 500.0f, "%.0f");
 
     // The map, recomputed when the height or the robots change.
@@ -416,6 +414,21 @@ static void climb_target_gui(Curriculum *curriculum, RobotRig *robot_rig) {
                               col);
         }
     dl->AddRect(a, b, IM_COL32(200, 200, 200, 255));
+    // the world axes, in the top-left corner: +x down, +y right
+    {
+        const ImU32 ax = IM_COL32(235, 235, 235, 255);
+        const float L = 28.0f;
+        ImVec2 c0 = ImVec2(a.x + 10, a.y + 10);
+        ImVec2 cx = ImVec2(c0.x, c0.y + L), cy = ImVec2(c0.x + L, c0.y);
+        dl->AddLine(c0, cx, ax, 2.0f);
+        dl->AddTriangleFilled(ImVec2(cx.x - 4, cx.y - 6), ImVec2(cx.x + 4, cx.y - 6),
+                              ImVec2(cx.x, cx.y), ax);
+        dl->AddText(ImVec2(cx.x + 4, cx.y - 12), ax, "x");
+        dl->AddLine(c0, cy, ax, 2.0f);
+        dl->AddTriangleFilled(ImVec2(cy.x - 6, cy.y - 4), ImVec2(cy.x - 6, cy.y + 4),
+                              ImVec2(cy.x, cy.y), ax);
+        dl->AddText(ImVec2(cy.x - 4, cy.y + 3), ax, "y");
+    }
     // each robot's name beside the side its base is on, level with the base
     for (int i = 0; i < 3; i++) {
         vec3 base = climb_robot_base_mm(&robot_rig->robots[i]);
@@ -740,7 +753,7 @@ void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
             ImGui::Text("%s is holding the ball at X %.0f, Y %.0f, "
                         "height %.0f mm",
                         robot_rig->robots[r].name.c_str(),
-                        curriculum->climb_target.y, -curriculum->climb_target.x,
+                        curriculum->climb_target.x, curriculum->climb_target.y,
                         curriculum->climb_target.z);
             if (ImGui::Button("Open Gripper & Go Home##climb")) {
                 curriculum->state = TR_CLIMB_RELEASE;
