@@ -16,6 +16,16 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 T="$HERE/tools/ursim_macos"
 STATE="$HOME/.indigo_ursim"
 mkdir -p "$STATE" "$HOME/indigo_data/programs"
+
+# The robots' installation, with the Robotiq gripper's 245 mm tool offset
+# (README). Without it URSim makes its own with no offset, and every target is
+# then the flange's position, 245 mm too low for the fingers.
+INSTALL="$HOME/indigo_data/programs/default.installation"
+if [ ! -f "$INSTALL" ]; then
+  cp "$HERE/programs/default.installation" "$INSTALL"
+elif ! gzip -dc "$INSTALL" | grep -q 'name="TCP" offset="0.0, 0.0, 0.245'; then
+  echo "warning: $INSTALL has no 245 mm gripper TCP; copy $HERE/programs/default.installation over it" >&2
+fi
 NAMES=(bumblebee optimus grimlock)
 TAG="${TAG:-latest}"
 
@@ -65,10 +75,12 @@ for i in 0 1 2; do
 done
 
 # power on and release the brakes, all three at once
+power=()
 for i in 0 1 2; do
   ( python3 "$T/dash.py" "127.0.0.$((i + 1)):29999" PolyScopeVersion "wait:POWER_OFF" "power on" "wait:IDLE" \
       "brake release" "wait:RUNNING" >"$STATE/${NAMES[$i]}.power.log" 2>&1
     echo "${NAMES[$i]} (127.0.0.$((i + 1))): $(tail -1 "$STATE/${NAMES[$i]}.power.log")" ) &
+  power+=($!)
 done
-wait
+wait "${power[@]}" # not a bare wait: that would wait for the helpers, which never exit
 for i in 0 1 2; do echo "pendant ${NAMES[$i]}: http://127.0.0.$((i + 1)):6080/vnc.html"; done
