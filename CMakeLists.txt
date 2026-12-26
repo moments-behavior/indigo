@@ -62,6 +62,7 @@ if(APPLE)
         src/robot_gripper.cpp
         src/robot_control.cpp
         src/robot_base.cpp
+        src/climb.cpp
         src/curr_utils.cpp
         src/mujoco_helper.cpp
         src/robot_thread.cpp
@@ -140,6 +141,7 @@ set(SOURCES
     src/utility.cpp
     src/global.cpp
     src/robot_base.cpp
+    src/climb.cpp
     src/curr_utils.cpp
     src/mujoco_helper.cpp
     src/robot_thread.cpp

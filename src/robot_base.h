@@ -115,7 +115,10 @@ enum TrialState {
     TR_EXIT,
     TR_OPEN_GRIPPER,
     TR_WAIT_ROBOT_MOVE_AWAY,
-    TR_REPOSITION_CONTAINERS
+    TR_REPOSITION_CONTAINERS,
+    TR_CLIMB_PRESENT, // ClimbTask: the chosen robot brings a ball to the target
+    TR_CLIMB_HOLD,    // ClimbTask: holding it there for the rat
+    TR_CLIMB_RELEASE  // ClimbTask: open the gripper and go home
 };
 
 static const char *const TrialStateNames[] = {
@@ -135,11 +138,20 @@ static const char *const TrialStateNames[] = {
     [TR_EXIT] = "TR_EXIT",
     [TR_OPEN_GRIPPER] = "TR_OPEN_GRIPPER",
     [TR_WAIT_ROBOT_MOVE_AWAY] = "TR_WAIT_ROBOT_MOVE_AWAY",
-    [TR_REPOSITION_CONTAINERS] = "TR_REPOSITION_CONTAINERS"};
+    [TR_REPOSITION_CONTAINERS] = "TR_REPOSITION_CONTAINERS",
+    [TR_CLIMB_PRESENT] = "TR_CLIMB_PRESENT",
+    [TR_CLIMB_HOLD] = "TR_CLIMB_HOLD",
+    [TR_CLIMB_RELEASE] = "TR_CLIMB_RELEASE"};
 
 enum SessionState { SessionIdle, CurriculumLoaded, SessionRunning };
 
-enum CurrMode { SingleBallTrain, RampBallTrain, Automatic, ContainerTask };
+enum CurrMode {
+    SingleBallTrain,
+    RampBallTrain,
+    Automatic,
+    ContainerTask,
+    ClimbTask
+};
 
 enum class ActiveObstacle { None, Container, LongObstacle, LongContainer };
 
@@ -164,6 +176,10 @@ struct Curriculum {
     std::vector<Trial> exp_curr;
     std::string name;
     ActiveObstacle active_obstcle[3] = {ActiveObstacle::None};
+    // ClimbTask: where the ball is held (arena frame, mm; z above the arena
+    // top) and the robot that holds it.
+    vec3 climb_target = {0.0f, 0.0f, 150.0f};
+    int climb_robot = -1;
 };
 
 std::vector<std::filesystem::path>

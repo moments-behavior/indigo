@@ -4,6 +4,7 @@
 #include "imgui_internal.h"
 #include "js_helper.h"
 #include "network.h"
+#include "climb.h"
 #include "robot_base.h"
 #include "task_state_machine.h"
 #include <ios>
@@ -349,6 +350,128 @@ static void selectable_progress_bar(const char *id, const char *label,
     ImGui::PopID();
 }
 
+// ClimbTask: choose where a robot holds the ball. The map is the arena seen
+// from above as the Scene view shows it (MuJoCo's axes: bumblebee left,
+// grimlock right, optimus at the top, the shelter at the bottom), so across is
+// the rig's y and up is the rig's -x. It is coloured by the robot that
+// would hold a ball there at the chosen height; dark where none can. Click or
+// drag on it, or use the sliders. Present Ball is refused where no active robot
+// reaches.
+static void climb_target_gui(Curriculum *curriculum, RobotRig *robot_rig) {
+    static const char *names[3] = {"Bumblebee", "Optimus", "Grimlock"};
+    static const ImU32 colours[3] = {IM_COL32(215, 170, 40, 255),
+                                     IM_COL32(210, 60, 60, 255),
+                                     IM_COL32(80, 175, 90, 255)};
+    const float half = 914.0f; // the arena is 1828 mm square
+    vec3 *t = &curriculum->climb_target;
+
+    ImGui::Separator();
+    ImGui::Text("Climb Task: ball position (mm)");
+    // X and Y follow the map, right and up: the rig's y and -x
+    float across = t->y, up = -t->x;
+    if (ImGui::SliderFloat("X##climb", &across, -half, half, "%.0f"))
+        t->y = across;
+    if (ImGui::SliderFloat("Y##climb", &up, -half, half, "%.0f"))
+        t->x = -up;
+    ImGui::SliderFloat("Height##climb", &t->z, 50.0f, 500.0f, "%.0f");
+
+    // The map, recomputed when the height or the robots change.
+    const int cells = 46;
+    static uint8_t map[cells][cells]; // robot index + 1; 0 = none
+    static float map_z = -1.0f;
+    static bool map_active[3];
+    ClimbReach here = climb_reach(robot_rig, *t);
+    bool robots_changed = false;
+    for (int i = 0; i < 3; i++)
+        robots_changed |= map_active[i] != here.active[i];
+    if (map_z != t->z || robots_changed) {
+        for (int i = 0; i < 3; i++)
+            map_active[i] = here.active[i];
+        map_z = t->z;
+        for (int r = 0; r < cells; r++)
+            for (int c = 0; c < cells; c++) {
+                const float u = -half + (c + 0.5f) * 2 * half / cells; // across
+                const float w = half - (r + 0.5f) * 2 * half / cells;  // up
+                vec3 p = {-w, u, t->z};
+                map[r][c] = (uint8_t)(climb_reach(robot_rig, p).robot + 1);
+            }
+    }
+
+    // room around the map for the robots' names: a line above and below, a
+    // name's width at the sides
+    const float size = 300.0f, ey = ImGui::GetTextLineHeight() + 4.0f,
+                ex = ImGui::CalcTextSize("Bumblebee").x + 6.0f;
+    ImDrawList *dl = ImGui::GetWindowDrawList();
+    ImVec2 o = ImGui::GetCursorScreenPos();
+    ImVec2 a = ImVec2(o.x + ex, o.y + ey);
+    ImVec2 b = ImVec2(a.x + size, a.y + size);
+    const float cell = size / cells;
+    for (int r = 0; r < cells; r++)
+        for (int c = 0; c < cells; c++) {
+            ImU32 col = map[r][c] ? colours[map[r][c] - 1] : IM_COL32(45, 45, 45, 255);
+            if (map[r][c])
+                col = (col & 0x00FFFFFF) | 0x99000000; // dim, so the target shows
+            dl->AddRectFilled(ImVec2(a.x + c * cell, a.y + r * cell),
+                              ImVec2(a.x + (c + 1) * cell, a.y + (r + 1) * cell),
+                              col);
+        }
+    dl->AddRect(a, b, IM_COL32(200, 200, 200, 255));
+    // each robot's name beside the side its base is on, level with the base
+    for (int i = 0; i < 3; i++) {
+        vec3 base = climb_robot_base_mm(&robot_rig->robots[i]);
+        const float u = base.y, w = -base.x; // on the map: across, up
+        ImVec2 ts = ImGui::CalcTextSize(names[i]);
+        float bx = a.x + (fminf(fmaxf(u, -half), half) + half) / (2 * half) * size;
+        float by = a.y + (half - fminf(fmaxf(w, -half), half)) / (2 * half) * size;
+        ImVec2 at;
+        if (fabsf(u) > fabsf(w))
+            at = ImVec2(u < 0 ? a.x - ts.x - 3 : b.x + 3, by - ts.y * 0.5f);
+        else
+            at = ImVec2(bx - ts.x * 0.5f, w > 0 ? o.y : b.y + 2);
+        dl->AddText(at, colours[i], names[i]);
+    }
+    ImGui::SetCursorScreenPos(a);
+    ImGui::InvisibleButton("##climbmap", ImVec2(size, size));
+    if (ImGui::IsItemActive()) {
+        ImVec2 m = ImGui::GetIO().MousePos;
+        const float u =
+            fminf(fmaxf((m.x - a.x) / size * 2 * half - half, -half), half);
+        const float w =
+            fminf(fmaxf(half - (m.y - a.y) / size * 2 * half, -half), half);
+        t->y = roundf(u / 5.0f) * 5.0f;
+        t->x = -roundf(w / 5.0f) * 5.0f;
+        here = climb_reach(robot_rig, *t);
+    }
+    // the target
+    ImVec2 tp = ImVec2(a.x + (t->y + half) / (2 * half) * size,
+                       a.y + (half + t->x) / (2 * half) * size);
+    if (here.robot >= 0) {
+        dl->AddCircleFilled(tp, 6.0f, colours[here.robot]);
+        dl->AddCircle(tp, 6.0f, IM_COL32_WHITE, 0, 2.0f);
+    } else {
+        // white, not red: red is optimus
+        const ImU32 mark = IM_COL32_WHITE;
+        dl->AddLine(ImVec2(tp.x - 6, tp.y - 6), ImVec2(tp.x + 6, tp.y + 6), mark, 3);
+        dl->AddLine(ImVec2(tp.x - 6, tp.y + 6), ImVec2(tp.x + 6, tp.y - 6), mark, 3);
+    }
+    ImGui::SetCursorScreenPos(ImVec2(o.x, b.y + ey + 4));
+
+    const bool ok = here.robot >= 0;
+    if (!ok) {
+        ImGui::TextColored(ImVec4(1.0f, 0.3f, 0.3f, 1.0f),
+                           "No active robot can hold a ball here: move the "
+                           "target into a coloured area or lower it.");
+        ImGui::BeginDisabled();
+    }
+    if (ImGui::Button("Present Ball##climb")) {
+        curriculum->climb_robot = here.robot;
+        curriculum->trial_counter++;
+        curriculum->state = TR_CLIMB_PRESENT;
+    }
+    if (!ok)
+        ImGui::EndDisabled();
+}
+
 void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                             ShelterContext &shelter_context,
                             std::shared_ptr<spdlog::logger> my_logger,
@@ -419,11 +542,14 @@ void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
     ImGui::Spacing();
 
     const char *curr_mode_names[] = {"SingleBallTrain", "RampBallTrain",
-                                     "Automatic", "ContainerTask"};
+                                     "Automatic", "ContainerTask",
+                                     "ClimbTask"};
     int currentItem = static_cast<int>(curriculum->curr_mode);
     bool disable_listbox;
     if (curriculum->state == TR_WAIT_RAT_FETCH ||
-        curriculum->state == TR_IDLE) {
+        curriculum->state == TR_IDLE ||
+        (curriculum->curr_mode == ClimbTask &&
+         curriculum->state == TR_SELECT_TRIAL)) {
         disable_listbox = false;
     } else {
         disable_listbox = true;
@@ -432,7 +558,7 @@ void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
         ImGui::BeginDisabled();
     }
     if (ImGui::ListBox("Mode", &currentItem, curr_mode_names,
-                       IM_ARRAYSIZE(curr_mode_names), 4)) {
+                       IM_ARRAYSIZE(curr_mode_names), 5)) {
         curriculum->curr_mode = static_cast<CurrMode>(currentItem);
     }
     if (disable_listbox) {
@@ -468,6 +594,26 @@ void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                << curriculum->acc_reward << " ml";
     ImGui::TextColored(ImVec4(1.0f, 1.0f, 1.0f, 1.0f), "%s",
                        oss_reward.str().c_str());
+
+    // ClimbTask needs no curriculum: one button starts the session, which goes
+    // straight to choosing where the ball goes.
+    if (curriculum->curr_mode == ClimbTask &&
+        curriculum->session_state != SessionRunning) {
+        if (ImGui::Button("Start Climb Task")) {
+            curriculum->trial_counter = 0;
+            curriculum->success = 0;
+            curriculum->fail = 0;
+            curriculum->which_trial = -1;
+            curriculum->acc_reward = 0;
+            curriculum->miss_in_a_row = 0;
+            curriculum->reward_omit = 0;
+            curriculum->session_state = SessionRunning;
+            curriculum->thread =
+                new std::thread(&ramp_obstacle_task_state_machine, curriculum,
+                                robot_rig, &shelter_context, my_logger, netq);
+        }
+        return;
+    }
 
     switch (curriculum->session_state) {
     case SessionIdle: {
@@ -505,7 +651,11 @@ void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
         break;
     }
     case SessionRunning: {
-        if (curriculum->state == TR_IDLE) {
+        if (curriculum->state == TR_IDLE && curriculum->curr_mode == ClimbTask) {
+            // The state machine starts in TR_IDLE; if it sets that after this,
+            // the next frame moves on again.
+            curriculum->state = TR_SELECT_TRIAL;
+        } else if (curriculum->state == TR_IDLE) {
             if (ImGui::Button("Start")) {
                 curriculum->state = TR_WAIT_RAT_FETCH;
             }
@@ -583,6 +733,20 @@ void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
                 has_reposition ? TR_REPOSITION_CONTAINERS : TR_WAIT_RAT_FETCH;
         }
 
+        if (curriculum->curr_mode == ClimbTask &&
+            curriculum->state == TR_CLIMB_HOLD) {
+            const int r = curriculum->climb_robot;
+            ImGui::Separator();
+            ImGui::Text("%s is holding the ball at X %.0f, Y %.0f, "
+                        "height %.0f mm",
+                        robot_rig->robots[r].name.c_str(),
+                        curriculum->climb_target.y, -curriculum->climb_target.x,
+                        curriculum->climb_target.z);
+            if (ImGui::Button("Open Gripper & Go Home##climb")) {
+                curriculum->state = TR_CLIMB_RELEASE;
+            }
+        }
+
         if (curriculum->state == TR_WAIT_RAT_FETCH) {
             fetch_reaction_gui(curriculum, shelter_context, true, my_logger,
                                joystick_state, netq);
@@ -594,7 +758,9 @@ void ramp_obstacle_task_gui(Curriculum *curriculum, RobotRig *robot_rig,
 
         if (curriculum->state == TR_SELECT_TRIAL) {
 
-            if (curriculum->curr_mode == RampBallTrain) {
+            if (curriculum->curr_mode == ClimbTask) {
+                climb_target_gui(curriculum, robot_rig);
+            } else if (curriculum->curr_mode == RampBallTrain) {
                 static int train_which_trial;
                 static float train_ball_height;
                 static int train_last_selected_trial = -1;

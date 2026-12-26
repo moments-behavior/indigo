@@ -448,6 +448,10 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
                 shelter_entry_door_open(*netq);
             }
             shelter_context->entry_open = true;
+            if (curriculum->curr_mode == ClimbTask) {
+                curriculum->state = TR_CLIMB_HOLD;
+                break;
+            }
             Trial *trial = &curriculum->exp_curr[curriculum->which_trial];
             if (!trial->is_close_loop) {
                 curriculum->state = TR_WAIT_RAT_FETCH;
@@ -629,6 +633,46 @@ void ramp_obstacle_task_state_machine(Curriculum *curriculum,
                 }
             }
 
+            curriculum->state = TR_WAIT_RAT_FETCH;
+            break;
+        }
+        case TR_CLIMB_PRESENT: {
+            // The closest robot that can reach the target takes a ball from its
+            // dispenser and holds it there (give_ball: from 100 mm above, then
+            // straight down). The GUI picked the robot (climb_reach).
+            my_logger->info(TrialStateNames[curriculum->state]);
+            const int r = curriculum->climb_robot;
+            ObjectVariables target;
+            target.state = ONARENA;
+            target.xyz = curriculum->climb_target;
+            my_logger->info("climb: {} holds the ball at {:.0f}, {:.0f}, {:.0f}",
+                            robot_rig->robots[r].name, target.xyz.x,
+                            target.xyz.y, target.xyz.z);
+            set_next_ball_tcp(&give_balls[r], &target, &robot_rig->robots[r]);
+            {
+                const std::lock_guard<std::mutex> lock(g_robot_mutex[r]);
+                action = {GrabBall, &give_balls[r]};
+                robot_rig->robots[r].queue->push(action);
+                action = {GiveBall, &give_balls[r]};
+                robot_rig->robots[r].queue->push(action);
+                g_robot_state[r] = RobotBusy;
+            }
+            // wait for it, then the door as in the other tasks; TR_OPEN_DOOR
+            // goes on to TR_CLIMB_HOLD
+            curriculum->state = TR_WAIT_SETUP;
+            break;
+        }
+        case TR_CLIMB_RELEASE: {
+            // Open the gripper (the ball may already be gone), rise 100 mm and
+            // go home, then the reward choices.
+            my_logger->info(TrialStateNames[curriculum->state]);
+            const int r = curriculum->climb_robot;
+            {
+                const std::lock_guard<std::mutex> lock(g_robot_mutex[r]);
+                action = {DropBall, &give_balls[r]};
+                robot_rig->robots[r].queue->push(action);
+                g_robot_state[r] = RobotBusy;
+            }
             curriculum->state = TR_WAIT_RAT_FETCH;
             break;
         }
