@@ -4,12 +4,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <cstdio>
+#ifdef __APPLE__
+// macOS draws with Metal (metal_context.mm): a window without OpenGL.
+#define GLFW_INCLUDE_NONE
+#include <GLFW/glfw3.h>
+#include "metal_context.h"
+#else
 #include "glad/gl.h"
 #include <GLFW/glfw3.h>
+#include "imgui_impl_opengl3.h"
+#endif
 #include "imgui.h"
 #include "IconsForkAwesome.h"
 #include "imgui_impl_glfw.h"
-#include "imgui_impl_opengl3.h"
 #include "types.h"
 
 
@@ -30,6 +37,16 @@ static void gx_glfw_error_callback(int error, const char *description)
 }
 
 
+#ifdef __APPLE__
+static GLFWwindow *gx_metal_window = NULL;
+
+void gx_init(gx_context *context, GLFWwindow *render_target)
+{
+    context->render_target = render_target;
+    gx_metal_window = render_target;
+    metal_init(render_target); // vsync: the layer presents at the display rate
+}
+#else
 void gx_init(gx_context *context, GLFWwindow *render_target)
 {
     context->render_target = render_target;
@@ -40,6 +57,7 @@ void gx_init(gx_context *context, GLFWwindow *render_target)
 	}
     glfwSwapInterval(1); // Enable vsync
 }
+#endif
 
 GLFWwindow *gx_glfw_init_render_target(u32 marjor_version, u32 minor_version, u32 width, u32 height, const char *title, char *glsl_version)
 {
@@ -50,10 +68,15 @@ GLFWwindow *gx_glfw_init_render_target(u32 marjor_version, u32 minor_version, u3
         printf("Could not initialize glfw!");
         exit(EXIT_FAILURE);
     }
+#ifdef __APPLE__
+    glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+    strcpy(glsl_version, "");
+#else
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
     // local_glsl_version = "#version 330";
     strcpy(glsl_version, "#version 130");
+#endif
 
     // Create window with graphics context
     GLFWwindow *window = glfwCreateWindow(width, height, title, NULL, NULL);
@@ -92,8 +115,13 @@ void gx_imgui_init(gx_context *context)
     }
 
     // Setup Platform/Renderer backends
+#ifdef __APPLE__
+    ImGui_ImplGlfw_InitForOther(context->render_target, true);
+    metal_init_imgui();
+#else
     ImGui_ImplGlfw_InitForOpenGL(context->render_target, true);
     ImGui_ImplOpenGL3_Init(context->glsl_version);
+#endif
 
     // Load a nice font
     io.Fonts->AddFontFromFileTTF("fonts/Roboto-Regular.ttf", 20.0f);
@@ -106,6 +134,7 @@ void gx_imgui_init(gx_context *context)
     // use FONT_ICON_FILE_NAME_FAR if you want regular instead of solid
 }
 
+#ifndef __APPLE__ // OpenGL texture helpers
 void gx_delete_buffer(GLuint *texture) 
 {
 	glDeleteBuffers(1, texture);
@@ -159,6 +188,7 @@ static void unbind_pbo()
 {
     glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
 }
+#endif
 
 
 void render_initialize_target(gx_context *window)
@@ -168,6 +198,32 @@ void render_initialize_target(gx_context *window)
     gx_imgui_init(window);
 }
 
+#ifdef __APPLE__
+void create_new_frame()
+{
+    glfwPollEvents();
+    int fb_w, fb_h;
+    glfwGetFramebufferSize(gx_metal_window, &fb_w, &fb_h);
+    metal_begin_frame(fb_w, fb_h); // false (nothing drawn) while minimised
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+}
+
+void render_a_frame(gx_context *window)
+{
+    ImGui::Render();
+    metal_end_frame();
+}
+
+void gx_cleanup(gx_context *window)
+{
+    metal_cleanup();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+    glfwDestroyWindow(window->render_target);
+    glfwTerminate();
+}
+#else
 void create_new_frame()
 {
     glfwPollEvents();
@@ -211,6 +267,7 @@ void gx_cleanup(gx_context *window)
     glfwDestroyWindow(window->render_target);
     glfwTerminate();
 }
+#endif // __APPLE__
 
 
 #endif

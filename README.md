@@ -22,7 +22,7 @@ Please see this [link](https://youtu.be/AZHLENUmE8U) for a video demo of the app
 6. [flatbuffer](https://github.com/google/flatbuffers)
 
 
-The program is tested on Ubuntu Linux.
+The program is tested on Ubuntu Linux. It also builds on macOS (Apple Silicon); see [macOS](#macos-apple-silicon).
 ## Installation
 ### Install dependencies
 1. Install UR_RTDE following [instruction](https://sdurobotics.gitlab.io/ur_rtde/installation/installation.html) for Linux/Ubuntu.
@@ -61,6 +61,27 @@ Once successfully compiled, the application can be found `./targets/indigo`.
 
 The first time the program runs, it will create a root folder in the home directory `~/indigo_data`, and 3 sub-directories. `~/indigo_data/curriculum` will store saved curriculum binary files. A daily log is saved to `~/indigo_data/logs` for cross reference. The `~/indigo_data/programs` is mapped to a docker image for offline simulator UR Robots. UR Robot's scripts and installation files will be saved to this folder. Please copy `./programs/*` to folder `~/indigo_data/programs`. An offset of 245mm is used for the Robotiq gripper.
 
+
+## macOS (Apple Silicon)
+
+On macOS the scene is drawn with Metal instead of OpenGL (`src/scene_view_metal.mm`, `src/metal_context.mm`); the Linux build is unchanged. The dependencies go under `~/build`, as on Linux:
+
+1. `brew install cmake pkgconf glfw enet spdlog`
+2. MuJoCo 3.1.6: copy `mujoco.framework` from the release's `mujoco-3.1.6-macos-universal2.dmg` to `~/build/mujoco-3.1.6/`.
+3. Boost 1.86 (the last release with `boost::asio::io_service`, which ur_rtde 1.5.7 uses; Homebrew's Boost is newer): from the boost_1_86_0 source, `./bootstrap.sh --with-libraries=thread,system,program_options --prefix=$HOME/build/boost-1.86 && ./b2 variant=release link=shared install`.
+4. ur_rtde 1.5.7, the rig's version: `git clone --recursive https://gitlab.com/sdurobotics/ur_rtde.git`, `git checkout v1.5.7`, then
+   `cmake -B build -DCMAKE_BUILD_TYPE=Release -DPYTHON_BINDINGS=OFF -DCMAKE_INSTALL_PREFIX=$HOME/build/ur_rtde-install -DCMAKE_POLICY_DEFAULT_CMP0167=NEW -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBoost_DIR=$HOME/build/boost-1.86/lib/cmake/Boost-1.86.0 && cmake --build build -j && cmake --install build`.
+
+Then `./build.sh` and `./run.sh` as on Linux. Data goes to `~/indigo_data`. There is no joystick support on macOS.
+
+Offline robots: on macOS the simulators run under Colima (`brew install colima docker`; Rosetta is required) with each robot's ports published on its own loopback address, `127.0.0.1` (bumblebee), `127.0.0.2` (optimus) and `127.0.0.3` (grimlock), set in `src/robot_base.cpp`. The digitwin-moments repo's `tools/ursim/start_ursim5.sh` starts one simulator with the RTDE filter ur_rtde needs and a stand-in gripper:
+
+```
+sudo ifconfig lo0 alias 127.0.0.2; sudo ifconfig lo0 alias 127.0.0.3
+NAME=ursim5_a HOST_IP=127.0.0.1 tools/ursim/start_ursim5.sh
+NAME=ursim5_b HOST_IP=127.0.0.2 tools/ursim/start_ursim5.sh
+NAME=ursim5_c HOST_IP=127.0.0.3 tools/ursim/start_ursim5.sh
+```
 
 ## Use the program
 To use it with real robots, the program assumes the Universal Robots are in remote mode and are connected through the Internet to the computer box with ip 192.168.20.30, 192.168.20.31, 192.168.20.32. Please refer to the robot manual for instructions. 

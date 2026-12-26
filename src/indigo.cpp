@@ -1,4 +1,4 @@
-#include "FrameBuffer.h"
+#include "scene_view.h"
 #include "IconsForkAwesome.h"
 #include "ctrl_generated.h"
 #include "curr_utils.h"
@@ -118,8 +118,14 @@ int main(int argc, const char **argv) {
     std::filesystem::path cwd = std::filesystem::current_path();
     std::string delimiter = "/";
     std::vector<std::string> tokenized_path = string_split(cwd, delimiter);
+#ifdef __APPLE__
+    const char *home_env = getenv("HOME");
+    std::string indigo_root_dir_str =
+        std::string(home_env ? home_env : ".") + "/indigo_data";
+#else
     std::string indigo_root_dir_str =
         "/home/" + tokenized_path[2] + "/indigo_data";
+#endif
     prepare_application_folders(indigo_root_dir_str);
     std::string my_logger_name = indigo_root_dir_str + "/logs/indigo.csv";
     auto my_logger = spdlog::daily_logger_mt<spdlog::async_factory>(
@@ -146,7 +152,7 @@ int main(int argc, const char **argv) {
                      .render_target_title = (char *)malloc(100), // window title
                      .glsl_version = (char *)malloc(100)};
     render_initialize_target(window);
-    FrameBuffer sceneBuffer(win_width, win_height);
+    SceneView *scene_view = scene_view_create(win_width, win_height);
 
     RobotRig *robot_rig = new RobotRig;
     initialize_robot_rig_2c349(robot_rig);
@@ -243,10 +249,6 @@ int main(int argc, const char **argv) {
             if (fbH < 1)
                 fbH = 1;
 
-            // --- resize FBO if needed ---
-            if (sceneBuffer.width() != fbW || sceneBuffer.height() != fbH)
-                sceneBuffer.RescaleFrameBuffer(fbW, fbH);
-
             // --- update scene ---
             mjv_updateScene(mj_c.m, mj_c.d, &mj_c.opt, nullptr, &mj_c.cam,
                             mjCAT_ALL, &mj_c.scn);
@@ -279,18 +281,15 @@ int main(int argc, const char **argv) {
                 }
             }
 
-            // --- render to FBO ---
-            sceneBuffer.Bind();
-            glViewport(0, 0, fbW, fbH);
-            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-            mjrRect view = {0, 0, fbW, fbH};
-            mjr_render(view, &mj_c.scn, &mj_c.con);
-            sceneBuffer.Unbind();
+            // --- render the scene (OpenGL on Linux, Metal on macOS) ---
+            scene_view_render(scene_view, mj_c.m, &mj_c.scn, &mj_c.con, fbW,
+                              fbH);
 
-            // --- draw the texture upright (flip V) ---
-            ImGui::Image((ImTextureID)(intptr_t)sceneBuffer.getFrameTexture(),
-                         ImVec2((float)fbW, (float)fbH), ImVec2(0, 1),
-                         ImVec2(1, 0));
+            // --- draw the image upright ---
+            ImVec2 scene_uv0, scene_uv1;
+            scene_view_uv(scene_uv0, scene_uv1);
+            ImGui::Image(scene_view_texture(scene_view),
+                         ImVec2((float)fbW, (float)fbH), scene_uv0, scene_uv1);
 
             // authoritative rect of the drawn image
             ImVec2 imgMin = ImGui::GetItemRectMin();
@@ -1735,6 +1734,7 @@ int main(int argc, const char **argv) {
     host = nullptr;
     enet_deinitialize();
 
+    scene_view_destroy(scene_view);
     deinitialize_mujoco(&mj_c);
     gx_cleanup(window);
     return 0;

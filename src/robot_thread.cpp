@@ -715,8 +715,14 @@ void robot_work(RobotRig *robot_rig, int robot_idx, double *joint_position,
         std::thread(&sync_virtual_robot_thread, &robot_receive, &gripper,
                     joint_position, robot);
 
+#ifdef __APPLE__
+    uint64_t work_tid = 0;
+    pthread_threadid_np(NULL, &work_tid);
+#else
+    long work_tid = (long)syscall(SYS_gettid);
+#endif
     fprintf(stderr, "[robot_work] idx=%d ip=%s tid=%ld starting\n", robot_idx,
-            work_ip.c_str(), (long)syscall(SYS_gettid));
+            work_ip.c_str(), (long)work_tid);
 
     while (robot->control_state.activate) {
         bool did_work = false;

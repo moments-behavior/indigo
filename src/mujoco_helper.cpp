@@ -28,7 +28,9 @@ void initialize_mujoco_data(mj_context *mj_c, std::string model_path) {
 
 void deinitialize_mujoco(mj_context *mj_c) {
     mjv_freeScene(&mj_c->scn);
+#ifndef __APPLE__
     mjr_freeContext(&mj_c->con);
+#endif
 
     // free MuJoCo model and data, deactivate
     mj_deleteData(mj_c->d);
@@ -43,8 +45,12 @@ void set_mujoco_scene(mj_context *mj_c) {
     mjv_defaultScene(&mj_c->scn);
     mjr_defaultContext(&mj_c->con);
     mjv_makeScene(mj_c->m, &mj_c->scn, 1000); // space for 1000 objects
+#ifndef __APPLE__
+    // MuJoCo's OpenGL renderer; on macOS the scene is drawn with Metal
+    // (scene_view_metal.mm) and there is no OpenGL context.
     mjr_makeContext(mj_c->m, &mj_c->con,
                     mjFONTSCALE_150); // model-specific context
+#endif
 }
 
 void set_mujoco_camera(mj_context *mj_c) {
@@ -58,7 +64,9 @@ void set_mujoco_camera(mj_context *mj_c) {
 void mujoco_update_render_scene(mj_context *mj_c, mjrRect &viewport) {
     mjv_updateScene(mj_c->m, mj_c->d, &mj_c->opt, NULL, &mj_c->cam, mjCAT_ALL,
                     &mj_c->scn);
+#ifndef __APPLE__
     mjr_render(viewport, &mj_c->scn, &mj_c->con);
+#endif
 }
 
 void step_mujoco(mj_context *mj_c) {

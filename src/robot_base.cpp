@@ -193,12 +193,22 @@ void initialize_robot(RobotData *robot, std::string name, std::string ip,
 
 void initialize_robot_rig_2c349(RobotRig *robot_rig) {
     robot_rig->num_robots = 3;
+#ifdef __APPLE__
+    // macOS: the offline simulators run in Colima with their ports published on
+    // loopback aliases, one address per robot (ur_rtde cannot change ports).
+    const char *offline_ips[3] = {"127.0.0.1", "127.0.0.2", "127.0.0.3"};
+#else
+    // Linux: the offline simulators on the docker network of
+    // start_offline_robots.sh.
+    const char *offline_ips[3] = {"192.168.56.101", "192.168.56.102",
+                                  "192.168.56.103"};
+#endif
     initialize_robot(&robot_rig->robots[0], "bumblebee", "192.168.23.33",
-                     "192.168.56.101");
+                     offline_ips[0]);
     initialize_robot(&robot_rig->robots[1], "optimus", "192.168.21.31",
-                     "192.168.56.102");
+                     offline_ips[1]);
     initialize_robot(&robot_rig->robots[2], "grimlock", "192.168.22.32",
-                     "192.168.56.103");
+                     offline_ips[2]);
     for (int i = 0; i < robot_rig->num_robots; i++) {
         robot_rig->decrese_ball_counter[i] =
             robot_rig->max_number_of_dispense_balls;

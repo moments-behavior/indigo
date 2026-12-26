@@ -5,7 +5,14 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <unistd.h>
+#ifdef __linux__
 #include <linux/joystick.h>
+#include <sys/ioctl.h>
+#else
+// No joystick support outside Linux: the same event struct, and functions that report "not connected".
+#include <cstdint>
+struct js_event { uint32_t time; int16_t value; uint8_t type; uint8_t number; };
+#endif
 
 // joystick events
 #define JS_EVENT_BUTTON         0x01    /* button pressed/released */
@@ -33,6 +40,14 @@ struct JoystickState {
 
 };
 
+#ifndef __linux__
+void init_joystick(JoystickState *js) {
+    js->is_connected = false;
+    js->evt_name = "last event: joystick not supported on this platform";
+}
+void ping_joystick(JoystickState *js) { init_joystick(js); }
+void poll_joystick(JoystickState *js) {}
+#else
 void init_joystick(JoystickState* js)
 {
     
@@ -105,5 +120,6 @@ void poll_joystick(JoystickState* js)
         }
     }
 };
+#endif // __linux__
 
 #endif
