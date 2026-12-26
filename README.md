@@ -74,14 +74,14 @@ On macOS the scene is drawn with Metal instead of OpenGL (`src/scene_view_metal.
 
 Then `./build.sh` and `./run.sh` as on Linux. Data goes to `~/indigo_data`. There is no joystick support on macOS.
 
-Offline robots: on macOS the simulators run under Colima (`brew install colima docker`; Rosetta is required) with each robot's ports published on its own loopback address, `127.0.0.1` (bumblebee), `127.0.0.2` (optimus) and `127.0.0.3` (grimlock), set in `src/robot_base.cpp`. The digitwin-moments repo's `tools/ursim/start_ursim5.sh` starts one simulator with the RTDE filter ur_rtde needs and a stand-in gripper:
+Offline robots: on macOS the simulators run under Colima (`brew install colima docker`; Rosetta is required), one loopback address per robot as set in `src/robot_base.cpp`: `127.0.0.1` (bumblebee), `127.0.0.2` (optimus), `127.0.0.3` (grimlock). After each reboot add the two extra addresses, then start all three, powered on with brakes released:
 
 ```
-sudo ifconfig lo0 alias 127.0.0.2; sudo ifconfig lo0 alias 127.0.0.3
-NAME=ursim5_a HOST_IP=127.0.0.1 tools/ursim/start_ursim5.sh
-NAME=ursim5_b HOST_IP=127.0.0.2 tools/ursim/start_ursim5.sh
-NAME=ursim5_c HOST_IP=127.0.0.3 tools/ursim/start_ursim5.sh
+sudo ifconfig lo0 alias 127.0.0.2 && sudo ifconfig lo0 alias 127.0.0.3
+./start_offline_robots_macos.sh          # ./start_offline_robots_macos.sh stop; colima stop
 ```
+
+The pendants are at `http://127.0.0.1:6080/vnc.html`, `http://127.0.0.2:6080/vnc.html` and `http://127.0.0.3:6080/vnc.html`. Enable remote control on each (Settings, System, Remote Control, then Local to Remote at the top right): ur_rtde refuses the control connection otherwise, except for 127.0.0.1 and 192.168.56.101, which it exempts. The helpers in `tools/ursim_macos/` (from digitwin-moments' `tools/ursim`) forward each robot's ports from its own address (Colima forwards to 127.0.0.1 only), filter a text message the simulator sends during the RTDE handshake, and stand in for the Robotiq gripper.
 
 ## Use the program
 To use it with real robots, the program assumes the Universal Robots are in remote mode and are connected through the Internet to the computer box with ip 192.168.20.30, 192.168.20.31, 192.168.20.32. Please refer to the robot manual for instructions. 
